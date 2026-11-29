@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spot Brief. — 5개 권역 맞춤형 맛집·카페</title>
+<meta name="theme-color" content="#0B0D0E">
+<meta name="description" content="서초·강남 / 서울역·시청·종로 / 용산·숙대·이태원 / 인천 구월동 / 인천 송도·연수동 — 1인 맞춤형 맛집·레스토랑·카페 큐레이션">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='34' fill='%230B0D0E'/%3E%3Ccircle cx='90' cy='76' r='30' fill='none' stroke='%2310B981' stroke-width='7'/%3E%3Ccircle cx='90' cy='76' r='9' fill='%2310B981'/%3E%3Cpath d='M90 118 L90 146' stroke='%2310B981' stroke-width='7' stroke-linecap='round'/%3E%3Ctext x='90' y='163' font-family='Georgia,serif' font-size='26' fill='%23F2F0E9' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='34' fill='%230B0D0E'/%3E%3Ccircle cx='90' cy='76' r='30' fill='none' stroke='%2310B981' stroke-width='7'/%3E%3Ccircle cx='90' cy='76' r='9' fill='%2310B981'/%3E%3Cpath d='M90 118 L90 146' stroke='%2310B981' stroke-width='7' stroke-linecap='round'/%3E%3Ctext x='90' y='163' font-family='Georgia,serif' font-size='26' fill='%23F2F0E9' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0B0D0E; --card:#131618; --card2:#171B1D;
+    --cream:#F2F0E9; --muted:#8A8F93; --muted2:#6B7175;
+    --em:#10B981; --em-dim:rgba(16,185,129,.14);
+    --line:rgba(242,240,233,.11); --line2:rgba(242,240,233,.07);
+    --serif:"Times New Roman",Georgia,"Nanum Myeongjo",Batang,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{background:var(--bg)}
+  body{
+    background:var(--bg); color:var(--cream); font-family:var(--sans);
+    font-size:14px; line-height:1.5; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:40px;
+  }
+  .wrap{width:100%;max-width:390px;margin:0 auto;padding:0 16px;overflow:hidden}
+
+  /* ---------- header ---------- */
+  header.top{padding:26px 0 14px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--em);font-weight:600}
+  h1.logo{
+    font-family:var(--serif);font-size:38px;line-height:1.02;letter-spacing:-.02em;
+    margin:8px 0 6px;font-weight:400;
+  }
+  h1.logo .dot{color:var(--em)}
+  .sub{font-size:12.5px;color:var(--muted);letter-spacing:-.01em}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:var(--muted2);letter-spacing:.02em}
+  .meta span{display:inline-flex;align-items:center;gap:5px}
+  .meta i{width:4px;height:4px;border-radius:50%;background:var(--em);display:inline-block}
+
+  /* ---------- district tabs ---------- */
+  .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+    padding:14px 16px 12px;margin:0 -16px;border-bottom:1px solid var(--line);
+    scroll-snap-type:x proximity;
+    -webkit-mask-image:linear-gradient(to right,#000 0,#000 92%,rgba(0,0,0,.15) 100%);
+    mask-image:linear-gradient(to right,#000 0,#000 92%,rgba(0,0,0,.15) 100%)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;scroll-snap-align:start;
+    background:transparent;border:1px solid var(--line);color:var(--muted);
+    font-family:var(--sans);font-size:12px;letter-spacing:-.01em;
+    padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;
+    transition:background .16s,color .16s,border-color .16s;
+  }
+  .tab b{font-weight:600;font-size:10px;color:var(--muted2);margin-left:5px}
+  .tab[aria-selected="true"]{background:var(--em);border-color:var(--em);color:#04120C;font-weight:600}
+  .tab[aria-selected="true"] b{color:rgba(4,18,12,.55)}
+
+  /* ---------- exhibit ---------- */
+  .exhibit{margin:18px 0 0;border:1px solid var(--line);background:var(--card);padding:14px 14px 12px}
+  .ex-label{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .ex-label em{font-style:normal;color:var(--em);letter-spacing:.14em;font-size:9.5px}
+  .ex-num{display:flex;align-items:flex-end;gap:8px;margin-top:6px}
+  .ex-num strong{font-family:var(--serif);font-size:46px;line-height:.9;font-weight:400;letter-spacing:-.03em}
+  .ex-num span{font-size:11.5px;color:var(--muted);padding-bottom:5px}
+  .ex-bar{height:1px;background:var(--line2);margin:11px 0 9px}
+  .ex-break{display:flex;gap:14px;font-size:11px;color:var(--muted)}
+  .ex-break b{color:var(--cream);font-weight:600;font-size:12px}
+  .ex-break .zero{opacity:.38}
+
+  /* ---------- filters ---------- */
+  .fgroup{margin-top:18px}
+  .flabel{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+  .flabel i{font-style:normal;color:var(--muted2);letter-spacing:.04em;font-size:10px;text-transform:none}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    background:transparent;border:1px solid var(--line);color:var(--muted);
+    font-family:var(--sans);font-size:12px;padding:7px 11px;border-radius:999px;cursor:pointer;
+    transition:background .16s,color .16s,border-color .16s;line-height:1.2;
+  }
+  .chip[aria-pressed="true"]{background:var(--em-dim);border-color:var(--em);color:var(--em);font-weight:600}
+  .toggles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .tg{
+    background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:3px;
+    font-family:var(--sans);font-size:11px;line-height:1.25;padding:9px 4px;text-align:center;cursor:pointer;
+    transition:background .16s,border-color .16s,color .16s;
+  }
+  .tg span{display:block;font-size:13px;margin-bottom:3px}
+  .tg[aria-pressed="true"]{background:var(--em-dim);border-color:var(--em);color:var(--em);font-weight:600}
+
+  .searchrow{display:flex;gap:6px;margin-top:12px}
+  .search{position:relative;flex:1}
+  .search input{
+    width:100%;background:var(--card);border:1px solid var(--line);border-radius:3px;
+    color:var(--cream);font-family:var(--sans);font-size:13px;padding:11px 32px 11px 11px;outline:none;
+  }
+  .search input::placeholder{color:var(--muted2)}
+  .search input:focus{border-color:rgba(16,185,129,.55)}
+  .search .clear{
+    position:absolute;right:4px;top:50%;transform:translateY(-50%);
+    width:26px;height:26px;border:0;background:transparent;color:var(--muted2);font-size:15px;cursor:pointer;display:none
+  }
+  .search.has .clear{display:block}
+  .mini{display:flex;gap:6px}
+  .mini button{
+    background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:3px;
+    font-family:var(--sans);font-size:11.5px;padding:0 10px;cursor:pointer;white-space:nowrap;
+    transition:background .16s,border-color .16s,color .16s;
+  }
+  .mini button[aria-pressed="true"]{background:var(--em-dim);border-color:var(--em);color:var(--em);font-weight:600}
+
+  .resetrow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;
+    font-size:11px;color:var(--muted2)}
+  .resetrow button{background:none;border:0;color:var(--muted);font-family:var(--sans);font-size:11px;
+    text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:4px 0}
+
+  /* ---------- list ---------- */
+  .listhead{display:flex;justify-content:space-between;align-items:baseline;
+    margin:22px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+  .listhead h2{font-family:var(--serif);font-size:19px;font-weight:400;margin:0;letter-spacing:-.01em}
+  .listhead span{font-size:10.5px;color:var(--muted2);letter-spacing:.04em}
+  .list{display:flex;flex-direction:column;gap:12px}
+
+  .card{border:1px solid var(--line);background:var(--card);padding:14px 13px 12px;position:relative}
+  .card.visited{border-color:rgba(16,185,129,.34)}
+  .card.visited:after{
+    content:"VISITED";position:absolute;top:0;right:0;background:var(--em);color:#04120C;
+    font-size:8px;letter-spacing:.14em;font-weight:700;padding:3px 6px
+  }
+  .chead{display:flex;gap:9px;align-items:flex-start}
+  .num{font-family:var(--serif);font-size:21px;line-height:1;color:var(--em);opacity:.85;letter-spacing:-.02em;padding-top:1px;min-width:24px}
+  .ctitles{flex:1;min-width:0}
+  .badges{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+  .badge{font-size:9px;letter-spacing:.06em;padding:3px 6px;border:1px solid var(--line);color:var(--muted);border-radius:2px}
+  .badge.type{border-color:rgba(16,185,129,.4);color:var(--em)}
+  .cname{font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.25;word-break:keep-all}
+  .addr{font-size:10.5px;color:var(--muted2);margin-top:3px;letter-spacing:-.01em}
+
+  .reason{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:#DAD8D1;letter-spacing:-.01em;word-break:keep-all}
+  .reason b{color:var(--cream);font-weight:600}
+
+  .verify{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+  .vc{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);background:var(--card2);
+    padding:4px 7px;border-radius:2px;font-size:10px;color:var(--muted);max-width:100%}
+  .vc b{color:var(--cream);font-weight:600;font-size:10.5px}
+  .vc .k{letter-spacing:.04em;text-transform:uppercase;font-size:8.5px;color:var(--muted2)}
+  .vc.media{border-color:rgba(16,185,129,.28)}
+  .vc.media b{color:#B9F0DA;font-weight:500}
+
+  .spec{margin-top:11px;border-top:1px solid var(--line2);padding-top:9px;
+    display:grid;grid-template-columns:1fr 1fr;column-gap:10px;row-gap:7px}
+  .sp{min-width:0}
+  .sp dt{font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted2);margin:0 0 1px}
+  .sp dd{margin:0;font-size:11.5px;line-height:1.4;color:#D6D4CD;letter-spacing:-.01em;word-break:keep-all}
+  .sp dd.warn{color:#E7C6A0}
+  .sp.wide{grid-column:1 / -1}
+
+  .memo{display:flex;align-items:center;gap:6px;margin-top:10px}
+  .memo label{font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted2);flex:0 0 auto}
+  .memo input{
+    flex:1;min-width:0;background:transparent;border:0;border-bottom:1px dashed var(--line);
+    color:var(--cream);font-family:var(--sans);font-size:12px;padding:4px 0;outline:none
+  }
+  .memo input::placeholder{color:var(--muted2);font-size:11.5px}
+  .memo input:focus{border-bottom-color:var(--em)}
+
+  .actions{display:flex;gap:6px;margin-top:11px}
+  .actions a,.actions button{
+    font-family:var(--sans);font-size:11.5px;line-height:1;text-align:center;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--cream);border-radius:3px;
+    padding:11px 6px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:5px;
+  }
+  .actions a.naver{flex:1;border-color:rgba(16,185,129,.5);color:#7FE8C0}
+  .actions a.google{flex:1}
+  .actions .icon{width:42px;flex:0 0 42px;font-size:15px;padding:0;color:var(--muted)}
+  .actions .icon[aria-pressed="true"]{border-color:var(--em);color:var(--em);background:var(--em-dim)}
+  .actions a:active,.actions button:active{transform:translateY(1px)}
+
+  .empty{border:1px dashed var(--line);padding:28px 16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
+  .empty b{display:block;font-family:var(--serif);font-size:17px;color:var(--cream);font-weight:400;margin-bottom:6px}
+
+  footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:10px;line-height:1.7;color:var(--muted2);letter-spacing:-.01em}
+  footer b{color:var(--muted);font-weight:600}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);
+    background:var(--em);color:#04120C;font-size:12px;font-weight:600;padding:10px 16px;border-radius:3px;
+    opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:50;white-space:nowrap
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">Micro App · Curated List</div>
+    <h1 class="logo">Spot Brief<span class="dot">.</span></h1>
+    <div class="sub">5개 권역 · 동행·업태·조건으로 고르는 1인 맞춤 식당·레스토랑·카페</div>
+    <div class="meta">
+      <span><i></i>25곳 검증</span>
+      <span><i></i>2026.11.29 조회 기준</span>
+      <span><i></i>네이버·구글 교차검증</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="권역 선택"></nav>
+
+  <section class="exhibit" aria-live="polite">
+    <div class="ex-label"><span>Exhibit 1 — Filtered Set</span><em id="exDist">서초·강남권</em></div>
+    <div class="ex-num"><strong id="exCount">0</strong><span id="exUnit">곳 / 전체 25곳</span></div>
+    <div class="ex-bar"></div>
+    <div class="ex-break" id="exBreak"></div>
+  </section>
+
+  <div class="fgroup">
+    <div class="flabel"><span>01 · 동행</span><i id="fCompLabel">전체</i></div>
+    <div class="chips" id="fComp"></div>
+  </div>
+
+  <div class="fgroup">
+    <div class="flabel"><span>02 · 업태</span><i id="fTypeLabel">전체</i></div>
+    <div class="chips" id="fType"></div>
+  </div>
+
+  <div class="fgroup">
+    <div class="flabel"><span>03 · 음식종류</span><i id="fCuiLabel">전체</i></div>
+    <div class="chips" id="fCui"></div>
+  </div>
+
+  <div class="fgroup">
+    <div class="flabel"><span>04 · 조건</span><i>해당 항목만</i></div>
+    <div class="toggles" id="fCond"></div>
+  </div>
+
+  <div class="searchrow">
+    <div class="search" id="searchBox">
+      <input id="q" type="search" inputmode="search" placeholder="키워드 검색 — 메뉴·분위기·동네" autocomplete="off" aria-label="키워드 검색">
+      <button class="clear" id="qClear" aria-label="검색어 지우기">×</button>
+    </div>
+    <div class="mini">
+      <button id="favOnly" aria-pressed="false">⭐ 찜</button>
+      <button id="visitOnly" aria-pressed="false">✓ 방문</button>
+    </div>
+  </div>
+
+  <div class="resetrow">
+    <span id="activeNote">조건 없음</span>
+    <button id="reset">필터 초기화</button>
+  </div>
+
+  <div class="listhead">
+    <h2 id="listTitle">서초·강남권</h2>
+    <span id="listSub">식당 · 레스토랑 · 카페</span>
+  </div>
+
+  <main class="list" id="list"></main>
+
+  <footer>
+    <b>데이터 기준</b> · 평점·영업시간·주차·휴무는 2026-11-29 네이버 플레이스·구글 맵스·다이닝코드·매장 공지와 방문 후기로 확인한 값입니다. 영업시간과 휴무는 매장 사정으로 바뀔 수 있으니 방문 전 전화 확인을 권합니다.<br>
+    <b>표기 원칙</b> · 확인되지 않은 평점·웨이팅 시간은 넣지 않았습니다. 예약 가능 여부는 확인된 채널(캐치테이블·네이버·전화)만 적었습니다.<br>
+    <b>저장</b> · 찜·방문·메모는 이 기기의 브라우저(localStorage: spot_brief_v1)에만 저장됩니다.
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     DATA — 25 places / 5 districts
+     모든 수치는 2026-11-29 조회. 확인된 사실만 기재.
+     ============================================================ */
+  var DISTRICTS = [
+    {id:"seocho",  name:"서초·강남권",      short:"서초·강남"},
+    {id:"jungno",  name:"서울역·시청·종로권", short:"서울역·종로"},
+    {id:"yongsan", name:"용산·숙대·이태원권", short:"용산·이태원"},
+    {id:"guwol",   name:"인천 구월동권",     short:"구월동"},
+    {id:"songdo",  name:"인천 송도·연수동권", short:"송도·연수"}
+  ];
+
+  var PLACES = [
+    /* ---------------- 1. 서초·강남 ---------------- */
+    {
+      id:"sc1", d:"seocho", n:"봉산옥 서초동본점", t:"식당", c:"한식",
+      comp:["가족","직장동료"],
+      addr:"서울 서초구 반포대로8길 5-6 조강빌딩", phone:"02-525-2282",
+      reason:"황해도식 손만두의 기준점. <b>미쉐린 빕구르망 2023·2025</b>에 오른 노포로, 어른 모시고 국물 한 그릇 하기 좋습니다.",
+      menu:"봉산 만둣국 15,000 · 오징어순대 28,000 · 양푼열무비빔밥 11,000",
+      mood:"황해도 노포 · 점심엔 회전 빠르고 소란",
+      park:"가게 앞 2대 · 인근 유료(서초평화빌딩)", parkOk:false,
+      wait:"현장 웨이팅 · 피크 최대 30분", easy:false, quiet:false,
+      hours:"평일 11:00–14:30 / 17:00–21:20 · 토 11:00–14:30 / 17:00–20:30", closed:"일요일",
+      verify:[{k:"Google",v:"4.3",s:"1,197"},{k:"다이닝코드",v:"4.5",s:"62"},{k:"Media",v:"미쉐린 빕구르망 2023·2025",media:true}],
+      g:"https://maps.google.com/?cid=11464110296608200509", q:"봉산옥 서초동본점"
+    },
+    {
+      id:"sc2", d:"seocho", n:"3대삼계장인", t:"식당", c:"한식",
+      comp:["가족","직장동료"],
+      addr:"서울 서초구 반포대로28길 56-3 1층", phone:"02-522-2270",
+      reason:"3대째 이어온 백년가게. <b>잣·녹두·쑥 삼계탕 19,500원</b>에 한옥풍 넓은 홀이라 복날 부모님 모시기 좋습니다.",
+      menu:"잣삼계탕 19,500 · 녹두삼계탕 19,500 · 수비드 닭볶음탕 40,000",
+      mood:"한옥풍 홀 · 밝고 활기참, 단체석 있음",
+      park:"제휴 유료주차 1시간 무료(한성·서초현대)", parkOk:true,
+      wait:"전화 예약 가능 · 평일 12:30 약 15분", easy:true, quiet:false,
+      hours:"매일 10:50–22:00 (L.O 21:15)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.4",s:"1,129"},{k:"식신",v:"3.9",s:"3"},{k:"Media",v:"tvN '줄 서는 식당' 출연",media:true}],
+      g:"https://maps.google.com/?cid=5482810588842389030", q:"3대삼계장인"
+    },
+    {
+      id:"sc3", d:"seocho", n:"파스타트리오", t:"레스토랑", c:"양식·브런치",
+      comp:["친구","직장동료"],
+      addr:"서울 서초구 강남대로 545-15 미주빌딩 102호", phone:"0507-1449-0137",
+      reason:"셰프 3인이 만든 논현역 1분 파스타. <b>구글 4.8점</b>에 테라스까지 있어 점심 약속·청첩장 모임 장소로 검증된 곳입니다.",
+      menu:"시그니처 쉬림프 오일 17,000 · 꾸덕 까르보나라 14,000 · 시금치니 10,000",
+      mood:"아담한 화이트·우드톤 · 야외 테라스",
+      park:"매장 주차 불가 · 인근 유료주차장", parkOk:false,
+      wait:"캐치테이블·네이버 예약(예약금 1만) · 웨이팅 1~2팀", easy:true, quiet:false,
+      hours:"매일 11:30–22:00 (B 15:00–17:00, L.O 21:00)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.8",s:"251"},{k:"다이닝코드",v:"4.2",s:"25"},{k:"Media",v:"이영자 방송 소개(블로그 다수)",media:true}],
+      g:"https://maps.google.com/?cid=9386745011993706609", q:"파스타트리오 서초"
+    },
+    {
+      id:"sc4", d:"seocho", n:"심가네칼국수 강남역본점", t:"식당", c:"한식",
+      comp:["1인","직장동료"],
+      addr:"서울 강남구 강남대로78길 30 1층", phone:"02-557-7390",
+      reason:"한우사골로 우린 <b>칼국수 10,000원</b>. 창가 바 좌석이 따로 있어 강남역 혼밥·점심에 부담이 없습니다.",
+      menu:"사골칼국수 10,000 · 사골곰국밥 10,000 · 수제 접시만두 7,500~",
+      mood:"깔끔한 홀 · 회전 빠르고 점심엔 붐빔",
+      park:"매장 옆 2~3대(협소) · 만차 시 인근 공영", parkOk:false,
+      wait:"점심 10~15분 · 대기 의자 있음", easy:false, quiet:false,
+      hours:"월–금 10:30–22:00 · 토·일 10:30–21:30", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.6",s:"312"},{k:"다이닝코드",v:"4.5",s:"14"}],
+      g:"https://maps.google.com/?cid=1006823858647503279", q:"심가네칼국수 강남역본점"
+    },
+    {
+      id:"sc5", d:"seocho", n:"카몽", t:"카페", c:"커피·디저트",
+      comp:["친구","1인"],
+      addr:"서울 서초구 서초대로42길 17 1층", phone:"02-522-5949",
+      reason:"서초역 1분, 얼굴만 한 와플로 소문난 곳. <b>2시 전 아메리카노 2,500원</b>이라 평일 오후 작업 카페로도 씁니다.",
+      menu:"두바이와플(HALF) 17,500 · 생딸기와플 24,500 · 아메리카노 2,500",
+      mood:"2층 높은 층고 · 넓지만 소리 울림",
+      park:"매장 앞 1~4대 무료 · 만차 시 열린문화센터", parkOk:true,
+      wait:"주말 웨이팅 · 와플 조기 품절", easy:false, quiet:false,
+      hours:"월–금 08:30–22:00 · 토 11:00–22:00 · 일 11:00–22:30", closed:"매월 첫째 주 토요일(블로그 기준)",
+      verify:[{k:"Google",v:"4.6",s:"663"},{k:"다이닝코드",v:"4.4",s:"28"},{k:"Media",v:"엑소 카이 누나가 운영하는 카페로 SNS 화제",media:true}],
+      g:"https://maps.google.com/?cid=9553518950375534944", q:"카몽 서초"
+    },
+
+    /* ---------------- 2. 서울역·시청·종로 ---------------- */
+    {
+      id:"jn1", d:"jungno", n:"무탄 광화문점", t:"레스토랑", c:"일식·중식",
+      comp:["직장동료","가족"],
+      addr:"서울 종로구 새문안로 68 흥국생명빌딩 지하 1층", phone:"02-730-7773",
+      reason:"광화문 회식의 안전한 답. <b>건물 지하주차 2~3시간 무료</b>에 4~30인 프라이빗 룸, 브레이크타임이 없습니다.",
+      menu:"대파 차돌짬뽕 35,000(HALF 25,000) · 약돌돼지 볶음탕수육 49,000",
+      mood:"모던 중식 · 룸 다수, 소믈리에 상주",
+      park:"흥국생명빌딩 지하 · 18시 전 2시간/후 3시간 무료", parkOk:true,
+      wait:"캐치테이블·네이버 예약 · 웨이팅 길어 예약 권장", easy:true, quiet:true,
+      hours:"매일 11:00–21:30 (L.O 20:50)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.9",s:"2,855"},{k:"Media",v:"흑백요리사2 출연(블로그 다수)",media:true}],
+      g:"https://maps.google.com/?cid=8427368101455805374", q:"무탄 광화문점"
+    },
+    {
+      id:"jn2", d:"jungno", n:"광화문미진 본점", t:"식당", c:"한식",
+      comp:["1인","친구"],
+      addr:"서울 종로구 종로 19 르메이에르종로타운 1층", phone:"02-732-1954",
+      reason:"1954년부터 한자리. <b>미쉐린 빕구르망 9년 연속</b>, 냉메밀 11,000원에 르메이에르 2시간 무료주차까지 됩니다.",
+      menu:"냉메밀(판메밀) 11,000 · 비빔메밀 11,000 · 메밀전병 7,000",
+      mood:"1·2층 홀 · 점심엔 정신없이 붐빔",
+      park:"르메이에르 종로타운 지하 · 2시간 무료", parkOk:true,
+      wait:"테이블링 현장 등록만 · 점심 90팀 사례", easy:false, quiet:false,
+      hours:"매일 10:30–21:00 (L.O 20:30)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.1",s:"3,602"},{k:"Media",v:"미쉐린 빕구르망 9년 연속",media:true}],
+      g:"https://maps.google.com/?cid=4342184202591065530", q:"광화문미진 본점"
+    },
+    {
+      id:"jn3", d:"jungno", n:"일상정원 서울역점", t:"레스토랑", c:"일식·중식",
+      comp:["가족","1인"],
+      addr:"서울 중구 한강대로 405 커넥트플레이스 마켓존 3층", phone:"02-362-9799",
+      reason:"KTX 타기 전후 가족 식사에 맞춘 배치. <b>1인석부터 6~12인 룸</b>까지 있고 롯데마트 주차장을 금액별로 지원합니다.",
+      menu:"구름 스키야키 2인세트 64,700 · 미소 샤브샤브 18,400~",
+      mood:"정원 컨셉 · 넓고 차분, 룸 있음",
+      park:"서울역 롯데마트 주차장 · 5만1h/10만2h/15만3h", parkOk:true,
+      wait:"네이버 예약 · 점심 약 20분", easy:true, quiet:true,
+      hours:"매일 11:00–22:00 (L.O 21:00)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.9",s:"620"},{k:"네이버",v:"예약 가능",s:"블로그 다수"}],
+      g:"https://maps.google.com/?cid=11990823233717021104", q:"일상정원 서울역점"
+    },
+    {
+      id:"jn4", d:"jungno", n:"우아라 광화문점", t:"레스토랑", c:"한식",
+      comp:["직장동료","가족"],
+      addr:"서울 종로구 종로1길 50 더케이트윈타워 지하 1층", phone:"0507-1398-9554",
+      reason:"전 좌석이 룸인 한우 오마카세. <b>런치 39,000원부터</b>라 접대·상견례를 광화문 안에서 해결할 수 있습니다.",
+      menu:"런치 A 39,000 · 디너 B 129,000 · 시그니처 189,000",
+      mood:"프라이빗 룸 2~22인 · 차분한 접대형",
+      park:"더케이트윈타워 · 2시간 무료(이후 10분 1,000원)", parkOk:true,
+      wait:"캐치테이블 예약 사실상 필수", easy:true, quiet:true,
+      hours:"월–금 11:00–22:00 · 토·일 11:30–22:00 (B 15:00–17:00)", closed:"연중무휴",
+      verify:[{k:"Google",v:"5.0",s:"398"},{k:"네이버",v:"4.91",s:"1,148"}],
+      g:"https://maps.google.com/?cid=8741526076223649672", q:"우아라 광화문점"
+    },
+    {
+      id:"jn5", d:"jungno", n:"청수당 베이커리", t:"카페", c:"커피·디저트",
+      comp:["친구","가족"],
+      addr:"서울 종로구 돈화문로11나길 31-9", phone:"0507-1318-8215",
+      reason:"한옥 6채와 연못 정원. <b>네이버 4.46점·리뷰 7,791건</b>, 블루리본 2027 선정 — 익선동에서 손님 데려가기 좋은 카페.",
+      menu:"스톤드립 계란커피 6,500 · 딸기듬뿍 프로마쥬 19,800 · 말차 몽블랑 14,700",
+      mood:"한옥·대나무·연못 정원 · 사진 명소",
+      park:"전용 주차 없음 · 익선동 골목", parkOk:false,
+      wait:"캐치테이블 예약 가능 · 주말 붐빔", easy:true, quiet:false,
+      hours:"매일 10:30–19:00", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.5",s:"2,288"},{k:"네이버",v:"4.46",s:"7,791"},{k:"Media",v:"블루리본 서베이 2027",media:true}],
+      g:"https://maps.google.com/?cid=6866984292403809692", q:"청수당 베이커리 익선동"
+    },
+
+    /* ---------------- 3. 용산·숙대·이태원 ---------------- */
+    {
+      id:"ys1", d:"yongsan", n:"남영돈", t:"식당", c:"한식",
+      comp:["직장동료","친구"],
+      addr:"서울 용산구 한강대로80길 17", phone:"02-793-3598",
+      reason:"서울 3대 돼지고기로 꼽히는 집. <b>가브리살 21,000원</b>을 직원이 숯불에 다 구워주니 회식 1차로 움직이기 좋습니다.",
+      menu:"가브리살 21,000/180g · 항정살 23,000 · 삼겹살 19,000/200g",
+      mood:"좁고 뜨거움 · 숯 연기 강함, 회전 빠름",
+      park:"전용 없음 · 도보 2분 원형주차 6,000/h", parkOk:false,
+      wait:"캐치테이블 현장 등록만 · 주말 30팀", easy:false, quiet:false,
+      hours:"매일 11:30–23:00 (L.O 22:20)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.5",s:"818"},{k:"Media",v:"성시경 '먹을텐데' 출연",media:true}],
+      g:"https://maps.google.com/?cid=2335455316856484267", q:"남영돈"
+    },
+    {
+      id:"ys2", d:"yongsan", n:"오봉집 숙대입구점", t:"식당", c:"한식",
+      comp:["친구","직장동료"],
+      addr:"서울 용산구 한강대로 274 1층", phone:"02-797-0584",
+      reason:"38년 전통 직화낙지볶음에 가브리살 보쌈을 얹은 세트. <b>테이블이 넓고 20명까지 예약</b>돼 숙대입구 회식처로 검증됐습니다.",
+      menu:"오봉낙지스페셜 62,000 · 특 오봉스페셜 68,000(3~4인)",
+      mood:"캐주얼·넓은 테이블 · 저녁엔 북적",
+      park:"전용 없음 · 인근 유료주차장", parkOk:false,
+      wait:"네이버 예약(20명까지) · 대기 시 서비스", easy:true, quiet:false,
+      hours:"평일 11:00–22:30 (B 15:00–16:30) · 토 12:00–22:30 · 일 12:00–22:00", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.7",s:"84"},{k:"다이닝코드",v:"4.2",s:"14"}],
+      g:"https://maps.google.com/?cid=14463913145103141067", q:"오봉집 숙대입구점"
+    },
+    {
+      id:"ys3", d:"yongsan", n:"오스테리아 오르조", t:"레스토랑", c:"양식·브런치",
+      comp:["직장동료","친구"],
+      addr:"서울 용산구 한남대로20길 47 2층", phone:"010-6361-0801",
+      reason:"<b>2020~2026 미쉐린 가이드</b>에 꾸준히 오른 한남동 파스타. 화이트 라구 28,000원에 발렛이 돼 차 가져가기 편합니다.",
+      menu:"화이트 라구 타야린 28,000 · 한우 카르파치오 29,000 · 쉬림프 라비올리 32,000",
+      mood:"아늑한 우드톤 · 룸·바 좌석, 데이트·모임",
+      park:"건물 옆 발렛 · 2시간 5,000원(이후 10분 1,000원)", parkOk:true,
+      wait:"캐치테이블(2인)·매월 1일 다음달 오픈 · 사실상 예약 필수", easy:true, quiet:true,
+      hours:"매일 12:00–22:00 (B 15:00–17:30, L.O 21:00)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.4",s:"747"},{k:"Media",v:"미쉐린 가이드 2020–2026",media:true}],
+      g:"https://maps.google.com/?cid=16749640983025718693", q:"오스테리아 오르조 한남"
+    },
+    {
+      id:"ys4", d:"yongsan", n:"수유리우동집 이태원역점", t:"식당", c:"일식·중식",
+      comp:["1인","친구"],
+      addr:"서울 용산구 이태원로 140-1 1층", phone:"010-7787-1809",
+      reason:"<b>24시간 연중무휴</b>, 우동 7,500원. 혼밥 바 좌석이 많고 키오스크 주문이라 이태원에서 가장 부담 없는 한 끼입니다.",
+      menu:"우동 7,500 · 어묵우동 8,500 · 참치김밥 5,500 · 수유돈까스 10,500",
+      mood:"밝은 분식집 · 셀프바, 회전 빠름",
+      park:"전용 없음 · 이태원 일대 주차 어려움", parkOk:false,
+      wait:"대기 거의 없음 · 키오스크 주문", easy:true, quiet:false,
+      hours:"24시간 연중무휴", closed:"없음",
+      verify:[{k:"Google",v:"4.9",s:"1,031"},{k:"다이닝코드",v:"혼밥",s:"블로그 다수"}],
+      g:"https://maps.google.com/?cid=10964407460736811411", q:"수유리우동집 이태원역점"
+    },
+    {
+      id:"ys5", d:"yongsan", n:"왓어브레드 용산점", t:"카페", c:"커피·디저트",
+      comp:["가족","친구"],
+      addr:"서울 용산구 한강대로15길 19-19 1층", phone:"0507-1347-2815",
+      reason:"크로와상 속에 찹쌀모찌를 넣은 크로찌로 알려진 베이커리 카페. <b>구글 4.9점</b>, 빵은 11·14·16시 세 차례 나옵니다.",
+      menu:"인절미 크로찌 · 대파 소금빵 · 모찌 치즈케이크 5,900~",
+      mood:"미국 서부 컨셉 · 홀은 좁고 테라스 넓음",
+      park:"전용 없음 · 용산베르가모(10분 1,000원)", parkOk:false,
+      wait:"캐치테이블 대기 · 주말 50분 사례", easy:false, quiet:false,
+      hours:"매일 11:00–22:00", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.9",s:"447"},{k:"Media",v:"'나혼자산다'·BTS 슈가 방문",media:true}],
+      g:"https://maps.google.com/?cid=18285558052025746870", q:"왓어브레드 용산점"
+    },
+
+    /* ---------------- 4. 인천 구월동 ---------------- */
+    {
+      id:"gw1", d:"guwol", n:"설농가 본점", t:"식당", c:"한식",
+      comp:["1인","가족"],
+      addr:"인천 남동구 인주대로 625 (구월동 1145-9)", phone:"032-446-2121",
+      reason:"3층 건물을 통째로 쓰는 <b>24시간 설렁탕</b>. 점심 80분·저녁 180분 무료주차에 돌솥밥까지, 가족 외식이 가장 편한 구조입니다.",
+      menu:"돌솥설렁탕 10,000 · 돌솥설렁가탕 11,000 · 돌솥갈비탕 18,500",
+      mood:"대형 홀·칸막이 · 시끌하지만 회전 빠름",
+      park:"전용 대형주차장 · 점심 80분/저녁 180분 무료", parkOk:true,
+      wait:"회전 빨라 5분 내외 · 룸은 전화 예약", easy:true, quiet:false,
+      hours:"24시간 (설·추석 당일 휴무)", closed:"명절 당일",
+      verify:[{k:"Google",v:"4.4",s:"1,922"},{k:"다이닝코드",v:"4.6",s:"42"}],
+      g:"https://maps.google.com/?cid=3936259917118350730", q:"설농가 구월"
+    },
+    {
+      id:"gw2", d:"guwol", n:"제주덕구 구월점", t:"식당", c:"한식",
+      comp:["직장동료","친구"],
+      addr:"인천 남동구 남동대로765번길 39 1층", phone:"0507-1431-8288",
+      reason:"제주 직송 돼지 오겹살 200g 19,000원. <b>직원이 다 구워주고 주차장이 2곳</b>이라 인천시청·길병원 회식에 안정적입니다.",
+      menu:"제주오겹살 200g 19,000 · 제주멜조림 · 덕구한판 세트",
+      mood:"제주 컨셉 인테리어 · 테이블 간격 넓음",
+      park:"전용 주차장 2개소", parkOk:true,
+      wait:"전화·네이버 예약 · 주말 저녁 대기", easy:true, quiet:false,
+      hours:"월–금 15:30–22:30 · 토 12:00–22:30 · 일 12:00–22:00", closed:"연중무휴",
+      verify:[{k:"Google",v:"5.0",s:"205"},{k:"당근",v:"4.6",s:"12"}],
+      g:"https://maps.google.com/?cid=6667277824614110789", q:"제주덕구 구월점"
+    },
+    {
+      id:"gw3", d:"guwol", n:"백소정 구월로데오점", t:"식당", c:"일식·중식",
+      comp:["1인","친구"],
+      addr:"인천 남동구 예술로 126 링크126 115호", phone:"0507-1418-5569",
+      reason:"마제소바에 돈카츠를 붙인 세트 15,900원. <b>브레이크타임이 없고 링크126 지하 1시간 무료</b>라 구월동 점심 동선이 깔끔합니다.",
+      menu:"마제소바+돈카츠 15,900 · 냉소바+돈카츠 14,900 · 돈카츠 11,500",
+      mood:"밝고 깔끔 · 4인석 위주, 혼밥 무난",
+      park:"링크126 상가 지하 · 1시간 무료", parkOk:true,
+      wait:"네이버 예약 · 주말 12~20시 30분 대기", easy:true, quiet:false,
+      hours:"매일 11:00–22:00 (L.O 21:00)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.9",s:"299"},{k:"식신",v:"혼밥 적합",s:"리뷰 다수"}],
+      g:"https://maps.google.com/?cid=9898269395265093953", q:"백소정 구월로데오점"
+    },
+    {
+      id:"gw4", d:"guwol", n:"도단가 구월본점", t:"레스토랑", c:"한식",
+      comp:["가족","직장동료"],
+      addr:"인천 남동구 인주대로653번길 13 1층", phone:"0507-1359-4456",
+      reason:"숙성 와규 대도한판 450g 119,000원. <b>5~34인 룸</b>을 갖춰 구월동에서 상견례·가족 모임을 한 번에 받을 수 있습니다.",
+      menu:"시그니처 대도한판 119,000 · 대도반판 69,000 · 점심세트 16,000",
+      mood:"차분한 룸 중심 · 고기집보다 조용함",
+      park:"전용 주차장 있음", parkOk:true,
+      wait:"전화 예약(룸) · 점심세트 운영", easy:true, quiet:true,
+      hours:"월–금 11:00–22:00 · 토 16:00–22:00 (B 15:00–17:00)", closed:"일요일",
+      verify:[{k:"Google",v:"5.0",s:"86"},{k:"네이버",v:"4.82",s:"1,272"}],
+      g:"https://maps.google.com/?cid=3627872414463230815", q:"도단가 구월본점"
+    },
+    {
+      id:"gw5", d:"guwol", n:"시나몬하우스 구월점", t:"카페", c:"커피·디저트",
+      comp:["친구","가족"],
+      addr:"인천 남동구 인하로521번길 10-14 1층", phone:"0507-1448-5524",
+      reason:"방송에서 소개된 두툼한 츄러스. <b>5개 8,000원</b>에 테라스가 있어 구월동에서 아이·친구와 잠깐 앉기 좋습니다.",
+      menu:"시나몬 츄러스 5pcs 8,000 · 하우스커피 7,500 · 올인원 세트 19,000",
+      mood:"아늑한 우드톤 · 마당 테라스",
+      park:"매장 앞 1~2대 · 구월도매시장 공영 1시간 무료권", parkOk:true,
+      wait:"평일 널널 · 주말 자리 경쟁", easy:true, quiet:false,
+      hours:"매일 11:30–21:30 (L.O 21:00)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.6",s:"18"},{k:"다이닝코드",v:"4.4",s:"17"},{k:"Media",v:"강민경 유튜브 추천(리뷰 다수)",media:true}],
+      g:"https://maps.google.com/?cid=13288693025703657359", q:"시나몬하우스 구월점"
+    },
+
+    /* ---------------- 5. 인천 송도·연수 ---------------- */
+    {
+      id:"sd1", d:"songdo", n:"스시사쿠 송도점", t:"레스토랑", c:"일식·중식",
+      comp:["직장동료","1인"],
+      addr:"인천 연수구 송도과학로16번길 13-18 119호", phone:"070-4177-0418",
+      reason:"<b>3만원 스시코스</b>(초밥 13피스+카이센동+디저트). 테크노큐브 1시간 무료주차에 바 좌석까지 있어 혼자서도 부담이 없습니다.",
+      menu:"런치A 20,000 · 런치B 27,000 · 스시코스 30,000",
+      mood:"조용하고 깔끔한 우드톤 · 바·테이블",
+      park:"스시사쿠 건물 주차 · 1시간 무료+할인권", parkOk:true,
+      wait:"전화·테이블링 예약 · 평일 널널", easy:true, quiet:true,
+      hours:"매일 11:30–21:30 (평일 B 15:00–17:30, 주말 B 16:00–17:30)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.8",s:"220"},{k:"네이버",v:"코스 후기",s:"블로그 다수"}],
+      g:"https://maps.google.com/?cid=8480180285438778348", q:"스시사쿠 송도"
+    },
+    {
+      id:"sd2", d:"songdo", n:"들밥차반 송도점", t:"식당", c:"한식",
+      comp:["가족","직장동료"],
+      addr:"인천 연수구 하모니로 158 타임스페이스 B06호", phone:"0507-1306-1147",
+      reason:"솥밥과 <b>16첩 반찬 리필</b>, 4~12인 룸. 부모님 모시고 송도에서 한정식 대접하기에 가장 무난한 선택입니다.",
+      menu:"황금어장 모둠구이 25,000 · 코다리옹심이찜 27,000 · 평일 점심특선 19,900",
+      mood:"층고 높은 홀 + 단체 룸 · 정갈함",
+      park:"타임스페이스 지하 · 최대 3시간 무료 등록", parkOk:true,
+      wait:"전화 예약(3인~) · 주말 웨이팅", easy:true, quiet:true,
+      hours:"매일 11:00–21:00 (평일 B 15:00–17:00, 주말 브레이크 없음)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.8",s:"99"},{k:"네이버",v:"한정식",s:"블로그 다수"}],
+      g:"https://maps.google.com/?cid=4686170073944198175", q:"들밥차반 송도점"
+    },
+    {
+      id:"sd3", d:"songdo", n:"마구로조이", t:"레스토랑", c:"일식·중식",
+      comp:["친구","직장동료"],
+      addr:"인천 연수구 샘말로21번길 20 2층", phone:"032-818-1118",
+      reason:"참치를 <b>1인 39,000~49,000원에 무한리필</b>로. 연수동 먹자골목 2층, 창가 자리에서 술 한잔 곁들이는 회식에 맞습니다.",
+      menu:"조이파이팅 39,000 · 실장스페셜 49,000 · 한상 연수동 59,000(2인)",
+      mood:"이자카야 느낌 · 창가·단체석, 저녁엔 붐빔",
+      park:"전용 없음 · 늘봄공영주차장 도보 50m", parkOk:false,
+      wait:"예약 권장 · 주말 저녁 1시간 대기 사례", easy:true, quiet:false,
+      hours:"월–목 15:30–00:30 · 금·토 15:30–01:30 · 일 15:30–23:00", closed:"없음",
+      verify:[{k:"Google",v:"5.0",s:"122"},{k:"다이닝코드",v:"4.9",s:"6"}],
+      g:"https://maps.google.com/?cid=16635276476703328895", q:"마구로조이 연수"
+    },
+    {
+      id:"sd4", d:"songdo", n:"커피화 로스터스 본점", t:"카페", c:"커피·디저트",
+      comp:["1인","친구"],
+      addr:"인천 연수구 송도과학로27번길 70 롯데캐슬 상가 107호", phone:"070-1365-7309",
+      reason:"로스팅·브루잉 챔피언이 내리는 커피. <b>블루리본·콜럼버스 가이드 2024·2025</b> 동시 선정, 라떼 5,000원입니다.",
+      menu:"커피화 라떼 5,000 · 필터커피 7,000 · 시그니처 티라미수 8,000",
+      mood:"작고 고요한 로스터리 · 야외 테이블",
+      park:"롯데캐슬 상가·매장 앞 도로변", parkOk:true,
+      wait:"대기 거의 없음", easy:true, quiet:true,
+      hours:"평일 08:00–20:00 · 주말 10:00–20:00", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.9",s:"404"},{k:"Media",v:"블루리본·콜럼버스 가이드 2024·2025",media:true}],
+      g:"https://maps.google.com/?cid=4485183318738594375", q:"커피화 로스터스 송도"
+    },
+    {
+      id:"sd5", d:"songdo", n:"카페꼼마 송도점", t:"카페", c:"커피·디저트",
+      comp:["친구","가족"],
+      addr:"인천 연수구 센트럴로 263 IBS타워 1층", phone:"032-719-7222",
+      reason:"IBS타워 1·2층 대형 북카페에 얀 쿠브뢰 디저트. <b>지하주차 2시간 무료</b>, 2층은 조용해 오래 앉아 있기 좋습니다.",
+      menu:"얀 쿠브뢰 케이크 · 플랫화이트 · 시즌 디저트",
+      mood:"대형 북카페 · 2층 조용, 1층은 번잡",
+      park:"IBS타워 지하 · 2시간 무료", parkOk:true,
+      wait:"예약 가능 · 주말 자리 경쟁", easy:true, quiet:true,
+      hours:"매일 08:00–20:30 (L.O 20:00)", closed:"연중무휴",
+      verify:[{k:"Google",v:"4.5",s:"1,077"},{k:"네이버",v:"4.1",s:"17"}],
+      g:"https://maps.google.com/?cid=9733767255675578650", q:"카페꼼마 송도점"
+    }
+  ];
+
+  /* ============================================================
+     STATE
+     ============================================================ */
+  var KEY = "spot_brief_v1";
+  var state = {
+    district:"seocho",
+    comp:"전체",
+    type:"전체",
+    cuisine:"전체",
+    park:false, quiet:false, easy:false,
+    q:"",
+    favOnly:false, visitOnly:false
+  };
+  var store = {fav:{}, visited:{}, memo:{}};
+
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var parsed = JSON.parse(raw);
+      if(parsed){
+        if(parsed.fav) store.fav = parsed.fav;
+        if(parsed.visited) store.visited = parsed.visited;
+        if(parsed.memo) store.memo = parsed.memo;
+        if(parsed.ui) for(var k in parsed.ui){ if(k in state) state[k] = parsed.ui[k]; }
+      }
+    }
+  }catch(e){ /* storage unavailable: run in-memory */ }
+
+  var saveTimer = null;
+  function save(){
+    if(saveTimer) return;
+    saveTimer = setTimeout(function(){
+      saveTimer = null;
+      try{
+        localStorage.setItem(KEY, JSON.stringify({
+          fav:store.fav, visited:store.visited, memo:store.memo,
+          ui:{district:state.district, comp:state.comp, type:state.type,
+              cuisine:state.cuisine, park:state.park, quiet:state.quiet,
+              easy:state.easy, favOnly:state.favOnly, visitOnly:state.visitOnly}
+        }));
+      }catch(e){}
+    }, 120);
+  }
+
+  /* ============================================================
+     HELPERS
+     ============================================================ */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast on";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.className = "toast"; }, 1400);
+  }
+  function dName(id){
+    for(var i=0;i<DISTRICTS.length;i++){ if(DISTRICTS[i].id===id) return DISTRICTS[i].name; }
+    return "";
+  }
+  function naverUrl(p){
+    return "https://map.naver.com/p/search/" + encodeURIComponent(p.q || p.n);
+  }
+
+  /* ============================================================
+     RENDER — districts, filters
+     ============================================================ */
+  function renderTabs(){
+    var html = "";
+    DISTRICTS.forEach(function(d){
+      var n = PLACES.filter(function(p){ return p.d===d.id; }).length;
+      html += '<button class="tab" role="tab" aria-selected="'+(state.district===d.id)+'" data-district="'+d.id+'">'
+            + esc(d.short) + '<b>'+n+'</b></button>';
+    });
+    $("tabs").innerHTML = html;
+    Array.prototype.forEach.call($("tabs").querySelectorAll(".tab"), function(btn){
+      btn.addEventListener("click", function(){
+        state.district = btn.getAttribute("data-district");
+        save(); renderAll();
+      });
+    });
+  }
+
+  function chips(el, items, cur, key){
+    el.innerHTML = items.map(function(it){
+      var v = (typeof it === "string") ? it : it.v;
+      var label = (typeof it === "string") ? it : it.label;
+      return '<button class="chip" data-key="'+key+'" data-v="'+esc(v)+'" aria-pressed="'+(cur===v)+'">'+esc(label)+"</button>";
+    }).join("");
+    Array.prototype.forEach.call(el.querySelectorAll(".chip"), function(btn){
+      btn.addEventListener("click", function(){
+        state[btn.getAttribute("data-key")] = btn.getAttribute("data-v");
+        save(); renderAll();
+      });
+    });
+  }
+
+  function renderFilters(){
+    chips($("fComp"), ["전체","1인","가족","친구","직장동료"], state.comp, "comp");
+    $("fCompLabel").textContent = state.comp;
+    chips($("fType"), ["전체","식당","레스토랑","카페"], state.type, "type");
+    $("fTypeLabel").textContent = state.type;
+    chips($("fCui"), ["전체","한식","일식·중식","양식·브런치","커피·디저트"], state.cuisine, "cuisine");
+    $("fCuiLabel").textContent = state.cuisine;
+
+    var conds = [
+      {k:"park", icon:"🚗", label:"주차 가능"},
+      {k:"quiet", icon:"🤫", label:"조용한 분위기"},
+      {k:"easy", icon:"⏱️", label:"웨이팅 적음"}
+    ];
+    $("fCond").innerHTML = conds.map(function(c){
+      return '<button class="tg" data-cond="'+c.k+'" aria-pressed="'+!!state[c.k]+'">'
+           + '<span>'+c.icon+"</span>"+c.label+"</button>";
+    }).join("");
+    Array.prototype.forEach.call($("fCond").querySelectorAll(".tg"), function(btn){
+      btn.addEventListener("click", function(){
+        var k = btn.getAttribute("data-cond");
+        state[k] = !state[k];
+        save(); renderAll();
+      });
+    });
+
+    $("favOnly").setAttribute("aria-pressed", String(!!state.favOnly));
+    $("visitOnly").setAttribute("aria-pressed", String(!!state.visitOnly));
+    $("q").value = state.q;
+    $("searchBox").className = "search" + (state.q ? " has" : "");
+  }
+
+  /* ============================================================
+     FILTER + RENDER LIST
+     ============================================================ */
+  function filtered(){
+    var q = state.q.trim().toLowerCase();
+    return PLACES.filter(function(p){
+      if(p.d !== state.district) return false;
+      if(state.comp !== "전체" && p.comp.indexOf(state.comp) === -1) return false;
+      if(state.type !== "전체" && p.t !== state.type) return false;
+      if(state.cuisine !== "전체" && p.c !== state.cuisine) return false;
+      if(state.park && !p.parkOk) return false;
+      if(state.quiet && !p.quiet) return false;
+      if(state.easy && !p.easy) return false;
+      if(state.favOnly && !store.fav[p.id]) return false;
+      if(state.visitOnly && !store.visited[p.id]) return false;
+      if(q){
+        var hay = [p.n,p.menu,p.reason,p.mood,p.addr,p.c,p.t,p.cuisine].join(" ").toLowerCase();
+        if(hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function specRow(k, v, cls){
+    return '<div class="sp'+(cls?" "+cls:"")+'"><dt>'+k+'</dt><dd>'+v+"</dd></div>";
+  }
+
+  function cardHTML(p, idx){
+    var visited = !!store.visited[p.id];
+    var fav = !!store.fav[p.id];
+    var badges = '<span class="badge type">'+esc(p.t)+'</span><span class="badge">'+esc(p.c)+"</span>";
+    p.comp.forEach(function(c){ badges += '<span class="badge">'+esc(c)+"</span>"; });
+
+    var vHTML = p.verify.map(function(v){
+      return '<span class="vc'+(v.media?" media":"")+'"><span class="k">'+esc(v.k)+'</span><b>'+esc(v.v)+'</b>'
+           + (v.s ? '<span>'+esc(v.s)+"</span>" : "") + "</span>";
+    }).join("");
+
+    var memo = store.memo[p.id] || "";
+
+    return '<article class="card'+(visited?" visited":"")+'" data-id="'+p.id+'">'
+      + '<div class="chead">'
+        + '<div class="num">'+String(idx+1).padStart(2,"0")+"</div>"
+        + '<div class="ctitles">'
+          + '<div class="badges">'+badges+"</div>"
+          + '<div class="cname">'+esc(p.n)+"</div>"
+          + '<div class="addr">'+esc(p.addr)+" · "+esc(p.phone)+"</div>"
+        + "</div>"
+      + "</div>"
+      + '<p class="reason">'+p.reason+"</p>"
+      + '<div class="verify">'+vHTML+"</div>"
+      + '<dl class="spec">'
+        + specRow("대표메뉴", esc(p.menu), "wide")
+        + specRow("동행 적합", esc(p.comp.join(" · ")))
+        + specRow("분위기", esc(p.mood))
+        + specRow("주차", esc(p.park), p.parkOk ? "" : "warn")
+        + specRow("웨이팅", esc(p.wait))
+        + specRow("영업시간", esc(p.hours), "wide")
+        + specRow("휴무", esc(p.closed))
+        + specRow("동네", esc(p.addr.split(" ").slice(0,2).join(" ")))
+      + "</dl>"
+      + '<div class="memo"><label for="m-'+p.id+'">MEMO</label>'
+        + '<input id="m-'+p.id+'" class="memoinput" data-id="'+p.id+'" type="text" maxlength="60" '
+        + 'placeholder="한 줄 메모 — 예: 금요일 점심 후보" value="'+esc(memo)+'"></div>'
+      + '<div class="actions">'
+        + '<a class="naver" href="'+naverUrl(p)+'" target="_blank" rel="noopener">네이버지도</a>'
+        + '<a class="google" href="'+p.g+'" target="_blank" rel="noopener">구글지도</a>'
+        + '<button class="icon fav" data-id="'+p.id+'" aria-pressed="'+fav+'" aria-label="찜">'+(fav?"★":"☆")+"</button>"
+        + '<button class="icon vis" data-id="'+p.id+'" aria-pressed="'+visited+'" aria-label="방문">✓</button>'
+      + "</div>"
+    + "</article>";
+  }
+
+  function renderList(){
+    var rows = filtered();
+    var total = PLACES.filter(function(p){ return p.d===state.district; }).length;
+
+    $("exDist").textContent = dName(state.district);
+    $("exCount").textContent = rows.length;
+    $("exUnit").textContent = "곳 / 전체 " + total + "곳";
+
+    var byType = {식당:0, 레스토랑:0, 카페:0};
+    rows.forEach(function(p){ byType[p.t]++; });
+    $("exBreak").innerHTML = ["식당","레스토랑","카페"].map(function(t){
+      return '<span class="'+(byType[t]?"":"zero")+'">'+t+" <b>"+byType[t]+"</b></span>";
+    }).join("");
+
+    $("listTitle").textContent = dName(state.district);
+    var parts = [];
+    if(state.comp!=="전체") parts.push(state.comp);
+    if(state.type!=="전체") parts.push(state.type);
+    if(state.cuisine!=="전체") parts.push(state.cuisine);
+    if(state.park) parts.push("주차");
+    if(state.quiet) parts.push("조용함");
+    if(state.easy) parts.push("웨이팅 적음");
+    if(state.favOnly) parts.push("찜만");
+    if(state.visitOnly) parts.push("방문만");
+    if(state.q.trim()) parts.push('"'+state.q.trim()+'"');
+    $("listSub").textContent = parts.length ? parts.join(" · ") : "식당 · 레스토랑 · 카페";
+    $("activeNote").textContent = parts.length ? parts.length+"개 조건 적용" : "조건 없음";
+    $("activeNote").style.color = parts.length ? "#10B981" : "";
+
+    if(!rows.length){
+      $("list").innerHTML = '<div class="empty"><b>해당 조건에 맞는 곳이 없습니다</b>'
+        + "조건을 하나 풀거나 옆 권역을 보세요.<br>이 권역은 " + total + "곳을 검증해 두었습니다.</div>";
+      return;
+    }
+    $("list").innerHTML = rows.map(cardHTML).join("");
+
+    Array.prototype.forEach.call($("list").querySelectorAll(".fav"), function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-id");
+        if(store.fav[id]){ delete store.fav[id]; toast("찜 해제"); }
+        else { store.fav[id] = 1; toast("찜에 담았습니다"); }
+        save(); renderAll();
+      });
+    });
+    Array.prototype.forEach.call($("list").querySelectorAll(".vis"), function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-id");
+        if(store.visited[id]){ delete store.visited[id]; toast("방문 기록 해제"); }
+        else { store.visited[id] = 1; toast("다녀온 곳으로 기록"); }
+        save(); renderAll();
+      });
+    });
+    Array.prototype.forEach.call($("list").querySelectorAll(".memoinput"), function(inp){
+      inp.addEventListener("input", function(){
+        var id = inp.getAttribute("data-id");
+        if(inp.value.trim()) store.memo[id] = inp.value;
+        else delete store.memo[id];
+        save();
+      });
+      inp.addEventListener("change", function(){ renderList(); });
+    });
+  }
+
+  function renderAll(){
+    renderTabs();
+    renderFilters();
+    renderList();
+  }
+
+  /* ============================================================
+     EVENTS
+     ============================================================ */
+  $("favOnly").addEventListener("click", function(){
+    state.favOnly = !state.favOnly; save(); renderAll();
+  });
+  $("visitOnly").addEventListener("click", function(){
+    state.visitOnly = !state.visitOnly; save(); renderAll();
+  });
+  var qTimer = null;
+  $("q").addEventListener("input", function(e){
+    state.q = e.target.value;
+    $("searchBox").className = "search" + (state.q ? " has" : "");
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function(){ renderList(); }, 120);
+  });
+  $("qClear").addEventListener("click", function(){
+    state.q = ""; $("q").value = "";
+    $("searchBox").className = "search";
+    renderList(); $("q").focus();
+  });
+  $("reset").addEventListener("click", function(){
+    state.comp="전체"; state.type="전체"; state.cuisine="전체";
+    state.park=false; state.quiet=false; state.easy=false;
+    state.favOnly=false; state.visitOnly=false; state.q="";
+    save(); renderAll(); toast("필터를 초기화했습니다");
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
