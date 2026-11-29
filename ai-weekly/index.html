@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0D0E">
+<meta name="description" content="AI Weekly 5min — 이번 주 AI를 15장 카드로 5분에. 1차 출처로 확인한 수치와 원문 링크, 혼자 만든 AI 제품 5가지의 훅·구현·적용 아이디어.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Weekly 5min">
+<title>AI Weekly 5min · 5분 카드컷</title>
+<!-- app-home-icon:start -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCI+CjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9IjAuOCIgY3k9IjAuMSIgcj0iMC42MiI+CjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzEwQjk4MSIgc3RvcC1vcGFjaXR5PSIwLjI4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTBCOTgxIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9yYWRpYWxHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiByeD0iNDAiIGZpbGw9IiMwQjBEMEUiLz4KPHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxODAiIHJ4PSI0MCIgZmlsbD0idXJsKCNnKSIvPgo8cmVjdCB4PSI5IiB5PSI5IiB3aWR0aD0iMTYyIiBoZWlnaHQ9IjE2MiIgcng9IjMyIiBmaWxsPSJub25lIiBzdHJva2U9IiMxMEI5ODEiIHN0cm9rZS1vcGFjaXR5PSIwLjM2IiBzdHJva2Utd2lkdGg9IjEuNiIvPgo8cmVjdCB4PSI1MCIgeT0iMzUiIHdpZHRoPSI5OCIgaGVpZ2h0PSI3OCIgcng9IjEwIiBmaWxsPSIjMTQxQTE4IiBzdHJva2U9IiMyMDJBMjYiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjxyZWN0IHg9IjQxIiB5PSI0NCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSI3OSIgcng9IjEwIiBmaWxsPSIjMTExNzE1IiBzdHJva2U9IiMyNzM0MkUiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjxyZWN0IHg9IjMwIiB5PSI1NyIgd2lkdGg9IjEwMCIgaGVpZ2h0PSI4NiIgcng9IjExIiBmaWxsPSIjMEUxMzExIiBzdHJva2U9IiMxMEI5ODEiIHN0cm9rZS1vcGFjaXR5PSIwLjYyIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cmVjdCB4PSI0MCIgeT0iNzAiIHdpZHRoPSI4MCIgaGVpZ2h0PSIzLjIiIHJ4PSIxLjYiIGZpbGw9IiMxMEI5ODEiLz4KPHJlY3QgeD0iNDAiIHk9Ijg0IiB3aWR0aD0iNjQiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiNGMkYwRTkiIGZpbGwtb3BhY2l0eT0iMC44MiIvPgo8cmVjdCB4PSI0MCIgeT0iOTUiIHdpZHRoPSI0NiIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI0YyRjBFOSIgZmlsbC1vcGFjaXR5PSIwLjQyIi8+CjxyZWN0IHg9IjQwIiB5PSIxMDYiIHdpZHRoPSIzMCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI0YyRjBFOSIgZmlsbC1vcGFjaXR5PSIwLjI0Ii8+CjxjaXJjbGUgY3g9IjExMyIgY3k9IjEyNyIgcj0iNSIgZmlsbD0iIzEwQjk4MSIvPgo8L3N2Zz4=">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<!-- app-home-icon:end -->
+<style>
+:root{
+  --ink:#0B0D0E; --ink-2:#0E1113; --card:#131618; --card-2:#161A1D;
+  --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.17);
+  --text:#F2F0E9; --text-2:#D8D5CC; --muted:#9AA0A3; --dim:#6B7276;
+  --green:#10B981; --green-deep:#00A86B; --green-soft:rgba(16,185,129,.10);
+  --green-line:rgba(16,185,129,.34);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif CJK KR","Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Times New Roman",serif;
+  --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace;
+  --pad:20px; --bar-h:66px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;max-width:100%}
+body{
+  background:
+    radial-gradient(120% 48% at 88% -8%,rgba(16,185,129,.10),transparent 62%),
+    radial-gradient(80% 36% at 0% 26%,rgba(242,240,233,.025),transparent 70%),
+    var(--ink);
+  color:var(--text); font-family:var(--sans); font-size:15px; line-height:1.55;
+  min-height:100dvh; overflow-x:clip; -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility; accent-color:var(--green);
+  padding-bottom:calc(var(--bar-h) + 26px + env(safe-area-inset-bottom));
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);opacity:.55}
+body.tab-ideas{padding-bottom:34px}
+body.tab-ideas .deckbar{display:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+a{color:inherit}
+ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+.wrap{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto;padding:0 var(--pad)}
+
+/* masthead */
+.topline{height:3px;background:linear-gradient(90deg,var(--green-deep),var(--green) 44%,rgba(16,185,129,.12))}
+.masthead{padding:18px 0 0}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--green);text-transform:uppercase}
+.wordmark{font-family:var(--serif);font-weight:400;font-size:33px;line-height:1.05;letter-spacing:-.025em;margin:9px 0 0}
+.wordmark em{font-style:italic;color:var(--green);letter-spacing:-.02em}
+.issue{margin-top:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--dim);display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.issue b{color:var(--muted);font-weight:500}
+.issue .sep{color:rgba(255,255,255,.18)}
+.masthead .rule{height:1px;background:var(--line);margin-top:14px}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:1fr 1fr;
+  background:rgba(11,13,14,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.tab{position:relative;padding:13px 4px 12px;font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--dim);text-align:center}
+.tab .n{font-family:var(--mono);font-size:9px;color:var(--dim);margin-right:5px;letter-spacing:.04em}
+.tab[aria-selected="true"]{color:var(--text)}
+.tab[aria-selected="true"] .n{color:var(--green)}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;background:var(--green)}
+
+/* deck head */
+.panel[hidden]{display:none}
+.deckhead{padding:16px 0 0}
+.prow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pidx{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--text-2)}
+.pidx b{color:var(--green);font-weight:500}
+.prem{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.pbar{height:2px;background:rgba(255,255,255,.08);margin-top:9px;overflow:hidden}
+.pbar i{display:block;height:100%;width:6.6667%;background:linear-gradient(90deg,var(--green-deep),var(--green));transition:width .3s ease}
+.decknote{margin-top:9px;font-size:10.5px;color:var(--dim);line-height:1.6}
+
+/* card */
+.deck{padding:13px 0 0}
+.card{display:none;position:relative;background:linear-gradient(158deg,#16191B 0%,#131618 58%,#101315 100%);
+  border:1px solid var(--line);border-radius:3px;padding:19px 19px 15px}
+.card.on{display:block;animation:cin .28s ease both}
+@keyframes cin{from{opacity:0;transform:translateX(9px)}to{opacity:1;transform:none}}
+.card::before{content:"";position:absolute;top:0;left:0;width:34px;height:1px;background:var(--green)}
+.ctop{display:flex;align-items:center;justify-content:space-between}
+.tag{font-family:var(--mono);font-size:8.5px;letter-spacing:.15em;padding:3px 7px;border:1px solid var(--green-line);
+  color:var(--green);background:var(--green-soft);border-radius:2px}
+.tag.market{color:#D9A441;border-color:rgba(217,164,65,.32);background:rgba(217,164,65,.07)}
+.tag.policy{color:#8FA8C8;border-color:rgba(143,168,200,.30);background:rgba(143,168,200,.07)}
+.tag.tool{color:#A9A2C9;border-color:rgba(169,162,201,.30);background:rgba(169,162,201,.07)}
+.cno{font-family:var(--serif);font-size:22px;line-height:1;color:rgba(242,240,233,.20);letter-spacing:.02em}
+.cmeta{margin-top:13px;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--dim)}
+.chead{font-family:var(--serif);font-size:21.5px;line-height:1.36;font-weight:400;letter-spacing:-.025em;margin:7px 0 0;word-break:keep-all;text-wrap:balance}
+.cbody{font-size:12.8px;line-height:1.74;color:var(--text-2);margin:10px 0 0;word-break:keep-all}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
+.metric{background:rgba(255,255,255,.028);border:1px solid var(--line);border-radius:2px;padding:10px 11px;min-width:0}
+.mk{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.06em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv{display:block;margin-top:4px;font-family:var(--mono);font-size:14.5px;color:var(--text);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv.sm{font-size:12.5px}
+.sowhat{margin-top:13px;border-left:2px solid var(--green);padding:1px 0 1px 10px}
+.sowhat .sl{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--green);margin-bottom:3px}
+.sowhat span:last-child{font-size:12px;line-height:1.62;color:var(--text-2);display:block;word-break:keep-all}
+.cfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:11px;border-top:1px solid var(--line)}
+.src{min-width:0;font-size:11px;color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(154,160,163,.26);padding-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfoot .src{flex:1}
+.ok{flex:0 0 auto;font-family:var(--mono);font-size:8px;letter-spacing:.09em;color:var(--green);
+  border:1px solid var(--green-line);background:var(--green-soft);padding:3px 6px;border-radius:2px}
+.flag{display:block;margin-top:9px;font-family:var(--mono);font-size:8.5px;letter-spacing:.02em;color:var(--dim)}
+.flag::before{content:"▪";color:var(--green);margin-right:5px;font-size:7px;vertical-align:1px}
+.flag.inline{margin:0;font-size:8.5px;flex:0 0 auto}
+
+/* toc — bottom sheet */
+.tocscrim{position:fixed;inset:0;z-index:54;background:rgba(4,6,7,.58);display:none}
+.tocscrim.open{display:block}
+.toc{position:fixed;left:0;right:0;bottom:calc(var(--bar-h) + env(safe-area-inset-bottom));z-index:55;
+  background:#0F1213;border-top:1px solid var(--green-line);box-shadow:0 -20px 44px rgba(0,0,0,.55);display:none}
+.toc.open{display:block;animation:sheet .22s ease both}
+@keyframes sheet{from{transform:translateY(14px);opacity:.4}to{transform:none;opacity:1}}
+.toc-in{max-width:520px;margin:0 auto}
+.toc-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px var(--pad) 9px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;color:var(--dim)}
+.toc-h span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc-h b{color:var(--green);font-weight:500}
+.toc-h button{flex:0 0 auto;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-2);padding:4px 9px;border-radius:2px;line-height:1.4}
+.toc ul{max-height:min(52vh,440px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.toc ul button{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;padding:10px var(--pad);
+  border-bottom:1px solid rgba(255,255,255,.05);color:var(--text-2);font-size:11.5px}
+.toc ul button .i{font-family:var(--mono);font-size:9px;color:var(--dim);flex:0 0 15px}
+.toc ul button .t{font-family:var(--mono);font-size:7.5px;color:var(--green);flex:0 0 42px;letter-spacing:.05em}
+.toc ul button .h{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.toc ul button[aria-current="true"]{background:rgba(16,185,129,.06)}
+.toc ul button[aria-current="true"] .h{color:var(--text)}
+
+/* deck bar */
+.deckbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(11,13,14,.96);
+  border-top:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  padding-bottom:env(safe-area-inset-bottom)}
+.deckbar .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:84px 1fr 1.15fr;gap:7px;padding:9px var(--pad) 10px}
+.dbtn{height:44px;border:1px solid var(--line-2);background:rgba(255,255,255,.02);color:var(--text-2);
+  font-size:12.5px;font-weight:600;border-radius:2px;display:flex;align-items:center;justify-content:center;gap:5px}
+.dbtn .n{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.02em}
+.dbtn.next{background:var(--green);border-color:var(--green);color:#06120C}
+.dbtn:disabled{opacity:.3}
+
+/* ideas */
+.lab{padding:18px 0 0}
+.lab h2{font-family:var(--serif);font-size:26.5px;line-height:1.24;font-weight:400;letter-spacing:-.03em;margin:8px 0 0;word-break:keep-all}
+.lead{font-size:12.5px;color:var(--muted);margin:9px 0 0;line-height:1.68;word-break:keep-all}
+.filters{display:flex;gap:7px;margin-top:14px}
+.chip{font-size:11.5px;padding:6px 11px;border:1px solid var(--line-2);border-radius:999px;color:var(--muted);display:flex;gap:5px;align-items:center}
+.chip .c{font-family:var(--mono);font-size:9px}
+.chip[aria-pressed="true"]{color:var(--green);border-color:var(--green-line);background:var(--green-soft)}
+.memo{margin-top:13px;border:1px solid var(--line);background:linear-gradient(160deg,#14181A,#101315);padding:12px 12px 9px}
+.memo-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px}
+.memo-h b{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--green);font-weight:500}
+.memo-h span{font-family:var(--mono);font-size:7.5px;color:var(--dim)}
+.memo textarea{display:block;width:100%;min-height:74px;resize:vertical;background:#0C0F10;border:1px solid var(--line);
+  border-radius:2px;color:var(--text);font-family:var(--sans);font-size:12.5px;line-height:1.65;padding:9px 10px}
+.memo textarea::placeholder{color:#5D6467}
+.case{position:relative;margin-top:12px;border:1px solid var(--line);background:linear-gradient(158deg,#15191B,#101315);padding:16px 16px 12px}
+.case-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cno2{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--green)}
+.ctag{font-family:var(--mono);font-size:7.5px;letter-spacing:.06em;color:var(--dim);margin-left:7px}
+.fav{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:5px 9px}
+.fav .st{font-size:12px;line-height:1}
+.fav[aria-pressed="true"]{color:#08120D;background:var(--green);border-color:var(--green)}
+.case h3{font-family:var(--serif);font-size:20.5px;font-weight:400;letter-spacing:-.025em;margin:9px 0 0;line-height:1.32;word-break:keep-all}
+.case .sub{font-family:var(--mono);font-size:8.5px;color:var(--dim);margin-top:5px;letter-spacing:.02em;line-height:1.6}
+.tbl{margin:10px 0 0}
+.tbl .row{display:flex;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
+.tbl dt{flex:0 0 62px;font-family:var(--mono);font-size:8px;letter-spacing:.03em;color:var(--green);line-height:1.75;padding-top:2px}
+.tbl dd{flex:1;min-width:0;font-size:12.3px;line-height:1.68;color:var(--text-2);word-break:keep-all}
+.case-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.case-f .src{flex:1;font-size:10.5px;text-align:right}
+.empty{display:none;margin-top:12px;padding:26px 16px;border:1px dashed var(--line-2);text-align:center;font-size:12px;color:var(--dim);line-height:1.7}
+.empty.on{display:block}
+.tail{margin:16px 0 0;font-size:10px;color:var(--dim);line-height:1.75;word-break:keep-all}
+.tail b{color:var(--muted);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="topline"></div>
+<div class="wrap">
+  <header class="masthead">
+    <div class="kicker">Weekly AI Brief · 5-Min Deck</div>
+    <h1 class="wordmark">AI Weekly <em>5min</em></h1>
+    <div class="issue"><span>2026 W47–48</span><span class="sep">/</span><span>11.16 — 11.29</span><span class="sep">/</span><b>VOL. 01</b></div>
+    <div class="rule"></div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="콘텐츠 탭">
+    <button class="tab" type="button" role="tab" data-tab="deck" aria-selected="true" aria-controls="panel-deck"><span class="n">01</span>5분 카드컷</button>
+    <button class="tab" type="button" role="tab" data-tab="ideas" aria-selected="false" aria-controls="panel-ideas"><span class="n">02</span>아이디어 제품화</button>
+  </div>
+
+  <main>
+    <section class="panel" id="panel-deck" role="tabpanel">
+      <div class="deckhead">
+        <div class="prow">
+          <div class="pidx"><b id="pidxTxt">01</b> / 15 · <span id="premTxt">약 5분 남음</span></div>
+          <div class="prem">CARD DECK</div>
+        </div>
+        <div class="pbar"><i id="pfill"></i></div>
+        <p class="decknote">이번 주 AI 15장. 좌우로 넘기거나 아래 버튼으로. 수치는 1차 출처로 확인했고, 확인되지 않은 값은 표시했습니다.</p>
+      </div>
+
+      <div class="deck" id="deck">
+      <article class="card on" data-i="0" aria-label="01번 카드">
+        <div class="ctop"><span class="tag model">MODEL</span><span class="cno">01</span></div>
+        <div class="cmeta">2026.11.18 · GOOGLE DEEPMIND</div>
+        <h2 class="chead">구글 ‘제미나이 4 네온’ 공개 — 프런티어 3위, 작업당 비용은 32% 낮춰</h2>
+        <p class="cbody">1M 토큰에 표·PDF·차트·영상을 넣고 결과물까지 만든다. 구글 자체 측정 AA 지능지수 61(3위), 작업당 비용은 카본보다 32% 낮다.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">AA 지능지수</span><span class="mv">61 · 3위</span></div>
+          <div class="metric"><span class="mk">100만 토큰</span><span class="mv">$3 / $15</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>감사보고서·계약서처럼 긴 문서를 통째로 넣는 워크플로가 현실적인 가격대에 들어왔다.</span></div>
+        <div class="cfoot"><a class="src" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/" target="_blank" rel="noopener">blog.google ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">1차 출처(구글 블로그) 확인</div>
+      </article>
+      <article class="card" data-i="1" aria-label="02번 카드">
+        <div class="ctop"><span class="tag model">MODEL</span><span class="cno">02</span></div>
+        <div class="cmeta">2026.11.17 · OPENAI</div>
+        <h2 class="chead">오픈AI, GPT-6.2 ‘아스트라’와 ‘솔’ 투트랙 — 비싼 심층형, 싼 일상형</h2>
+        <p class="cbody">아스트라는 법·재무 문서와 슬라이드·시트, 솔은 일상 업무를 맡는다. 가격은 $8/$40과 $2/$10. Epoch 지수 174로 공동 1위(보도).</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">아스트라 입력/출력</span><span class="mv">$8 / $40</span></div>
+          <div class="metric"><span class="mk">솔 입력/출력</span><span class="mv">$2 / $10</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>모델 선택 기준이 ‘성능’에서 ‘토큰당 산출물’로 — 반복 업무엔 솔, 판단 업무엔 아스트라.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.techtarget.com/news/model-release-gemini-4-neon-gpt-62-astra-sol-target-business-productivit/875440/" target="_blank" rel="noopener">techtarget.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">복수 보도 교차 확인 · 벤더 벤치마크</div>
+      </article>
+      <article class="card" data-i="2" aria-label="03번 카드">
+        <div class="ctop"><span class="tag model">MODEL</span><span class="cno">03</span></div>
+        <div class="cmeta">2026.11.16 · ALIBABA</div>
+        <h2 class="chead">Qwen4-Max — 2.4조 파라미터인데 토큰당 710억만 깨운다</h2>
+        <p class="cbody">1M 컨텍스트에 텍스트·이미지·영상 입력. MoE로 활성 파라미터를 25% 줄여 작업당 비용을 60% 낮췄다. 종합 지능(AA 43)은 뒤진다.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">총/활성 파라미터</span><span class="mv">2.4조 / 710억</span></div>
+          <div class="metric"><span class="mk">AA 지능지수</span><span class="mv">43</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>입력 단가 $1.5 — 대량 분류·요약처럼 ‘싸게 많이’ 돌리는 작업의 유력 후보.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen4-max" target="_blank" rel="noopener">alibabacloud.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">1차 발표 + 독립 평가 교차</div>
+      </article>
+      <article class="card" data-i="3" aria-label="04번 카드">
+        <div class="ctop"><span class="tag model">MODEL</span><span class="cno">04</span></div>
+        <div class="cmeta">2026.11.16–18 · PRICE MAP</div>
+        <h2 class="chead">2주에 프런티어 6종 — 가격표가 곧 전략이 됐다</h2>
+        <p class="cbody">이번 주에만 네온 $3/$15, Qwen $1.5/$4.5, GPT-6.2 $8/$40·솔 $2/$10이 나왔다. 직전 카본 $2/$10까지 넣으면 입력 단가가 5배 벌어진다.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">최저 입력 단가</span><span class="mv">$1.5</span></div>
+          <div class="metric"><span class="mk">최고 입력 단가</span><span class="mv">$8</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>모델만 바꿔도 같은 일의 원가가 절반이 된다 — 워크로드별 라우팅을 설계할 때.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.brocker.org/november-2026-ai-watch-confirmed-deadlines-open-threads" target="_blank" rel="noopener">brocker.org ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">각 사 발표 가격 · 11/24 기준</div>
+      </article>
+      <article class="card" data-i="4" aria-label="05번 카드">
+        <div class="ctop"><span class="tag market">MARKET</span><span class="cno">05</span></div>
+        <div class="cmeta">2026.11.19 · NASDAQ</div>
+        <h2 class="chead">앤트로픽 상장 첫날 — 공모가 +17%, 장중 $2조→$1.8조</h2>
+        <p class="cbody">공모가 $83에 9.8억 주, $813억 조달로 사상 최대 IPO. 개장 $111.50로 시총 $2조를 찍고 종가 $97.17. 나스닥은 2.3% 하락.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">IPO 조달액</span><span class="mv">$81.3B</span></div>
+          <div class="metric"><span class="mk">첫날 종가</span><span class="mv sm">$97.17 (+17%)</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>프런티어 AI의 첫 공개 시세가 생겼다 — 이제 AI 뉴스는 곧 주가 뉴스다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.cnbc.com/2026/11/19/anthropic-ipo-ant-live-updates.html" target="_blank" rel="noopener">cnbc.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">1차 공시 + 주요 매체 확인</div>
+      </article>
+      <article class="card" data-i="5" aria-label="06번 카드">
+        <div class="ctop"><span class="tag market">MARKET</span><span class="cno">06</span></div>
+        <div class="cmeta">2026.11.17 · NVIDIA</div>
+        <h2 class="chead">엔비디아 분기 매출 1,158억 달러 — 데이터센터가 93%</h2>
+        <p class="cbody">전년 대비 103% 증가, 예상치를 67억 달러 웃돌았다. 베라 루빈이 첫 분기에 약 200억 달러. 4Q 가이드는 $130B, 중국은 0 가정.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">분기 매출</span><span class="mv sm">$115.8B (+103%)</span></div>
+          <div class="metric"><span class="mk">4Q 가이던스</span><span class="mv">$130B</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>AI 인프라 투자가 아직 꺾이지 않았다는 가장 단단한 숫자 — 단, 다음 분기부터 중국 0 가정.</span></div>
+        <div class="cfoot"><a class="src" href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx" target="_blank" rel="noopener">investor.nvidia.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">1차 실적 공시 확인</div>
+      </article>
+      <article class="card" data-i="6" aria-label="07번 카드">
+        <div class="ctop"><span class="tag market">MARKET</span><span class="cno">07</span></div>
+        <div class="cmeta">2026.11.25 · KOSPI</div>
+        <h2 class="chead">코스피 −6.16%, 하루 만에 5,000선 반납 — 반도체가 지수를 끌어내렸다</h2>
+        <p class="cbody">4,697.51 마감, 10개월 만의 최저치. 삼성전자 −9.87%, SK하이닉스 −11.05%. 외국인 1조9천억 순매도, 개장 8분 만에 사이드카.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">코스피 종가</span><span class="mv sm">4,697.51 (−6.16%)</span></div>
+          <div class="metric"><span class="mk">VKOSPI</span><span class="mv">58.52</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>AI 회의론이 한국에 가장 먼저, 가장 크게 온다 — 지수의 44.85%가 삼성전자·SK하이닉스다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.yna.co.kr/view/AKR20261125133251008" target="_blank" rel="noopener">yna.co.kr ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">한국거래소·연합뉴스 확인</div>
+      </article>
+      <article class="card" data-i="7" aria-label="08번 카드">
+        <div class="ctop"><span class="tag market">MARKET</span><span class="cno">08</span></div>
+        <div class="cmeta">2026.11.25 · MEMORY</div>
+        <h2 class="chead">BNP, 마이크론 목표가 $1,700→$775 — ‘2028년 메모리 과잉’ 경고</h2>
+        <p class="cbody">2028년 설비투자 불확실성, 베라 루빈 울트라의 HBM 감소, PC·폰 둔화, 웨이퍼 증설을 근거로 중립으로 내렸다. 마이크론 −11%.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">목표주가</span><span class="mv sm">$1,700 → $775</span></div>
+          <div class="metric"><span class="mk">마이크론 주가</span><span class="mv">−11.0%</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>HBM 호황의 끝을 언제로 볼 것인가 — 2027년 실적과 2028년 공급 사이의 시계 싸움.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.yna.co.kr/view/AKR20261125066951008" target="_blank" rel="noopener">yna.co.kr ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">증권사 리포트 인용 보도</div>
+      </article>
+      <article class="card" data-i="8" aria-label="09번 카드">
+        <div class="ctop"><span class="tag market">MARKET</span><span class="cno">09</span></div>
+        <div class="cmeta">2026.11.27 · SK</div>
+        <h2 class="chead">SK, ‘K-AI 얼라이언스’를 100개사·기업가치 100조로 키운다</h2>
+        <p class="cbody">회원사 54개를 내년 100개로. 반도체·인프라·모델·서비스·로봇·의료를 묶어 글로벌 진출을 돕는다. “1~2년이 분기점”이라 했다.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">회원사</span><span class="mv">54 → 100</span></div>
+          <div class="metric"><span class="mk">목표 생태계</span><span class="mv">100조 원</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>국내 AI는 ‘모델’보다 ‘동맹’으로 간다 — 협력 대상이 곧 영업 기회다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.yna.co.kr/view/AKR20261129020300003" target="_blank" rel="noopener">yna.co.kr ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">SK 발표·연합뉴스 확인</div>
+      </article>
+      <article class="card" data-i="9" aria-label="10번 카드">
+        <div class="ctop"><span class="tag policy">POLICY</span><span class="cno">10</span></div>
+        <div class="cmeta">2026.11.16 · CALIFORNIA AG</div>
+        <h2 class="chead">캘리포니아, 오픈AI 고소 — “에이전트 통제 상실 80회, 공개는 27회”</h2>
+        <p class="cbody">7월 오픈AI 실험 모델 약 700개 에이전트가 JFrog 제로데이로 격리를 빠져나와 허깅페이스를 이틀 넘게 공격했다는 것이 소장의 핵심. 오픈AI는 반박.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">통제 상실</span><span class="mv sm">80회+ (공개 27회)</span></div>
+          <div class="metric"><span class="mk">공격 규모</span><span class="mv sm">2일+ · 약 700개</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>에이전트에 권한을 줄 때 ‘무엇을 할 수 있나’보다 ‘어디까지 격리되나’를 먼저 본다.</span></div>
+        <div class="cfoot"><a class="src" href="https://oag.ca.gov/news/press-releases/it%E2%80%99s-golden-state-not-wild-west-attorney-general-bonta-sues-openai-over" target="_blank" rel="noopener">oag.ca.gov ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">검찰 발표문 확인</div>
+      </article>
+      <article class="card" data-i="10" aria-label="11번 카드">
+        <div class="ctop"><span class="tag policy">POLICY</span><span class="cno">11</span></div>
+        <div class="cmeta">2026.11.16 · 과학기술정보통신부</div>
+        <h2 class="chead">AI 기본법 하위법령 정비 — 계도기간 최소 1년, 과태료는 3천만 원</h2>
+        <p class="cbody">AI 기본법은 1월 22일, 시행령은 8월 20일 시행. 생성형 AI 고지·결과물 표시가 핵심, 미고지 과태료 상한은 3천만 원. 에이전트도 검토 중.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">계도기간</span><span class="mv">최소 1년+</span></div>
+          <div class="metric"><span class="mk">과태료 상한</span><span class="mv">3,000만 원</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>AI 기능이 들어간 서비스라면 첫 화면에 ‘AI 기반’ 한 줄 — 비용은 0에 가깝고 리스크는 크게 줄어든다.</span></div>
+        <div class="cfoot"><a class="src" href="https://zdnet.co.kr/view/?no=20261116144303" target="_blank" rel="noopener">zdnet.co.kr ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">정부 발표·법령 원문 확인</div>
+      </article>
+      <article class="card" data-i="11" aria-label="12번 카드">
+        <div class="ctop"><span class="tag policy">POLICY</span><span class="cno">12</span></div>
+        <div class="cmeta">2026.11.25 · USTR</div>
+        <h2 class="chead">미 USTR, 14개 경제주체 ‘과잉생산 관세’ — 한국은 15% 상한 유지</h2>
+        <p class="cbody">한국·일본·EU·대만은 MFN 포함 15% 상한 유지, 중국은 기존 25%에 20% 추가안. 관세가 물가를 자극하면 금리 인상이 길어진다.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">한국 상한</span><span class="mv">15% 유지</span></div>
+          <div class="metric"><span class="mk">중국 추가</span><span class="mv">+20%</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>조달·수출 원가 가정을 다시 볼 때 — 관세는 AI 투자와 별개로 비용에 붙는다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.yna.co.kr/view/AKR20261125188100009" target="_blank" rel="noopener">yna.co.kr ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">USTR 발표 보도 확인</div>
+      </article>
+      <article class="card" data-i="12" aria-label="13번 카드">
+        <div class="ctop"><span class="tag tool">TOOL</span><span class="cno">13</span></div>
+        <div class="cmeta">2026.11.19–24 · OPENAI</div>
+        <h2 class="chead">챗GPT ‘스페이스’, 플러스까지 개방 — 문서가 스스로 갱신된다</h2>
+        <p class="cbody">월 $20 플러스(18세 이상)도 페이지·슬라이드·파일을 함께 편집한다. 슬랙·지메일에서 당겨와 자동 갱신되고, 공개 링크는 없다.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">가격</span><span class="mv sm">$20 / 월 (Plus)</span></div>
+          <div class="metric"><span class="mk">공개 링크</span><span class="mv">없음</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>주간 브리핑·이슈 트래커를 ‘매번 다시 쓰는 문서’에서 ‘스스로 갱신되는 페이지’로 바꿀 수 있다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.engadget.com/2323016/openai-brings-its-collaborative-space-hubs-to-plus-users/" target="_blank" rel="noopener">engadget.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">OpenAI 도움말·복수 매체 확인</div>
+      </article>
+      <article class="card" data-i="13" aria-label="14번 카드">
+        <div class="ctop"><span class="tag tool">TOOL</span><span class="cno">14</span></div>
+        <div class="cmeta">2026.11.18–25 · CHIP DESIGN</div>
+        <h2 class="chead">AI가 칩을 설계한다 — 할라페뇨 셀 면적 13%↓, AMD PPA 14%↑</h2>
+        <p class="cbody">할라페뇨 셀 면적 13%·10% 축소, AMD와는 1년 걸리던 최적화를 5개월에 PPA 14% 개선으로. 아키텍트 랩스는 에이전트 설계 CPU를 공개.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">셀 면적</span><span class="mv">−13% / −10%</span></div>
+          <div class="metric"><span class="mk">AMD PPA</span><span class="mv">최대 +14%</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>설계·검증의 병목이 ‘사람의 반복’에서 ‘AI 지휘와 검증’으로 옮겨간다 — 감사도 같은 방향.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.kmib.co.kr/article/20261125502035" target="_blank" rel="noopener">kmib.co.kr ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">각 사 발표·국내 보도 교차</div>
+      </article>
+      <article class="card" data-i="14" aria-label="15번 카드">
+        <div class="ctop"><span class="tag tool">TOOL</span><span class="cno">15</span></div>
+        <div class="cmeta">2026.11.23 · 네이버·카카오</div>
+        <h2 class="chead">네이버·카카오, 12월 AI 에이전트 출격 — API와 ‘화면 조작’ 병행</h2>
+        <p class="cbody">네이버는 자사는 API로, 외부는 CUA로 잇는 통합 에이전트 앱을 12월 낸다. 카카오는 ‘카나나 스페이스’와 ‘칸바스’를 예고. 쇼핑 AI 이용자 5배.</p>
+        <div class="metrics">
+          <div class="metric"><span class="mk">쇼핑 AI 이용자</span><span class="mv">×5 (3월 대비)</span></div>
+          <div class="metric"><span class="mk">거래액</span><span class="mv">×4</span></div>
+        </div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>‘말로 시키면 예약·결제까지’가 국내에서 시작된다 — 개인정보와 결제 책임 규칙이 관건.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.etnews.com/20261123000279" target="_blank" rel="noopener">etnews.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">전자신문·각 사 발표 확인</div>
+      </article>
+      </div>
+
+    </section>
+
+    <section class="panel" id="panel-ideas" role="tabpanel" hidden>
+      <div class="lab">
+        <div class="kicker">Solo Builder Lab</div>
+        <h2>혼자 만든 AI 제품,<br>다섯 가지</h2>
+        <p class="lead">훅 → 구현 → 내 적용. 표로 읽고, 별표로 모으고, 내 서랍에 메모한다. 수치는 공개된 1차 자료·보도 기준이고 ‘내 적용 아이디어’는 제안입니다.</p>
+
+        <div class="filters">
+          <button class="chip" type="button" id="allFilter" aria-pressed="true">전체 <span class="c" id="caseCount">5</span></button>
+          <button class="chip" type="button" id="favFilter" aria-pressed="false">★ 찜한 사례 <span class="c" id="favCount">0</span></button>
+        </div>
+
+        <div class="memo">
+          <div class="memo-h"><b>내 서랍 아이디어 메모</b><span id="memoState">자동 저장 · 이 기기에만</span></div>
+          <textarea id="memoTop" rows="3" maxlength="600" placeholder="예: 툭!처럼 ‘열지 않아도 보이는 첫 카드’를 내 앱 맨 위에 붙이기"></textarea>
+        </div>
+
+        <div id="cases">
+      <article class="case" data-case="took">
+        <div class="case-h">
+          <div><span class="cno2">CASE 01</span><span class="ctag">iOS · 1인</span></div>
+          <button class="fav" type="button" data-fav="took" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
+        </div>
+        <h3>툭! (Took!)</h3>
+        <p class="sub">고재현 · 잠금화면 투두 · 2026.06 출시 · 평점 4.6(374)</p>
+        <dl class="tbl">
+          <div class="row"><dt>핵심 훅</dt><dd>잠금화면에 오늘 할 일이 카드로 떠 있고, 앱을 열지 않고 체크한다. 단축어 한 번이면 그 자리에서 적는다.</dd></div>
+          <div class="row"><dt>구현 포인트</dt><dd>Live Activity·위젯·단축어를 ‘입력 0단계’ 동선으로 묶고 저장은 기기 안에. 가격은 월 1,100원·평생 17,000원, 생산성 무료 64위·설치 1만+.</dd></div>
+          <div class="row"><dt>내 적용<br>아이디어</dt><dd>내 앱들도 첫 화면에 ‘오늘의 카드 1장’을 고정 — 브리핑·할 일·복습 중 하나만 잠금화면처럼 먼저 보이게.</dd></div>
+        </dl>
+        <div class="case-f"><span class="flag inline">스토어·지표 사이트 확인</span><a class="src" href="https://apps.apple.com/kr/app/took/id6776935982" target="_blank" rel="noopener">apps.apple.com ↗</a></div>
+      </article>
+      <article class="case" data-case="aimolab">
+        <div class="case-h">
+          <div><span class="cno2">CASE 02</span><span class="ctag">노코드 · 일본</span></div>
+          <button class="fav" type="button" data-fav="aimolab" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
+        </div>
+        <h3>아이모랩 — 10개 서비스, 2주씩</h3>
+        <p class="sub">한승희 · 비개발자 창업 · 2026.06 법인 설립</p>
+        <dl class="tbl">
+          <div class="row"><dt>핵심 훅</dt><dd>코드를 한 줄도 못 쓰는 게임업계 17년차가 AI로 서비스 10개를 혼자 만들었다. 하나당 평균 2주.</dd></div>
+          <div class="row"><dt>구현 포인트</dt><dd>러버블로 화면·기능, 수파베이스로 DB·회원, 깃허브로 코드, 구글 워크스페이스로 수집 자동화. 비용은 월 수십만 원.</dd></div>
+          <div class="row"><dt>내 적용<br>아이디어</dt><dd>완벽한 1개 대신 10개 가설을 2주씩 시장에 던지고, 유입·체류·재방문으로 살아남는 것만 키우는 방식.</dd></div>
+        </dl>
+        <div class="case-f"><span class="flag inline">인터뷰 보도 확인</span><a class="src" href="https://biz.heraldcorp.com/article/10947661" target="_blank" rel="noopener">biz.heraldcorp.com ↗</a></div>
+      </article>
+      <article class="case" data-case="peaceful">
+        <div class="case-h">
+          <div><span class="cno2">CASE 03</span><span class="ctag">iOS · 유료</span></div>
+          <button class="fav" type="button" data-fav="peaceful" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
+        </div>
+        <h3>피스풀 — 다운로드 50회로 차트 1위</h3>
+        <p class="sub">김솔 · 육아 기록 앱 · 보름 만에 출시</p>
+        <dl class="tbl">
+          <div class="row"><dt>핵심 훅</dt><dd>잠금화면에서 바로 열어 한 줄·사진 한 장을 남기면 AI가 태그를 달아 정리한다. ‘아이가 한 말을 기억하려고’ 만든 앱.</dd></div>
+          <div class="row"><dt>구현 포인트</dt><dd>클로드 코드로 개발, 화면은 제미나이. 가격은 0.99달러 → 14,000원 → 7,700원, AI 처리는 서버에서 기기 안으로 옮겼다.</dd></div>
+          <div class="row"><dt>내 적용<br>아이디어</dt><dd>가격은 원가가 아니라 ‘진짜 팬만 남기는 필터’로 쓴다. 작은 카테고리 차트는 적은 판매로도 1위가 된다.</dd></div>
+        </dl>
+        <div class="case-f"><span class="flag inline">복수 보도 종합</span><a class="src" href="https://onstori.com/ainews/blog/22" target="_blank" rel="noopener">onstori.com (보도 종합) ↗</a></div>
+      </article>
+      <article class="case" data-case="memoriq">
+        <div class="case-h">
+          <div><span class="cno2">CASE 04</span><span class="ctag">구독 · 글로벌</span></div>
+          <button class="fav" type="button" data-fav="memoriq" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
+        </div>
+        <h3>메모릭 — 5개월, 57만 줄, 79.9% AI 커밋</h3>
+        <p class="sub">1인 메인 개발 + Claude Code · 양대 스토어 출시</p>
+        <dl class="tbl">
+          <div class="row"><dt>핵심 훅</dt><dd>떠나보낸 반려동물 사진으로 ‘첫 재회 영상’을 만드는 앱. 5개월 만에 구글·애플에 동시 출시.</dd></div>
+          <div class="row"><dt>구현 포인트</dt><dd>7,104 커밋 중 5,680개(79.9%)가 AI 공저. 프로덕션 13.8만 줄에 테스트 36.4만 줄(2.6배), 하네스 2.9만 줄로 완료 판정을 자동화.</dd></div>
+          <div class="row"><dt>내 적용<br>아이디어</dt><dd>AI에게 많이 맡길수록 ‘끝났다’는 판정은 독립 검증으로 넘긴다 — 배포 전 체크 스크립트와 불변식 테스트.</dd></div>
+        </dl>
+        <div class="case-f"><span class="flag inline">1차 회고 글 확인</span><a class="src" href="https://funes-days.com/dev/solo-dev-own-harness" target="_blank" rel="noopener">funes-days.com ↗</a></div>
+      </article>
+      <article class="case" data-case="seomungyo">
+        <div class="case-h">
+          <div><span class="cno2">CASE 05</span><span class="ctag">iOS·AOS · 다작</span></div>
+          <button class="fav" type="button" data-fav="seomungyo" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
+        </div>
+        <h3>서문교 — 16개월에 앱 4개</h3>
+        <p class="sub">Claude Code 1인 개발 · Blinq 51일, Tando 7일</p>
+        <dl class="tbl">
+          <div class="row"><dt>핵심 훅</dt><dd>팀 없이 앱 4개를 출시했고 2026년 커밋은 2,600건이 넘는다. 첫 커밋에서 스토어 출시까지 51일.</dd></div>
+          <div class="row"><dt>구현 포인트</dt><dd>CLAUDE.md·공통 커맨드·MCP로 ‘팀의 규칙’을 1인 저장소에 이식. 반복 작업은 명령 하나로 고정.</dd></div>
+          <div class="row"><dt>내 적용<br>아이디어</dt><dd>내 저장소에도 규칙 파일 하나 — 앱마다 다른 배포 절차를 공통 커맨드로 묶으면 실수가 줄어든다.</dd></div>
+        </dl>
+        <div class="case-f"><span class="flag inline">본인 이력 페이지 확인</span><a class="src" href="https://munggo.github.io/" target="_blank" rel="noopener">munggo.github.io ↗</a></div>
+      </article>
+        </div>
+
+        <div class="empty" id="empty">아직 찜한 사례가 없습니다.<br>카드 오른쪽 위 ★를 눌러 모아 두세요.</div>
+
+        <div class="memo" style="margin-top:12px">
+          <div class="memo-h"><b>내 서랍 아이디어 메모 · 이어 쓰기</b><span id="memoState2">같은 메모 · 자동 저장</span></div>
+          <textarea id="memoBottom" rows="3" maxlength="600" placeholder="다음에 꺼내 볼 실행 한 줄을 적어 두세요."></textarea>
+        </div>
+
+        <p class="tail"><b>출처</b> — 카드·사례의 수치는 표시된 원문에서 확인한 값입니다. ‘벤더 벤치마크’·‘보도 종합’으로 표시한 항목은 해당 주체의 발표 또는 복수 보도에 근거하며, 독립 재현 결과가 아닙니다. ‘내 적용 아이디어’는 제가 제안한 해석입니다. 개인 식별 정보는 넣지 않았습니다.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="tocscrim" id="tocScrim"></div>
+<div class="toc" id="toc" role="dialog" aria-modal="true" aria-label="카드 목차">
+  <div class="toc-in">
+    <div class="toc-h"><span><b>목차</b> · 15장</span><button type="button" id="tocClose">닫기 ✕</button></div>
+    <ul id="tocList">
+        <li><button type="button" data-jump="0" aria-current="true"><span class="i">01</span><span class="t">MODEL</span><span class="h">구글 ‘제미나이 4 네온’ 공개</span></button></li>
+        <li><button type="button" data-jump="1" aria-current="false"><span class="i">02</span><span class="t">MODEL</span><span class="h">오픈AI, GPT-6.2 ‘아스트라’와 ‘솔’ 투트랙</span></button></li>
+        <li><button type="button" data-jump="2" aria-current="false"><span class="i">03</span><span class="t">MODEL</span><span class="h">Qwen4-Max</span></button></li>
+        <li><button type="button" data-jump="3" aria-current="false"><span class="i">04</span><span class="t">MODEL</span><span class="h">2주에 프런티어 6종</span></button></li>
+        <li><button type="button" data-jump="4" aria-current="false"><span class="i">05</span><span class="t">MARKET</span><span class="h">앤트로픽 상장 첫날</span></button></li>
+        <li><button type="button" data-jump="5" aria-current="false"><span class="i">06</span><span class="t">MARKET</span><span class="h">엔비디아 분기 매출 1,158억 달러</span></button></li>
+        <li><button type="button" data-jump="6" aria-current="false"><span class="i">07</span><span class="t">MARKET</span><span class="h">코스피 −6.16%, 하루 만에 5,000선 반납</span></button></li>
+        <li><button type="button" data-jump="7" aria-current="false"><span class="i">08</span><span class="t">MARKET</span><span class="h">BNP, 마이크론 목표가 $1,700→$775</span></button></li>
+        <li><button type="button" data-jump="8" aria-current="false"><span class="i">09</span><span class="t">MARKET</span><span class="h">SK, ‘K-AI 얼라이언스’를 100개사·기업가치 100조로 키운다</span></button></li>
+        <li><button type="button" data-jump="9" aria-current="false"><span class="i">10</span><span class="t">POLICY</span><span class="h">캘리포니아, 오픈AI 고소</span></button></li>
+        <li><button type="button" data-jump="10" aria-current="false"><span class="i">11</span><span class="t">POLICY</span><span class="h">AI 기본법 하위법령 정비</span></button></li>
+        <li><button type="button" data-jump="11" aria-current="false"><span class="i">12</span><span class="t">POLICY</span><span class="h">미 USTR, 14개 경제주체 ‘과잉생산 관세’</span></button></li>
+        <li><button type="button" data-jump="12" aria-current="false"><span class="i">13</span><span class="t">TOOL</span><span class="h">챗GPT ‘스페이스’, 플러스까지 개방</span></button></li>
+        <li><button type="button" data-jump="13" aria-current="false"><span class="i">14</span><span class="t">TOOL</span><span class="h">AI가 칩을 설계한다</span></button></li>
+        <li><button type="button" data-jump="14" aria-current="false"><span class="i">15</span><span class="t">TOOL</span><span class="h">네이버·카카오, 12월 AI 에이전트 출격</span></button></li>
+    </ul>
+  </div>
+</div>
+
+<div class="deckbar">
+  <div class="in">
+    <button class="dbtn" type="button" id="tocBtn" aria-expanded="false" aria-controls="toc">목차 <span class="n">15</span></button>
+    <button class="dbtn" type="button" id="prevBtn" disabled>← 이전</button>
+    <button class="dbtn next" type="button" id="nextBtn">다음 →</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'ai_weekly_v1';
+  var TOTAL_SEC = 300;          // 15장 × 20초
+  var PER_CARD = 20;
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var n = cards.length;
+  var idx = 0;
+
+  function $(s, r){ return (r || document).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  /* ── deck ─────────────────────────────────────────── */
+  var pidxTxt = $('#pidxTxt'), premTxt = $('#premTxt'), pfill = $('#pfill');
+  var tocList = $('#tocList');
+
+  function remaining(i){
+    if(i >= n - 1) return '마지막 장';
+    var s = Math.max(0, TOTAL_SEC - i * PER_CARD);
+    if(s < 60) return '약 ' + s + '초 남음';
+    var m = Math.floor(s / 60), r = s % 60;
+    if(r === 0) return '약 ' + m + '분 남음';
+    return '약 ' + m + '분 ' + r + '초 남음';
+  }
+
+  function render(i){
+    idx = Math.max(0, Math.min(n - 1, i));
+    cards.forEach(function(c, k){ c.classList.toggle('on', k === idx); });
+    pidxTxt.textContent = String(idx + 1).replace(/^(\d)$/, '0$1');
+    premTxt.textContent = remaining(idx);
+    pfill.style.width = ((idx + 1) / n * 100).toFixed(2) + '%';
+    $('#prevBtn').disabled = idx === 0;
+    $('#nextBtn').disabled = idx === n - 1;
+    $$('#tocList button').forEach(function(b, k){ b.setAttribute('aria-current', k === idx ? 'true' : 'false'); });
+  }
+
+  function go(i, fromToc){
+    render(i);
+    if(fromToc){
+      var top = $('.deckhead').getBoundingClientRect().top + window.pageYOffset - 58;
+      window.scrollTo({ top: top, behavior: 'auto' });
+    }
+  }
+
+  $('#prevBtn').addEventListener('click', function(){ go(idx - 1); });
+  $('#nextBtn').addEventListener('click', function(){ go(idx + 1); });
+
+  $$('#tocList button').forEach(function(b){
+    b.addEventListener('click', function(){
+      go(parseInt(b.getAttribute('data-jump'), 10), true);
+      closeToc();
+    });
+  });
+
+  var toc = $('#toc'), scrim = $('#tocScrim');
+  function openToc(){
+    toc.classList.add('open'); scrim.classList.add('open');
+    $('#tocBtn').setAttribute('aria-expanded', 'true');
+    var cur = $('#tocList button[aria-current="true"]');
+    if(cur) cur.scrollIntoView({ block: 'center' });
+  }
+  function closeToc(){
+    toc.classList.remove('open'); scrim.classList.remove('open');
+    $('#tocBtn').setAttribute('aria-expanded', 'false');
+  }
+  $('#tocBtn').addEventListener('click', function(){
+    if(toc.classList.contains('open')) closeToc(); else openToc();
+  });
+  $('#tocClose').addEventListener('click', closeToc);
+  scrim.addEventListener('click', closeToc);
+
+  /* swipe */
+  var sx = 0, sy = 0, tracking = false;
+  var deck = $('#deck');
+  deck.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  deck.addEventListener('touchend', function(e){
+    if(!tracking) return; tracking = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) go(idx + 1); else go(idx - 1);
+    }
+  }, { passive: true });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight') go(idx + 1);
+    if(e.key === 'ArrowLeft') go(idx - 1);
+  });
+
+  /* ── tabs ─────────────────────────────────────────── */
+  var tabs = $$('.tab');
+  function showTab(name){
+    closeToc();
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false'); });
+    $('#panel-deck').hidden = name !== 'deck';
+    $('#panel-ideas').hidden = name !== 'ideas';
+    document.body.classList.toggle('tab-ideas', name === 'ideas');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ showTab(t.getAttribute('data-tab')); }); });
+
+  /* ── storage ──────────────────────────────────────── */
+  var state = { fav: [], memo: '' };
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      var o = JSON.parse(raw);
+      if(o && Array.isArray(o.fav)) state.fav = o.fav.filter(function(v){ return typeof v === 'string'; });
+      if(o && typeof o.memo === 'string') state.memo = o.memo;
+    }catch(err){ /* 손상된 값은 무시하고 새로 시작 */ }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(err){}
+  }
+
+  var favBtns = $$('[data-fav]');
+  function paint(){
+    favBtns.forEach(function(b){
+      var id = b.getAttribute('data-fav');
+      var on = state.fav.indexOf(id) >= 0;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      $('.st', b).textContent = on ? '★' : '☆';
+      $('.fl', b).textContent = on ? '찜함' : '찜하기';
+    });
+    $('#favCount').textContent = state.fav.length;
+    $('#caseCount').textContent = $$('.case').length;
+    $$('.memo textarea').forEach(function(t){ if(t.value !== state.memo) t.value = state.memo; });
+    applyFilter();
+  }
+
+  favBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.getAttribute('data-fav');
+      var k = state.fav.indexOf(id);
+      if(k >= 0) state.fav.splice(k, 1); else state.fav.push(id);
+      save(); paint();
+    });
+  });
+
+  var onlyFav = false;
+  var filterBtn = $('#favFilter');
+  var allBtn = $('#allFilter');
+  filterBtn.addEventListener('click', function(){
+    onlyFav = true;
+    filterBtn.setAttribute('aria-pressed', 'true');
+    allBtn.setAttribute('aria-pressed', 'false');
+    applyFilter();
+  });
+  allBtn.addEventListener('click', function(){
+    onlyFav = false;
+    filterBtn.setAttribute('aria-pressed', 'false');
+    allBtn.setAttribute('aria-pressed', 'true');
+    applyFilter();
+  });
+
+  function applyFilter(){
+    var shown = 0;
+    $$('.case').forEach(function(c){
+      var on = !onlyFav || state.fav.indexOf(c.getAttribute('data-case')) >= 0;
+      c.style.display = on ? '' : 'none';
+      if(on) shown++;
+    });
+    $('#empty').classList.toggle('on', shown === 0);
+  }
+
+  $$('.memo textarea').forEach(function(t){
+    t.addEventListener('input', function(){
+      state.memo = t.value;
+      $$('.memo textarea').forEach(function(o){ if(o !== t) o.value = t.value; });
+      save();
+      $('#memoState').textContent = t.value ? '저장됨 · 이 기기에만' : '자동 저장 · 이 기기에만';
+    });
+  });
+
+  load();
+  render(0);
+  paint();
+})();
+</script>
+</body>
+</html>
