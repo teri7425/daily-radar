@@ -1,7 +1,7 @@
 # AI 매거진 데스크 (AI Magazine Desk)
 
 매일 오전 9시에 한 호씩 쌓이고, 일요일 오전 9시에 한 주를 결산하는 **일자별 누적 아카이브** 모바일 매거진입니다.
-케인리님 검토·승인 전 **로컬 전용** 상태이며, 아직 `git commit`/`push` 하지 않았습니다.
+매일 09:00 `scheduled-actions/🤖-매일-아침-AI-매거진-데스크-갱신/`이 갱신하고 `ai-magazine/` 폴더만 커밋·푸시해 `https://teri7425.github.io/daily-radar/ai-magazine/`에 배포합니다.
 
 ## 파일
 
@@ -109,7 +109,7 @@ cd repos/daily-radar/ai-magazine && python3 -m http.server 8791
 콘솔/페이지 에러 0, 가로 넘침 0px(320·360·390·414·430), `data/index.json`·`data/2026-11-27.json`·`data/weeks.json` 200 로드, 호수 선택기(단일 호 비활성 / 2개 호 이전·다음 이동), `이 호만 / 전체 누적` 검색과 발행일 배지, 찜 스냅샷·새로고침 유지·메모, JSON 내보내기(다운로드 파일 검사)·불러오기 복원·깨진 파일 처리, v1 자동 이전, 주간 결산·주 선택기까지 확인했습니다.
 검증 스크립트: `handoffs/🗂️-ai-매거진-일자별-아카이브-업그레이드/verify.py`
 
-## 다음 단계 (미실행)
+## 다음 단계
 
-- 매일 09:00 갱신·일요일 09:00 결산은 `scheduled-actions/🤖-매일-아침-AI-매거진-데스크-갱신/`이 이 구조(`data/YYYY-MM-DD.json` 추가 → `data/index.json` 맨 앞에 추가 → 일요일이면 `data/weeks.json` 추가 → `briefings/ai-magazine/YYYY-MM-DD.md` 백업)로 실행합니다.
-- 케인리님 검토 후 `git add ai-magazine && git commit`, `git push`로 배포하면 됩니다.
+- 매일 09:00 갱신·일요일 09:00 결산은 `scheduled-actions/🤖-매일-아침-AI-매거진-데스크-갱신/`이 이 구조(`data/YYYY-MM-DD.json` 추가 → `data/index.json` 맨 앞에 추가 → 일요일이면 `data/weeks.json` 추가 → `briefings/ai-magazine/YYYY-MM-DD.md` 백업 → 390px 검증 → `ai-magazine/`만 커밋·푸시)로 실행합니다.
+- 일상 검증 스크립트: `handoffs/🤖-11월-30일-ai-매거진-데스크-갱신-및-배포/verify.py` (390×844, 콘솔 에러 0·가로 넘침 0px·호수 선택·찜·전체 누적 검색).
