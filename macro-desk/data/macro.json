@@ -1,0 +1,394 @@
+{
+  "meta": {
+    "title": "거시 선행지표 · KOSPI 상관관계 데스크",
+    "subtitle": "경기선행지수 순환변동치 · 일평균 수출액 · KOSPI · 실질 GDP",
+    "asOf": "2026-11-30T08:19:00+09:00",
+    "asOfLabel": "2026.11.30 08:19 KST",
+    "rangeLabel": "2025.01 – 2026.11",
+    "baseRate": {
+      "value": 3.25,
+      "effective": "2026-11-26",
+      "prev": 3.0,
+      "history": [
+        {
+          "date": "2025-05-29",
+          "value": 2.5
+        },
+        {
+          "date": "2026-07-16",
+          "value": 2.75
+        },
+        {
+          "date": "2026-08-27",
+          "value": 3.0
+        },
+        {
+          "date": "2026-11-26",
+          "value": 3.25
+        }
+      ]
+    },
+    "gdpForecastNote": "한국은행 2026.11.26 전망: 2026 3.9% · 2027 4.1% · 2028 3.0%",
+    "nextReleases": [
+      {
+        "date": "2026-12-01",
+        "label": "11월 수출입 동향(관세청 통관 잠정 → 산업통상부 발표)"
+      },
+      {
+        "date": "2026-12-11",
+        "label": "12월 1~10일 수출 잠정"
+      },
+      {
+        "date": "2026-12-21",
+        "label": "12월 1~20일 수출 잠정"
+      },
+      {
+        "date": "2026-12-30",
+        "label": "11월 산업활동동향(선행지수 순환변동치)"
+      },
+      {
+        "date": "2027-01-22",
+        "label": "2026년 4분기·연간 실질 GDP 속보"
+      }
+    ],
+    "sources": [
+      {
+        "name": "국가데이터처 「2026년 10월 산업활동동향」",
+        "date": "2026-11-30 08:02",
+        "detail": "선행종합지수 순환변동치 103.7(전월 -0.4p), 동행 101.8(-0.4p)",
+        "url": "https://mods.go.kr"
+      },
+      {
+        "name": "한국은행 ECOS 경기종합지수(901Y067)",
+        "date": "2026-11-30",
+        "detail": "2025.01~2026.09 월별 순환변동치(계열 수정 반영)",
+        "url": "https://ecos.bok.or.kr"
+      },
+      {
+        "name": "산업통상부 「2026년 10월 수출입 동향」",
+        "date": "2026-11-01",
+        "detail": "10월 수출 1,152.8억$, 일평균 52.4억$(+76.1%)",
+        "url": "https://www.motir.go.kr"
+      },
+      {
+        "name": "산업통상부 「2025년 연간 및 12월 수출입 동향」",
+        "date": "2026-01-01",
+        "detail": "2025년 월별 일평균 수출액(24.6~29.8억$)",
+        "url": "https://www.motir.go.kr"
+      },
+      {
+        "name": "관세청 11월 1~20일 수출입 잠정치",
+        "date": "2026-11-21",
+        "detail": "수출 774.0억$, 조업일수 16일, 일평균 48.4억$(+95%)",
+        "url": "https://unipass.customs.go.kr"
+      },
+      {
+        "name": "한국은행 「2026년 3/4분기 실질 국내총생산(속보)」",
+        "date": "2026-10-27",
+        "detail": "전기대비 +1.0%, 전년동기대비 +3.4%",
+        "url": "https://www.bok.or.kr"
+      },
+      {
+        "name": "한국은행 「통화정책방향」(2026.11.26)",
+        "date": "2026-11-26",
+        "detail": "기준금리 3.00%→3.25%, 2026 3.9%·2027 4.1% 성장 전망",
+        "url": "https://www.bok.or.kr"
+      },
+      {
+        "name": "Yahoo Finance KOSPI(^KS11) 월말 종가",
+        "date": "2026-11-27",
+        "detail": "2026.11은 11/27 종가 4,915.68(월 진행 중 잠정)",
+        "url": "https://finance.yahoo.com/quote/%5EKS11"
+      }
+    ]
+  },
+  "monthly": [
+    {
+      "month": "2025-01",
+      "cli": 98.5,
+      "cliStatus": "final",
+      "exportAvg": 24.6,
+      "exportStatus": "final",
+      "kospi": 2517.37,
+      "kospiStatus": "final",
+      "note": ""
+    },
+    {
+      "month": "2025-02",
+      "cli": 98.5,
+      "cliStatus": "final",
+      "exportAvg": 23.8,
+      "exportStatus": "final",
+      "kospi": 2532.78,
+      "kospiStatus": "final",
+      "note": ""
+    },
+    {
+      "month": "2025-03",
+      "cli": 98.7,
+      "cliStatus": "final",
+      "exportAvg": 26.4,
+      "exportStatus": "final",
+      "kospi": 2481.12,
+      "kospiStatus": "final",
+      "note": ""
+    },
+    {
+      "month": "2025-04",
+      "cli": 98.8,
+      "cliStatus": "final",
+      "exportAvg": 24.2,
+      "exportStatus": "final",
+      "kospi": 2556.61,
+      "kospiStatus": "final",
+      "note": ""
+    },
+    {
+      "month": "2025-05",
+      "cli": 98.9,
+      "cliStatus": "final",
+      "exportAvg": 26.6,
+      "exportStatus": "final",
+      "kospi": 2697.67,
+      "kospiStatus": "final",
+      "note": ""
+    },
+    {
+      "month": "2025-06",
+      "cli": 99.0,
+      "cliStatus": "final",
+      "exportAvg": 28.5,
+      "exportStatus": "final",
+      "kospi": 3071.7,
+      "kospiStatus": "final",
+      "note": "수출 12개월 연속 월 최대 행진 시작"
+    },
+    {
+      "month": "2025-07",
+      "cli": 99.4,
+      "cliStatus": "final",
+      "exportAvg": 24.3,
+      "exportStatus": "final",
+      "kospi": 3245.44,
+      "kospiStatus": "final",
+      "note": ""
+    },
+    {
+      "month": "2025-08",
+      "cli": 99.8,
+      "cliStatus": "final",
+      "exportAvg": 25.9,
+      "exportStatus": "final",
+      "kospi": 3186.01,
+      "kospiStatus": "final",
+      "note": ""
+    },
+    {
+      "month": "2025-09",
+      "cli": 99.7,
+      "cliStatus": "final",
+      "exportAvg": 27.5,
+      "exportStatus": "final",
+      "kospi": 3424.6,
+      "kospiStatus": "final",
+      "note": ""
+    },
+    {
+      "month": "2025-10",
+      "cli": 99.6,
+      "cliStatus": "final",
+      "exportAvg": 29.8,
+      "exportStatus": "final",
+      "kospi": 4107.5,
+      "kospiStatus": "final",
+      "note": "코스피 4,000선 진입"
+    },
+    {
+      "month": "2025-11",
+      "cli": 99.8,
+      "cliStatus": "final",
+      "exportAvg": 27.1,
+      "exportStatus": "final",
+      "kospi": 3926.59,
+      "kospiStatus": "final",
+      "note": ""
+    },
+    {
+      "month": "2025-12",
+      "cli": 100.2,
+      "cliStatus": "final",
+      "exportAvg": 29.0,
+      "exportStatus": "final",
+      "kospi": 4214.17,
+      "kospiStatus": "final",
+      "note": "2025년 수출 7,097억$ 사상 최대"
+    },
+    {
+      "month": "2026-01",
+      "cli": 100.7,
+      "cliStatus": "final",
+      "exportAvg": 28.0,
+      "exportStatus": "final",
+      "kospi": 5224.36,
+      "kospiStatus": "final",
+      "note": ""
+    },
+    {
+      "month": "2026-02",
+      "cli": 101.2,
+      "cliStatus": "final",
+      "exportAvg": 35.6,
+      "exportStatus": "final",
+      "kospi": 6244.13,
+      "kospiStatus": "final",
+      "note": "중동전쟁 발발(2/28)·유가 급등"
+    },
+    {
+      "month": "2026-03",
+      "cli": 101.8,
+      "cliStatus": "final",
+      "exportAvg": 38.0,
+      "exportStatus": "final",
+      "kospi": 5052.46,
+      "kospiStatus": "final",
+      "note": "월 수출 첫 800억$ 돌파(872억$)"
+    },
+    {
+      "month": "2026-04",
+      "cli": 102.3,
+      "cliStatus": "final",
+      "exportAvg": 35.7,
+      "exportStatus": "final",
+      "kospi": 6598.87,
+      "kospiStatus": "final",
+      "note": ""
+    },
+    {
+      "month": "2026-05",
+      "cli": 102.9,
+      "cliStatus": "final",
+      "exportAvg": 42.7,
+      "exportStatus": "final",
+      "kospi": 8476.15,
+      "kospiStatus": "final",
+      "note": "코스피 8,400선·반도체 비중 42%"
+    },
+    {
+      "month": "2026-06",
+      "cli": 103.8,
+      "cliStatus": "final",
+      "exportAvg": 45.4,
+      "exportStatus": "final",
+      "kospi": 8476.48,
+      "kospiStatus": "final",
+      "note": "코스피 6월 장중 9,385 고점 후 조정"
+    },
+    {
+      "month": "2026-07",
+      "cli": 104.2,
+      "cliStatus": "final",
+      "exportAvg": 41.2,
+      "exportStatus": "final",
+      "kospi": 6595.45,
+      "kospiStatus": "final",
+      "note": "한은 기준금리 2.75% 인상(3년6개월 만)"
+    },
+    {
+      "month": "2026-08",
+      "cli": 104.2,
+      "cliStatus": "final",
+      "exportAvg": 44.7,
+      "exportStatus": "final",
+      "kospi": 6820.02,
+      "kospiStatus": "final",
+      "note": "반도체 수출 467억$ 역대 최대"
+    },
+    {
+      "month": "2026-09",
+      "cli": 104.1,
+      "cliStatus": "prev",
+      "exportAvg": 56.3,
+      "exportStatus": "final",
+      "kospi": 6838.04,
+      "kospiStatus": "final",
+      "note": "일평균 수출 56.3억$ 역대 최고"
+    },
+    {
+      "month": "2026-10",
+      "cli": 103.7,
+      "cliStatus": "prev",
+      "exportAvg": 52.4,
+      "exportStatus": "final",
+      "kospi": 5730.74,
+      "kospiStatus": "final",
+      "note": "선행지수 2개월 연속 하락(103.7)"
+    },
+    {
+      "month": "2026-11",
+      "cli": null,
+      "cliStatus": "na",
+      "exportAvg": 48.4,
+      "exportStatus": "prev",
+      "kospi": 4915.68,
+      "kospiStatus": "prev",
+      "note": "한은 3.25% 인상·코스피 4,900선 급락"
+    }
+  ],
+  "gdp": {
+    "actual": [
+      {
+        "period": "2025Q1",
+        "yoy": -0.1,
+        "status": "final"
+      },
+      {
+        "period": "2025Q2",
+        "yoy": 0.7,
+        "status": "final"
+      },
+      {
+        "period": "2025Q3",
+        "yoy": 2.1,
+        "status": "final"
+      },
+      {
+        "period": "2025Q4",
+        "yoy": 1.6,
+        "status": "final"
+      },
+      {
+        "period": "2026Q1",
+        "yoy": 3.8,
+        "status": "prev"
+      },
+      {
+        "period": "2026Q2",
+        "yoy": 3.7,
+        "status": "prev"
+      },
+      {
+        "period": "2026Q3",
+        "yoy": 3.4,
+        "status": "prev"
+      }
+    ],
+    "annual2025": 1.0,
+    "forecast": [
+      {
+        "period": "2026E",
+        "yoy": 3.9,
+        "note": "한은 2026.11 전망"
+      },
+      {
+        "period": "2027E",
+        "yoy": 4.1,
+        "note": "한은 2026.11 전망"
+      },
+      {
+        "period": "2028E",
+        "yoy": 3.0,
+        "note": "한은 2026.11 전망"
+      }
+    ]
+  }
+}
