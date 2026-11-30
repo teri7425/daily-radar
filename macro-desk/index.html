@@ -2,11 +2,12 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0A0A0A">
-<meta name="description" content="경기선행지수 순환변동치·일평균 수출액과 KOSPI·실질 GDP의 월별 상관관계를 실제 발표치로 추적하는 모바일 대시보드.">
-<title>거시 선행지표 · KOSPI 상관관계 데스크</title>
+<meta name="description" content="장단기 금리차·시장금리·한국은행 뉴스심리지수(NSI)와 경기선행지수·일평균 수출·KOSPI·실질 GDP의 월별 상관관계를 실제 발표치로 추적하는 모바일 대시보드.">
+<title>금리·심리 선행지표 · KOSPI 상관관계 데스크</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230A0A0A'/%3E%3Cpath d='M26 128 L66 92 L96 110 L154 46' fill='none' stroke='%2310B981' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='154' cy='46' r='11' fill='%2334D399'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230A0A0A'/%3E%3Cpath d='M26 128 L66 92 L96 110 L154 46' fill='none' stroke='%2310B981' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='154' cy='46' r='11' fill='%2334D399'/%3E%3C/svg%3E">
 <style>
@@ -72,15 +73,24 @@
   .chip.prev i{background:var(--amber)}
   .chip.na i{background:var(--dim)}
 
+  /* ---------- sub-head ---------- */
+  .subhead{
+    display:flex;align-items:center;gap:8px;
+    font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--em-2);margin:2px 2px 8px;
+  }
+  .subhead::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(52,211,153,.35),transparent)}
+
   /* ---------- KPI ---------- */
-  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
   .kpi{
     position:relative;background:var(--card);border:1px solid var(--line);
     border-radius:14px;padding:13px 13px 12px;overflow:hidden;
   }
   .kpi::after{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:1px;background:linear-gradient(90deg,rgba(52,211,153,.5),transparent 70%)}
-  .kpi-label{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--em-2);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:4px}
-  .kpi-badge{font-size:11.5px;font-weight:700;color:var(--em-2);background:var(--em-soft);border:1px solid rgba(52,211,153,.3);border-radius:6px;padding:1px 5px;letter-spacing:.02em;white-space:nowrap}
+  .kpi-label{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--em-2);margin-bottom:6px;line-height:1.3}
+  .kpi-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi-badge{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;color:var(--em-2);background:var(--em-soft);border:1px solid rgba(52,211,153,.3);border-radius:6px;padding:1px 5px;letter-spacing:.02em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
   .kpi-badge.prev{color:var(--amber);background:rgba(217,164,65,.1);border-color:rgba(217,164,65,.34)}
   .kpi-value{font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .kpi-value small{font-size:15px;font-weight:700;margin-left:2px;color:var(--ink-2)}
@@ -112,14 +122,14 @@
   .pair-name span{color:var(--dim);font-weight:600;font-size:12.5px;margin-left:5px}
   .pair-r{font-size:26px;font-weight:800;color:var(--em-2);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
   .pair-r small{font-size:13px;color:var(--dim);font-weight:700;margin-left:2px}
-  .lag-strip{display:flex;align-items:flex-end;gap:4px;height:62px;margin-top:8px}
-  .lag-cell{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
-  .lag-k{font-size:10.5px;color:var(--dim);font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .lag-strip{display:flex;align-items:flex-end;gap:3px;height:60px;margin-top:8px}
+  .lag-cell{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px;min-width:0}
+  .lag-k{font-size:9px;color:var(--dim);font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
   .lag-bar{width:100%;border-radius:3px 3px 0 0;background:rgba(16,185,129,.26);border:1px solid rgba(52,211,153,.22);border-bottom:none;min-height:3px}
   .lag-cell.best .lag-bar{background:rgba(52,211,153,.75);border-color:var(--em-2);box-shadow:0 0 10px rgba(52,211,153,.25)}
   .lag-cell.zero .lag-bar{background:rgba(244,244,242,.2);border-color:rgba(244,244,242,.28)}
-  .lag-v{font-size:11px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
-  .lag-cell.best .lag-v{color:var(--em-2);font-size:12px}
+  .lag-v{font-size:9.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  .lag-cell.best .lag-v{color:var(--em-2);font-size:10px}
   .lag-foot{font-size:13px;color:var(--muted);margin-top:7px;line-height:1.45}
   .lag-foot b{color:var(--em-2);font-weight:800}
   .pair-note{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.42}
@@ -150,6 +160,15 @@
   .chart-wrap{position:relative;height:232px;width:100%;margin-top:2px}
   .chart-wrap.tall{height:248px}
 
+  /* ---------- rate strip ---------- */
+  .rate-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px}
+  .rate-cell{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:10px;padding:8px 9px 7px;min-width:0}
+  .rate-k{font-size:11px;color:var(--dim);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rate-v{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.16;margin-top:2px;font-variant-numeric:tabular-nums}
+  .rate-v small{font-size:11px;color:var(--dim);font-weight:700;margin-left:1px}
+  .rate-d{font-size:10.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:1px}
+  .rate-note{font-size:11px;color:var(--dim);margin-top:8px;line-height:1.5;font-variant-numeric:tabular-nums}
+
   /* ---------- table ---------- */
   .toolbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
   .btn{
@@ -160,20 +179,21 @@
   .btn:active{transform:translateY(1px)}
   .btn.green{border-color:rgba(52,211,153,.38);color:var(--em-2);background:var(--em-soft)}
   .btn.warn{border-color:rgba(248,113,113,.3);color:#FCA5A5;background:rgba(248,113,113,.08)}
+  .seg{display:inline-flex;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:9px;padding:2px;margin-bottom:10px}
+  .segbtn{font:inherit;font-size:12px;font-weight:700;padding:5px 10px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+  .segbtn.on{background:var(--em-soft);color:var(--em-2);border-color:rgba(52,211,153,.3)}
   .saved{font-size:12.5px;color:var(--dim);margin:-2px 0 9px;font-variant-numeric:tabular-nums}
   .saved b{color:var(--em-2)}
-  #addRowForm{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
-  #addRowForm input,#addRowForm select{
-    width:100%;font:inherit;font-size:12px;padding:7px 5px;border-radius:8px;
-    border:1px solid var(--line);background:var(--card-2);color:var(--ink);
-  }
-  #addRowForm input::placeholder{color:#5F6567;font-size:11.5px}
-  #addRowForm button{grid-column:1 / -1}
+  #addRowForm,#addRateForm{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+  #addRowForm input,#addRowForm select,#addRateForm input{ width:100%;font:inherit;font-size:12px;padding:7px 5px;border-radius:8px;
+    border:1px solid var(--line);background:var(--card-2);color:var(--ink);}
+  #addRowForm input::placeholder,#addRateForm input::placeholder{color:#5F6567;font-size:11.5px}
+  #addRowForm button,#addRateForm button{grid-column:1 / -1}
   .tbl-wrap{max-height:398px;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line-soft);border-radius:10px;background:var(--card-2);-webkit-overflow-scrolling:touch}
   table{width:100%;border-collapse:collapse;table-layout:fixed}
   thead th{
     position:sticky;top:0;z-index:2;background:#121212;
-    font-size:11.5px;font-weight:700;color:var(--dim);letter-spacing:.02em;
+    font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.01em;
     padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;
   }
   thead th:first-child{text-align:left;padding-left:8px}
@@ -190,10 +210,6 @@
   tbody td input::-webkit-outer-spin-button,tbody td input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   tbody td input:hover{border-color:#2E2E2E}
   tbody td input:focus{outline:none;border-color:var(--em);background:rgba(16,185,129,.07)}
-  tbody td select{
-    width:100%;font:inherit;font-size:11px;padding:3px 0;border-radius:6px;
-    border:1px solid transparent;background:transparent;color:var(--em-2);font-weight:700;text-align:center;
-  }
   .stbtn{
     font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.02em;
     padding:4px 2px;width:100%;border-radius:6px;cursor:pointer;
@@ -207,7 +223,7 @@
   }
   .del:hover{color:#FCA5A5;border-color:rgba(248,113,113,.3)}
   .legend-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px;font-size:12.5px;color:var(--muted)}
-  .legend-row span{Display:flex;align-items:center;gap:5px}
+  .legend-row span{display:flex;align-items:center;gap:5px}
   .sw{width:9px;height:9px;border-radius:2px;display:inline-block}
   .sw.f{background:var(--em)}
   .sw.p{background:var(--amber)}
@@ -263,31 +279,57 @@
 
   <header class="top">
     <div class="kicker">Macro Desk · Monthly Monitor</div>
-    <h1>선행지표 &amp; <em>KOSPI</em></h1>
-    <p class="sub">경기선행지수·일평균 수출이 코스피·GDP와 얼마나, 몇 달 시차로 움직이는지 실제 발표치로 추적하고, 단순 회귀 예측선을 겹쳐 봅니다.</p>
+    <h1>금리·심리 &amp; <em>KOSPI</em></h1>
+    <p class="sub">장단기 금리차·시장금리·한은 뉴스심리지수(NSI)가 코스피를 몇 달 앞서는지 실제 발표치로 재고, 경기선행지수·수출·GDP와 함께 단순 회귀 예측선을 겹쳐 봅니다.</p>
     <div class="meta-row">
       <span class="dot"></span>
-      <span id="asOfLabel">기준 2026.11.30 08:19 KST</span>
+      <span id="asOfLabel">기준 2026.11.30 10:40 KST</span>
       <span>·</span>
       <span id="rangeLabel">2025.01 – 2026.11</span>
     </div>
     <div class="freshness" id="freshness"></div>
   </header>
 
-  <section class="kpis" id="kpiGrid" aria-label="핵심 지표 요약"></section>
+  <section aria-label="핵심 지표 요약">
+    <div class="subhead">진성 선행지표 · 시장가격</div>
+    <div class="kpis" id="kpiGrid"></div>
+    <div class="subhead">실물 지표</div>
+    <div class="kpis" id="kpiGrid2"></div>
+  </section>
 
   <section class="card" aria-labelledby="corrTitle">
     <div class="card-head">
-      <h2 id="corrTitle"><span class="num">02</span> 상관관계 진단</h2>
-      <span class="tag" id="corrN">n=22</span>
+      <h2 id="corrTitle"><span class="num">02</span> 시차(Lead-Lag) 상관계수</h2>
+      <span class="tag" id="corrN">n=23</span>
     </div>
     <div id="corrBody"></div>
     <p class="cap" id="corrCap"></p>
   </section>
 
+  <section class="card" aria-labelledby="c4Title">
+    <div class="card-head">
+      <h2 id="c4Title"><span class="num">03</span> 금리차 vs KOSPI</h2>
+      <span class="tag" id="c4badge">R² 0.00</span>
+    </div>
+    <div class="fc" id="c4fc"></div>
+    <div class="chart-wrap"><canvas id="chartRate" role="img" aria-label="국고채 10년물과 3년물 금리차 및 KOSPI 월별 추이, 금리차 기반 KOSPI 회귀 예측선 이중축 차트"></canvas></div>
+    <div class="rate-strip" id="rateStrip"></div>
+    <p class="cap" id="rateCap">왼쪽 초록축 = 장단기 금리차(국고10년−3년, %p), 오른쪽 흰축 = KOSPI 월말 종가(pt). 하늘 점선은 금리차로 적합한 KOSPI 예측선입니다.</p>
+  </section>
+
+  <section class="card" aria-labelledby="c5Title">
+    <div class="card-head">
+      <h2 id="c5Title"><span class="num">04</span> 뉴스심리지수 vs KOSPI</h2>
+      <span class="tag" id="c5badge">R² 0.00</span>
+    </div>
+    <div class="fc" id="c5fc"></div>
+    <div class="chart-wrap"><canvas id="chartNsi" role="img" aria-label="한국은행 뉴스심리지수(NSI)와 KOSPI 월별 추이, NSI 기반 KOSPI 회귀 예측선 이중축 차트"></canvas></div>
+    <p class="cap" id="nsiCap">왼쪽 초록축 = 뉴스심리지수(100 = 2005년 이후 장기 평균), 오른쪽 흰축 = KOSPI 월말 종가. 하늘 점선은 NSI로 적합한 KOSPI 예측선입니다.</p>
+  </section>
+
   <section class="card" aria-labelledby="c1Title">
     <div class="card-head">
-      <h2 id="c1Title"><span class="num">03</span> 선행지수 vs KOSPI</h2>
+      <h2 id="c1Title"><span class="num">05</span> 선행지수 vs KOSPI</h2>
       <span class="tag" id="c1badge">r 0.00</span>
     </div>
     <div class="fc" id="c1fc"></div>
@@ -297,7 +339,7 @@
 
   <section class="card" aria-labelledby="c2Title">
     <div class="card-head">
-      <h2 id="c2Title"><span class="num">04</span> 일평균 수출 vs KOSPI</h2>
+      <h2 id="c2Title"><span class="num">06</span> 일평균 수출 vs KOSPI</h2>
       <span class="tag" id="c2badge">r 0.00</span>
     </div>
     <div class="fc" id="c2fc"></div>
@@ -307,7 +349,7 @@
 
   <section class="card" aria-labelledby="c3Title">
     <div class="card-head">
-      <h2 id="c3Title"><span class="num">05</span> 실질 GDP 성장률</h2>
+      <h2 id="c3Title"><span class="num">07</span> 실질 GDP 성장률</h2>
       <span class="tag neutral" id="c3badge">2026.3Q 3.4%</span>
     </div>
     <div class="fc" id="c3fc"></div>
@@ -317,8 +359,12 @@
 
   <section class="card" aria-labelledby="tblTitle">
     <div class="card-head">
-      <h2 id="tblTitle"><span class="num">06</span> 월별 데이터 편집</h2>
+      <h2 id="tblTitle"><span class="num">08</span> 월별 데이터 편집</h2>
       <span class="tag neutral" id="rowCount">23개월</span>
+    </div>
+    <div class="seg" role="group" aria-label="표 보기 전환">
+      <button class="segbtn on" type="button" data-tmode="real">실물 지표</button>
+      <button class="segbtn" type="button" data-tmode="rate">금리 · 심리</button>
     </div>
     <div class="toolbar">
       <button class="btn green" id="btnReset" type="button">실측 데이터 복원</button>
@@ -338,19 +384,18 @@
       </select>
       <button class="btn" type="submit">＋ 월 추가</button>
     </form>
+    <form id="addRateForm" autocomplete="off" style="display:none">
+      <input type="text" id="addRMonth" placeholder="2026-12" aria-label="추가할 연월" inputmode="numeric" maxlength="7">
+      <input type="number" id="addT10" step="0.001" placeholder="국고10Y" aria-label="국고채 10년 금리">
+      <input type="number" id="addT3" step="0.001" placeholder="국고3Y" aria-label="국고채 3년 금리">
+      <input type="number" id="addCorp" step="0.001" placeholder="회사채" aria-label="회사채 AA- 3년 금리">
+      <input type="number" id="addNsi" step="0.01" placeholder="NSI" aria-label="뉴스심리지수">
+      <button class="btn" type="submit">＋ 월 추가 / 갱신</button>
+    </form>
     <div class="tbl-wrap">
       <table>
-        <colgroup><col style="width:22%"><col style="width:16.5%"><col style="width:16.5%"><col style="width:20%"><col style="width:17%"><col style="width:8%"></colgroup>
-        <thead>
-          <tr>
-            <th>연월</th>
-            <th>선행지수</th>
-            <th>수출</th>
-            <th>KOSPI</th>
-            <th>상태</th>
-            <th aria-label="삭제"></th>
-          </tr>
-        </thead>
+        <colgroup id="tableCols"></colgroup>
+        <thead id="tableHead"></thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
@@ -359,12 +404,12 @@
       <span><i class="sw p"></i>잠정·속보</span>
       <span><i class="sw n"></i>미발표</span>
     </div>
-    <p class="cap">값을 고치면 상관계수·차트·시사점이 즉시 다시 계산되고 이 기기에만 저장됩니다. <b>선행지수를 비우면 미발표</b>로 처리되어 상관계수에서 제외되고, <b>상태 배지를 누르면</b> 실제→잠정→미발표로 바뀝니다.</p>
+    <p class="cap" id="tableCap">값을 고치면 상관계수·차트·시사점이 즉시 다시 계산되고 이 기기에만 저장됩니다. <b>선행지수를 비우면 미발표</b>로 처리되어 상관계수에서 제외되고, <b>상태 배지를 누르면</b> 실제→잠정→미발표로 바뀝니다.</p>
   </section>
 
   <section class="card" aria-labelledby="insTitle">
     <div class="card-head">
-      <h2 id="insTitle"><span class="num">07</span> 시사점 · 체크포인트</h2>
+      <h2 id="insTitle"><span class="num">09</span> 시사점 · 체크포인트</h2>
       <span class="tag neutral">자동 산출</span>
     </div>
     <div id="insights"></div>
@@ -374,7 +419,7 @@
     <details class="src">
       <summary>데이터 출처 · 기준</summary>
       <ul id="srcList"></ul>
-      <p class="cap" style="margin:0 0 12px">순환변동치는 매달 계절·불규칙 요인을 갱신하며 전체 계열이 수정되므로, 과거 값은 발표 시점에 따라 소폭 달라질 수 있습니다.</p>
+      <p class="cap" style="margin:0 0 12px">순환변동치는 매달 계절·불규칙 요인을 갱신하며 전체 계열이 수정되므로 과거 값은 발표 시점에 따라 소폭 달라질 수 있습니다. 금리는 ECOS 월평균(2026.10까지)과 11/27 종가(잠정), KOSPI는 월말 종가(2026.11은 11/27)입니다.</p>
     </details>
     <p class="foot-note">공식 발표치 기반 개인용 모니터입니다. 투자 권유가 아니며, 판단의 책임은 이용자에게 있습니다.</p>
   </footer>
@@ -382,23 +427,25 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
-<script type="application/json" id="embeddedData">{"meta":{"title":"거시 선행지표 · KOSPI 상관관계 데스크","subtitle":"경기선행지수 순환변동치 · 일평균 수출액 · KOSPI · 실질 GDP","asOf":"2026-11-30T08:19:00+09:00","asOfLabel":"2026.11.30 08:19 KST","rangeLabel":"2025.01 – 2026.11","baseRate":{"value":3.25,"effective":"2026-11-26","prev":3.0,"history":[{"date":"2025-05-29","value":2.5},{"date":"2026-07-16","value":2.75},{"date":"2026-08-27","value":3.0},{"date":"2026-11-26","value":3.25}]},"gdpForecastNote":"한국은행 2026.11.26 전망: 2026 3.9% · 2027 4.1% · 2028 3.0%","nextReleases":[{"date":"2026-12-01","label":"11월 수출입 동향(관세청 통관 잠정 → 산업통상부 발표)"},{"date":"2026-12-11","label":"12월 1~10일 수출 잠정"},{"date":"2026-12-21","label":"12월 1~20일 수출 잠정"},{"date":"2026-12-30","label":"11월 산업활동동향(선행지수 순환변동치)"},{"date":"2027-01-22","label":"2026년 4분기·연간 실질 GDP 속보"}],"sources":[{"name":"국가데이터처 「2026년 10월 산업활동동향」","date":"2026-11-30 08:02","detail":"선행종합지수 순환변동치 103.7(전월 -0.4p), 동행 101.8(-0.4p)","url":"https://mods.go.kr"},{"name":"한국은행 ECOS 경기종합지수(901Y067)","date":"2026-11-30","detail":"2025.01~2026.09 월별 순환변동치(계열 수정 반영)","url":"https://ecos.bok.or.kr"},{"name":"산업통상부 「2026년 10월 수출입 동향」","date":"2026-11-01","detail":"10월 수출 1,152.8억$, 일평균 52.4억$(+76.1%)","url":"https://www.motir.go.kr"},{"name":"산업통상부 「2025년 연간 및 12월 수출입 동향」","date":"2026-01-01","detail":"2025년 월별 일평균 수출액(24.6~29.8억$)","url":"https://www.motir.go.kr"},{"name":"관세청 11월 1~20일 수출입 잠정치","date":"2026-11-21","detail":"수출 774.0억$, 조업일수 16일, 일평균 48.4억$(+95%)","url":"https://unipass.customs.go.kr"},{"name":"한국은행 「2026년 3/4분기 실질 국내총생산(속보)」","date":"2026-10-27","detail":"전기대비 +1.0%, 전년동기대비 +3.4%","url":"https://www.bok.or.kr"},{"name":"한국은행 「통화정책방향」(2026.11.26)","date":"2026-11-26","detail":"기준금리 3.00%→3.25%, 2026 3.9%·2027 4.1% 성장 전망","url":"https://www.bok.or.kr"},{"name":"Yahoo Finance KOSPI(^KS11) 월말 종가","date":"2026-11-27","detail":"2026.11은 11/27 종가 4,915.68(월 진행 중 잠정)","url":"https://finance.yahoo.com/quote/%5EKS11"}]},"monthly":[{"month":"2025-01","cli":98.5,"cliStatus":"final","exportAvg":24.6,"exportStatus":"final","kospi":2517.37,"kospiStatus":"final","note":""},{"month":"2025-02","cli":98.5,"cliStatus":"final","exportAvg":23.8,"exportStatus":"final","kospi":2532.78,"kospiStatus":"final","note":""},{"month":"2025-03","cli":98.7,"cliStatus":"final","exportAvg":26.4,"exportStatus":"final","kospi":2481.12,"kospiStatus":"final","note":""},{"month":"2025-04","cli":98.8,"cliStatus":"final","exportAvg":24.2,"exportStatus":"final","kospi":2556.61,"kospiStatus":"final","note":""},{"month":"2025-05","cli":98.9,"cliStatus":"final","exportAvg":26.6,"exportStatus":"final","kospi":2697.67,"kospiStatus":"final","note":""},{"month":"2025-06","cli":99.0,"cliStatus":"final","exportAvg":28.5,"exportStatus":"final","kospi":3071.7,"kospiStatus":"final","note":"수출 12개월 연속 월 최대 행진 시작"},{"month":"2025-07","cli":99.4,"cliStatus":"final","exportAvg":24.3,"exportStatus":"final","kospi":3245.44,"kospiStatus":"final","note":""},{"month":"2025-08","cli":99.8,"cliStatus":"final","exportAvg":25.9,"exportStatus":"final","kospi":3186.01,"kospiStatus":"final","note":""},{"month":"2025-09","cli":99.7,"cliStatus":"final","exportAvg":27.5,"exportStatus":"final","kospi":3424.6,"kospiStatus":"final","note":""},{"month":"2025-10","cli":99.6,"cliStatus":"final","exportAvg":29.8,"exportStatus":"final","kospi":4107.5,"kospiStatus":"final","note":"코스피 4,000선 진입"},{"month":"2025-11","cli":99.8,"cliStatus":"final","exportAvg":27.1,"exportStatus":"final","kospi":3926.59,"kospiStatus":"final","note":""},{"month":"2025-12","cli":100.2,"cliStatus":"final","exportAvg":29.0,"exportStatus":"final","kospi":4214.17,"kospiStatus":"final","note":"2025년 수출 7,097억$ 사상 최대"},{"month":"2026-01","cli":100.7,"cliStatus":"final","exportAvg":28.0,"exportStatus":"final","kospi":5224.36,"kospiStatus":"final","note":""},{"month":"2026-02","cli":101.2,"cliStatus":"final","exportAvg":35.6,"exportStatus":"final","kospi":6244.13,"kospiStatus":"final","note":"중동전쟁 발발(2/28)·유가 급등"},{"month":"2026-03","cli":101.8,"cliStatus":"final","exportAvg":38.0,"exportStatus":"final","kospi":5052.46,"kospiStatus":"final","note":"월 수출 첫 800억$ 돌파(872억$)"},{"month":"2026-04","cli":102.3,"cliStatus":"final","exportAvg":35.7,"exportStatus":"final","kospi":6598.87,"kospiStatus":"final","note":""},{"month":"2026-05","cli":102.9,"cliStatus":"final","exportAvg":42.7,"exportStatus":"final","kospi":8476.15,"kospiStatus":"final","note":"코스피 8,400선·반도체 비중 42%"},{"month":"2026-06","cli":103.8,"cliStatus":"final","exportAvg":45.4,"exportStatus":"final","kospi":8476.48,"kospiStatus":"final","note":"코스피 6월 장중 9,385 고점 후 조정"},{"month":"2026-07","cli":104.2,"cliStatus":"final","exportAvg":41.2,"exportStatus":"final","kospi":6595.45,"kospiStatus":"final","note":"한은 기준금리 2.75% 인상(3년6개월 만)"},{"month":"2026-08","cli":104.2,"cliStatus":"final","exportAvg":44.7,"exportStatus":"final","kospi":6820.02,"kospiStatus":"final","note":"반도체 수출 467억$ 역대 최대"},{"month":"2026-09","cli":104.1,"cliStatus":"prev","exportAvg":56.3,"exportStatus":"final","kospi":6838.04,"kospiStatus":"final","note":"일평균 수출 56.3억$ 역대 최고"},{"month":"2026-10","cli":103.7,"cliStatus":"prev","exportAvg":52.4,"exportStatus":"final","kospi":5730.74,"kospiStatus":"final","note":"선행지수 2개월 연속 하락(103.7)"},{"month":"2026-11","cli":null,"cliStatus":"na","exportAvg":48.4,"exportStatus":"prev","kospi":4915.68,"kospiStatus":"prev","note":"한은 3.25% 인상·코스피 4,900선 급락"}],"gdp":{"actual":[{"period":"2025Q1","yoy":-0.1,"status":"final"},{"period":"2025Q2","yoy":0.7,"status":"final"},{"period":"2025Q3","yoy":2.1,"status":"final"},{"period":"2025Q4","yoy":1.6,"status":"final"},{"period":"2026Q1","yoy":3.8,"status":"prev"},{"period":"2026Q2","yoy":3.7,"status":"prev"},{"period":"2026Q3","yoy":3.4,"status":"prev"}],"annual2025":1.0,"forecast":[{"period":"2026E","yoy":3.9,"note":"한은 2026.11 전망"},{"period":"2027E","yoy":4.1,"note":"한은 2026.11 전망"},{"period":"2028E","yoy":3.0,"note":"한은 2026.11 전망"}]}}</script>
+<script type="application/json" id="embeddedData">{"meta":{"title":"거시 선행지표 · KOSPI 상관관계 데스크","subtitle":"장단기 금리차 · 시장금리 · 뉴스심리지수(NSI) · 경기선행지수 · 일평균 수출 · KOSPI · 실질 GDP","asOf":"2026-11-30T10:40:00+09:00","asOfLabel":"2026.11.30 10:40 KST","rangeLabel":"2025.01 – 2026.11","baseRate":{"value":3.25,"effective":"2026-11-26","prev":3.0,"history":[{"date":"2025-05-29","value":2.5},{"date":"2026-07-16","value":2.75},{"date":"2026-08-27","value":3.0},{"date":"2026-11-26","value":3.25}]},"gdpForecastNote":"한국은행 2026.11.26 전망: 2026 3.9% · 2027 4.1% · 2028 3.0%","nextReleases":[{"date":"2026-12-01","label":"11월 수출입 동향(관세청 통관 잠정 → 산업통상부 발표)"},{"date":"2026-12-08","label":"한은 ECOS 11월 월평균 금리·뉴스심리지수 확정 (11월 금리는 12월 초순)"},{"date":"2026-12-11","label":"12월 1~10일 수출 잠정"},{"date":"2026-12-21","label":"12월 1~20일 수출 잠정"},{"date":"2026-12-30","label":"11월 산업활동동향(선행지수 순환변동치)"},{"date":"2027-01-22","label":"2026년 4분기·연간 실질 GDP 속보"}],"sources":[{"name":"한국은행 ECOS 「시장금리(월)」(721Y001)","date":"2026-11-25","detail":"국고 1·3·10년·회사채 AA- 3년 2025.01~2026.10 월평균 · 2026.10 국고10년 4.21%·국고3년 3.861%·회사채 4.549%","url":"https://ecos.bok.or.kr"},{"name":"한국은행 ECOS 「뉴스심리지수(실험적 통계)」(523Y001)","date":"2026-11-25","detail":"월별 2025.01 94.11 → 2026.10 95.34 → 2026.11 92.07(진행 중) · 2026.01 114.68이 정점","url":"https://ecos.bok.or.kr"},{"name":"연합뉴스 「국고채 금리, 증시 강세에 중단기물 상승…」","date":"2026-11-27","detail":"11/27 종가 국고1년 3.677·3년 3.685·10년 3.832·회사채 AA- 4.340·CD 3.400 (금융투자협회 최종호가수익률)","url":"https://www.yna.co.kr/view/AKR20261127135151008"},{"name":"CURRENT Q 「시장금리」 (ECOS 817Y002 일별)","date":"2026-11-27","detail":"기준금리 3.25% 대비 국고3년 +0.44%p · 신용스프레드(AA- − 국고3년) 0.655%p · 장단기(10−3) +0.147%p","url":"https://www.currentq.kr/rates/market"},{"name":"이투데이 「[채권마감] 10년-3년 장단기금리차 1년8개월만 최저」","date":"2026-11-24","detail":"국고10년−3년 17.9bp, 2025.3.4(16.2bp) 이후 최저 · 국고10년 3.819%(4/24 이후 최저)","url":"https://www.etoday.co.kr/news/view/2652445"},{"name":"이투데이 「[채권마감] 10년 금리 10일만 4%대 재진입」","date":"2026-11-13","detail":"11/13 국고10년 4.001%·3년 3.759% · 10−3 스프레드 24.2bp (전일 20.8bp는 2025.4.2 이후 최저)","url":"https://www.etoday.co.kr/news/view/2648070"},{"name":"이데일리·포커스타임즈 「뉴스심리지수 7개월 만에 최저」","date":"2026-11-03","detail":"10월 NSI 95.34, 9월 99.39 · 3월 92.88(중동전쟁) 이후 최저","url":"https://www.edaily.co.kr/News/Read?newsId=01600646645642768"},{"name":"텐베거 패밀리오피스 「NSI 11월 3주 리뷰」","date":"2026-11-24","detail":"11/16~22 주평균 97.02(전주 92.90) · 11월 1~22일 일평균 95.49 · 월별 표(2025.11~2026.10) 교차확인","url":"https://familyoffice2030.com/nsi-weekly-2026-11-w3/"},{"name":"한국은행 BOK 이슈노트 제2026-21호 「언어모형을 활용한 新뉴스심리지수」","date":"2026-09-01","detail":"2026.9부터 신NSI 공표 · 소비자심리지수 1개월, 기업심리지수 2개월 선행 시 상관 최대","url":"https://www.bok.or.kr"},{"name":"강남스탁·GData·투자위키 (ECOS 721Y001 교차확인)","date":"2026-11-29","detail":"2026.10 월평균 국고10년 4.21·국고3년 3.86·회사채 AA- 4.55·국고1년 3.69 — 셈터 CSV와 일치","url":"https://gangnamstock.com/ko/indicators/kr-bond"},{"name":"국가데이터처 「2026년 10월 산업활동동향」","date":"2026-11-30 08:02","detail":"선행종합지수 순환변동치 103.7(전월 -0.4p), 동행 101.8(-0.4p)","url":"https://mods.go.kr"},{"name":"한국은행 ECOS 경기종합지수(901Y067)","date":"2026-11-30","detail":"2025.01~2026.09 월별 순환변동치(계열 수정 반영)","url":"https://ecos.bok.or.kr"},{"name":"산업통상부 「2026년 10월 수출입 동향」","date":"2026-11-01","detail":"10월 수출 1,152.8억$, 일평균 52.4억$(+76.1%)","url":"https://www.motir.go.kr"},{"name":"산업통상부 「2025년 연간 및 12월 수출입 동향」","date":"2026-01-01","detail":"2025년 월별 일평균 수출액(24.6~29.8억$)","url":"https://www.motir.go.kr"},{"name":"관세청 11월 1~20일 수출입 잠정치","date":"2026-11-21","detail":"수출 774.0억$, 조업일수 16일, 일평균 48.4억$(+95%)","url":"https://unipass.customs.go.kr"},{"name":"한국은행 「2026년 3/4분기 실질 국내총생산(속보)」","date":"2026-10-27","detail":"전기대비 +1.0%, 전년동기대비 +3.4%","url":"https://www.bok.or.kr"},{"name":"한국은행 「통화정책방향」(2026.11.26)","date":"2026-11-26","detail":"기준금리 3.00%→3.25%, 2026 3.9%·2027 4.1% 성장 전망","url":"https://www.bok.or.kr"},{"name":"Yahoo Finance KOSPI(^KS11) 월말 종가","date":"2026-11-27","detail":"2026.11은 11/27 종가 4,915.68(월 진행 중 잠정)","url":"https://finance.yahoo.com/quote/%5EKS11"}],"rateNote":"국고채·회사채는 2025.01~2026.10 ECOS 월평균(721Y001), 2026.11은 11/27 종가 잠정. 장단기 금리차 = 국고10년 − 국고3년. 1년물 월평균은 ECOS 월 표에 있으나 공개 조회 화면에서 23개월 계열을 확보하지 못해 3년물로 계산했고, 11/27 10Y−1Y는 +0.155%p로 10Y−3Y(+0.147%p)와 거의 같다.","nsiNote":"한국은행 뉴스심리지수(실험적 통계, 523Y001) 월별. 2026.9부터 언어모형 기반 신NSI로 개편. 2026.11은 11/25 기준 진행 중 값(잠정).","marketRates":{"asOf":"2026-11-27","label":"2026.11.27 종가 · 10월 월평균 대비","rows":[{"name":"국고 10년","key":"t10y","value":3.832,"oct":4.21},{"name":"국고 3년","key":"t3y","value":3.685,"oct":3.861},{"name":"국고 1년","key":"t1y","value":3.677,"oct":3.69},{"name":"회사채 AA- 3년","key":"corp3y","value":4.34,"oct":4.549}],"policyRate":3.25,"policyRateDate":"2026-11-26","cd91":3.4,"creditSpread":0.655,"spread10y1y":0.155}},"monthly":[{"month":"2025-01","cli":98.5,"cliStatus":"final","exportAvg":24.6,"exportStatus":"final","kospi":2517.37,"kospiStatus":"final","t10y":2.821,"t3y":2.571,"corp3y":3.229,"spread":0.25,"nsi":94.11,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-02","cli":98.5,"cliStatus":"final","exportAvg":23.8,"exportStatus":"final","kospi":2532.78,"kospiStatus":"final","t10y":2.83,"t3y":2.611,"corp3y":3.206,"spread":0.219,"nsi":97.81,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-03","cli":98.7,"cliStatus":"final","exportAvg":26.4,"exportStatus":"final","kospi":2481.12,"kospiStatus":"final","t10y":2.795,"t3y":2.59,"corp3y":3.161,"spread":0.205,"nsi":88.05,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-04","cli":98.8,"cliStatus":"final","exportAvg":24.2,"exportStatus":"final","kospi":2556.61,"kospiStatus":"final","t10y":2.658,"t3y":2.395,"corp3y":2.98,"spread":0.263,"nsi":91.34,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-05","cli":98.9,"cliStatus":"final","exportAvg":26.6,"exportStatus":"final","kospi":2697.67,"kospiStatus":"final","t10y":2.71,"t3y":2.331,"corp3y":2.908,"spread":0.379,"nsi":99.63,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-06","cli":99.0,"cliStatus":"final","exportAvg":28.5,"exportStatus":"final","kospi":3071.7,"kospiStatus":"final","t10y":2.842,"t3y":2.441,"corp3y":2.98,"spread":0.401,"nsi":99.5,"ratesStatus":"final","nsiStatus":"final","note":"수출 12개월 연속 월 최대 행진 시작"},{"month":"2025-07","cli":99.4,"cliStatus":"final","exportAvg":24.3,"exportStatus":"final","kospi":3245.44,"kospiStatus":"final","t10y":2.84,"t3y":2.465,"corp3y":2.957,"spread":0.375,"nsi":103.48,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-08","cli":99.8,"cliStatus":"final","exportAvg":25.9,"exportStatus":"final","kospi":3186.01,"kospiStatus":"final","t10y":2.815,"t3y":2.427,"corp3y":2.914,"spread":0.388,"nsi":100.97,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-09","cli":99.7,"cliStatus":"final","exportAvg":27.5,"exportStatus":"final","kospi":3424.6,"kospiStatus":"final","t10y":2.849,"t3y":2.464,"corp3y":2.926,"spread":0.385,"nsi":101.9,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-10","cli":99.6,"cliStatus":"final","exportAvg":29.8,"exportStatus":"final","kospi":4107.5,"kospiStatus":"final","t10y":2.933,"t3y":2.601,"corp3y":3.028,"spread":0.332,"nsi":111.67,"ratesStatus":"final","nsiStatus":"final","note":"코스피 4,000선 진입"},{"month":"2025-11","cli":99.8,"cliStatus":"final","exportAvg":27.1,"exportStatus":"final","kospi":3926.59,"kospiStatus":"final","t10y":3.248,"t3y":2.88,"corp3y":3.299,"spread":0.368,"nsi":107.64,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-12","cli":100.2,"cliStatus":"final","exportAvg":29.0,"exportStatus":"final","kospi":4214.17,"kospiStatus":"final","t10y":3.366,"t3y":3.01,"corp3y":3.502,"spread":0.356,"nsi":104.19,"ratesStatus":"final","nsiStatus":"final","note":"2025년 수출 7,097억$ 사상 최대"},{"month":"2026-01","cli":100.7,"cliStatus":"final","exportAvg":28.0,"exportStatus":"final","kospi":5224.36,"kospiStatus":"final","t10y":3.485,"t3y":3.044,"corp3y":3.545,"spread":0.441,"nsi":114.68,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2026-02","cli":101.2,"cliStatus":"final","exportAvg":35.6,"exportStatus":"final","kospi":6244.13,"kospiStatus":"final","t10y":3.612,"t3y":3.167,"corp3y":3.718,"spread":0.445,"nsi":113.8,"ratesStatus":"final","nsiStatus":"final","note":"중동전쟁 발발(2/28)·유가 급등"},{"month":"2026-03","cli":101.8,"cliStatus":"final","exportAvg":38.0,"exportStatus":"final","kospi":5052.46,"kospiStatus":"final","t10y":3.728,"t3y":3.378,"corp3y":3.969,"spread":0.35,"nsi":92.88,"ratesStatus":"final","nsiStatus":"final","note":"월 수출 첫 800억$ 돌파(872억$)"},{"month":"2026-04","cli":102.3,"cliStatus":"final","exportAvg":35.7,"exportStatus":"final","kospi":6598.87,"kospiStatus":"final","t10y":3.737,"t3y":3.413,"corp3y":4.07,"spread":0.324,"nsi":110.64,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2026-05","cli":102.9,"cliStatus":"final","exportAvg":42.7,"exportStatus":"final","kospi":8476.15,"kospiStatus":"final","t10y":4.075,"t3y":3.682,"corp3y":4.316,"spread":0.393,"nsi":110.27,"ratesStatus":"final","nsiStatus":"final","note":"코스피 8,400선·반도체 비중 42%"},{"month":"2026-06","cli":103.8,"cliStatus":"final","exportAvg":45.4,"exportStatus":"final","kospi":8476.48,"kospiStatus":"final","t10y":4.181,"t3y":3.794,"corp3y":4.429,"spread":0.387,"nsi":103.04,"ratesStatus":"final","nsiStatus":"final","note":"코스피 6월 장중 9,385 고점 후 조정"},{"month":"2026-07","cli":104.2,"cliStatus":"final","exportAvg":41.2,"exportStatus":"final","kospi":6595.45,"kospiStatus":"final","t10y":4.286,"t3y":3.828,"corp3y":4.525,"spread":0.458,"nsi":101.83,"ratesStatus":"final","nsiStatus":"final","note":"한은 기준금리 2.75% 인상(3년6개월 만)"},{"month":"2026-08","cli":104.2,"cliStatus":"final","exportAvg":44.7,"exportStatus":"final","kospi":6820.02,"kospiStatus":"final","t10y":4.286,"t3y":3.788,"corp3y":4.486,"spread":0.498,"nsi":106.47,"ratesStatus":"final","nsiStatus":"final","note":"반도체 수출 467억$ 역대 최대"},{"month":"2026-09","cli":104.1,"cliStatus":"prev","exportAvg":56.3,"exportStatus":"final","kospi":6838.04,"kospiStatus":"final","t10y":4.454,"t3y":3.991,"corp3y":4.663,"spread":0.463,"nsi":99.39,"ratesStatus":"final","nsiStatus":"final","note":"일평균 수출 56.3억$ 역대 최고"},{"month":"2026-10","cli":103.7,"cliStatus":"prev","exportAvg":52.4,"exportStatus":"final","kospi":5730.74,"kospiStatus":"final","t10y":4.21,"t3y":3.861,"corp3y":4.549,"spread":0.349,"nsi":95.34,"ratesStatus":"final","nsiStatus":"final","note":"선행지수 2개월 연속 하락(103.7)"},{"month":"2026-11","cli":null,"cliStatus":"na","exportAvg":48.4,"exportStatus":"prev","kospi":4915.68,"kospiStatus":"prev","t10y":3.832,"t3y":3.685,"corp3y":4.34,"spread":0.147,"nsi":92.07,"ratesStatus":"prev","nsiStatus":"prev","note":"한은 3.25% 인상·코스피 4,900선 급락"}],"gdp":{"actual":[{"period":"2025Q1","yoy":-0.1,"status":"final"},{"period":"2025Q2","yoy":0.7,"status":"final"},{"period":"2025Q3","yoy":2.1,"status":"final"},{"period":"2025Q4","yoy":1.6,"status":"final"},{"period":"2026Q1","yoy":3.8,"status":"prev"},{"period":"2026Q2","yoy":3.7,"status":"prev"},{"period":"2026Q3","yoy":3.4,"status":"prev"}],"annual2025":1.0,"forecast":[{"period":"2026E","yoy":3.9,"note":"한은 2026.11 전망"},{"period":"2027E","yoy":4.1,"note":"한은 2026.11 전망"},{"period":"2028E","yoy":3.0,"note":"한은 2026.11 전망"}]}}</script>
 <script src="vendor/chart.umd.min.js"></script>
 <script>
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'macroDesk.v1';
+  var STORAGE_KEY = 'macroDesk.v3';
   var EMBEDDED = JSON.parse(document.getElementById('embeddedData').textContent);
   var baseline = EMBEDDED;       // data/macro.json 또는 내장 fallback
   var meta = EMBEDDED.meta;
   meta.gdp = EMBEDDED.gdp;       // GDP 계열은 meta 밖에 있어 화면용으로 붙여 둠
-  var monthly = [];              // [{month, cli, cliStatus, exportAvg, exportStatus, kospi, kospiStatus, note}]
+  var monthly = [];
   var savedAt = null;
-  var charts = { c1: null, c2: null, c3: null };
+  var charts = { c1: null, c2: null, c3: null, c4: null, c5: null };
+  var tableMode = 'real';
   var COLORS = {
     green: '#34D399', greenDeep: '#10B981', greenDim: 'rgba(16,185,129,.35)',
-    white: '#E9EBE8', amber: '#D9A441', dim: '#6E7476', grid: '#1E1E1E', text: '#9AA0A1'
+    white: '#E9EBE8', amber: '#D9A441', rose: '#F87171', sky: '#7DD3FC',
+    dim: '#6E7476', grid: '#1E1E1E', text: '#9AA0A1'
   };
 
   /* ---------- utils ---------- */
@@ -433,6 +480,12 @@
     if (mo > 12) { mo = 1; y += 1; }
     return y + '-' + (mo < 10 ? '0' + mo : mo);
   }
+  function spreadOf(r) {
+    if (!r) return null;
+    var a = num(r.t10y), b = num(r.t3y);
+    if (a === null || b === null) return null;
+    return Math.round((a - b) * 1000) / 1000;
+  }
 
   /* ---------- statistics ---------- */
   function pearson(xs, ys) {
@@ -450,8 +503,8 @@
     if (!den) return null;
     return sxy / den;
   }
-  function valuesOf(field) {
-    return monthly.map(function (r) { return num(r[field]); });
+  function seriesOf(field) {
+    return monthly.map(function (r) { return field === 'spread' ? spreadOf(r) : num(r[field]); });
   }
   // k > 0: A가 B보다 k개월 선행, k < 0: B가 A보다 |k|개월 선행
   function corrAtLag(A, B, k) {
@@ -468,9 +521,8 @@
     var xs = [], ys = [];
     for (var i = 1; i < A.length; i++) {
       if (A[i] === null || A[i - 1] === null || B[i] === null || B[i - 1] === null) continue;
-      var da = isPct ? (B[i] / B[i - 1] - 1) * 100 : null;
       xs.push(A[i] - A[i - 1]);
-      ys.push(isPct ? da : B[i] - B[i - 1]);
+      ys.push(isPct ? (B[i] / B[i - 1] - 1) * 100 : B[i] - B[i - 1]);
     }
     return { r: pearson(xs, ys), n: xs.length };
   }
@@ -505,12 +557,18 @@
         exportStatus: r.exportStatus || 'final',
         kospi: num(r.kospi),
         kospiStatus: r.kospiStatus || 'final',
+        t10y: num(r.t10y),
+        t3y: num(r.t3y),
+        corp3y: num(r.corp3y),
+        nsi: num(r.nsi),
+        ratesStatus: r.ratesStatus || 'final',
+        nsiStatus: r.nsiStatus || (num(r.nsi) === null ? 'na' : 'final'),
         note: r.note || ''
       };
     }).filter(function (r) { return /^\d{4}-\d{2}$/.test(r.month); })
       .sort(function (a, b) { return a.month < b.month ? -1 : a.month > b.month ? 1 : 0; });
   }
-  // 저장 구조(v2): 통째 스냅샷 대신 '손댄 값'만 보관해, data/macro.json이 갱신되면
+  // 저장 구조(v3): 통째 스냅샷 대신 '손댄 값'만 보관해, data/macro.json이 갱신되면
   // 편집하지 않은 달은 자동으로 새 값으로 바뀌고 편집·추가·삭제한 달만 사용자 것이 유지된다.
   var saveState = null;
   function readSaved() {
@@ -518,9 +576,9 @@
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       var obj = JSON.parse(raw);
-      if (!obj || obj.v !== 2) return null;
+      if (!obj || obj.v !== 3) return null;
       saveState = {
-        v: 2,
+        v: 3,
         edits: obj.edits || {},
         added: Array.isArray(obj.added) ? obj.added : [],
         deleted: Array.isArray(obj.deleted) ? obj.deleted : [],
@@ -530,17 +588,24 @@
       return saveState;
     } catch (e) { return null; }
   }
+  function plainRow(r) {
+    return {
+      month: r.month, cli: r.cli, cliStatus: r.cliStatus,
+      exportAvg: r.exportAvg, exportStatus: r.exportStatus,
+      kospi: r.kospi, kospiStatus: r.kospiStatus,
+      t10y: r.t10y, t3y: r.t3y, corp3y: r.corp3y, spread: spreadOf(r),
+      nsi: r.nsi, ratesStatus: r.ratesStatus, nsiStatus: r.nsiStatus, note: r.note
+    };
+  }
   function persist() {
     try {
       savedAt = new Date().toISOString();
-      if (!saveState) saveState = { v: 2, edits: {}, added: [], deleted: [], savedAt: null };
+      if (!saveState) saveState = { v: 3, edits: {}, added: [], deleted: [], savedAt: null };
       var edits = {}, added = [];
       monthly.forEach(function (r) {
-        var plain = { month: r.month, cli: r.cli, cliStatus: r.cliStatus, exportAvg: r.exportAvg,
-                      exportStatus: r.exportStatus, kospi: r.kospi, kospiStatus: r.kospiStatus, note: r.note };
+        var plain = plainRow(r);
         if (r._added) added.push(plain);
-        else if (r._edited) edits[r.month] = { cli: r.cli, cliStatus: r.cliStatus, exportAvg: r.exportAvg,
-                                               exportStatus: r.exportStatus, kospi: r.kospi, kospiStatus: r.kospiStatus };
+        else if (r._edited) edits[r.month] = plain;
       });
       saveState.edits = edits;
       saveState.added = added;
@@ -553,7 +618,7 @@
 
   function boot() {
     var saved = readSaved();
-    var fetched = fetch('data/macro.json', { cache: 'no-store' })
+    fetch('data/macro.json', { cache: 'no-store' })
       .then(function (res) { return res.ok ? res.json() : null; })
       .catch(function () { return null; })
       .then(function (json) {
@@ -565,14 +630,13 @@
         monthly = mergeSaved(saved, normalize(baseline.monthly));
         start();
       });
-    // fetch가 아주 느릴 때를 대비해 내장 데이터로 먼저 그리지 않고, 1.2초 뒤 강제 시작
+    // fetch가 아주 느릴 때를 대비해 내장 데이터로 1.2초 뒤 강제 시작
     setTimeout(function () {
       if (!monthly.length) {
         monthly = mergeSaved(saved, normalize(EMBEDDED.monthly));
         start();
       }
     }, 1200);
-    return fetched;
   }
 
   // 새 데이터(fresh) 위에 사용자가 손댄 달만 덮어쓰고, 추가한 달은 넣고, 삭제한 달은 뺀다.
@@ -603,7 +667,6 @@
     document.getElementById('asOfLabel').textContent = '기준 ' + (meta.asOfLabel || '');
     document.getElementById('rangeLabel').textContent =
       monthLabel(monthly[0].month) + ' – ' + monthLabel(monthly[monthly.length - 1].month);
-    renderFreshness();
     renderSources();
     renderAll();
     bindEvents();
@@ -618,11 +681,20 @@
     for (var i = monthly.length - 1; i >= 0; i--) if (num(monthly[i][field]) !== null) return monthly[i];
     return null;
   }
+  function lastRateRow() {
+    for (var i = monthly.length - 1; i >= 0; i--) if (spreadOf(monthly[i]) !== null) return monthly[i];
+    return null;
+  }
   function renderFreshness() {
-    var cliRow = lastBy('cli'), expRow = lastBy('exportAvg'), ksRow = lastBy('kospi');
+    var cliRow = lastBy('cli'), ksRow = lastBy('kospi');
     var prevExp = monthly.filter(function (r) { return r.exportStatus === 'prev' && num(r.exportAvg) !== null; }).pop();
     var finalExp = monthly.filter(function (r) { return r.exportStatus === 'final' && num(r.exportAvg) !== null; }).pop();
+    var rateRow = lastRateRow(), nsiRow = lastBy('nsi');
     var chips = [];
+    if (rateRow) chips.push('<span class="chip' + (rateRow.ratesStatus === 'prev' ? ' prev' : '') + '"><i></i>금리차 <b>' +
+      signed(spreadOf(rateRow), 2) + '%p</b> ' + monthLabel(rateRow.month) + (rateRow.ratesStatus === 'prev' ? ' 종가' : ' 월평균') + '</span>');
+    if (nsiRow) chips.push('<span class="chip' + (nsiRow.nsiStatus === 'prev' ? ' prev' : '') + '"><i></i>NSI <b>' +
+      fmt(nsiRow.nsi, 1) + '</b> ' + monthLabel(nsiRow.month) + (nsiRow.nsiStatus === 'prev' ? ' 잠정' : '') + '</span>');
     if (cliRow) chips.push('<span class="chip' + (cliRow.cliStatus === 'prev' ? ' prev' : '') + '"><i></i>선행지수 <b>' +
       fmt(cliRow.cli, 1) + '</b> ' + cliRow.month.slice(5).replace(/^0/, '') + '월 ' + (cliRow.cliStatus === 'prev' ? '잠정' : '발표') + '</span>');
     if (finalExp) chips.push('<span class="chip"><i></i>수출 <b>' + fmt(finalExp.exportAvg, 1) + '억$</b> ' +
@@ -635,59 +707,133 @@
   }
 
   /* ---------- KPI ---------- */
+  function kpiCard(o) {
+    return '<div class="kpi">' +
+      '<div class="kpi-label"><span class="kpi-name">' + o.label + '</span>' +
+      '<span class="kpi-badge' + (o.badgePrev ? ' prev' : '') + '">' + o.badge + '</span></div>' +
+      '<div class="kpi-value">' + o.value + '</div>' +
+      '<div class="kpi-sub">' + o.sub + '</div></div>';
+  }
   function renderKpis() {
+    var ks = seriesOf('kospi'), sp = seriesOf('spread'), nsi = seriesOf('nsi');
+    var mr = meta.marketRates || { rows: [] };
+    var rateRow = lastRateRow();
+    var spNow = spreadOf(rateRow);
+    // 금리차: 직전 월, 최대 월
+    var spPrev = null, spMax = null, spMaxMonth = '';
+    for (var i = 0; i < monthly.length; i++) {
+      var v = sp[i];
+      if (v === null) continue;
+      if (spMax === null || v > spMax) { spMax = v; spMaxMonth = monthly[i].month; }
+    }
+    if (rateRow) {
+      var idx = monthly.indexOf(rateRow);
+      for (var j = idx - 1; j >= 0; j--) { if (sp[j] !== null) { spPrev = sp[j]; break; } }
+    }
+    var spBadge = (spNow !== null && spMax !== null && spNow <= spMax - 0.3) ? '2025.3 이후 최저' : '축소 국면';
+    var cards = [];
+    cards.push(kpiCard({
+      label: '장단기 금리차', badge: spBadge, badgePrev: false,
+      value: (spNow === null ? '—' : signed(spNow, 2)) + '<small>%p</small>',
+      sub: '국고10Y−3Y · ' + (rateRow ? monthLabel(rateRow.month) : '—') + ' · 전월 <span class="dn">' +
+        signed(spPrev === null || spNow === null ? null : spNow - spPrev, 2) + '%p</span> · 최대 ' + fmt(spMax, 2) + '%p(' + monthLabel(spMaxMonth) + ')'
+    }));
+    var t3 = rateRow ? num(rateRow.t3y) : null, t10 = rateRow ? num(rateRow.t10y) : null;
+    var corp = rateRow ? num(rateRow.corp3y) : null;
+    var pol = (meta.baseRate && meta.baseRate.value !== null) ? meta.baseRate.value : 3.25;
+    cards.push(kpiCard({
+      label: '시장금리 (국고3년)', badge: '기준금리 ' + signed(t3 === null ? null : t3 - pol, 2) + '%p', badgePrev: false,
+      value: (t3 === null ? '—' : fmt(t3, 3)) + '<small>%</small>',
+      sub: '10Y ' + fmt(t10, 3) + ' · 회사채AA- ' + fmt(corp, 3) + ' · 신용스프레드 <span class="' +
+        (corp !== null && t3 !== null ? 'flat' : 'flat') + '">' + fmt(corp === null || t3 === null ? null : corp - t3, 2) + '%p</span>'
+    }));
+    var nsiRow = lastBy('nsi'), nsiNow = nsiRow ? nsiRow.nsi : null;
+    var nsiPeak = null, nsiPeakMonth = '';
+    for (var k = 0; k < monthly.length; k++) {
+      if (nsi[k] !== null && (nsiPeak === null || nsi[k] > nsiPeak)) { nsiPeak = nsi[k]; nsiPeakMonth = monthly[k].month; }
+    }
+    var below100 = 0;
+    for (var b = monthly.length - 1; b >= 0; b--) { if (nsi[b] !== null && nsi[b] < 100) below100++; else break; }
+    cards.push(kpiCard({
+      label: '한은 뉴스심리지수', badge: below100 + '개월 연속 100↓', badgePrev: below100 > 0,
+      value: fmt(nsiNow, 2),
+      sub: monthLabel(nsiPeakMonth) + ' 정점 ' + fmt(nsiPeak, 2) + ' → <span class="dn">' + signed(nsiNow === null || nsiPeak === null ? null : nsiNow - nsiPeak, 1) + 'p</span> · 100=장기평균'
+    }));
+    var ksNow = ks[ks.length - 1], ksPeak = null, ksPeakMonth = '';
+    for (var q = 0; q < monthly.length; q++) {
+      if (ks[q] !== null && (ksPeak === null || ks[q] > ksPeak)) { ksPeak = ks[q]; ksPeakMonth = monthly[q].month; }
+    }
+    var bestNsi = bestLag(lagSeries(nsi, ks, 6)), bestSp = bestLag(lagSeries(sp, ks, 6));
+    cards.push(kpiCard({
+      label: 'KOSPI', badge: '최대 선행 ' + (bestNsi ? 'NSI ' + (bestNsi.k > 0 ? '+' : '') + bestNsi.k + 'M' : '—'), badgePrev: true,
+      value: fmt(ksNow, 2) + '<small>pt</small>',
+      sub: 'NSI r ' + (bestNsi && bestNsi.res.r !== null ? bestNsi.res.r.toFixed(2) : '—') + ' · 금리차 ' +
+        (bestSp ? (bestSp.k > 0 ? '+' : '') + bestSp.k + 'M ' + bestSp.res.r.toFixed(2) : '—') + ' · ' +
+        monthLabel(ksPeakMonth) + ' 고점 <span class="dn">' + signed(ksNow === null || ksPeak === null ? null : (ksNow / ksPeak - 1) * 100, 1) + '%</span>'
+    }));
+    document.getElementById('kpiGrid').innerHTML = cards.join('');
+
+    // 실물 지표
     var br = meta.baseRate || { value: null, effective: '', prev: null };
-    var cliRow = lastBy('cli');
-    var cliPrev = null;
+    var cliRow = lastBy('cli'), cliPrev = null;
     if (cliRow) {
-      var idx = monthly.indexOf(cliRow);
-      for (var i = idx - 1; i >= 0; i--) { if (num(monthly[i].cli) !== null) { cliPrev = monthly[i]; break; } }
+      var ci = monthly.indexOf(cliRow);
+      for (var z = ci - 1; z >= 0; z--) { if (num(monthly[z].cli) !== null) { cliPrev = monthly[z]; break; } }
     }
     var cliDiff = (cliRow && cliPrev) ? cliRow.cli - cliPrev.cli : null;
     var expFinal = monthly.filter(function (r) { return r.exportStatus === 'final' && num(r.exportAvg) !== null; }).pop();
     var expPrev = monthly.filter(function (r) { return r.exportStatus === 'prev' && num(r.exportAvg) !== null; }).pop();
     var gdp = (meta.gdp && meta.gdp.actual) ? meta.gdp.actual[meta.gdp.actual.length - 1] : null;
     var fc = (meta.gdp && meta.gdp.forecast) ? meta.gdp.forecast[0] : null;
-
-    var cards = [];
-    cards.push(kpiCard({
+    var cards2 = [];
+    cards2.push(kpiCard({
       label: '기준금리', badge: '발표', badgePrev: false,
       value: fmt(br.value, 2) + '<small>%</small>',
       sub: (br.effective || '').slice(0, 7).replace('-', '.') + ' 인상 · 하반기 3회 <span class="up">+' +
         fmt((br.value - ((br.history && br.history[0]) ? br.history[0].value : 2.5)), 2) + 'p</span>'
     }));
-    cards.push(kpiCard({
+    cards2.push(kpiCard({
       label: '선행지수', badge: '발표', badgePrev: false,
       value: fmt(cliRow ? cliRow.cli : null, 1),
       sub: '순환변동치 ' + (cliRow ? cliRow.month.replace('-', '.') : '—') + ' · 전월 <span class="' +
         (cliDiff < 0 ? 'dn' : cliDiff > 0 ? 'up' : 'flat') + '">' + signed(cliDiff, 1) + 'p</span> · 100=추세'
     }));
-    cards.push(kpiCard({
+    cards2.push(kpiCard({
       label: '일평균 수출액', badge: '확정', badgePrev: false,
       value: fmt(expFinal ? expFinal.exportAvg : null, 1) + '<small>억$</small>',
       sub: (expFinal ? expFinal.month.replace('-', '.') : '—') + ' 확정' +
         (expPrev ? ' · ' + expPrev.month.replace('-', '.').slice(5) + '월 잠정 <span class="up">' + fmt(expPrev.exportAvg, 1) + '억$</span>' : '')
     }));
-    cards.push(kpiCard({
+    cards2.push(kpiCard({
       label: '실질 GDP 성장률', badge: '속보', badgePrev: true,
       value: fmt(gdp ? gdp.yoy : null, 1) + '<small>%</small>',
       sub: (gdp ? gdp.period.replace(/^20(\d\d)Q(\d)$/, "$1.$2Q") : '—') + ' y/y · 2026 전망 <span class="up">' +
         fmt(fc ? fc.yoy : null, 1) + '%</span>'
     }));
-    document.getElementById('kpiGrid').innerHTML = cards.join('');
+    document.getElementById('kpiGrid2').innerHTML = cards2.join('');
   }
-  function kpiCard(o) {
-    return '<div class="kpi">' +
-      '<div class="kpi-label">' + o.label +
-      '<span class="kpi-badge' + (o.badgePrev ? ' prev' : '') + '">' + o.badge + '</span></div>' +
-      '<div class="kpi-value">' + o.value + '</div>' +
-      '<div class="kpi-sub">' + o.sub + '</div></div>';
+
+  /* ---------- rate strip ---------- */
+  function renderRateStrip() {
+    var mr = meta.marketRates;
+    var el = document.getElementById('rateStrip');
+    if (!mr || !mr.rows) { el.innerHTML = ''; return; }
+    el.innerHTML = mr.rows.map(function (r) {
+      var d = r.value - r.oct;
+      return '<div class="rate-cell">' +
+        '<div class="rate-k">' + r.name + '</div>' +
+        '<div class="rate-v">' + fmt(r.value, 3) + '<small>%</small></div>' +
+        '<div class="rate-d">10월 ' + fmt(r.oct, 3) + ' 대비 <span class="' + (d < 0 ? 'dn' : d > 0 ? 'up' : 'flat') + '">' + signed(d, 3) + '%p</span></div>' +
+        '</div>';
+    }).join('') +
+      '<div class="rate-note" style="grid-column:1/-1">기준금리 <b>' + fmt(mr.policyRate, 2) + '%</b>(' + (mr.policyRateDate || '').slice(5).replace('-', '/') + ') · CD 91일 <b>' +
+      fmt(mr.cd91, 3) + '%</b> · 신용스프레드(AA-−국고3년) <b>' + fmt(mr.creditSpread, 3) + '%p</b> · 11/27 10Y−1Y <b>' + signed(mr.spread10y1y, 3) + '%p</b></div>';
   }
 
   /* ---------- correlation panel ---------- */
-  function lagSeries(A, B) {
+  function lagSeries(A, B, range) {
     var out = [];
-    for (var k = -3; k <= 3; k++) out.push({ k: k, res: corrAtLag(A, B, k) });
+    for (var k = -range; k <= range; k++) out.push({ k: k, res: corrAtLag(A, B, k) });
     return out;
   }
   function bestLag(list) {
@@ -697,10 +843,10 @@
   }
   function lagText(k) {
     if (k === 0) return '동행(0M)';
-    return k > 0 ? '선행지표가 ' + k + '개월 선행' : 'KOSPI가 ' + (-k) + '개월 선행';
+    return k > 0 ? '지표가 ' + k + '개월 선행' : 'KOSPI가 ' + (-k) + '개월 선행';
   }
-  function pairBlock(title, sub, A, B, accent) {
-    var list = lagSeries(A, B), best = bestLag(list);
+  function pairBlock(title, sub, A, B) {
+    var list = lagSeries(A, B, 6), best = bestLag(list);
     var zero = list.filter(function (d) { return d.k === 0; })[0];
     var cells = list.map(function (d) {
       var r = d.res.r;
@@ -709,11 +855,11 @@
       return '<div class="' + cls + '" title="' + lagText(d.k) + ' r=' + (r === null ? '—' : r.toFixed(3)) + ' (n=' + d.res.n + ')">' +
         '<span class="lag-v">' + (r === null ? '—' : r.toFixed(2)) + '</span>' +
         '<div class="lag-bar" style="height:' + h.toFixed(0) + '%"></div>' +
-        '<span class="lag-k">' + (d.k > 0 ? '+' + d.k : d.k === 0 ? '0' : d.k) + 'M</span>' +
+        '<span class="lag-k">' + (d.k > 0 ? '+' + d.k : d.k === 0 ? '0' : d.k) + '</span>' +
         '</div>';
     }).join('');
     var foot = best
-      ? '최대 상관은 <b>' + lagText(best.k) + '</b> 구간 r=' + best.res.r.toFixed(3) + ' (n=' + best.res.n + ')'
+      ? '최대 상관은 <b>' + lagText(best.k) + '</b> r=' + best.res.r.toFixed(3) + ' (n=' + best.res.n + ')'
       : '표본이 부족해 시차를 계산할 수 없습니다';
     return '<div class="pair">' +
       '<div class="pair-head"><div class="pair-name">' + title + '<span>' + sub + '</span></div>' +
@@ -722,30 +868,43 @@
       '<div class="lag-foot">' + foot + '</div></div>';
   }
   function renderCorr() {
-    var cli = valuesOf('cli'), exp = valuesOf('exportAvg'), ks = valuesOf('kospi');
-    var zeroC = corrAtLag(cli, ks, 0), zeroE = corrAtLag(exp, ks, 0);
-    var dC = deltaCorr(cli, ks, true), dE = deltaCorr(exp, ks, true);
+    var ks = seriesOf('kospi'), cli = seriesOf('cli'), exp = seriesOf('exportAvg');
+    var sp = seriesOf('spread'), t10 = seriesOf('t10y'), nsi = seriesOf('nsi');
+    var zeroSp = corrAtLag(sp, ks, 0), zeroNsi = corrAtLag(nsi, ks, 0), zeroC = corrAtLag(cli, ks, 0);
+    var dSp = deltaCorr(sp, ks, true), dNsi = deltaCorr(nsi, ks, true), dC = deltaCorr(cli, ks, true), dE = deltaCorr(exp, ks, true);
 
-    document.getElementById('corrN').textContent = 'n=' + Math.max(zeroC.n, zeroE.n, 0);
+    document.getElementById('corrN').textContent = 'n=' + monthly.length;
     document.getElementById('corrBody').innerHTML =
-      pairBlock('선행지수 ↔ KOSPI', '순환변동치 vs 월말 종가', cli, ks, COLORS.green) +
-      pairBlock('일평균 수출 ↔ KOSPI', '억 달러 vs 월말 종가', exp, ks, COLORS.greenDeep) +
+      pairBlock('장단기 금리차 ↔ KOSPI', '국고10Y−3Y vs 월말 종가', sp, ks) +
+      pairBlock('뉴스심리지수 ↔ KOSPI', '지수 vs 월말 종가', nsi, ks) +
+      pairBlock('국고 10년 ↔ KOSPI', '월평균 금리 vs 월말 종가', t10, ks) +
+      pairBlock('선행지수 ↔ KOSPI', '순환변동치 vs 월말 종가', cli, ks) +
+      pairBlock('일평균 수출 ↔ KOSPI', '억 달러 vs 월말 종가', exp, ks) +
       '<div class="pair"><div class="pair-head"><div class="pair-name">변화율 기준 r<span>전월 대비</span></div>' +
-      '<div class="pair-r" style="font-size:20px;color:var(--ink-2)">' + (dC.r === null ? '—' : dC.r.toFixed(2)) +
-      ' <span style="color:var(--dim);font-size:13px">/</span> ' + (dE.r === null ? '—' : dE.r.toFixed(2)) + '</div></div>' +
-      '<div class="pair-note">수준(level) 상관이 추세를 함께 타는 값이라면, 월별 변화율 상관은 ‘같은 방향으로 꺾이는가’를 봅니다. 앞 값이 선행지수, 뒤 값이 수출입니다.</div></div>';
+      '<div class="pair-r" style="font-size:18px;color:var(--ink-2)">' +
+      (dSp.r === null ? '—' : dSp.r.toFixed(2)) + ' <span style="color:var(--dim);font-size:12px">금리차</span> · ' +
+      (dNsi.r === null ? '—' : dNsi.r.toFixed(2)) + ' <span style="color:var(--dim);font-size:12px">NSI</span></div></div>' +
+      '<div class="pair-note">금리차 ' + (dSp.r === null ? '—' : dSp.r.toFixed(2)) + ' · NSI ' + (dNsi.r === null ? '—' : dNsi.r.toFixed(2)) +
+      ' · 선행지수 ' + (dC.r === null ? '—' : dC.r.toFixed(2)) + ' · 수출 ' + (dE.r === null ? '—' : dE.r.toFixed(2)) +
+      '. 수준(level) 상관은 추세를 함께 타는 값이라면, 변화율 상관은 ‘같은 방향으로 꺾이는가’를 봅니다.</div></div>';
 
-    var bestC = bestLag(lagSeries(cli, ks)), bestE = bestLag(lagSeries(exp, ks));
+    var bestNsi = bestLag(lagSeries(nsi, ks, 6)), bestSp = bestLag(lagSeries(sp, ks, 6)), bestT10 = bestLag(lagSeries(t10, ks, 6));
     document.getElementById('corrCap').innerHTML =
-      '<b>+M은 선행지표가 앞서는 개월, −M은 KOSPI가 앞서는 개월</b>이고 막대 높이는 |r|의 상대 크기입니다. ' +
-      (zeroC.r !== null ? '선행지수는 동행 r=' + zeroC.r.toFixed(2) + '이지만, ' + lagText(bestC.k) + ' 구간에서 r=' + bestC.res.r.toFixed(2) + '로 더 강합니다.' : '') +
-      ' 코스피는 선행종합지수의 7개 구성지표 중 하나여서 같은 달 주가가 지수에 직접 반영됩니다.';
+      '<b>+M은 지표가 KOSPI보다 앞서는 개월, −M은 KOSPI가 앞서는 개월</b>이고 막대 높이는 |r|의 크기입니다. ' +
+      '표본에서 최대 시차는 NSI <b>' + (bestNsi ? (bestNsi.k > 0 ? '+' : '') + bestNsi.k + 'M r=' + bestNsi.res.r.toFixed(2) : '—') + '</b>, ' +
+      '금리차 <b>' + (bestSp ? (bestSp.k > 0 ? '+' : '') + bestSp.k + 'M r=' + bestSp.res.r.toFixed(2) : '—') + '</b>, ' +
+      '국고10년 <b>' + (bestT10 ? (bestT10.k > 0 ? '+' : '') + bestT10.k + 'M r=' + bestT10.res.r.toFixed(2) : '—') + '</b>입니다. ' +
+      '금리 수준의 동행 r이 0.89~0.91로 높은 것은 금리와 주가가 같은 사이클을 함께 탄 결과이고, 변화율로 보면 0.27~0.40으로 뚝 떨어집니다. ' +
+      '반대로 NSI는 변화율 상관(' + (dNsi.r === null ? '—' : dNsi.r.toFixed(2)) + ')이 수준(' + (zeroNsi.r === null ? '—' : zeroNsi.r.toFixed(2)) + ')보다 높아, 심리 변화가 주가 변화와 같은 방향으로 먼저 움직이는 모습이 확인됩니다.';
 
     document.getElementById('c1badge').textContent = 'r ' + (zeroC.r === null ? '—' : zeroC.r.toFixed(2));
+    var zeroE = corrAtLag(exp, ks, 0);
     document.getElementById('c2badge').textContent = 'r ' + (zeroE.r === null ? '—' : zeroE.r.toFixed(2));
+    document.getElementById('c4badge').textContent = 'r ' + (zeroSp.r === null ? '—' : zeroSp.r.toFixed(2));
+    document.getElementById('c5badge').textContent = 'r ' + (zeroNsi.r === null ? '—' : zeroNsi.r.toFixed(2));
   }
 
-  /* ---------- regression forecasts (선행지표 → KOSPI) ---------- */
+  /* ---------- regression forecasts ---------- */
   var FC = null;
   function qLabel(p) { return p.replace(/^20(\d\d)Q(\d)$/, "$1.$2Q").replace(/^20(\d\d)E$/, "$1E"); }
   // 분기 라벨을 그 분기 월평균 KOSPI로 옮긴다(분기 GDP 한 점 vs 월별 지수 한 점).
@@ -765,7 +924,6 @@
       if (num(r.cli) !== null && num(r.kospi) !== null) { cx.push(r.cli); cy.push(r.kospi); }
     });
     var cm = ols(cx, cy);
-    // 최근 4개 관측치의 월별 기울기(가정 구간 연결)
     var slope = null;
     var recent = obs.slice(-4);
     if (recent.length >= 3) {
@@ -807,7 +965,25 @@
       return { label: qLabel(d.period), full: d.period.replace(/^20(\d\d)E$/, "$1E"), yoy: d.yoy, kospi: null, fc: pred(gm, d.yoy), kind: 'forecast' };
     }));
 
-    return { cm: cm, slope: slope, base: base, proj: proj, em: em, expFinal: expFinal, expPrev: expPrev, gm: gm, gdp: gdp, gpts: gpts };
+    // 4) 장단기 금리차 → KOSPI
+    var sx = [], sy = [];
+    monthly.forEach(function (r) {
+      var v = spreadOf(r);
+      if (v !== null && num(r.kospi) !== null) { sx.push(v); sy.push(r.kospi); }
+    });
+    var sm = ols(sx, sy);
+    var rateRow = lastRateRow();
+
+    // 5) 뉴스심리지수 → KOSPI
+    var nx = [], ny = [];
+    monthly.forEach(function (r) {
+      if (num(r.nsi) !== null && num(r.kospi) !== null) { nx.push(r.nsi); ny.push(r.kospi); }
+    });
+    var nm = ols(nx, ny);
+    var nsiRow = lastBy('nsi');
+
+    return { cm: cm, slope: slope, base: base, proj: proj, em: em, expFinal: expFinal, expPrev: expPrev,
+             gm: gm, gdp: gdp, gpts: gpts, sm: sm, rateRow: rateRow, nm: nm, nsiRow: nsiRow };
   }
 
   function fcCell(k, v, x, warn) {
@@ -829,7 +1005,6 @@
 
     // ① 선행지수
     if (fc.cm && fc.base) {
-      document.getElementById('c1badge').textContent = 'R² ' + fc.cm.r2.toFixed(2);
       var cells = [];
       var pk = pred(fc.cm, fc.base.cli);
       cells.push(fcCell(fc.base.month.slice(5).replace(/^0/, '') + '월 ' + fmt(fc.base.cli, 1), fmt(pk, 0) + '<small>pt</small>',
@@ -844,7 +1019,6 @@
 
     // ② 일평균 수출
     if (fc.em) {
-      document.getElementById('c2badge').textContent = 'R² ' + fc.em.r2.toFixed(2);
       var cells2 = [];
       if (fc.expFinal) {
         var pe = pred(fc.em, fc.expFinal.exportAvg);
@@ -868,7 +1042,7 @@
       fc.gpts.forEach(function (p) { if (p.kind === 'actual') lastQ = p; else if (!f26) f26 = p; });
       [lastQ, f26, fc.gpts[fc.gpts.length - 2]].forEach(function (p) {
         if (!p || p.fc === null) return;
-        cells3.push(fcCell((p.kind === 'forecast' ? p.full : p.full) + ' ' + signed(p.yoy, 1) + '%', fmt(p.fc, 0) + '<small>pt</small>',
+        cells3.push(fcCell(p.full + ' ' + signed(p.yoy, 1) + '%', fmt(p.fc, 0) + '<small>pt</small>',
           p.kind === 'forecast' ? '한은 전망' : '분기평균 ' + fmt(p.kospi, 0), p.kind === 'actual'));
       });
       document.getElementById('c3badge').textContent = 'R² ' + fc.gm.r2.toFixed(2);
@@ -876,6 +1050,43 @@
         '단순 선형회귀 · 분기 월평균 KOSPI로 적합 · n=' + fc.gm.n + ' · <b>±1σ ±' + fmt(fc.gm.sigma, 0) + 'pt</b> · 표본 7분기로 방향만 참고 · 2028E 3.0% → ' +
         fmt(pred(fc.gm, 3.0), 0) + 'pt');
     }
+
+    // ④ 금리차 → KOSPI
+    if (fc.sm && fc.rateRow) {
+      var spNow = spreadOf(fc.rateRow);
+      var cells4 = [];
+      [fc.rateRow].concat(monthly.filter(function (r) { return r.month === prevMonthOf(fc.rateRow.month); })).forEach(function (r) {
+        var v = spreadOf(r);
+        if (v === null) return;
+        var pv = pred(fc.sm, v);
+        cells4.push(fcCell(monthLabel(r.month) + ' ' + signed(v, 2) + '%p', fmt(pv, 0) + '<small>pt</small>',
+          '실측 ' + fmt(r.kospi, 0) + ' · ' + signed(Math.round(pv) - Math.round(r.kospi), 0), true));
+      });
+      document.getElementById('c4badge').textContent = 'R² ' + fc.sm.r2.toFixed(2);
+      fcBlock('c4fc', '금리차 → KOSPI 예측', 'R² ' + fc.sm.r2.toFixed(2), cells4, cells4.length || 1,
+        '단순 선형회귀 · KOSPI = ' + fmt(fc.sm.a, 0) + ' + ' + fmt(fc.sm.b, 0) + '×금리차 · n=' + fc.sm.n +
+        ' · <b>±1σ ±' + fmt(fc.sm.sigma, 0) + 'pt</b> · 설명력이 낮고 계수 부호가 (+)인 것은 23개월이 같은 사이클을 함께 탄 탓 — 예측 도구가 아니라 <b>방향 참고</b>로만');
+    }
+
+    // ⑤ NSI → KOSPI
+    if (fc.nm && fc.nsiRow) {
+      var cells5 = [];
+      [fc.nsiRow].concat(monthly.filter(function (r) { return r.month === prevMonthOf(fc.nsiRow.month); })).forEach(function (r) {
+        if (num(r.nsi) === null) return;
+        var pv2 = pred(fc.nm, r.nsi);
+        cells5.push(fcCell(monthLabel(r.month) + ' ' + fmt(r.nsi, 2), fmt(pv2, 0) + '<small>pt</small>',
+          '실측 ' + fmt(r.kospi, 0) + ' · ' + signed(Math.round(pv2) - Math.round(r.kospi), 0), true));
+      });
+      document.getElementById('c5badge').textContent = 'R² ' + fc.nm.r2.toFixed(2);
+      fcBlock('c5fc', 'NSI → KOSPI 예측', 'R² ' + fc.nm.r2.toFixed(2), cells5, cells5.length || 1,
+        '단순 선형회귀 · KOSPI = ' + fmt(fc.nm.a, 0) + ' + ' + fmt(fc.nm.b, 1) + '×NSI · n=' + fc.nm.n +
+        ' · <b>±1σ ±' + fmt(fc.nm.sigma, 0) + 'pt</b> · 동행 기준이라 <b>+4개월 시차(r 0.78)</b>를 적용하면 정합이 개선됨');
+    }
+  }
+  function prevMonthOf(m) {
+    var p = m.split('-'), y = +p[0], mo = +p[1] - 1;
+    if (mo < 1) { mo = 12; y -= 1; }
+    return y + '-' + (mo < 10 ? '0' + mo : mo);
   }
 
   /* ---------- charts ---------- */
@@ -901,11 +1112,11 @@
     return {
       backgroundColor: 'rgba(16,16,16,.96)', borderColor: '#2E2E2E', borderWidth: 1,
       titleColor: '#F4F4F2', bodyColor: '#C9CDCB', padding: 10, cornerRadius: 9,
-      titleFont: { size: 12, weight: '700' }, bodyFont: { size: 12 }, displayColors: true, boxWidth: 8, boxHeight: 8
+      titleFont: { size: 12, weight: '700' }, bodyFont: { size: 11.5 }, displayColors: true, boxWidth: 8, boxHeight: 8
     };
   }
   function legendStyle() {
-    return { labels: { color: '#C9CDCB', font: { size: 10.5, weight: '700' }, boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: 'circle', padding: 8 } };
+    return { labels: { color: '#C9CDCB', font: { size: 10, weight: '700' }, boxWidth: 7, boxHeight: 7, usePointStyle: true, pointStyle: 'circle', padding: 7 } };
   }
 
   var valueLabelPlugin = {
@@ -913,7 +1124,6 @@
     afterDatasetsDraw: function (chart) {
       var ctx = chart.ctx;
       chart.$valueLabelBoxes = [];
-      // KOSPI 점·선이 막대 숫자에 닿으면 숫자를 위로 비켜 그린다.
       var linePts = [];
       chart.data.datasets.forEach(function (ds, di) {
         var m = chart.getDatasetMeta(di);
@@ -952,14 +1162,12 @@
       var ctx = chart.ctx, area = chart.chartArea;
       var placed = (chart.$valueLabelBoxes || []).slice();
       var chips = [];
-      var canvasW = chart.width;   // Chart.js 4의 width는 CSS 픽셀
-      // 라벨이 플롯 오른쪽 여백으로 조금 넘어가되 축 눈금 숫자(x=area.right+20쯤)는 침범하지 않게.
+      var canvasW = chart.width;
       var maxRight = Math.min(canvasW - 2, area.right + 12);
       function overlap(a, b, m) {
         m = m || 0;
         return a.x1 < b.x2 + m && a.x2 > b.x1 - m && a.y1 < b.y2 + m && a.y2 > b.y1 - m;
       }
-      // 데이터 선을 촘촘히 표본내 라벨 상자가 선 위에 얹히지 않게 한다.
       var segs = [];
       chart.data.datasets.forEach(function (ds, di) {
         var m = chart.getDatasetMeta(di);
@@ -1058,11 +1266,155 @@
     var cli = monthly.map(function (r) { return num(r.cli); });
     var exp = monthly.map(function (r) { return num(r.exportAvg); });
     var ks = monthly.map(function (r) { return num(r.kospi); });
+    var sp = monthly.map(function (r) { return spreadOf(r); });
+    var nsi = monthly.map(function (r) { return num(r.nsi); });
     var cliPrevFlags = monthly.map(function (r) { return r.cliStatus === 'prev'; });
     var expPrevFlags = monthly.map(function (r) { return r.exportStatus === 'prev'; });
     var ksPrevFlags = monthly.map(function (r) { return r.kospiStatus === 'prev'; });
 
     var fc = FC || (FC = computeForecasts());
+
+    // Chart 4 — 장단기 금리차 vs KOSPI + 금리차 기반 KOSPI 예측선
+    var predSp = sp.map(function (v) { return v === null ? null : pred(fc.sm, v); });
+    if (charts.c4) charts.c4.destroy();
+    charts.c4 = new Chart(document.getElementById('chartRate'), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: '금리차 10Y−3Y', yAxisID: 'y', data: sp,
+            borderColor: COLORS.green, backgroundColor: 'rgba(16,185,129,.10)',
+            borderWidth: 2.6, tension: .3, spanGaps: true, fill: true,
+            pointRadius: function (c) { var i = c.dataIndex; return monthly[i] && monthly[i].ratesStatus === 'prev' ? 4 : 2.2; },
+            pointStyle: function (c) { return monthly[c.dataIndex] && monthly[c.dataIndex].ratesStatus === 'prev' ? 'rectRot' : 'circle'; },
+            pointBackgroundColor: COLORS.green, pointBorderColor: '#0A0A0A', pointBorderWidth: 1
+          },
+          {
+            label: 'KOSPI', yAxisID: 'y1', data: ks,
+            borderColor: COLORS.white, backgroundColor: 'transparent',
+            borderWidth: 2, borderDash: [4, 3], tension: .22, spanGaps: true,
+            pointRadius: function (c) { var i = c.dataIndex; return ksPrevFlags[i] ? 3.4 : 1.6; },
+            pointStyle: function (c) { return ksPrevFlags[c.dataIndex] ? 'rectRot' : 'circle'; },
+            pointBackgroundColor: COLORS.white
+          },
+          {
+            label: 'KOSPI 예측', yAxisID: 'y1', data: predSp,
+            borderColor: COLORS.sky, backgroundColor: 'transparent',
+            borderWidth: 1.6, borderDash: [5, 4], tension: .22, spanGaps: false,
+            pointRadius: 0, pointHoverRadius: 3
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 6, right: 6, bottom: 0, left: 0 } },
+        plugins: {
+          legend: legendStyle(),
+          tooltip: Object.assign(tooltipStyle(), {
+            callbacks: {
+              label: function (c) {
+                var i = c.dataIndex;
+                if (c.dataset.label === 'KOSPI') return 'KOSPI ' + fmt(ks[i], 2) + 'pt' + (ksPrevFlags[i] ? ' (잠정)' : '');
+                if (c.dataset.label === 'KOSPI 예측') return '금리차 예측 KOSPI ' + fmt(c.raw, 0) + 'pt';
+                return '금리차 10Y−3Y ' + fmt(sp[i], 2) + '%p';
+              }
+            }
+          })
+        },
+        scales: Object.assign({
+          y: {
+            position: 'left',
+            grid: { color: COLORS.grid, drawTicks: false },
+            border: { display: false },
+            ticks: { color: COLORS.green, font: { size: 10, weight: '700' }, padding: 4, maxTicksLimit: 5, stepSize: 0.15, callback: function (v) { return v.toFixed(2); } },
+            suggestedMin: 0, suggestedMax: 0.6
+          },
+          y1: {
+            position: 'right',
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: '#B9BDBA', font: { size: 10, weight: '600' }, padding: 4, stepSize: 2000, callback: function (v) { return Math.round(v / 1000) + 'k'; } },
+            min: 2000, max: 10000
+          }
+        }, scaleCommon())
+      }
+    });
+
+    // Chart 5 — 뉴스심리지수 vs KOSPI + NSI 기반 KOSPI 예측선
+    var predNsi = nsi.map(function (v) { return v === null ? null : pred(fc.nm, v); });
+    if (charts.c5) charts.c5.destroy();
+    charts.c5 = new Chart(document.getElementById('chartNsi'), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: '뉴스심리지수', yAxisID: 'y', data: nsi,
+            borderColor: COLORS.green, backgroundColor: 'rgba(16,185,129,.10)',
+            borderWidth: 2.6, tension: .3, spanGaps: true, fill: true,
+            pointRadius: function (c) { var i = c.dataIndex; return monthly[i] && monthly[i].nsiStatus === 'prev' ? 4 : 2.2; },
+            pointStyle: function (c) { return monthly[c.dataIndex] && monthly[c.dataIndex].nsiStatus === 'prev' ? 'rectRot' : 'circle'; },
+            pointBackgroundColor: COLORS.green, pointBorderColor: '#0A0A0A', pointBorderWidth: 1
+          },
+          {
+            label: '기준선 100', yAxisID: 'y', data: monthly.map(function () { return 100; }),
+            borderColor: 'rgba(52,211,153,.42)', borderWidth: 1, borderDash: [4, 4],
+            pointRadius: 0, fill: false, tension: 0
+          },
+          {
+            label: 'KOSPI', yAxisID: 'y1', data: ks,
+            borderColor: COLORS.white, backgroundColor: 'transparent',
+            borderWidth: 2, borderDash: [4, 3], tension: .22, spanGaps: true,
+            pointRadius: function (c) { return ksPrevFlags[c.dataIndex] ? 3.4 : 1.6; },
+            pointStyle: function (c) { return ksPrevFlags[c.dataIndex] ? 'rectRot' : 'circle'; },
+            pointBackgroundColor: COLORS.white
+          },
+          {
+            label: 'KOSPI 예측', yAxisID: 'y1', data: predNsi,
+            borderColor: COLORS.sky, backgroundColor: 'transparent',
+            borderWidth: 1.6, borderDash: [5, 4], tension: .22, spanGaps: false,
+            pointRadius: 0, pointHoverRadius: 3
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 6, right: 6, bottom: 0, left: 0 } },
+        plugins: {
+          legend: legendStyle(),
+          tooltip: Object.assign(tooltipStyle(), {
+            callbacks: {
+              label: function (c) {
+                var i = c.dataIndex;
+                if (c.dataset.label === 'KOSPI') return 'KOSPI ' + fmt(ks[i], 2) + 'pt' + (ksPrevFlags[i] ? ' (잠정)' : '');
+                if (c.dataset.label === 'KOSPI 예측') return 'NSI 예측 KOSPI ' + fmt(c.raw, 0) + 'pt';
+                if (c.dataset.label === '기준선 100') return null;
+                return '뉴스심리지수 ' + fmt(nsi[i], 2);
+              }
+            }
+          })
+        },
+        scales: Object.assign({
+          y: {
+            position: 'left',
+            grid: { color: COLORS.grid, drawTicks: false },
+            border: { display: false },
+            ticks: { color: COLORS.green, font: { size: 10, weight: '700' }, padding: 4, maxTicksLimit: 5, callback: function (v) { return v.toFixed(0); } },
+            suggestedMin: 86, suggestedMax: 118
+          },
+          y1: {
+            position: 'right',
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: '#B9BDBA', font: { size: 10, weight: '600' }, padding: 4, stepSize: 2000, callback: function (v) { return Math.round(v / 1000) + 'k'; } },
+            min: 2000, max: 10000
+          }
+        }, scaleCommon())
+      }
+    });
 
     // Chart 1 — 선행지수·KOSPI 위에 선행지수 기반 KOSPI 예측선
     var labels1 = labels.slice();
@@ -1078,11 +1430,9 @@
       var v = cliByLabel[l];
       return (v === null || v === undefined) ? null : pred(fc.cm, v);
     });
-    // 우측 끝 3개 값이 빽빽하므로 실측 월과 최종 전망월에만 값을 찍는다(중간 월은 툴팁·예측칸에 있음).
     var predIdx1 = [];
     labels1.forEach(function (l, i) { if (l === baseLabel || i === labels1.length - 1) predIdx1.push(i); });
 
-    // Chart 1
     if (charts.c1) charts.c1.destroy();
     charts.c1 = new Chart(document.getElementById('chart1'), {
       type: 'line',
@@ -1164,7 +1514,6 @@
 
     // Chart 2 — 일평균 수출 선그래프 + KOSPI + 수출 기반 KOSPI 예측선
     var predExp = exp.map(function (v) { return v === null ? null : pred(fc.em, v); });
-    // 최종 전망월 값은 툴팁·아래 예측칸에 있고, 차트 우측 끝은 선 3개가 몰려 붙일 자리가 없다 — 라벨을 찍지 않는다.
     var predIdx2 = [];
     if (charts.c2) charts.c2.destroy();
     charts.c2 = new Chart(document.getElementById('chart2'), {
@@ -1334,25 +1683,45 @@
     if (lastActual) g3.textContent = lastActual.period.replace(/^20(\d\d)Q(\d)$/, "$1.$2Q") + ' ' + signed(lastActual.yoy, 1) + '%';
   }
 
-  function renderCharts() {
-    buildCharts();
-  }
+  function renderCharts() { buildCharts(); }
 
   /* ---------- table ---------- */
   function statusLabel(s) { return s === 'prev' ? '잠정' : s === 'na' ? '미발표' : '실제'; }
   function renderTable() {
-    var rows = monthly.slice().reverse().map(function (r) {
-      var i = monthly.indexOf(r);
-      return '<tr data-idx="' + i + '">' +
-        '<td title="' + (r.note ? r.note.replace(/"/g, '') : '') + '">' + r.month + '</td>' +
-        '<td><input type="number" step="0.1" inputmode="decimal" data-idx="' + i + '" data-field="cli" value="' + (r.cli === null ? '' : r.cli) + '" placeholder="—" aria-label="' + r.month + ' 선행지수"></td>' +
-        '<td><input type="number" step="0.1" inputmode="decimal" data-idx="' + i + '" data-field="exportAvg" value="' + (r.exportAvg === null ? '' : r.exportAvg) + '" placeholder="—" aria-label="' + r.month + ' 일평균 수출"></td>' +
-        '<td><input type="number" step="0.01" inputmode="decimal" data-idx="' + i + '" data-field="kospi" value="' + (r.kospi === null ? '' : r.kospi) + '" placeholder="—" aria-label="' + r.month + ' KOSPI"></td>' +
-        '<td><button class="stbtn ' + r.cliStatus + '" type="button" data-st="' + i + '" title="눌러서 실제→잠정→미발표 순환" aria-label="' + r.month + ' 선행지수 상태: ' + statusLabel(r.cliStatus) + '">' + statusLabel(r.cliStatus) + '</button></td>' +
-        '<td style="text-align:center"><button class="del" type="button" data-del="' + i + '" aria-label="' + r.month + ' 행 삭제">×</button></td>' +
-        '</tr>';
-    }).join('');
-    document.getElementById('tableBody').innerHTML = rows;
+    var cols = document.getElementById('tableCols');
+    var head = document.getElementById('tableHead');
+    var body = document.getElementById('tableBody');
+    var rows = monthly.slice().reverse().map(function (r) { return { r: r, i: monthly.indexOf(r) }; });
+    if (tableMode === 'real') {
+      cols.innerHTML = '<col style="width:22%"><col style="width:17%"><col style="width:17%"><col style="width:21%"><col style="width:15%"><col style="width:8%">';
+      head.innerHTML = '<tr><th>연월</th><th>선행지수</th><th>수출</th><th>KOSPI</th><th>상태</th><th aria-label="삭제"></th></tr>';
+      body.innerHTML = rows.map(function (o) {
+        var r = o.r, i = o.i;
+        return '<tr data-idx="' + i + '">' +
+          '<td title="' + (r.note ? r.note.replace(/"/g, '') : '') + '">' + r.month + '</td>' +
+          '<td><input type="number" step="0.1" inputmode="decimal" data-idx="' + i + '" data-field="cli" value="' + (r.cli === null ? '' : r.cli) + '" placeholder="—" aria-label="' + r.month + ' 선행지수"></td>' +
+          '<td><input type="number" step="0.1" inputmode="decimal" data-idx="' + i + '" data-field="exportAvg" value="' + (r.exportAvg === null ? '' : r.exportAvg) + '" placeholder="—" aria-label="' + r.month + ' 일평균 수출"></td>' +
+          '<td><input type="number" step="0.01" inputmode="decimal" data-idx="' + i + '" data-field="kospi" value="' + (r.kospi === null ? '' : r.kospi) + '" placeholder="—" aria-label="' + r.month + ' KOSPI"></td>' +
+          '<td><button class="stbtn ' + r.cliStatus + '" type="button" data-st="' + i + '" title="눌러서 실제→잠정→미발표 순환" aria-label="' + r.month + ' 선행지수 상태: ' + statusLabel(r.cliStatus) + '">' + statusLabel(r.cliStatus) + '</button></td>' +
+          '<td style="text-align:center"><button class="del" type="button" data-del="' + i + '" aria-label="' + r.month + ' 행 삭제">×</button></td>' +
+          '</tr>';
+      }).join('');
+    } else {
+      cols.innerHTML = '<col style="width:20%"><col style="width:19%"><col style="width:19%"><col style="width:19%"><col style="width:15%"><col style="width:8%">';
+      head.innerHTML = '<tr><th>연월</th><th>국고10Y</th><th>국고3Y</th><th>회사채</th><th>NSI</th><th aria-label="삭제"></th></tr>';
+      body.innerHTML = rows.map(function (o) {
+        var r = o.r, i = o.i;
+        var lst = r.ratesStatus === 'prev' ? ' (잠정)' : ' (월평균)';
+        return '<tr data-idx="' + i + '">' +
+          '<td title="금리차 ' + (spreadOf(r) === null ? '—' : signed(spreadOf(r), 3)) + '%p' + lst + '">' + r.month + '</td>' +
+          '<td><input type="number" step="0.001" inputmode="decimal" data-idx="' + i + '" data-field="t10y" value="' + (r.t10y === null ? '' : r.t10y) + '" placeholder="—" aria-label="' + r.month + ' 국고10년"></td>' +
+          '<td><input type="number" step="0.001" inputmode="decimal" data-idx="' + i + '" data-field="t3y" value="' + (r.t3y === null ? '' : r.t3y) + '" placeholder="—" aria-label="' + r.month + ' 국고3년"></td>' +
+          '<td><input type="number" step="0.001" inputmode="decimal" data-idx="' + i + '" data-field="corp3y" value="' + (r.corp3y === null ? '' : r.corp3y) + '" placeholder="—" aria-label="' + r.month + ' 회사채 AA- 3년"></td>' +
+          '<td><input type="number" step="0.01" inputmode="decimal" data-idx="' + i + '" data-field="nsi" value="' + (r.nsi === null ? '' : r.nsi) + '" placeholder="—" aria-label="' + r.month + ' 뉴스심리지수"></td>' +
+          '<td style="text-align:center"><button class="del" type="button" data-del="' + i + '" aria-label="' + r.month + ' 행 삭제">×</button></td>' +
+          '</tr>';
+      }).join('');
+    }
     document.getElementById('rowCount').textContent = monthly.length + '개월';
   }
 
@@ -1365,10 +1734,10 @@
     return best;
   }
   function renderInsights() {
-    var cli = valuesOf('cli'), exp = valuesOf('exportAvg'), ks = valuesOf('kospi');
-    var c0 = corrAtLag(cli, ks, 0), e0 = corrAtLag(exp, ks, 0);
-    var dc = deltaCorr(cli, ks, true), de = deltaCorr(exp, ks, true);
-    var bestC = bestLag(lagSeries(cli, ks));
+    var cli = seriesOf('cli'), exp = seriesOf('exportAvg'), ks = seriesOf('kospi'), sp = seriesOf('spread'), nsi = seriesOf('nsi'), t10 = seriesOf('t10y'), t3 = seriesOf('t3y');
+    var c0 = corrAtLag(cli, ks, 0), e0 = corrAtLag(exp, ks, 0), s0 = corrAtLag(sp, ks, 0), n0 = corrAtLag(nsi, ks, 0);
+    var dc = deltaCorr(cli, ks, true), de = deltaCorr(exp, ks, true), ds = deltaCorr(sp, ks, true), dn = deltaCorr(nsi, ks, true);
+    var bestC = bestLag(lagSeries(cli, ks, 6)), bestSp = bestLag(lagSeries(sp, ks, 6)), bestNsi = bestLag(lagSeries(nsi, ks, 6));
     var first = firstWith('kospi'), peak = maxWith('kospi'), last = monthly[monthly.length - 1];
     var firstCli = firstWith('cli'), peakCli = maxWith('cli');
     var firstExp = firstWith('exportAvg'), lastExp = null;
@@ -1381,12 +1750,16 @@
     var drawdown = (peak && last) ? pct(peak.kospi, last.kospi) : null;
     var cliGain = (firstCli && peakCli) ? (peakCli.cli - firstCli.cli) : null;
     var expGain = (firstExp && lastExp) ? pct(firstExp.exportAvg, lastExp.exportAvg) : null;
+    var rateRow = lastRateRow(), spNow = spreadOf(rateRow);
+    var nsiRow = lastBy('nsi');
+    var spMax = null, spMaxMonth = '';
+    monthly.forEach(function (r) { var v = spreadOf(r); if (v !== null && (spMax === null || v > spMax)) { spMax = v; spMaxMonth = r.month; } });
 
     var h = '';
     h += '<div class="insight"><h3><span class="n">①</span>선행지수–KOSPI: 같은 방향, 그러나 원인은 반대</h3>' +
       '<p>수준 상관 <strong>r=' + (c0.r === null ? '—' : c0.r.toFixed(3)) + '</strong>(n=' + c0.n + ')은 강해 보이지만, 월별 변화율로 보면 <strong>' +
       (dc.r === null ? '—' : dc.r.toFixed(2)) + '</strong>로 약해집니다. 두 계열이 함께 우상향한 추세가 만든 숫자라는 뜻입니다.</p>' +
-      '<p>시차로는 ' + (bestC ? '<strong>' + lagText(bestC.k) + '</strong> 구간 r=' + bestC.res.r.toFixed(3) : '계산 불가') +
+      '<p>시차로는 ' + (bestC ? '<strong>' + lagText(bestC.k) + '</strong> r=' + bestC.res.r.toFixed(3) : '계산 불가') +
       '이 가장 강합니다. 선행종합지수의 구성지표에 <strong>코스피·장단기금리차</strong>가 들어 있어, 주가가 오르면 같은 달 선행지수가 올라가는 구조입니다. “선행지수가 주가를 예고한다”보다 <strong class="warn">주가가 선행지수를 밀어 올린다</strong>로 읽어야 하는 이유입니다.</p>' +
       '<p>괴리도 큽니다. ' + (first && peak ? monthLabel(first.month) + '→' + monthLabel(peak.month) + ' 코스피 <strong>+' + fmt(kospiGain, 1) + '%</strong>' : '') +
       ' vs 같은 기간 선행지수 <strong>' + (cliGain === null ? '—' : signed(cliGain, 1) + 'p') + '</strong>. 이후 ' +
@@ -1399,24 +1772,41 @@
       (expGain === null ? '—' : '+' + fmt(expGain, 0) + '%</strong>') + ' 늘었습니다.</p>' +
       '<p>증가분의 대부분은 반도체입니다. 2026.10 반도체 수출은 전년 대비 <strong>+259%</strong>, 11월 1~20일 전체 수출에서 반도체 비중은 <strong class="warn">49.7%</strong>까지 올라 한 품목 의존이 심화됐습니다. 수출은 이익의 선행변수지만, 주가는 여기에 배수(multiple)를 곱하므로 금리·수급이 배수를 눌렀을 때 수출이 늘어도 주가는 빠질 수 있습니다 — 2026 하반기가 그 사례입니다.</p></div>';
 
-    h += '<div class="insight"><h3><span class="n">③</span>GDP·금리 사이클: 호황 후반부의 긴축</h3>' +
+    h += '<div class="insight"><h3><span class="n">③</span>장단기 금리차: 커브가 먼저 꺾였다</h3>' +
+      '<p>국고10년−3년 금리차는 ' + monthLabel(spMaxMonth) + ' <strong>' + fmt(spMax, 2) + '%p</strong>로 고점을 찍은 뒤 ' +
+      (rateRow ? monthLabel(rateRow.month) + ' <strong class="warn">' + signed(spNow, 2) + '%p</strong>' : '') + '까지 좁혀졌습니다. 11/24 17.9bp는 <strong>2025년 3월 4일 이후 최저</strong>였고(이투데이), 11/27에는 14.7bp까지 내려왔습니다.</p>' +
+      '<p>같은 기간 10년물은 9월 4.45%에서 11/27 <strong class="warn">3.83%</strong>로 −0.62%p 내렸지만 3년물은 3.99%→3.69%, 1년물은 3.68%로 거의 그대로입니다. <strong>장기금리만 내려 커브가 평탄해진</strong> 것입니다. 단기금리는 11/26 기준금리 3.25% 인상에 붙어 있고, 장기금리는 성장·물가 둔화를 먼저 반영합니다. 역전(0%p 이하)은 아니지만 긴축 후반부의 전형적 평탄화로, <strong>2027년 상반기 성장 둔화</strong> 쪽에 무게가 실리는 신호입니다.</p>' +
+      '<p>다만 회귀(<strong>R² ' + (FC && FC.sm ? FC.sm.r2.toFixed(2) : '—') + '</strong>)는 약하고 계수 부호도 (+)입니다. 표본 23개월이 같은 사이클을 함께 탄 결과로, <strong class="warn">금리차 하나로 KOSPI 수준을 맞히는 도구가 아닙니다</strong>. 시차 진단에서도 최대가 ' + (bestSp ? bestSp.k + '개월 r=' + bestSp.res.r.toFixed(2) : '—') + '에 그칩니다.</p>' +
+      '<ul class="checks">' +
+      '<li><b>임계</b> 10Y−3Y가 0.10%p를 뚫고 내려가면 역전 경계 — 30년·50년 초장기 구간은 이미 11월에 재역전(50Y−30Y −2.5bp)</li>' +
+      '<li><b>단기</b> 1년물이 3.25% 아래로 내려오면 시장이 인하를 가격에 넣기 시작한 것</li>' +
+      '<li><b>해석 주의</b> 금리 하락이 “경기 둔화”인지 “물가 안정”인지는 12월 소비자물가(2.8%, 10월)로 갈림</li>' +
+      '</ul></div>';
+
+    h += '<div class="insight"><h3><span class="n">④</span>뉴스심리지수: 3개월 연속 100 아래, 낙폭은 진정</h3>' +
+      '<p>NSI는 2026년 1월 <strong>114.68</strong>로 정점을 찍고 3월 92.88(중동전쟁·유가·환율), 5월 110.27 반등, 11월 <strong class="warn">' + (nsiRow ? fmt(nsiRow.nsi, 2) : '—') + '</strong>로 두 번 꺾였습니다. 9월(99.39)부터 <strong>3개월 연속 100 하회</strong>이고, 10월 95.34는 7개월 만의 최저였습니다.</p>' +
+      '<p>표본에서 NSI는 <strong>' + (bestNsi ? (bestNsi.k > 0 ? '+' : '') + bestNsi.k + '개월</strong> 시차에서 r=' + bestNsi.res.r.toFixed(3) : '—') +
+      '로 가장 잘 맞고(동행 ' + (n0.r === null ? '—' : n0.r.toFixed(2)) + '), 변화율 기준으로도 <strong>' + (dn.r === null ? '—' : dn.r.toFixed(2)) + '</strong>로 수준 상관보다 높습니다. 한은 신NSI 연구도 소비자심리 1개월·기업심리 2개월 선행을 보고합니다.</p>' +
+      '<p>다만 11월은 11/25 기준 진행 중 값입니다. 11월 3주 주평균(11/16~22)은 <strong>97.02</strong>로 전주 92.90에서 반등해 <strong class="warn">낙폭은 진정</strong>되는 모습입니다. 90선을 지키는지가 다음 확인 지점입니다.</p></div>';
+
+    h += '<div class="insight"><h3><span class="n">⑤</span>GDP·금리 사이클: 호황 후반부의 긴축</h3>' +
       '<p>실질 GDP는 2025.1Q <strong>' + signed(gdp.actual[0] ? gdp.actual[0].yoy : null, 1) + '%</strong>에서 ' +
       (g3 ? g3.period.replace(/^20(\d\d)Q(\d)$/, "$1.$2Q") + ' <strong>' + signed(g3.yoy, 1) + '%</strong>' : '—') +
       '로 반등했고, 한은은 2026 <strong>' + fmt(fc26 ? fc26.yoy : null, 1) + '%</strong>·2027 ' +
       fmt(gdp.forecast[1] ? gdp.forecast[1].yoy : null, 1) + '%를 전망합니다(2026.11.26).</p>' +
-      '<p>같은 회의에서 기준금리는 <strong>' + fmt(br.value, 2) + '%</strong>로 인상(7·8·11월 3회, +0.75p), 점도표 중간값은 3.5%로 올라 추가 인상 여지가 남았습니다. 물가 2.8%(10월)가 목표(2%)를 웃도는 가운데 성장이 견조하니, <strong class="warn">실물 호황 + 긴축 + 주가 디레이팅</strong>이 동시에 진행되는 국면입니다.</p>' +
+      '<p>같은 회의에서 기준금리는 <strong>' + fmt(br.value, 2) + '%</strong>로 인상(7·8·11월 3회, +0.75p)됐고, 점도표 중간값은 3.5%로 올라 추가 인상 여지가 남았습니다. 물가 2.8%(10월)가 목표(2%)를 웃도는 가운데 성장이 견조하니, <strong class="warn">실물 호황 + 긴축 + 주가 디레이팅</strong>이 동시에 진행되는 국면입니다.</p>' +
       '<ul class="checks">' +
       '<li><b>12/1</b> 11월 수출 확정치 — 1~20일 일평균 48.4억$가 50억$대로 회복되는지 (10월 52.4억$ 대비)</li>' +
-      '<li><b>12월 말</b> 11월 선행지수 — 7월 104.2 정점 뒤 8월 보합, 9~10월 두 달 하락(103.7)이 3개월째로 이어지는지</li>' +
+      '<li><b>12월 초</b> 11월 월평균 금리·NSI 확정 — 10Y−3Y가 0.15%p에서 더 좁혀지는지</li>' +
+      '<li><b>12월 말</b> 11월 선행지수 — 7월 104.2 정점 뒤 9~10월 두 달 하락(103.7)이 3개월째로 이어지는지</li>' +
       '<li><b>2027.1</b> 금통위 — 점도표 3.5% 상단(3.75%)까지 인상 시 코스피 밸류에이션 압력 재확대</li>' +
-      '<li><b>상시</b> 하이퍼스케일러 AI capex — 수출·코스피 동행의 핵심 변수, 반도체 비중 50% 근접은 양날의 칼</li>' +
       '</ul>' +
       '<div class="next"><h4>다음 업데이트 일정</h4><ul>' +
       (meta.nextReleases || []).map(function (n) {
         return '<li><time>' + n.date.slice(5).replace('-', '/') + '</time><span>' + n.label + '</span></li>';
       }).join('') +
       '</ul></div>' +
-      '<p class="caveat">표본 ' + monthly.length + '개월·월별 종가 기준이라 상관계수는 표본과 잠정치 개정에 민감합니다. 2026.11 선행지수는 미발표, 11월 수출·KOSPI는 잠정이라 확정치 발표 시 r이 달라질 수 있습니다.</p>' +
+      '<p class="caveat">표본 ' + monthly.length + '개월입니다. 금리는 월평균(2026.11만 11/27 종가)이고 KOSPI는 월말 종가라 집계 시점이 완전히 같지는 않습니다. NSI 2026.11은 잠정, 선행지수 2026.11은 미발표입니다. 상관계수·회귀는 표본과 잠정치 개정에 민감하니 방향 판단에만 쓰십시오.</p>' +
       '</div>';
 
     document.getElementById('insights').innerHTML = h;
@@ -1428,7 +1818,32 @@
       return '<li><b>' + s.name + '</b><time>' + (s.date || '') + '</time>' + s.detail + '</li>';
     }).join('');
     document.getElementById('srcList').innerHTML = list;
+    if (meta.rateNote) {
+      document.getElementById('rateCap').innerHTML =
+        '왼쪽 초록축 = 장단기 금리차(<b>국고10년−3년</b>, %p), 오른쪽 흰축 = KOSPI 월말 종가(pt). 하늘 점선은 금리차로 적합한 KOSPI 예측선입니다. ' +
+        '금리차는 ' + monthLabel(spMaxMonthOf()) + ' ' + fmt(spMaxOf(), 2) + '%p → 11/27 ' + signed(spNowOf(), 2) + '%p로 좁혀져 <b>2025.3 이후 최저</b>입니다. ' +
+        '장기금리(10Y 9월 4.45% → 3.83%)만 내리고 단기(3Y 3.99% → 3.69%)는 기준금리 3.25%에 붙어 커브가 평탄해졌습니다 — 역전은 아니지만 긴축 후반부의 전형입니다. ' +
+        '<b>' + (meta.rateNote || '') + '</b>';
+    }
+    if (meta.nsiNote) {
+      document.getElementById('nsiCap').innerHTML =
+        '왼쪽 초록축 = 뉴스심리지수(100 = 2005년 이후 장기 평균), 오른쪽 흰축 = KOSPI 월말 종가. 하늘 점선은 NSI로 적합한 KOSPI 예측선입니다. ' +
+        'NSI는 2026.1 114.68 정점 → 11월 92.07로 −22.6p 내렸고 <b>9월부터 3개월 연속 100을 밑돕니다</b>. 11월 3주 주평균(11/16~22) 97.02로 전주 92.90에서 반등해 낙폭은 진정되는 모습입니다. ' +
+        '<b>' + (meta.nsiNote || '') + '</b>';
+    }
   }
+
+  function spMaxMonthOf() {
+    var m = '', v = null;
+    monthly.forEach(function (r) { var s = spreadOf(r); if (s !== null && (v === null || s > v)) { v = s; m = r.month; } });
+    return m;
+  }
+  function spMaxOf() {
+    var v = null;
+    monthly.forEach(function (r) { var s = spreadOf(r); if (s !== null && (v === null || s > v)) v = s; });
+    return v;
+  }
+  function spNowOf() { return spreadOf(lastRateRow()); }
 
   /* ---------- render all ---------- */
   function renderAll() {
@@ -1437,33 +1852,61 @@
     renderCorr();
     FC = computeForecasts();
     renderForecasts();
+    renderRateStrip();
     renderCharts();
     renderTable();
     renderInsights();
+    renderSources();
   }
 
   /* ---------- events ---------- */
+  function addOrUpdate(month, patch, status) {
+    var idx = monthly.findIndex ? monthly.findIndex(function (r) { return r.month === month; }) : -1;
+    if (idx < 0) { for (var k = 0; k < monthly.length; k++) if (monthly[k].month === month) idx = k; }
+    if (idx >= 0) {
+      Object.keys(patch).forEach(function (f) { monthly[idx][f] = patch[f]; });
+      monthly[idx]._edited = true;
+      if (status) {
+        if (patch.cli !== undefined) monthly[idx].cliStatus = patch.cli === null ? 'na' : status;
+        if (patch.exportAvg !== undefined) monthly[idx].exportStatus = status;
+        if (patch.kospi !== undefined) monthly[idx].kospiStatus = status;
+      }
+      return 'updated';
+    }
+    var row = {
+      month: month, cli: null, cliStatus: 'na', exportAvg: null, exportStatus: 'na',
+      kospi: null, kospiStatus: 'na', t10y: null, t3y: null, corp3y: null, nsi: null,
+      ratesStatus: 'final', nsiStatus: 'na', note: '직접 추가'
+    };
+    Object.keys(patch).forEach(function (f) { row[f] = patch[f]; });
+    if (patch.cli !== undefined && patch.cli !== null) row.cliStatus = status || 'final';
+    if (patch.exportAvg !== undefined && patch.exportAvg !== null) row.exportStatus = status || 'final';
+    if (patch.kospi !== undefined && patch.kospi !== null) row.kospiStatus = status || 'final';
+    if (patch.nsi !== undefined && patch.nsi !== null) row.nsiStatus = status === 'prev' ? 'prev' : 'final';
+    row._added = true;
+    monthly.push(row);
+    monthly.sort(function (a, b) { return a.month < b.month ? -1 : a.month > b.month ? 1 : 0; });
+    return 'added';
+  }
+
   function bindEvents() {
     var tbody = document.getElementById('tableBody');
 
     tbody.addEventListener('change', function (e) {
       var el = e.target;
-      if (el.tagName === 'INPUT') {
-        var i = +el.dataset.idx, f = el.dataset.field;
-        var v = el.value === '' ? null : Number(el.value);
-        if (v !== null && !isFinite(v)) { toast('숫자를 입력해 주세요', true); return; }
-        monthly[i][f] = v;
-        monthly[i]._edited = true;
-        if (f === 'cli') monthly[i].cliStatus = v === null ? 'na' : (monthly[i].cliStatus === 'na' ? 'prev' : monthly[i].cliStatus);
-        persist();
-        renderAll();
-        toast('저장됨 · 상관계수 재계산');
-      } else if (el.tagName === 'SELECT') {
-        var idx = +el.dataset.idx, stv = el.value;
-        monthly[idx].cliStatus = stv;
-        persist();
-        renderAll();
-      }    });
+      if (el.tagName !== 'INPUT') return;
+      var i = +el.dataset.idx, f = el.dataset.field;
+      var v = el.value === '' ? null : Number(el.value);
+      if (v !== null && !isFinite(v)) { toast('숫자를 입력해 주세요', true); return; }
+      monthly[i][f] = v;
+      monthly[i]._edited = true;
+      if (f === 'cli') monthly[i].cliStatus = v === null ? 'na' : (monthly[i].cliStatus === 'na' ? 'prev' : monthly[i].cliStatus);
+      if (f === 'nsi') monthly[i].nsiStatus = v === null ? 'na' : (monthly[i].nsiStatus === 'na' ? 'prev' : monthly[i].nsiStatus);
+      monthly[i].spread = spreadOf(monthly[i]);
+      persist();
+      renderAll();
+      toast('저장됨 · 상관계수 재계산');
+    });
 
     tbody.addEventListener('click', function (e) {
       var st = e.target.closest ? e.target.closest('[data-st]') : null;
@@ -1473,7 +1916,6 @@
         var next = cur === 'final' ? 'prev' : cur === 'prev' ? 'na' : 'final';
         monthly[si].cliStatus = next;
         monthly[si]._edited = true;
-        if (next === 'na' && monthly[si].cli === null) monthly[si].cliStatus = 'na';
         persist();
         renderAll();
         toast(monthly[si].month + ' · ' + statusLabel(next) + '로 변경');
@@ -1491,6 +1933,16 @@
       toast(m + ' 삭제됨');
     });
 
+    document.querySelectorAll('[data-tmode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        tableMode = btn.dataset.tmode;
+        document.querySelectorAll('[data-tmode]').forEach(function (b2) { b2.classList.toggle('on', b2 === btn); });
+        document.getElementById('addRowForm').style.display = tableMode === 'real' ? '' : 'none';
+        document.getElementById('addRateForm').style.display = tableMode === 'rate' ? '' : 'none';
+        renderTable();
+      });
+    });
+
     document.getElementById('addRowForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var m = document.getElementById('addMonth').value.trim();
@@ -1499,14 +1951,27 @@
       var expV = document.getElementById('addExp').value === '' ? null : Number(document.getElementById('addExp').value);
       var ksV = document.getElementById('addKospi').value === '' ? null : Number(document.getElementById('addKospi').value);
       var st = document.getElementById('addStatus').value;
-      if (monthly.some(function (r) { return r.month === m; })) { toast(m + '은 이미 있습니다', true); return; }
-      monthly.push({ month: m, cli: cliV, cliStatus: cliV === null ? 'na' : st, exportAvg: expV, exportStatus: st === 'na' ? 'prev' : st, kospi: ksV, kospiStatus: st, note: '직접 추가', _added: true });
-      monthly.sort(function (a, b) { return a.month < b.month ? -1 : a.month > b.month ? 1 : 0; });
+      addOrUpdate(m, { cli: cliV, exportAvg: expV, kospi: ksV }, st);
       persist();
       renderAll();
       this.reset();
       document.getElementById('addStatus').value = 'prev';
-      toast(m + ' 추가됨');
+      toast(m + ' 저장됨');
+    });
+
+    document.getElementById('addRateForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var m = document.getElementById('addRMonth').value.trim();
+      if (!/^\d{4}-\d{2}$/.test(m)) { toast('연월을 2026-12 형식으로 입력해 주세요', true); return; }
+      var v10 = document.getElementById('addT10').value === '' ? null : Number(document.getElementById('addT10').value);
+      var v3 = document.getElementById('addT3').value === '' ? null : Number(document.getElementById('addT3').value);
+      var vc = document.getElementById('addCorp').value === '' ? null : Number(document.getElementById('addCorp').value);
+      var vn = document.getElementById('addNsi').value === '' ? null : Number(document.getElementById('addNsi').value);
+      addOrUpdate(m, { t10y: v10, t3y: v3, corp3y: vc, nsi: vn });
+      persist();
+      renderAll();
+      this.reset();
+      toast(m + ' 금리·심리 저장됨');
     });
 
     document.getElementById('btnReset').addEventListener('click', function () {
@@ -1520,18 +1985,21 @@
     });
 
     document.getElementById('btnCsv').addEventListener('click', function () {
-      var head = ['Month', 'CLI_Cyclical', 'CLI_Status', 'Daily_Export_100M_USD', 'Export_Status', 'KOSPI', 'KOSPI_Status', 'Note'];
+      var head = ['Month', 'CLI_Cyclical', 'CLI_Status', 'Daily_Export_100M_USD', 'Export_Status', 'KOSPI', 'KOSPI_Status',
+        'KTB_10Y', 'KTB_3Y', 'Spread_10Y_3Y', 'Corp_AA-_3Y', 'NSI', 'Rates_Status', 'NSI_Status', 'Note'];
       var lines = monthly.map(function (r) {
-        return [r.month, r.cli === null ? '' : r.cli, r.cliStatus, r.exportAvg === null ? '' : r.exportAvg, r.exportStatus, r.kospi === null ? '' : r.kospi, r.kospiStatus, '"' + (r.note || '').replace(/"/g, "'") + '"'].join(',');
+        return [r.month, r.cli === null ? '' : r.cli, r.cliStatus, r.exportAvg === null ? '' : r.exportAvg, r.exportStatus,
+          r.kospi === null ? '' : r.kospi, r.kospiStatus,
+          r.t10y === null ? '' : r.t10y, r.t3y === null ? '' : r.t3y, spreadOf(r) === null ? '' : spreadOf(r),
+          r.corp3y === null ? '' : r.corp3y, r.nsi === null ? '' : r.nsi, r.ratesStatus, r.nsiStatus,
+          '"' + (r.note || '').replace(/"/g, "'") + '"'].join(',');
       });
       download('\uFEFF' + [head.join(',')].concat(lines).join('\n'), 'macro-desk-' + todayStamp() + '.csv', 'text/csv;charset=utf-8');
       toast('CSV 내보내기 완료');
     });
 
     document.getElementById('btnJson').addEventListener('click', function () {
-      var clean = monthly.map(function (r) {
-        return { month: r.month, cli: r.cli, cliStatus: r.cliStatus, exportAvg: r.exportAvg, exportStatus: r.exportStatus, kospi: r.kospi, kospiStatus: r.kospiStatus, note: r.note };
-      });
+      var clean = monthly.map(plainRow);
       var payload = { meta: meta, monthly: clean, gdp: meta.gdp || EMBEDDED.gdp, exportedAt: new Date().toISOString() };
       download(JSON.stringify(payload, null, 2), 'macro-desk-' + todayStamp() + '.json', 'application/json;charset=utf-8');
       toast('JSON 내보내기 완료');

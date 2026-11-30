@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "거시 선행지표 · KOSPI 상관관계 데스크",
-    "subtitle": "경기선행지수 순환변동치 · 일평균 수출액 · KOSPI · 실질 GDP",
-    "asOf": "2026-11-30T08:19:00+09:00",
-    "asOfLabel": "2026.11.30 08:19 KST",
+    "subtitle": "장단기 금리차 · 시장금리 · 뉴스심리지수(NSI) · 경기선행지수 · 일평균 수출 · KOSPI · 실질 GDP",
+    "asOf": "2026-11-30T10:40:00+09:00",
+    "asOfLabel": "2026.11.30 10:40 KST",
     "rangeLabel": "2025.01 – 2026.11",
     "baseRate": {
       "value": 3.25,
@@ -35,6 +35,10 @@
         "label": "11월 수출입 동향(관세청 통관 잠정 → 산업통상부 발표)"
       },
       {
+        "date": "2026-12-08",
+        "label": "한은 ECOS 11월 월평균 금리·뉴스심리지수 확정 (11월 금리는 12월 초순)"
+      },
+      {
         "date": "2026-12-11",
         "label": "12월 1~10일 수출 잠정"
       },
@@ -52,6 +56,66 @@
       }
     ],
     "sources": [
+      {
+        "name": "한국은행 ECOS 「시장금리(월)」(721Y001)",
+        "date": "2026-11-25",
+        "detail": "국고 1·3·10년·회사채 AA- 3년 2025.01~2026.10 월평균 · 2026.10 국고10년 4.21%·국고3년 3.861%·회사채 4.549%",
+        "url": "https://ecos.bok.or.kr"
+      },
+      {
+        "name": "한국은행 ECOS 「뉴스심리지수(실험적 통계)」(523Y001)",
+        "date": "2026-11-25",
+        "detail": "월별 2025.01 94.11 → 2026.10 95.34 → 2026.11 92.07(진행 중) · 2026.01 114.68이 정점",
+        "url": "https://ecos.bok.or.kr"
+      },
+      {
+        "name": "연합뉴스 「국고채 금리, 증시 강세에 중단기물 상승…」",
+        "date": "2026-11-27",
+        "detail": "11/27 종가 국고1년 3.677·3년 3.685·10년 3.832·회사채 AA- 4.340·CD 3.400 (금융투자협회 최종호가수익률)",
+        "url": "https://www.yna.co.kr/view/AKR20261127135151008"
+      },
+      {
+        "name": "CURRENT Q 「시장금리」 (ECOS 817Y002 일별)",
+        "date": "2026-11-27",
+        "detail": "기준금리 3.25% 대비 국고3년 +0.44%p · 신용스프레드(AA- − 국고3년) 0.655%p · 장단기(10−3) +0.147%p",
+        "url": "https://www.currentq.kr/rates/market"
+      },
+      {
+        "name": "이투데이 「[채권마감] 10년-3년 장단기금리차 1년8개월만 최저」",
+        "date": "2026-11-24",
+        "detail": "국고10년−3년 17.9bp, 2025.3.4(16.2bp) 이후 최저 · 국고10년 3.819%(4/24 이후 최저)",
+        "url": "https://www.etoday.co.kr/news/view/2652445"
+      },
+      {
+        "name": "이투데이 「[채권마감] 10년 금리 10일만 4%대 재진입」",
+        "date": "2026-11-13",
+        "detail": "11/13 국고10년 4.001%·3년 3.759% · 10−3 스프레드 24.2bp (전일 20.8bp는 2025.4.2 이후 최저)",
+        "url": "https://www.etoday.co.kr/news/view/2648070"
+      },
+      {
+        "name": "이데일리·포커스타임즈 「뉴스심리지수 7개월 만에 최저」",
+        "date": "2026-11-03",
+        "detail": "10월 NSI 95.34, 9월 99.39 · 3월 92.88(중동전쟁) 이후 최저",
+        "url": "https://www.edaily.co.kr/News/Read?newsId=01600646645642768"
+      },
+      {
+        "name": "텐베거 패밀리오피스 「NSI 11월 3주 리뷰」",
+        "date": "2026-11-24",
+        "detail": "11/16~22 주평균 97.02(전주 92.90) · 11월 1~22일 일평균 95.49 · 월별 표(2025.11~2026.10) 교차확인",
+        "url": "https://familyoffice2030.com/nsi-weekly-2026-11-w3/"
+      },
+      {
+        "name": "한국은행 BOK 이슈노트 제2026-21호 「언어모형을 활용한 新뉴스심리지수」",
+        "date": "2026-09-01",
+        "detail": "2026.9부터 신NSI 공표 · 소비자심리지수 1개월, 기업심리지수 2개월 선행 시 상관 최대",
+        "url": "https://www.bok.or.kr"
+      },
+      {
+        "name": "강남스탁·GData·투자위키 (ECOS 721Y001 교차확인)",
+        "date": "2026-11-29",
+        "detail": "2026.10 월평균 국고10년 4.21·국고3년 3.86·회사채 AA- 4.55·국고1년 3.69 — 셈터 CSV와 일치",
+        "url": "https://gangnamstock.com/ko/indicators/kr-bond"
+      },
       {
         "name": "국가데이터처 「2026년 10월 산업활동동향」",
         "date": "2026-11-30 08:02",
@@ -100,7 +164,44 @@
         "detail": "2026.11은 11/27 종가 4,915.68(월 진행 중 잠정)",
         "url": "https://finance.yahoo.com/quote/%5EKS11"
       }
-    ]
+    ],
+    "rateNote": "국고채·회사채는 2025.01~2026.10 ECOS 월평균(721Y001), 2026.11은 11/27 종가 잠정. 장단기 금리차 = 국고10년 − 국고3년. 1년물 월평균은 ECOS 월 표에 있으나 공개 조회 화면에서 23개월 계열을 확보하지 못해 3년물로 계산했고, 11/27 10Y−1Y는 +0.155%p로 10Y−3Y(+0.147%p)와 거의 같다.",
+    "nsiNote": "한국은행 뉴스심리지수(실험적 통계, 523Y001) 월별. 2026.9부터 언어모형 기반 신NSI로 개편. 2026.11은 11/25 기준 진행 중 값(잠정).",
+    "marketRates": {
+      "asOf": "2026-11-27",
+      "label": "2026.11.27 종가 · 10월 월평균 대비",
+      "rows": [
+        {
+          "name": "국고 10년",
+          "key": "t10y",
+          "value": 3.832,
+          "oct": 4.21
+        },
+        {
+          "name": "국고 3년",
+          "key": "t3y",
+          "value": 3.685,
+          "oct": 3.861
+        },
+        {
+          "name": "국고 1년",
+          "key": "t1y",
+          "value": 3.677,
+          "oct": 3.69
+        },
+        {
+          "name": "회사채 AA- 3년",
+          "key": "corp3y",
+          "value": 4.34,
+          "oct": 4.549
+        }
+      ],
+      "policyRate": 3.25,
+      "policyRateDate": "2026-11-26",
+      "cd91": 3.4,
+      "creditSpread": 0.655,
+      "spread10y1y": 0.155
+    }
   },
   "monthly": [
     {
@@ -111,6 +212,13 @@
       "exportStatus": "final",
       "kospi": 2517.37,
       "kospiStatus": "final",
+      "t10y": 2.821,
+      "t3y": 2.571,
+      "corp3y": 3.229,
+      "spread": 0.25,
+      "nsi": 94.11,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": ""
     },
     {
@@ -121,6 +229,13 @@
       "exportStatus": "final",
       "kospi": 2532.78,
       "kospiStatus": "final",
+      "t10y": 2.83,
+      "t3y": 2.611,
+      "corp3y": 3.206,
+      "spread": 0.219,
+      "nsi": 97.81,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": ""
     },
     {
@@ -131,6 +246,13 @@
       "exportStatus": "final",
       "kospi": 2481.12,
       "kospiStatus": "final",
+      "t10y": 2.795,
+      "t3y": 2.59,
+      "corp3y": 3.161,
+      "spread": 0.205,
+      "nsi": 88.05,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": ""
     },
     {
@@ -141,6 +263,13 @@
       "exportStatus": "final",
       "kospi": 2556.61,
       "kospiStatus": "final",
+      "t10y": 2.658,
+      "t3y": 2.395,
+      "corp3y": 2.98,
+      "spread": 0.263,
+      "nsi": 91.34,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": ""
     },
     {
@@ -151,6 +280,13 @@
       "exportStatus": "final",
       "kospi": 2697.67,
       "kospiStatus": "final",
+      "t10y": 2.71,
+      "t3y": 2.331,
+      "corp3y": 2.908,
+      "spread": 0.379,
+      "nsi": 99.63,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": ""
     },
     {
@@ -161,6 +297,13 @@
       "exportStatus": "final",
       "kospi": 3071.7,
       "kospiStatus": "final",
+      "t10y": 2.842,
+      "t3y": 2.441,
+      "corp3y": 2.98,
+      "spread": 0.401,
+      "nsi": 99.5,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": "수출 12개월 연속 월 최대 행진 시작"
     },
     {
@@ -171,6 +314,13 @@
       "exportStatus": "final",
       "kospi": 3245.44,
       "kospiStatus": "final",
+      "t10y": 2.84,
+      "t3y": 2.465,
+      "corp3y": 2.957,
+      "spread": 0.375,
+      "nsi": 103.48,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": ""
     },
     {
@@ -181,6 +331,13 @@
       "exportStatus": "final",
       "kospi": 3186.01,
       "kospiStatus": "final",
+      "t10y": 2.815,
+      "t3y": 2.427,
+      "corp3y": 2.914,
+      "spread": 0.388,
+      "nsi": 100.97,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": ""
     },
     {
@@ -191,6 +348,13 @@
       "exportStatus": "final",
       "kospi": 3424.6,
       "kospiStatus": "final",
+      "t10y": 2.849,
+      "t3y": 2.464,
+      "corp3y": 2.926,
+      "spread": 0.385,
+      "nsi": 101.9,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": ""
     },
     {
@@ -201,6 +365,13 @@
       "exportStatus": "final",
       "kospi": 4107.5,
       "kospiStatus": "final",
+      "t10y": 2.933,
+      "t3y": 2.601,
+      "corp3y": 3.028,
+      "spread": 0.332,
+      "nsi": 111.67,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": "코스피 4,000선 진입"
     },
     {
@@ -211,6 +382,13 @@
       "exportStatus": "final",
       "kospi": 3926.59,
       "kospiStatus": "final",
+      "t10y": 3.248,
+      "t3y": 2.88,
+      "corp3y": 3.299,
+      "spread": 0.368,
+      "nsi": 107.64,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": ""
     },
     {
@@ -221,6 +399,13 @@
       "exportStatus": "final",
       "kospi": 4214.17,
       "kospiStatus": "final",
+      "t10y": 3.366,
+      "t3y": 3.01,
+      "corp3y": 3.502,
+      "spread": 0.356,
+      "nsi": 104.19,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": "2025년 수출 7,097억$ 사상 최대"
     },
     {
@@ -231,6 +416,13 @@
       "exportStatus": "final",
       "kospi": 5224.36,
       "kospiStatus": "final",
+      "t10y": 3.485,
+      "t3y": 3.044,
+      "corp3y": 3.545,
+      "spread": 0.441,
+      "nsi": 114.68,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": ""
     },
     {
@@ -241,6 +433,13 @@
       "exportStatus": "final",
       "kospi": 6244.13,
       "kospiStatus": "final",
+      "t10y": 3.612,
+      "t3y": 3.167,
+      "corp3y": 3.718,
+      "spread": 0.445,
+      "nsi": 113.8,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": "중동전쟁 발발(2/28)·유가 급등"
     },
     {
@@ -251,6 +450,13 @@
       "exportStatus": "final",
       "kospi": 5052.46,
       "kospiStatus": "final",
+      "t10y": 3.728,
+      "t3y": 3.378,
+      "corp3y": 3.969,
+      "spread": 0.35,
+      "nsi": 92.88,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": "월 수출 첫 800억$ 돌파(872억$)"
     },
     {
@@ -261,6 +467,13 @@
       "exportStatus": "final",
       "kospi": 6598.87,
       "kospiStatus": "final",
+      "t10y": 3.737,
+      "t3y": 3.413,
+      "corp3y": 4.07,
+      "spread": 0.324,
+      "nsi": 110.64,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": ""
     },
     {
@@ -271,6 +484,13 @@
       "exportStatus": "final",
       "kospi": 8476.15,
       "kospiStatus": "final",
+      "t10y": 4.075,
+      "t3y": 3.682,
+      "corp3y": 4.316,
+      "spread": 0.393,
+      "nsi": 110.27,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": "코스피 8,400선·반도체 비중 42%"
     },
     {
@@ -281,6 +501,13 @@
       "exportStatus": "final",
       "kospi": 8476.48,
       "kospiStatus": "final",
+      "t10y": 4.181,
+      "t3y": 3.794,
+      "corp3y": 4.429,
+      "spread": 0.387,
+      "nsi": 103.04,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": "코스피 6월 장중 9,385 고점 후 조정"
     },
     {
@@ -291,6 +518,13 @@
       "exportStatus": "final",
       "kospi": 6595.45,
       "kospiStatus": "final",
+      "t10y": 4.286,
+      "t3y": 3.828,
+      "corp3y": 4.525,
+      "spread": 0.458,
+      "nsi": 101.83,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": "한은 기준금리 2.75% 인상(3년6개월 만)"
     },
     {
@@ -301,6 +535,13 @@
       "exportStatus": "final",
       "kospi": 6820.02,
       "kospiStatus": "final",
+      "t10y": 4.286,
+      "t3y": 3.788,
+      "corp3y": 4.486,
+      "spread": 0.498,
+      "nsi": 106.47,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": "반도체 수출 467억$ 역대 최대"
     },
     {
@@ -311,6 +552,13 @@
       "exportStatus": "final",
       "kospi": 6838.04,
       "kospiStatus": "final",
+      "t10y": 4.454,
+      "t3y": 3.991,
+      "corp3y": 4.663,
+      "spread": 0.463,
+      "nsi": 99.39,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": "일평균 수출 56.3억$ 역대 최고"
     },
     {
@@ -321,6 +569,13 @@
       "exportStatus": "final",
       "kospi": 5730.74,
       "kospiStatus": "final",
+      "t10y": 4.21,
+      "t3y": 3.861,
+      "corp3y": 4.549,
+      "spread": 0.349,
+      "nsi": 95.34,
+      "ratesStatus": "final",
+      "nsiStatus": "final",
       "note": "선행지수 2개월 연속 하락(103.7)"
     },
     {
@@ -331,6 +586,13 @@
       "exportStatus": "prev",
       "kospi": 4915.68,
       "kospiStatus": "prev",
+      "t10y": 3.832,
+      "t3y": 3.685,
+      "corp3y": 4.34,
+      "spread": 0.147,
+      "nsi": 92.07,
+      "ratesStatus": "prev",
+      "nsiStatus": "prev",
       "note": "한은 3.25% 인상·코스피 4,900선 급락"
     }
   ],
