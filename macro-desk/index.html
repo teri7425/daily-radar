@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0A0A0A">
-<meta name="description" content="장단기 금리차·시장금리·한국은행 뉴스심리지수(NSI)와 경기선행지수·일평균 수출·KOSPI·실질 GDP의 월별 상관관계를 실제 발표치로 추적하는 모바일 대시보드.">
-<title>금리·심리 선행지표 · KOSPI 상관관계 데스크</title>
+<meta name="description" content="공포탐욕지수·VIX·VKOSPI·하이일드·CDS로 시장 심리를, 장단기 금리차·뉴스심리지수(NSI)·경기선행지수·일평균 수출·GDP로 실물을 읽어 코스피와 겹쳐 보는 모바일 대시보드. 요약·심리/리스크·거시 3개 탭.">
+<title>Macro Desk · 심리·리스크 &amp; 거시 선행지표</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230A0A0A'/%3E%3Cpath d='M26 128 L66 92 L96 110 L154 46' fill='none' stroke='%2310B981' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='154' cy='46' r='11' fill='%2334D399'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230A0A0A'/%3E%3Cpath d='M26 128 L66 92 L96 110 L154 46' fill='none' stroke='%2310B981' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='154' cy='46' r='11' fill='%2334D399'/%3E%3C/svg%3E">
 <style>
@@ -291,15 +291,116 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .toast.err{border-color:rgba(248,113,113,.45)}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* ================= v4 : 탭 · 요약 · 심리/리스크 ================= */
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+    padding:2px 0 12px;margin:0 0 13px;border-bottom:1px solid var(--line)}
+  .tabbtn{font:inherit;font-size:14.5px;font-weight:800;line-height:1.25;letter-spacing:-.01em;
+    padding:9px 3px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.035);
+    color:var(--ink-2);cursor:pointer;transition:background .15s,border-color .15s}
+  .tabbtn small{display:block;font-size:11.5px;font-weight:700;color:#34E0A1;opacity:.7;margin-top:2px;letter-spacing:0}
+  .tabbtn.on{background:rgba(52,224,161,.14);border-color:rgba(52,224,161,.6);color:#34E0A1}
+  .tabbtn.on small{opacity:.95}
+  .tabbtn:active{transform:translateY(1px)}
+  .panel{display:none}
+  .panel.on{display:block}
+
+  .hero{background:linear-gradient(158deg,rgba(52,224,161,.11),rgba(20,20,20,.55) 58%);border-color:rgba(52,224,161,.3)}
+  .hero h2{font-size:18.5px !important;line-height:1.36;margin:0 0 9px;font-weight:800;letter-spacing:-.015em}
+  .hero p{font-size:14.5px;color:var(--ink-2);line-height:1.62;margin:0 0 9px}
+  .hero p:last-child{margin-bottom:0}
+  .hero b{color:#34E0A1;font-weight:800;font-variant-numeric:tabular-nums}
+  .hero b.warn{color:var(--amber)}
+  .verdict{display:inline-block;font-size:13.5px;font-weight:800;color:#34E0A1;letter-spacing:.01em;
+    background:rgba(52,224,161,.15);border:1px solid rgba(52,224,161,.46);border-radius:8px;padding:4px 9px;margin-bottom:10px}
+
+  .layers{display:grid;gap:0}
+  .layer{display:grid;grid-template-columns:72px 1fr;gap:9px;align-items:start;padding:10px 0;border-top:1px solid var(--line-soft)}
+  .layer:first-child{border-top:none;padding-top:2px}
+  .ly-k{font-size:13px;font-weight:800;color:#34E0A1;line-height:1.4}
+  .ly-v{font-size:13.5px;color:var(--ink-2);line-height:1.55}
+  .ly-v b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  .ly-badge{display:inline-block;font-size:12px;font-weight:800;padding:2px 7px;border-radius:6px;margin:3px 0 0;
+    color:#34E0A1;background:rgba(52,224,161,.12);border:1px solid rgba(52,224,161,.35)}
+  .ly-badge.warn{color:var(--amber);background:rgba(217,164,65,.12);border-color:rgba(217,164,65,.4)}
+  .ly-badge.risk{color:#FCA5A5;background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.4)}
+
+  .navcards{display:grid;gap:8px;margin:0 0 14px}
+  .navcard{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;
+    font:inherit;padding:13px 14px;border-radius:14px;border:1px solid rgba(52,224,161,.35);
+    background:linear-gradient(120deg,rgba(52,224,161,.1),rgba(20,20,20,.45));color:var(--ink);cursor:pointer}
+  .navcard b{display:block;font-size:15.5px;font-weight:800;color:#34E0A1;letter-spacing:-.01em}
+  .navcard span{display:block;font-size:13px;color:var(--muted);margin-top:3px;line-height:1.42}
+  .navcard i{color:#34E0A1;font-size:22px;font-style:normal;font-weight:700;flex:none}
+
+  .rline{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px}
+  .rval{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:11px;padding:8px 9px;min-width:0}
+  .rv-k{display:block;font-size:12.5px;font-weight:800;color:#34E0A1;letter-spacing:.01em}
+  .rv-v{display:block;font-size:27px;font-weight:800;line-height:1.08;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:2px}
+  .rv-v small{font-size:14px;color:var(--muted);font-weight:700;margin-left:2px}
+  .rv-d{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.4}
+  .rstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+  .rs{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:9px;padding:7px 8px;min-width:0}
+  .rs-k{display:block;font-size:11.5px;font-weight:700;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rs-v{display:block;font-size:16px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .rs-v.g{color:#34E0A1}
+  .rcorr{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:9px;padding:8px 10px;border-radius:10px;
+    border:1px dashed rgba(52,224,161,.34);background:rgba(16,185,129,.06);font-size:13.5px;color:var(--ink-2);line-height:1.45}
+  .rcorr b{color:#34E0A1;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+  .thresh{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .thresh b{color:#34E0A1;font-weight:800}
+
+  /* ================= v4 : 그린 글씨 전체 확대 (#34E0A1) ================= */
+  :root{--em-2:#34E0A1;--em-hi:#34E0A1}
+  .kicker{font-size:15px;color:#34E0A1}
+  .kpi-label{font-size:15px;color:#34E0A1;line-height:1.35}
+  .kpi-badge{font-size:12.5px;color:#34E0A1;padding:2px 6px}
+  .kpi-value{font-size:29px}
+  .kpi-value small{font-size:16px}
+  .kpi-sub{font-size:13.5px;line-height:1.45}
+  .subhead{font-size:13px;color:#34E0A1;font-weight:800;letter-spacing:.06em}
+  .tag{font-size:14px;color:#34E0A1;padding:4px 8px}
+  .card-head h2 .num{font-size:15px;color:#34E0A1}
+  .pair-r{font-size:29px;color:#34E0A1}
+  .pair-r small{font-size:14px}
+  .lag-k{font-size:11px}
+  .lag-v{font-size:12px}
+  .lag-cell.best .lag-v{font-size:12.5px}
+  .lag-foot{font-size:13.5px}
+  .lag-foot b{font-size:15px}
+  .fc-title{font-size:14px}
+  .fc-r2{font-size:12.5px}
+  .fc-note{font-size:12px}
+  .insight h3{font-size:15px}
+  .insight h3 .n{font-size:14.5px;color:#34E0A1}
+  .insight strong{font-size:15.5px;color:#34E0A1}
+  .insight p{font-size:14.5px}
+  .next h4{font-size:14.5px;color:#34E0A1}
+  .next li{font-size:13.5px}
+  .chip{font-size:12.5px;padding:6px 10px}
+  .chip b{font-size:14px;color:#34E0A1}
+  .scn strong{color:#34E0A1;font-size:14.5px}
+  .saved{font-size:13px}
+  .saved b{color:#34E0A1;font-size:13.5px}
+  .stbtn{font-size:12px}
+  .rate-v{font-size:18px}
+  .legend-row{font-size:13px}
+  .src li time{font-size:13px;color:#34E0A1}
+  .lagtab .lb{font-size:12px}
+  .lagtab .lrow{font-size:13px}
+  details.src summary{font-size:14px}
+  details.src summary::after{color:#34E0A1;font-size:17px}
+  .cap b{color:var(--ink)}
+
 </style>
 </head>
 <body>
 <div class="app">
 
   <header class="top">
-    <div class="kicker">Macro Desk · Monthly Monitor</div>
-    <h1>금리·심리 &amp; <em>KOSPI</em></h1>
-    <p class="sub">장단기 금리차·시장금리·한은 뉴스심리지수(NSI)가 코스피를 몇 달 앞서는지 실제 발표치로 재고, 경기선행지수·수출·GDP와 함께 단순 회귀 예측선을 겹쳐 봅니다.</p>
+    <div class="kicker">Macro Desk · 3 Tabs</div>
+    <h1>심리·리스크 &amp; <em>KOSPI</em></h1>
+    <p class="sub">공포탐욕·변동성·신용 스프레드로 시장 심리를, 금리차·NSI·선행지수·수출로 실물을 읽어 코스피와 겹쳐 봅니다. 아래 3개 탭으로 나눴습니다 — 요약 · 심리/리스크 지수 · 거시·선행지표.</p>
     <div class="meta-row">
       <span class="dot"></span>
       <span id="asOfLabel">기준 2026.11.30 10:40 KST</span>
@@ -308,6 +409,182 @@
     </div>
     <div class="freshness" id="freshness"></div>
   </header>
+
+  <nav class="tabs" role="tablist" aria-label="Macro Desk 탭">
+    <button class="tabbtn on" type="button" role="tab" id="tabbtn-summary" aria-controls="panel-summary" aria-selected="true" data-tab="summary">요약<small>진단 한눈에</small></button>
+    <button class="tabbtn" type="button" role="tab" id="tabbtn-risk" aria-controls="panel-risk" aria-selected="false" data-tab="risk">심리·리스크<small>지수 4종</small></button>
+    <button class="tabbtn" type="button" role="tab" id="tabbtn-macro" aria-controls="panel-macro" aria-selected="false" data-tab="macro">거시·선행<small>금리·수출·선행</small></button>
+  </nav>
+
+  <!-- ============ 1. 요약 ============ -->
+  <div class="panel on" id="panel-summary" role="tabpanel" aria-labelledby="tabbtn-summary">
+
+    <section class="card hero" aria-labelledby="heroTitle">
+      <span class="verdict" id="heroVerdict">실물은 버티고, 심리만 무너진 국면</span>
+      <h2 id="heroTitle">코스피 5,221 회복했지만 심리는 아직 '공포'</h2>
+      <p>11월 30일 코스피는 <b>5,221.17</b>(+6.21%)로 11월 20일 4,869.96에서 7.2% 반등했습니다. 그러나 미국 CNN 공포탐욕지수는 <b>29.1(공포)</b>, 한국 공포탐욕지수는 <b>37(공포)</b>로 아직 공포 구간이고, VKOSPI는 <b>53.05</b>로 2026년 내내 30을 넘긴 상태입니다.</p>
+      <p>반대로 실물은 무너지지 않았습니다. 경기선행지수 순환변동치는 <b>103.7</b>(10월)로 100을 웃돌고, 3분기 GDP는 <b>+3.4%</b>, 11월 1~20일 일평균 수출은 <b>48.4억$</b>입니다. 대외신용(CDS <b>23.3bp</b>)도 안정적입니다.</p>
+      <p>이번 조정의 성격은 <b>신용 사건이 아니라 밸류에이션·변동성 사건</b>입니다. 다만 미국 하이일드 스프레드가 8월 2.70%에서 11월 <b>3.68%</b>로 +98bp 벌어진 점은, 신용 경계로 번질 수 있는 유일한 균열입니다.</p>
+    </section>
+
+    <div class="subhead">오늘의 핵심 수치 · 실물 → 심리 → 신용</div>
+    <div class="kpis" id="sumKpis"></div>
+
+    <section class="card" aria-labelledby="layerTitle">
+      <div class="card-head">
+        <h2 id="layerTitle"><span class="num">01</span> 3층 진단</h2>
+        <span class="tag" id="layerTag">2026.12.01</span>
+      </div>
+      <div class="layers">
+        <div class="layer">
+          <span class="ly-k">거시<br>펀더멘털</span>
+          <div class="ly-v">
+            선행지수 <b>103.7</b>(10월, −0.4p 두 달 연속 하락) · GDP <b>+3.4%</b>(3Q) · 10월 일평균 수출 <b>52.4억$</b>, 11월 1~20일 <b>48.4억$</b><br>
+            <span class="ly-badge warn">견조하나 둔화 시작</span>
+          </div>
+        </div>
+        <div class="layer">
+          <span class="ly-k">시장<br>심리</span>
+          <div class="ly-v">
+            CNN <b>29.1</b>·한국 <b>37</b> (둘 다 공포) · VIX <b>23.81</b> · VKOSPI <b>53.05</b>(매우 높음) · 뉴스심리 <b>92.07</b>(3개월 연속 100 하회)<br>
+            <span class="ly-badge">극단 공포에서 반등 초입</span>
+          </div>
+        </div>
+        <div class="layer">
+          <span class="ly-k">신용<br>리스크</span>
+          <div class="ly-v">
+            미국 하이일드 OAS <b>3.68%p</b>(8월 2.70 → +98bp) · 한국 외평채 5년 CDS <b>23.3bp</b>(2025.01 37bp보다 낮음)<br>
+            <span class="ly-badge warn">미국 신용만 경계</span>
+          </div>
+        </div>
+      </div>
+      <p class="cap">세 층을 같은 방향으로 읽으면 <b>실물은 고점권에서 완만한 둔화, 심리는 바닥 부근, 신용은 아직 정상</b>입니다. 셋이 동시에 꺾이는 국면(신용 확대 + 실물 하강)이 아니라는 점이 이번 조정과 2020·2022년의 차이입니다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="takeTitle">
+      <div class="card-head">
+        <h2 id="takeTitle"><span class="num">02</span> 시사점 · 반대 논리</h2>
+        <span class="tag neutral">자동 요약</span>
+      </div>
+      <div id="sumInsights">
+        <div class="insight">
+          <h3><span class="n">①</span>심리는 바닥을 다지지만 추세 전환은 미확인</h3>
+          <p>CNN 공포탐욕은 11/20 <strong>10</strong>(극단적 공포) → 11/30 <strong>30</strong>, 한국 지수는 11/12 <strong>19</strong> → 11/27 <strong>37</strong>로 올라왔습니다. 다만 VKOSPI는 <strong>53.05</strong>로 2026년 222거래일 내내 30을 웃돌았고 6월 고점(96.94) 대비로는 아직 절반 수준입니다. 심리 반등이 추세인지 확인하려면 VKOSPI가 40 아래로 내려오는지를 먼저 봐야 합니다.</p>
+        </div>
+        <div class="insight">
+          <h3><span class="n">②</span>실물 둔화는 아직 ‘완만함’</h3>
+          <p>선행지수는 8월 104.2 → 10월 <strong>103.7</strong>로 두 달 연속 내렸지만 100은 웃돕니다. 일평균 수출은 9월 <strong>56.3억$</strong> 정점 뒤 10월 52.4억$, 11월 1~20일 <strong>48.4억$</strong>로 줄었습니다. 3분기 GDP <strong>+3.4%</strong>와 함께 보면 ‘고점 통과’이지 ‘수축’은 아닙니다. 12월 수출 잠정치가 다음 분기점입니다.</p>
+        </div>
+        <div class="insight">
+          <h3><span class="n">③</span>균열은 미국 신용에서만 보임</h3>
+          <p>미국 하이일드 OAS는 8월 <strong>2.70%p</strong> → 11월 <strong>3.48%p</strong>(11/27 3.68%p)로 +98bp 벌어졌지만, 한국 CDS는 <strong>23.3bp</strong>로 2025년 1월(37bp)보다 낮습니다. 이번 조정은 한국 대외신용 사건이 아니라 <strong>밸류에이션·변동성 사건</strong>입니다. HY가 5%p를 넘으면 그때 성격이 바뀝니다.</p>
+        </div>
+        <div class="insight">
+          <h3><span class="n">④</span>반대 논리 — 유동성이 반등을 되돌릴 수 있음</h3>
+          <p>한은은 11/26 기준금리를 <strong>3.00% → 3.25%</strong>로 올렸고, 외국인 증권자금은 2월부터 <strong>9개월 연속 순유출</strong>(1~10월 누적 −1,607억$)입니다. 장단기 금리차도 <strong>+0.147%p</strong>로 2025년 3월 이후 최저입니다. 심리가 반등해도 수급이 따라오지 않으면 11/30의 +6.21%는 기술적 반등에 그칠 수 있습니다.</p>
+        </div>
+        <div class="next">
+          <h4>확인 일정</h4>
+          <ul>
+            <li><time>12/8</time>한은 ECOS 11월 월평균 금리·NSI 확정</li>
+            <li><time>12/11</time>12월 1~10일 수출 잠정</li>
+            <li><time>12월 중순</time>한은 「국제금융·외환시장 동향」 11월 CDS 월평균</li>
+            <li><time>12/21</time>12월 1~20일 수출 잠정</li>
+            <li><time>12/30</time>11월 산업활동동향(선행지수)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="subhead">탭으로 바로가기</div>
+    <div class="navcards">
+      <button class="navcard" type="button" data-goto="risk">
+        <span><b>심리·리스크 지수</b><span>공포탐욕(미·한) · VIX/VKOSPI · 하이일드 · CDS 4개 선그래프, 23개월 + 최근 90일</span></span><i>→</i>
+      </button>
+      <button class="navcard" type="button" data-goto="macro">
+        <span><b>거시·선행지표</b><span>금리차 · 시장금리 · NSI · 선행지수 · 수출 · GDP · 예측선 · 편집/내보내기</span></span><i>→</i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ 2. 심리·리스크 지수 ============ -->
+  <div class="panel" id="panel-risk" role="tabpanel" aria-labelledby="tabbtn-risk">
+
+    <div class="seg" role="group" aria-label="기간 전환">
+      <button class="segbtn on" type="button" data-rmode="month">23개월 월별</button>
+      <button class="segbtn" type="button" data-rmode="day">최근 90일 일별</button>
+    </div>
+    <p class="cap" id="riskModeCap" style="margin:-4px 0 12px">2025.01~2026.11 월평균(일별 값의 단순평균)으로 코스피와 같은 타임라인에 놓았습니다. 0에 가까울수록 공포, 100에 가까울수록 탐욕입니다.</p>
+
+    <section class="card rcard" aria-labelledby="r1Title">
+      <div class="card-head">
+        <h2 id="r1Title"><span class="num">R1</span> 미국 · 한국 공포탐욕</h2>
+        <span class="tag" id="r1Band">—</span>
+      </div>
+      <div class="rline">
+        <div class="rval"><span class="rv-k">미국 CNN</span><span class="rv-v" id="r1Us">—</span><span class="rv-d" id="r1UsD">—</span></div>
+        <div class="rval"><span class="rv-k">한국 (SIGLENS)</span><span class="rv-v" id="r1Kr">—</span><span class="rv-d" id="r1KrD">—</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="rchartFg" role="img" aria-label="미국 CNN 공포탐욕지수와 한국 공포탐욕지수 23개월 추이, 코스피 비교 선 그래프"></canvas></div>
+      <div class="rstat" id="r1Stat"></div>
+      <div class="rcorr" id="r1Corr"></div>
+      <p class="cap" id="r1Cap"></p>
+    </section>
+
+    <section class="card rcard" aria-labelledby="r2Title">
+      <div class="card-head">
+        <h2 id="r2Title"><span class="num">R2</span> VIX · VKOSPI</h2>
+        <span class="tag" id="r2Band">—</span>
+      </div>
+      <div class="rline">
+        <div class="rval"><span class="rv-k">미국 VIX</span><span class="rv-v" id="r2Vix">—</span><span class="rv-d" id="r2VixD">—</span></div>
+        <div class="rval"><span class="rv-k">한국 VKOSPI</span><span class="rv-v" id="r2Vk">—</span><span class="rv-d" id="r2VkD">—</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="rchartVix" role="img" aria-label="미국 VIX와 한국 VKOSPI 23개월 추이 선 그래프"></canvas></div>
+      <div class="rstat" id="r2Stat"></div>
+      <div class="rcorr" id="r2Corr"></div>
+      <p class="cap" id="r2Cap"></p>
+    </section>
+
+    <section class="card rcard" aria-labelledby="r3Title">
+      <div class="card-head">
+        <h2 id="r3Title"><span class="num">R3</span> 미국 하이일드 스프레드</h2>
+        <span class="tag" id="r3Band">—</span>
+      </div>
+      <div class="rline">
+        <div class="rval"><span class="rv-k">ICE BofA US HY OAS</span><span class="rv-v" id="r3Val">—</span><span class="rv-d" id="r3ValD">—</span></div>
+        <div class="rval"><span class="rv-k">코스피 (같은 날)</span><span class="rv-v" id="r3Ks">—</span><span class="rv-d" id="r3KsD">—</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="rchartHy" role="img" aria-label="미국 하이일드 채권 스프레드와 코스피 23개월 추이 선 그래프"></canvas></div>
+      <div class="rstat" id="r3Stat"></div>
+      <div class="rcorr" id="r3Corr"></div>
+      <p class="cap" id="r3Cap"></p>
+    </section>
+
+    <section class="card rcard" aria-labelledby="r4Title">
+      <div class="card-head">
+        <h2 id="r4Title"><span class="num">R4</span> 한국 CDS 프리미엄 (5년)</h2>
+        <span class="tag" id="r4Band">—</span>
+      </div>
+      <div class="rline">
+        <div class="rval"><span class="rv-k">외평채 5년 CDS</span><span class="rv-v" id="r4Val">—</span><span class="rv-d" id="r4ValD">—</span></div>
+        <div class="rval"><span class="rv-k">코스피 (같은 달)</span><span class="rv-v" id="r4Ks">—</span><span class="rv-d" id="r4KsD">—</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="rchartCds" role="img" aria-label="한국 외평채 5년물 CDS 프리미엄과 코스피 23개월 추이 선 그래프"></canvas></div>
+      <div class="rstat" id="r4Stat"></div>
+      <div class="rcorr" id="r4Corr"></div>
+      <p class="cap" id="r4Cap"></p>
+    </section>
+
+    <details class="src">
+      <summary>심리·리스크 데이터 출처 · 기준</summary>
+      <ul id="riskSrcList"></ul>
+      <p class="cap" id="riskNotes" style="margin:0 0 12px"></p>
+    </details>
+  </div>
+
+  <!-- ============ 3. 거시·선행지표 ============ -->
+  <div class="panel" id="panel-macro" role="tabpanel" aria-labelledby="tabbtn-macro">
 
   <section aria-label="핵심 지표 요약">
     <div class="subhead">진성 선행지표 · 시장가격</div>
@@ -438,15 +715,17 @@
     <details class="src">
       <summary>데이터 출처 · 기준</summary>
       <ul id="srcList"></ul>
-      <p class="cap" style="margin:0 0 12px">순환변동치는 매달 계절·불규칙 요인을 갱신하며 전체 계열이 수정되므로 과거 값은 발표 시점에 따라 소폭 달라질 수 있습니다. 금리는 ECOS 월평균(2026.10까지)과 11/27 종가(잠정), KOSPI는 월말 종가(2026.11은 11/27)입니다.</p>
+      <p class="cap" style="margin:0 0 12px">순환변동치는 매달 계절·불규칙 요인을 갱신하며 전체 계열이 수정되므로 과거 값은 발표 시점에 따라 소폭 달라질 수 있습니다. 금리는 ECOS 월평균(2026.10까지)과 11/27 종가(잠정), KOSPI는 월말 종가(2026.11은 11/30 종가 5,221.17)입니다.</p>
     </details>
     <p class="foot-note">공식 발표치 기반 개인용 모니터입니다. 투자 권유가 아니며, 판단의 책임은 이용자에게 있습니다.</p>
   </footer>
 
+  </div><!-- /panel-macro -->
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
-<script type="application/json" id="embeddedData">{"meta":{"title":"거시 선행지표 · KOSPI 상관관계 데스크","subtitle":"장단기 금리차 · 시장금리 · 뉴스심리지수(NSI) · 경기선행지수 · 일평균 수출 · KOSPI · 실질 GDP","asOf":"2026-11-30T10:40:00+09:00","asOfLabel":"2026.11.30 10:40 KST","rangeLabel":"2025.01 – 2026.11","kospiIntraday":{"value":5090,"asOf":"2026-11-30 09:50 KST","label":"11/30 장중 5,000선 회복","source":"Yahoo Finance ^KS11"},"baseRate":{"value":3.25,"effective":"2026-11-26","prev":3.0,"history":[{"date":"2025-05-29","value":2.5},{"date":"2026-07-16","value":2.75},{"date":"2026-08-27","value":3.0},{"date":"2026-11-26","value":3.25}]},"gdpForecastNote":"한국은행 2026.11.26 전망: 2026 3.9% · 2027 4.1% · 2028 3.0%","nextReleases":[{"date":"2026-12-01","label":"11월 수출입 동향(관세청 통관 잠정 → 산업통상부 발표)"},{"date":"2026-12-08","label":"한은 ECOS 11월 월평균 금리·뉴스심리지수 확정 (11월 금리는 12월 초순)"},{"date":"2026-12-11","label":"12월 1~10일 수출 잠정"},{"date":"2026-12-21","label":"12월 1~20일 수출 잠정"},{"date":"2026-12-30","label":"11월 산업활동동향(선행지수 순환변동치)"},{"date":"2027-01-22","label":"2026년 4분기·연간 실질 GDP 속보"}],"sources":[{"name":"한국은행 ECOS 「시장금리(월)」(721Y001)","date":"2026-11-25","detail":"국고 1·3·10년·회사채 AA- 3년 2025.01~2026.10 월평균 · 2026.10 국고10년 4.21%·국고3년 3.861%·회사채 4.549%","url":"https://ecos.bok.or.kr"},{"name":"한국은행 ECOS 「뉴스심리지수(실험적 통계)」(523Y001)","date":"2026-11-25","detail":"월별 2025.01 94.11 → 2026.10 95.34 → 2026.11 92.07(진행 중) · 2026.01 114.68이 정점","url":"https://ecos.bok.or.kr"},{"name":"연합뉴스 「국고채 금리, 증시 강세에 중단기물 상승…」","date":"2026-11-27","detail":"11/27 종가 국고1년 3.677·3년 3.685·10년 3.832·회사채 AA- 4.340·CD 3.400 (금융투자협회 최종호가수익률)","url":"https://www.yna.co.kr/view/AKR20261127135151008"},{"name":"CURRENT Q 「시장금리」 (ECOS 817Y002 일별)","date":"2026-11-27","detail":"기준금리 3.25% 대비 국고3년 +0.44%p · 신용스프레드(AA- − 국고3년) 0.655%p · 장단기(10−3) +0.147%p","url":"https://www.currentq.kr/rates/market"},{"name":"이투데이 「[채권마감] 10년-3년 장단기금리차 1년8개월만 최저」","date":"2026-11-24","detail":"국고10년−3년 17.9bp, 2025.3.4(16.2bp) 이후 최저 · 국고10년 3.819%(4/24 이후 최저)","url":"https://www.etoday.co.kr/news/view/2652445"},{"name":"이투데이 「[채권마감] 10년 금리 10일만 4%대 재진입」","date":"2026-11-13","detail":"11/13 국고10년 4.001%·3년 3.759% · 10−3 스프레드 24.2bp (전일 20.8bp는 2025.4.2 이후 최저)","url":"https://www.etoday.co.kr/news/view/2648070"},{"name":"이데일리·포커스타임즈 「뉴스심리지수 7개월 만에 최저」","date":"2026-11-03","detail":"10월 NSI 95.34, 9월 99.39 · 3월 92.88(중동전쟁) 이후 최저","url":"https://www.edaily.co.kr/News/Read?newsId=01600646645642768"},{"name":"텐베거 패밀리오피스 「NSI 11월 3주 리뷰」","date":"2026-11-24","detail":"11/16~22 주평균 97.02(전주 92.90) · 11월 1~22일 일평균 95.49 · 월별 표(2025.11~2026.10) 교차확인","url":"https://familyoffice2030.com/nsi-weekly-2026-11-w3/"},{"name":"한국은행 BOK 이슈노트 제2026-21호 「언어모형을 활용한 新뉴스심리지수」","date":"2026-09-01","detail":"2026.9부터 신NSI 공표 · 소비자심리지수 1개월, 기업심리지수 2개월 선행 시 상관 최대","url":"https://www.bok.or.kr"},{"name":"강남스탁·GData·투자위키 (ECOS 721Y001 교차확인)","date":"2026-11-29","detail":"2026.10 월평균 국고10년 4.21·국고3년 3.86·회사채 AA- 4.55·국고1년 3.69 — 셈터 CSV와 일치","url":"https://gangnamstock.com/ko/indicators/kr-bond"},{"name":"국가데이터처 「2026년 10월 산업활동동향」","date":"2026-11-30 08:02","detail":"선행종합지수 순환변동치 103.7(전월 -0.4p), 동행 101.8(-0.4p)","url":"https://mods.go.kr"},{"name":"한국은행 ECOS 경기종합지수(901Y067)","date":"2026-11-30","detail":"2025.01~2026.09 월별 순환변동치(계열 수정 반영)","url":"https://ecos.bok.or.kr"},{"name":"산업통상부 「2026년 10월 수출입 동향」","date":"2026-11-01","detail":"10월 수출 1,152.8억$, 일평균 52.4억$(+76.1%)","url":"https://www.motir.go.kr"},{"name":"산업통상부 「2025년 연간 및 12월 수출입 동향」","date":"2026-01-01","detail":"2025년 월별 일평균 수출액(24.6~29.8억$)","url":"https://www.motir.go.kr"},{"name":"관세청 11월 1~20일 수출입 잠정치","date":"2026-11-21","detail":"수출 774.0억$, 조업일수 16일, 일평균 48.4억$(+95%)","url":"https://unipass.customs.go.kr"},{"name":"한국은행 「2026년 3/4분기 실질 국내총생산(속보)」","date":"2026-10-27","detail":"전기대비 +1.0%, 전년동기대비 +3.4%","url":"https://www.bok.or.kr"},{"name":"한국은행 「통화정책방향」(2026.11.26)","date":"2026-11-26","detail":"기준금리 3.00%→3.25%, 2026 3.9%·2027 4.1% 성장 전망","url":"https://www.bok.or.kr"},{"name":"Yahoo Finance KOSPI(^KS11) 월말 종가","date":"2026-11-27","detail":"2026.11은 11/27 종가 4,915.68(월 진행 중 잠정)","url":"https://finance.yahoo.com/quote/%5EKS11"},{"name":"Yahoo Finance KOSPI(^KS11) 장중 시세","date":"2026-11-30 09:50","detail":"11/30 장중 5,090.00 — 11/27 종가 4,915.68 대비 +3.5%, 장중 5,000선 회복","url":"https://finance.yahoo.com/quote/%5EKS11"}],"rateNote":"국고채·회사채는 2025.01~2026.10 ECOS 월평균(721Y001), 2026.11은 11/27 종가 잠정. 장단기 금리차 = 국고10년 − 국고3년. 1년물 월평균은 ECOS 월 표에 있으나 공개 조회 화면에서 23개월 계열을 확보하지 못해 3년물로 계산했고, 11/27 10Y−1Y는 +0.155%p로 10Y−3Y(+0.147%p)와 거의 같다.","nsiNote":"한국은행 뉴스심리지수(실험적 통계, 523Y001) 월별. 2026.9부터 언어모형 기반 신NSI로 개편. 2026.11은 11/25 기준 진행 중 값(잠정).","marketRates":{"asOf":"2026-11-27","label":"2026.11.27 종가 · 10월 월평균 대비","rows":[{"name":"국고 10년","key":"t10y","value":3.832,"oct":4.21},{"name":"국고 3년","key":"t3y","value":3.685,"oct":3.861},{"name":"국고 1년","key":"t1y","value":3.677,"oct":3.69},{"name":"회사채 AA- 3년","key":"corp3y","value":4.34,"oct":4.549}],"policyRate":3.25,"policyRateDate":"2026-11-26","cd91":3.4,"creditSpread":0.655,"spread10y1y":0.155}},"monthly":[{"month":"2025-01","cli":98.5,"cliStatus":"final","exportAvg":24.6,"exportStatus":"final","kospi":2517.37,"kospiStatus":"final","t10y":2.821,"t3y":2.571,"corp3y":3.229,"spread":0.25,"nsi":94.11,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-02","cli":98.5,"cliStatus":"final","exportAvg":23.8,"exportStatus":"final","kospi":2532.78,"kospiStatus":"final","t10y":2.83,"t3y":2.611,"corp3y":3.206,"spread":0.219,"nsi":97.81,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-03","cli":98.7,"cliStatus":"final","exportAvg":26.4,"exportStatus":"final","kospi":2481.12,"kospiStatus":"final","t10y":2.795,"t3y":2.59,"corp3y":3.161,"spread":0.205,"nsi":88.05,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-04","cli":98.8,"cliStatus":"final","exportAvg":24.2,"exportStatus":"final","kospi":2556.61,"kospiStatus":"final","t10y":2.658,"t3y":2.395,"corp3y":2.98,"spread":0.263,"nsi":91.34,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-05","cli":98.9,"cliStatus":"final","exportAvg":26.6,"exportStatus":"final","kospi":2697.67,"kospiStatus":"final","t10y":2.71,"t3y":2.331,"corp3y":2.908,"spread":0.379,"nsi":99.63,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-06","cli":99.0,"cliStatus":"final","exportAvg":28.5,"exportStatus":"final","kospi":3071.7,"kospiStatus":"final","t10y":2.842,"t3y":2.441,"corp3y":2.98,"spread":0.401,"nsi":99.5,"ratesStatus":"final","nsiStatus":"final","note":"수출 12개월 연속 월 최대 행진 시작"},{"month":"2025-07","cli":99.4,"cliStatus":"final","exportAvg":24.3,"exportStatus":"final","kospi":3245.44,"kospiStatus":"final","t10y":2.84,"t3y":2.465,"corp3y":2.957,"spread":0.375,"nsi":103.48,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-08","cli":99.8,"cliStatus":"final","exportAvg":25.9,"exportStatus":"final","kospi":3186.01,"kospiStatus":"final","t10y":2.815,"t3y":2.427,"corp3y":2.914,"spread":0.388,"nsi":100.97,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-09","cli":99.7,"cliStatus":"final","exportAvg":27.5,"exportStatus":"final","kospi":3424.6,"kospiStatus":"final","t10y":2.849,"t3y":2.464,"corp3y":2.926,"spread":0.385,"nsi":101.9,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-10","cli":99.6,"cliStatus":"final","exportAvg":29.8,"exportStatus":"final","kospi":4107.5,"kospiStatus":"final","t10y":2.933,"t3y":2.601,"corp3y":3.028,"spread":0.332,"nsi":111.67,"ratesStatus":"final","nsiStatus":"final","note":"코스피 4,000선 진입"},{"month":"2025-11","cli":99.8,"cliStatus":"final","exportAvg":27.1,"exportStatus":"final","kospi":3926.59,"kospiStatus":"final","t10y":3.248,"t3y":2.88,"corp3y":3.299,"spread":0.368,"nsi":107.64,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-12","cli":100.2,"cliStatus":"final","exportAvg":29.0,"exportStatus":"final","kospi":4214.17,"kospiStatus":"final","t10y":3.366,"t3y":3.01,"corp3y":3.502,"spread":0.356,"nsi":104.19,"ratesStatus":"final","nsiStatus":"final","note":"2025년 수출 7,097억$ 사상 최대"},{"month":"2026-01","cli":100.7,"cliStatus":"final","exportAvg":28.0,"exportStatus":"final","kospi":5224.36,"kospiStatus":"final","t10y":3.485,"t3y":3.044,"corp3y":3.545,"spread":0.441,"nsi":114.68,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2026-02","cli":101.2,"cliStatus":"final","exportAvg":35.6,"exportStatus":"final","kospi":6244.13,"kospiStatus":"final","t10y":3.612,"t3y":3.167,"corp3y":3.718,"spread":0.445,"nsi":113.8,"ratesStatus":"final","nsiStatus":"final","note":"중동전쟁 발발(2/28)·유가 급등"},{"month":"2026-03","cli":101.8,"cliStatus":"final","exportAvg":38.0,"exportStatus":"final","kospi":5052.46,"kospiStatus":"final","t10y":3.728,"t3y":3.378,"corp3y":3.969,"spread":0.35,"nsi":92.88,"ratesStatus":"final","nsiStatus":"final","note":"월 수출 첫 800억$ 돌파(872억$)"},{"month":"2026-04","cli":102.3,"cliStatus":"final","exportAvg":35.7,"exportStatus":"final","kospi":6598.87,"kospiStatus":"final","t10y":3.737,"t3y":3.413,"corp3y":4.07,"spread":0.324,"nsi":110.64,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2026-05","cli":102.9,"cliStatus":"final","exportAvg":42.7,"exportStatus":"final","kospi":8476.15,"kospiStatus":"final","t10y":4.075,"t3y":3.682,"corp3y":4.316,"spread":0.393,"nsi":110.27,"ratesStatus":"final","nsiStatus":"final","note":"코스피 8,400선·반도체 비중 42%"},{"month":"2026-06","cli":103.8,"cliStatus":"final","exportAvg":45.4,"exportStatus":"final","kospi":8476.48,"kospiStatus":"final","t10y":4.181,"t3y":3.794,"corp3y":4.429,"spread":0.387,"nsi":103.04,"ratesStatus":"final","nsiStatus":"final","note":"코스피 6월 장중 9,385 고점 후 조정"},{"month":"2026-07","cli":104.2,"cliStatus":"final","exportAvg":41.2,"exportStatus":"final","kospi":6595.45,"kospiStatus":"final","t10y":4.286,"t3y":3.828,"corp3y":4.525,"spread":0.458,"nsi":101.83,"ratesStatus":"final","nsiStatus":"final","note":"한은 기준금리 2.75% 인상(3년6개월 만)"},{"month":"2026-08","cli":104.2,"cliStatus":"final","exportAvg":44.7,"exportStatus":"final","kospi":6820.02,"kospiStatus":"final","t10y":4.286,"t3y":3.788,"corp3y":4.486,"spread":0.498,"nsi":106.47,"ratesStatus":"final","nsiStatus":"final","note":"반도체 수출 467억$ 역대 최대"},{"month":"2026-09","cli":104.1,"cliStatus":"prev","exportAvg":56.3,"exportStatus":"final","kospi":6838.04,"kospiStatus":"final","t10y":4.454,"t3y":3.991,"corp3y":4.663,"spread":0.463,"nsi":99.39,"ratesStatus":"final","nsiStatus":"final","note":"일평균 수출 56.3억$ 역대 최고"},{"month":"2026-10","cli":103.7,"cliStatus":"prev","exportAvg":52.4,"exportStatus":"final","kospi":5730.74,"kospiStatus":"final","t10y":4.21,"t3y":3.861,"corp3y":4.549,"spread":0.349,"nsi":95.34,"ratesStatus":"final","nsiStatus":"final","note":"선행지수 2개월 연속 하락(103.7)"},{"month":"2026-11","cli":null,"cliStatus":"na","exportAvg":48.4,"exportStatus":"prev","kospi":4915.68,"kospiStatus":"prev","t10y":3.832,"t3y":3.685,"corp3y":4.34,"spread":0.147,"nsi":92.07,"ratesStatus":"prev","nsiStatus":"prev","note":"한은 3.25% 인상·코스피 4,900선 급락"}],"gdp":{"actual":[{"period":"2025Q1","yoy":-0.1,"status":"final"},{"period":"2025Q2","yoy":0.7,"status":"final"},{"period":"2025Q3","yoy":2.1,"status":"final"},{"period":"2025Q4","yoy":1.6,"status":"final"},{"period":"2026Q1","yoy":3.8,"status":"prev"},{"period":"2026Q2","yoy":3.7,"status":"prev"},{"period":"2026Q3","yoy":3.4,"status":"prev"}],"annual2025":1.0,"forecast":[{"period":"2026E","yoy":3.9,"note":"한은 2026.11 전망"},{"period":"2027E","yoy":4.1,"note":"한은 2026.11 전망"},{"period":"2028E","yoy":3.0,"note":"한은 2026.11 전망"}]}}</script>
+<script type="application/json" id="embeddedData">{"meta":{"title":"거시 선행지표 · KOSPI 상관관계 데스크","subtitle":"장단기 금리차 · 시장금리 · 뉴스심리지수(NSI) · 경기선행지수 · 일평균 수출 · KOSPI · 실질 GDP","asOf":"2026-12-01T08:45:00+09:00","asOfLabel":"2026.12.01 08:45 KST","rangeLabel":"2025.01 – 2026.11","kospiIntraday":{"value":5221.17,"asOf":"2026-11-30 종가","label":"11/30 종가 +6.21%","source":"Yahoo Finance ^KS11"},"baseRate":{"value":3.25,"effective":"2026-11-26","prev":3.0,"history":[{"date":"2025-05-29","value":2.5},{"date":"2026-07-16","value":2.75},{"date":"2026-08-27","value":3.0},{"date":"2026-11-26","value":3.25}]},"gdpForecastNote":"한국은행 2026.11.26 전망: 2026 3.9% · 2027 4.1% · 2028 3.0%","nextReleases":[{"date":"2026-12-01","label":"11월 수출입 동향(관세청 통관 잠정 → 산업통상부 발표)"},{"date":"2026-12-08","label":"한은 ECOS 11월 월평균 금리·뉴스심리지수 확정 (11월 금리는 12월 초순)"},{"date":"2026-12-11","label":"12월 1~10일 수출 잠정"},{"date":"2026-12-21","label":"12월 1~20일 수출 잠정"},{"date":"2026-12-30","label":"11월 산업활동동향(선행지수 순환변동치)"},{"date":"2027-01-22","label":"2026년 4분기·연간 실질 GDP 속보"}],"sources":[{"name":"한국은행 ECOS 「시장금리(월)」(721Y001)","date":"2026-11-25","detail":"국고 1·3·10년·회사채 AA- 3년 2025.01~2026.10 월평균 · 2026.10 국고10년 4.21%·국고3년 3.861%·회사채 4.549%","url":"https://ecos.bok.or.kr"},{"name":"한국은행 ECOS 「뉴스심리지수(실험적 통계)」(523Y001)","date":"2026-11-25","detail":"월별 2025.01 94.11 → 2026.10 95.34 → 2026.11 92.07(진행 중) · 2026.01 114.68이 정점","url":"https://ecos.bok.or.kr"},{"name":"연합뉴스 「국고채 금리, 증시 강세에 중단기물 상승…」","date":"2026-11-27","detail":"11/27 종가 국고1년 3.677·3년 3.685·10년 3.832·회사채 AA- 4.340·CD 3.400 (금융투자협회 최종호가수익률)","url":"https://www.yna.co.kr/view/AKR20261127135151008"},{"name":"CURRENT Q 「시장금리」 (ECOS 817Y002 일별)","date":"2026-11-27","detail":"기준금리 3.25% 대비 국고3년 +0.44%p · 신용스프레드(AA- − 국고3년) 0.655%p · 장단기(10−3) +0.147%p","url":"https://www.currentq.kr/rates/market"},{"name":"이투데이 「[채권마감] 10년-3년 장단기금리차 1년8개월만 최저」","date":"2026-11-24","detail":"국고10년−3년 17.9bp, 2025.3.4(16.2bp) 이후 최저 · 국고10년 3.819%(4/24 이후 최저)","url":"https://www.etoday.co.kr/news/view/2652445"},{"name":"이투데이 「[채권마감] 10년 금리 10일만 4%대 재진입」","date":"2026-11-13","detail":"11/13 국고10년 4.001%·3년 3.759% · 10−3 스프레드 24.2bp (전일 20.8bp는 2025.4.2 이후 최저)","url":"https://www.etoday.co.kr/news/view/2648070"},{"name":"이데일리·포커스타임즈 「뉴스심리지수 7개월 만에 최저」","date":"2026-11-03","detail":"10월 NSI 95.34, 9월 99.39 · 3월 92.88(중동전쟁) 이후 최저","url":"https://www.edaily.co.kr/News/Read?newsId=01600646645642768"},{"name":"텐베거 패밀리오피스 「NSI 11월 3주 리뷰」","date":"2026-11-24","detail":"11/16~22 주평균 97.02(전주 92.90) · 11월 1~22일 일평균 95.49 · 월별 표(2025.11~2026.10) 교차확인","url":"https://familyoffice2030.com/nsi-weekly-2026-11-w3/"},{"name":"한국은행 BOK 이슈노트 제2026-21호 「언어모형을 활용한 新뉴스심리지수」","date":"2026-09-01","detail":"2026.9부터 신NSI 공표 · 소비자심리지수 1개월, 기업심리지수 2개월 선행 시 상관 최대","url":"https://www.bok.or.kr"},{"name":"강남스탁·GData·투자위키 (ECOS 721Y001 교차확인)","date":"2026-11-29","detail":"2026.10 월평균 국고10년 4.21·국고3년 3.86·회사채 AA- 4.55·국고1년 3.69 — 셈터 CSV와 일치","url":"https://gangnamstock.com/ko/indicators/kr-bond"},{"name":"국가데이터처 「2026년 10월 산업활동동향」","date":"2026-11-30 08:02","detail":"선행종합지수 순환변동치 103.7(전월 -0.4p), 동행 101.8(-0.4p)","url":"https://mods.go.kr"},{"name":"한국은행 ECOS 경기종합지수(901Y067)","date":"2026-11-30","detail":"2025.01~2026.09 월별 순환변동치(계열 수정 반영)","url":"https://ecos.bok.or.kr"},{"name":"산업통상부 「2026년 10월 수출입 동향」","date":"2026-11-01","detail":"10월 수출 1,152.8억$, 일평균 52.4억$(+76.1%)","url":"https://www.motir.go.kr"},{"name":"산업통상부 「2025년 연간 및 12월 수출입 동향」","date":"2026-01-01","detail":"2025년 월별 일평균 수출액(24.6~29.8억$)","url":"https://www.motir.go.kr"},{"name":"관세청 11월 1~20일 수출입 잠정치","date":"2026-11-21","detail":"수출 774.0억$, 조업일수 16일, 일평균 48.4억$(+95%)","url":"https://unipass.customs.go.kr"},{"name":"한국은행 「2026년 3/4분기 실질 국내총생산(속보)」","date":"2026-10-27","detail":"전기대비 +1.0%, 전년동기대비 +3.4%","url":"https://www.bok.or.kr"},{"name":"한국은행 「통화정책방향」(2026.11.26)","date":"2026-11-26","detail":"기준금리 3.00%→3.25%, 2026 3.9%·2027 4.1% 성장 전망","url":"https://www.bok.or.kr"},{"name":"Yahoo Finance KOSPI(^KS11) 월말 종가","date":"2026-11-27","detail":"2026.11은 11/30 종가 5,221.17(11/27 4,915.68 → +6.21%)","url":"https://finance.yahoo.com/quote/%5EKS11"},{"name":"Yahoo Finance KOSPI(^KS11) 장중 시세","date":"2026-11-30","detail":"11/30 종가 5,221.17 — 11/27 종가 4,915.68 대비 +6.21%, 4,900선에서 5,200선 회복","url":"https://finance.yahoo.com/quote/%5EKS11"}],"rateNote":"국고채·회사채는 2025.01~2026.10 ECOS 월평균(721Y001), 2026.11은 11/27 종가 잠정. 장단기 금리차 = 국고10년 − 국고3년. 1년물 월평균은 ECOS 월 표에 있으나 공개 조회 화면에서 23개월 계열을 확보하지 못해 3년물로 계산했고, 11/27 10Y−1Y는 +0.155%p로 10Y−3Y(+0.147%p)와 거의 같다.","nsiNote":"한국은행 뉴스심리지수(실험적 통계, 523Y001) 월별. 2026.9부터 언어모형 기반 신NSI로 개편. 2026.11은 11/25 기준 진행 중 값(잠정).","marketRates":{"asOf":"2026-11-27","label":"2026.11.27 종가 · 10월 월평균 대비","rows":[{"name":"국고 10년","key":"t10y","value":3.832,"oct":4.21},{"name":"국고 3년","key":"t3y","value":3.685,"oct":3.861},{"name":"국고 1년","key":"t1y","value":3.677,"oct":3.69},{"name":"회사채 AA- 3년","key":"corp3y","value":4.34,"oct":4.549}],"policyRate":3.25,"policyRateDate":"2026-11-26","cd91":3.4,"creditSpread":0.655,"spread10y1y":0.155}},"monthly":[{"month":"2025-01","cli":98.5,"cliStatus":"final","exportAvg":24.6,"exportStatus":"final","kospi":2517.37,"kospiStatus":"final","t10y":2.821,"t3y":2.571,"corp3y":3.229,"spread":0.25,"nsi":94.11,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-02","cli":98.5,"cliStatus":"final","exportAvg":23.8,"exportStatus":"final","kospi":2532.78,"kospiStatus":"final","t10y":2.83,"t3y":2.611,"corp3y":3.206,"spread":0.219,"nsi":97.81,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-03","cli":98.7,"cliStatus":"final","exportAvg":26.4,"exportStatus":"final","kospi":2481.12,"kospiStatus":"final","t10y":2.795,"t3y":2.59,"corp3y":3.161,"spread":0.205,"nsi":88.05,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-04","cli":98.8,"cliStatus":"final","exportAvg":24.2,"exportStatus":"final","kospi":2556.61,"kospiStatus":"final","t10y":2.658,"t3y":2.395,"corp3y":2.98,"spread":0.263,"nsi":91.34,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-05","cli":98.9,"cliStatus":"final","exportAvg":26.6,"exportStatus":"final","kospi":2697.67,"kospiStatus":"final","t10y":2.71,"t3y":2.331,"corp3y":2.908,"spread":0.379,"nsi":99.63,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-06","cli":99.0,"cliStatus":"final","exportAvg":28.5,"exportStatus":"final","kospi":3071.7,"kospiStatus":"final","t10y":2.842,"t3y":2.441,"corp3y":2.98,"spread":0.401,"nsi":99.5,"ratesStatus":"final","nsiStatus":"final","note":"수출 12개월 연속 월 최대 행진 시작"},{"month":"2025-07","cli":99.4,"cliStatus":"final","exportAvg":24.3,"exportStatus":"final","kospi":3245.44,"kospiStatus":"final","t10y":2.84,"t3y":2.465,"corp3y":2.957,"spread":0.375,"nsi":103.48,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-08","cli":99.8,"cliStatus":"final","exportAvg":25.9,"exportStatus":"final","kospi":3186.01,"kospiStatus":"final","t10y":2.815,"t3y":2.427,"corp3y":2.914,"spread":0.388,"nsi":100.97,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-09","cli":99.7,"cliStatus":"final","exportAvg":27.5,"exportStatus":"final","kospi":3424.6,"kospiStatus":"final","t10y":2.849,"t3y":2.464,"corp3y":2.926,"spread":0.385,"nsi":101.9,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-10","cli":99.6,"cliStatus":"final","exportAvg":29.8,"exportStatus":"final","kospi":4107.5,"kospiStatus":"final","t10y":2.933,"t3y":2.601,"corp3y":3.028,"spread":0.332,"nsi":111.67,"ratesStatus":"final","nsiStatus":"final","note":"코스피 4,000선 진입"},{"month":"2025-11","cli":99.8,"cliStatus":"final","exportAvg":27.1,"exportStatus":"final","kospi":3926.59,"kospiStatus":"final","t10y":3.248,"t3y":2.88,"corp3y":3.299,"spread":0.368,"nsi":107.64,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2025-12","cli":100.2,"cliStatus":"final","exportAvg":29.0,"exportStatus":"final","kospi":4214.17,"kospiStatus":"final","t10y":3.366,"t3y":3.01,"corp3y":3.502,"spread":0.356,"nsi":104.19,"ratesStatus":"final","nsiStatus":"final","note":"2025년 수출 7,097억$ 사상 최대"},{"month":"2026-01","cli":100.7,"cliStatus":"final","exportAvg":28.0,"exportStatus":"final","kospi":5224.36,"kospiStatus":"final","t10y":3.485,"t3y":3.044,"corp3y":3.545,"spread":0.441,"nsi":114.68,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2026-02","cli":101.2,"cliStatus":"final","exportAvg":35.6,"exportStatus":"final","kospi":6244.13,"kospiStatus":"final","t10y":3.612,"t3y":3.167,"corp3y":3.718,"spread":0.445,"nsi":113.8,"ratesStatus":"final","nsiStatus":"final","note":"중동전쟁 발발(2/28)·유가 급등"},{"month":"2026-03","cli":101.8,"cliStatus":"final","exportAvg":38.0,"exportStatus":"final","kospi":5052.46,"kospiStatus":"final","t10y":3.728,"t3y":3.378,"corp3y":3.969,"spread":0.35,"nsi":92.88,"ratesStatus":"final","nsiStatus":"final","note":"월 수출 첫 800억$ 돌파(872억$)"},{"month":"2026-04","cli":102.3,"cliStatus":"final","exportAvg":35.7,"exportStatus":"final","kospi":6598.87,"kospiStatus":"final","t10y":3.737,"t3y":3.413,"corp3y":4.07,"spread":0.324,"nsi":110.64,"ratesStatus":"final","nsiStatus":"final","note":""},{"month":"2026-05","cli":102.9,"cliStatus":"final","exportAvg":42.7,"exportStatus":"final","kospi":8476.15,"kospiStatus":"final","t10y":4.075,"t3y":3.682,"corp3y":4.316,"spread":0.393,"nsi":110.27,"ratesStatus":"final","nsiStatus":"final","note":"코스피 8,400선·반도체 비중 42%"},{"month":"2026-06","cli":103.8,"cliStatus":"final","exportAvg":45.4,"exportStatus":"final","kospi":8476.48,"kospiStatus":"final","t10y":4.181,"t3y":3.794,"corp3y":4.429,"spread":0.387,"nsi":103.04,"ratesStatus":"final","nsiStatus":"final","note":"코스피 6월 장중 9,385 고점 후 조정"},{"month":"2026-07","cli":104.2,"cliStatus":"final","exportAvg":41.2,"exportStatus":"final","kospi":6595.45,"kospiStatus":"final","t10y":4.286,"t3y":3.828,"corp3y":4.525,"spread":0.458,"nsi":101.83,"ratesStatus":"final","nsiStatus":"final","note":"한은 기준금리 2.75% 인상(3년6개월 만)"},{"month":"2026-08","cli":104.2,"cliStatus":"final","exportAvg":44.7,"exportStatus":"final","kospi":6820.02,"kospiStatus":"final","t10y":4.286,"t3y":3.788,"corp3y":4.486,"spread":0.498,"nsi":106.47,"ratesStatus":"final","nsiStatus":"final","note":"반도체 수출 467억$ 역대 최대"},{"month":"2026-09","cli":104.1,"cliStatus":"prev","exportAvg":56.3,"exportStatus":"final","kospi":6838.04,"kospiStatus":"final","t10y":4.454,"t3y":3.991,"corp3y":4.663,"spread":0.463,"nsi":99.39,"ratesStatus":"final","nsiStatus":"final","note":"일평균 수출 56.3억$ 역대 최고"},{"month":"2026-10","cli":103.7,"cliStatus":"prev","exportAvg":52.4,"exportStatus":"final","kospi":5730.74,"kospiStatus":"final","t10y":4.21,"t3y":3.861,"corp3y":4.549,"spread":0.349,"nsi":95.34,"ratesStatus":"final","nsiStatus":"final","note":"선행지수 2개월 연속 하락(103.7)"},{"month":"2026-11","cli":null,"cliStatus":"na","exportAvg":48.4,"exportStatus":"prev","kospi":5221.17,"kospiStatus":"prev","t10y":3.832,"t3y":3.685,"corp3y":4.34,"spread":0.147,"nsi":92.07,"ratesStatus":"prev","nsiStatus":"prev","note":"한은 3.25% 인상 → 11/20 4,870까지 급락 후 11/30 5,221.17(+6.21%)"}],"gdp":{"actual":[{"period":"2025Q1","yoy":-0.1,"status":"final"},{"period":"2025Q2","yoy":0.7,"status":"final"},{"period":"2025Q3","yoy":2.1,"status":"final"},{"period":"2025Q4","yoy":1.6,"status":"final"},{"period":"2026Q1","yoy":3.8,"status":"prev"},{"period":"2026Q2","yoy":3.7,"status":"prev"},{"period":"2026Q3","yoy":3.4,"status":"prev"}],"annual2025":1.0,"forecast":[{"period":"2026E","yoy":3.9,"note":"한은 2026.11 전망"},{"period":"2027E","yoy":4.1,"note":"한은 2026.11 전망"},{"period":"2028E","yoy":3.0,"note":"한은 2026.11 전망"}]}}</script>
 <script src="vendor/chart.umd.min.js"></script>
 <script>
 (function () {
@@ -721,7 +1000,7 @@
     if (prevExp) chips.push('<span class="chip prev"><i></i>' + prevExp.month.slice(5).replace(/^0/, '') + '월 <b>' +
       fmt(prevExp.exportAvg, 1) + '억$</b> 잠정</span>');
     if (ksRow) chips.push('<span class="chip' + (ksRow.kospiStatus === 'prev' ? ' prev' : '') + '"><i></i>KOSPI <b>' +
-      fmt(ksRow.kospi, 2) + '</b> 11/27 종가</span>');
+      fmt(ksRow.kospi, 2) + '</b> 11/30 종가</span>');
     document.getElementById('freshness').innerHTML = chips.join('');
   }
 
@@ -1835,7 +2114,7 @@
       '<p>NSI와 금리차는 2026년 9~11월에 꺾인 값입니다. (아래 시나리오는 2026.12~2027.1분기 기준입니다.) +4~+5개월 시차를 그대로 적용하면 그 영향은 <b>2027년 1분기 이후</b> 주가에 나타납니다. 두 지표가 지금 보내는 신호는 아래를 향하거나 평평해, 12월~1분기는 추세를 새로 만들기보다 <b>바닥을 확인하는 구간</b>으로 봅니다.</p>' +
       '<div class="scn base"><h4>기본 · 박스권과 변동성 소화</h4>' +
       '<p>NSI는 9~11월 <b>3개월 연속 100 아래</b>(11월 잠정 ' + (nsiRow ? fmt(nsiRow.nsi, 2) : '—') + ')이고, 금리차(10Y−3Y)도 ' + (rateRow ? signed(spNow, 3) + '%p' : '—') + '까지 좁혀졌습니다. +4개월 시차를 감안하면 당장 강한 추세 상승보다 <b>바닥을 다지며 변동성을 소화</b>할 가능성이 큽니다.</p>' +
-      '<p>KOSPI는 6월 월말 고점 대비 <b class="warn">' + (drawdown === null ? '—' : signed(drawdown, 1) + '%</b>' ) + ' 조정을 거쳐 ' + (last ? monthLabel(last.month) + ' ' + fmt(last.kospi, 2) : '—') + ', 11/30 장중 <b>' + (ki ? fmt(ki.value, 0) : '—') + '</b>(' + (ki && ki.asOf.indexOf(' ') > -1 ? ki.asOf.split(' ')[1] + ' KST, Yahoo ^KS11' : 'Yahoo ^KS11') + ')까지 되돌렸습니다. 반등은 이미 상당 부분 진행됐고, 지표는 아직 그 반등을 확인해 주지 않습니다.</p></div>' +
+      '<p>KOSPI는 6월 월말 고점 대비 <b class="warn">' + (drawdown === null ? '—' : signed(drawdown, 1) + '%</b>' ) + ' 조정을 거쳐 ' + (last ? monthLabel(last.month) + ' ' + fmt(last.kospi, 2) : '—') + ', 11/30 종가 <b>' + (ki ? fmt(ki.value, 2) : '—') + '</b>(+6.21%, Yahoo ^KS11)까지 되돌렸습니다. 반등은 이미 상당 부분 진행됐고, 지표는 아직 그 반등을 확인해 주지 않습니다.</p></div>' +
       '<div class="scn up"><h4>반대 논리 · 조기 반등과 추세 전환 조건</h4>' +
       '<p>주가가 먼저 움직이는 구조라면 지금의 주가 반등이 지표를 끌어올릴 수 있습니다. 실제로 11월 3주 주간 NSI는 92.90 → 97.02로 낙폭을 줄였습니다. 아래 세 가지가 확인되면 3~4개월 뒤 <b>추세 전환 신호</b>로 해석할 수 있습니다.</p>' +
       '<ul class="checks">' +
@@ -1863,7 +2142,7 @@
         return '<li><time>' + n.date.slice(5).replace('-', '/') + '</time><span>' + n.label + '</span></li>';
       }).join('') +
       '</ul></div>' +
-      '<p class="caveat">표본 ' + monthly.length + '개월입니다. 금리는 월평균(2026.11만 11/27 종가)이고 KOSPI는 월말 종가라 집계 시점이 완전히 같지는 않습니다. NSI 2026.11은 잠정, 선행지수 2026.11은 미발표입니다. 잠정치는 발표 때 개정되므로 다음 갱신에서 다시 계산됩니다.</p>' +
+      '<p class="caveat">표본 ' + monthly.length + '개월입니다. 금리는 월평균(2026.11만 11/27 종가)이고 KOSPI는 월말 종가(2026.11은 11/30)라 집계 시점이 완전히 같지는 않습니다. NSI 2026.11은 잠정, 선행지수 2026.11은 미발표입니다. 잠정치는 발표 때 개정되므로 다음 갱신에서 다시 계산됩니다.</p>' +
       '</div>';
     document.getElementById('insights').innerHTML = h;
   }
@@ -2083,5 +2362,450 @@
   boot();
 })();
 </script>
+<script type="application/json" id="riskData">{"meta":{"title":"시장 심리 · 신용 리스크 데스크","asOf":"2026-12-01T08:45:00+09:00","asOfLabel":"2026.12.01 08:45 KST","rangeLabel":"2025.01 – 2026.11","kospi":{"value":5221.17,"date":"2026-11-30","prev":4915.68,"chgPct":6.215},"sources":[{"name":"CNN Business 「Fear & Greed Index」","date":"2026-11-30","detail":"일별 2024-12-02~2026-11-30 · 최신 29.1(공포), 전일 24.9·1주전 14.9·1개월전 26.3·1년전 21.8","url":"https://www.cnn.com/markets/fear-and-greed"},{"name":"SIGLENS 「코스피 공포탐욕지수」 일별 기록","date":"2026-11-27","detail":"2023-03-09~2026-11-27 일별 점수 공개 CSV · 2026-11 마지막 37(공포)·최저 19(11/12)·최고 37(11/24)","url":"https://siglens.io/fear-greed/kr"},{"name":"Cboe VIX (FRED VIXCLS)","date":"2026-11-27","detail":"S&P500 옵션 30일 내재변동성 일별 종가 · 2026-11-27 23.81, 월평균 23.82(10월 16.90)","url":"https://fred.stlouisfed.org/series/VIXCLS"},{"name":"한국거래소(KRX) 코스피200 변동성지수(VKOSPI)","date":"2026-11-30","detail":"파생상품지수 일별 종가 2010-01-04~2026-11-27(KRX Open API 원천 공개 데이터) · 11/30 53.05는 별도 공개 기록으로 교차","url":"https://www.adrenalinbaby.com/Equity_KRMarket_DerivativeAnalysis_Volatility"},{"name":"ICE BofA US High Yield Index OAS (FRED BAMLH0A0HYM2)","date":"2026-11-27","detail":"미국 하이일드 회사채 옵션조정스프레드 일별 · 2026-11-27 3.68%p, 8월 2.70%p 대비 +98bp","url":"https://fred.stlouisfed.org/series/BAMLH0A0HYM2"},{"name":"한국은행 「국제금융·외환시장 동향」 외평채 5년물 CDS","date":"2026-11-12","detail":"월평균 2025.01~2026.10 각 보도자료 기준 · 2026-10 24bp·9월 22bp·2026-03 30bp(중동전쟁)·2025-01 37bp","url":"https://www.bok.or.kr"},{"name":"연합인포맥스 국가별 CDS (화면 2485)","date":"2026-11-23","detail":"2026-11-23 한국 5년물 23.28bp · 2026년 최고 35.85bp(미·이란 전쟁 직후)","url":"https://news.einfomax.co.kr/news/articleView.html?idxno=4446065"},{"name":"ScorePort·주달 「코스피」 시세","date":"2026-11-30","detail":"11/30 코스피 종가 5,221.17(+6.21%) — 11/27 4,915.68 대비 +305.49p","url":"https://scoreport.kr/fear-greed"}],"notes":{"fgMonthly":"미국 CNN·한국 SIGLENS 모두 월중 일별 점수의 단순평균입니다(거래일 수 기준). 0=극단적 공포, 100=극단적 탐욕.","krSource":"한국 공포탐욕지수는 SIGLENS가 코스피200(KODEX200)·코스피 20일 실현변동성·국고30년·회사채-국고3년 스프레드·코스피200 동일가중 5요인의 분포상 위치를 평균해 산출한 공개 지수입니다. Hongzi(fear.hongzi.us)는 한국 점수 누적이 2026-08-24 이후뿐이고 ScorePort는 신산식 이후 관측치만 제공해 2025.01~2026.11 23개월 시계열을 채울 수 없어 SIGLENS를 채택했습니다. 산출식이 CNN과 달라 같은 점수라도 같은 심리를 뜻하지 않습니다.","vix":"VIX는 미국 S&P500 옵션 기반, VKOSPI는 코스피200 옵션 기반으로 같은 '30일 기대변동성'이지만 평소 수준이 다릅니다(2025년 VKOSPI 중앙값 22.0 vs VIX 16 안팎). 축을 따로 두고 방향을 비교하세요.","vkospi":"일별 종가는 KRX 파생상품지수 기준입니다. 월평균은 월중 일별 종가 단순평균이라 보도된 월평균과 소수점 단위에서 다를 수 있습니다(2026-07 81.3 vs 매일경제 보도 84.6).","cds":"CDS는 한국은행이 월평균만 공표합니다. 2025.01~2026.10은 각 월 보도자료 값이고, 2026-11은 월평균 발표(12월 중순) 전이라 11/23 연합인포맥스 23.28bp를 잠정으로 표시했습니다. 보간한 달은 없습니다.","hy":"하이일드 스프레드는 미국 시장 지표(ICE BofA US HY OAS)로, 한국 신용위험은 CDS와 별도로 읽어야 합니다."},"latest":{"cnnFg":{"value":29.1,"date":"2026-11-30"},"krFg":{"value":37,"date":"2026-11-27"},"vix":{"value":23.81,"date":"2026-11-27"},"vkospi":{"value":53.05,"date":"2026-11-30"},"hyOas":{"value":3.68,"date":"2026-11-27"},"cds":{"value":23.28,"date":"2026-11-23"},"kospi":{"value":5221.17,"date":"2026-11-30","prev":4915.68,"chgPct":6.215}}},"monthly":[{"month":"2025-01","kospi":2517.37,"cnnFg":35.09,"krFg":55.56,"vix":16.76,"vkospi":19.21,"hyOas":2.72,"cds":37},{"month":"2025-02","kospi":2532.78,"cnnFg":36.69,"krFg":64.05,"vix":16.97,"vkospi":19.41,"hyOas":2.71,"cds":31},{"month":"2025-03","kospi":2481.12,"cnnFg":20.25,"krFg":47.25,"vix":21.84,"vkospi":21.5,"hyOas":3.17,"cds":33},{"month":"2025-04","kospi":2556.61,"cnnFg":16.48,"krFg":30.86,"vix":31.97,"vkospi":26.89,"hyOas":4.03,"cds":37},{"month":"2025-05","kospi":2697.67,"cnnFg":61.66,"krFg":76.21,"vix":20.46,"vkospi":19.75,"hyOas":3.35,"cds":31},{"month":"2025-06","kospi":3071.7,"cnnFg":60.28,"krFg":81.16,"vix":18.4,"vkospi":24.26,"hyOas":3.13,"cds":27},{"month":"2025-07","kospi":3245.44,"cnnFg":73.05,"krFg":66.48,"vix":16.38,"vkospi":22.39,"hyOas":2.89,"cds":24},{"month":"2025-08","kospi":3186.01,"cnnFg":58.22,"krFg":45.2,"vix":15.75,"vkospi":21.24,"hyOas":2.9,"cds":21},{"month":"2025-09","kospi":3424.6,"cnnFg":59.38,"krFg":62.86,"vix":15.79,"vkospi":20.31,"hyOas":2.79,"cds":20},{"month":"2025-10","kospi":4107.5,"cnnFg":37.53,"krFg":57.39,"vix":18.09,"vkospi":29.55,"hyOas":2.92,"cds":24},{"month":"2025-11","kospi":3926.59,"cnnFg":19.49,"krFg":51.0,"vix":19.77,"vkospi":36.84,"hyOas":3.08,"cds":23},{"month":"2025-12","kospi":4214.17,"cnnFg":42.22,"krFg":65.0,"vix":15.55,"vkospi":27.63,"hyOas":2.89,"cds":22},{"month":"2026-01","kospi":5224.36,"cnnFg":56.24,"krFg":72.14,"vix":16.18,"vkospi":34.5,"hyOas":2.74,"cds":21},{"month":"2026-02","kospi":6244.13,"cnnFg":41.81,"krFg":49.82,"vix":19.21,"vkospi":47.13,"hyOas":2.92,"cds":22},{"month":"2026-03","kospi":5052.46,"cnnFg":18.96,"krFg":43.1,"vix":25.6,"vkospi":62.51,"hyOas":3.19,"cds":30},{"month":"2026-04","kospi":6598.87,"cnnFg":50.48,"krFg":58.68,"vix":19.81,"vkospi":54.2,"hyOas":2.93,"cds":31},{"month":"2026-05","kospi":8476.15,"cnnFg":63.71,"krFg":70.39,"vix":17.24,"vkospi":68.78,"hyOas":2.77,"cds":25},{"month":"2026-06","kospi":8476.48,"cnnFg":36.99,"krFg":47.33,"vix":17.91,"vkospi":85.42,"hyOas":2.73,"cds":23},{"month":"2026-07","kospi":6595.45,"cnnFg":39.29,"krFg":39.73,"vix":17.09,"vkospi":81.32,"hyOas":2.74,"cds":23},{"month":"2026-08","kospi":6820.02,"cnnFg":57.71,"krFg":44.9,"vix":15.23,"vkospi":62.16,"hyOas":2.7,"cds":22},{"month":"2026-09","kospi":6838.04,"cnnFg":35.26,"krFg":56.2,"vix":15.78,"vkospi":44.27,"hyOas":2.76,"cds":22},{"month":"2026-10","kospi":5730.74,"cnnFg":32.92,"krFg":38.9,"vix":16.9,"vkospi":47.17,"hyOas":3.22,"cds":24},{"month":"2026-11","kospi":5221.17,"cnnFg":26.29,"krFg":30.85,"vix":23.82,"vkospi":56.14,"hyOas":3.48,"cds":23.3}],"daily":{"dates":["2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-07","2026-09-08","2026-09-09","2026-09-10","2026-09-11","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30"],"cnn":[44.9,46.1,47.5,45.2,null,39.1,38.2,31.9,33.1,32.1,29.3,27.0,29.5,28.5,33.9,35.2,33.7,34.5,36.9,32.4,31.1,30.3,29.2,38.2,43.1,47.0,44.7,39.2,43.5,45.2,45.6,28.8,32.0,18.2,19.5,28.7,30.3,20.0,16.7,29.8,32.9,34.4,30.8,26.3,19.4,23.5,34.2,20.0,24.4,31.5,37.4,35.9,40.3,37.4,31.1,26.0,29.9,15.9,18.6,14.9,11.0,20.9,21.3,29.5,29.1],"kr":[70.0,64.0,64.0,51.0,56.0,54.0,56.0,53.0,58.0,55.0,58.0,55.0,56.0,61.0,56.0,54.0,54.0,null,null,57.0,48.0,44.0,42.0,47.0,null,49.0,43.0,45.0,null,46.0,44.0,46.0,39.0,39.0,37.0,37.0,36.0,36.0,37.0,38.0,35.0,24.0,29.0,29.0,33.0,32.0,32.0,30.0,28.0,27.0,28.0,27.0,19.0,25.0,28.0,30.0,33.0,32.0,36.0,33.0,37.0,35.0,35.0,37.0,null],"vix":[16.34,15.2,14.32,14.53,15.3,15.72,16.46,17.84,15.84,17.1,17.2,17.71,15.44,14.81,14.87,14.21,15.18,15.67,14.87,16.07,16.04,16.34,16.39,15.31,15.52,15.01,15.08,15.41,14.84,15.21,15.27,16.87,16.46,19.99,18.44,17.31,16.68,19.03,19.45,18.39,17.52,16.91,17.2,19.42,21.15,20.83,16.61,28.18,25.64,19.92,19.46,17.49,18.7,19.3,22.91,25.46,24.56,28.44,35.89,26.62,26.36,28.29,26.8,23.81,null],"vkospi":[44.03,43.37,42.42,39.33,42.67,47.34,49.23,47.28,46.28,46.85,45.63,44.4,43.02,43.56,42.99,42.42,42.98,null,null,44.73,43.85,43.03,41.59,40.96,null,40.26,38.11,36.81,null,40.73,48.53,44.91,55.38,48.89,48.57,49.42,48.26,49.61,52.05,52.46,51.33,51.85,51.42,52.32,53.34,54.08,56.04,58.21,65.17,63.93,58.19,52.76,51.32,50.15,52.64,53.64,55.29,53.93,53.18,55.83,58.45,58.52,58.4,59.7,53.05],"hyOas":[2.65,2.66,2.65,2.68,2.68,2.67,2.71,2.7,2.65,2.71,2.76,2.7,2.7,2.68,2.66,2.68,2.73,2.8,2.93,3.02,3.08,3.12,3.24,3.1,3.12,3.03,3.09,3.15,3.11,3.11,3.16,3.25,3.23,3.31,3.29,3.33,3.27,3.4,3.38,3.3,3.18,3.14,3.26,3.44,3.43,3.4,3.32,3.48,3.42,3.34,3.3,3.3,3.2,3.23,3.34,3.43,3.47,3.52,3.76,3.63,3.72,3.77,3.77,3.68,null],"kospi":[6835.8,6562.72,6579.48,6687.21,6995.39,6954.52,7051.64,7033.92,6909.91,6684.37,6627.26,6717.97,6715.41,6894.23,7007.72,7017.91,7080.92,null,null,6889.74,6870.81,6838.04,6971.35,7003.74,null,6941.39,6803.9,6625.93,null,6384.24,6035.35,6008.81,5554.22,5668.05,5768.01,5552.74,5735.66,5533.77,5550.3,5469.47,5638.34,6012.44,5937.66,5730.74,5859.08,5648.79,5683.8,5383.8,5059.69,5018.85,5239.13,5375.36,5342.73,5290.53,5100.5,4968.48,5067.44,5137.89,4869.96,4708.54,5006.03,4697.51,4711.21,4915.68,5221.17]}}</script>
+<script>
+(function () {
+  'use strict';
+  var R = null;
+  try { R = JSON.parse(document.getElementById('riskData').textContent); } catch (e) { R = null; }
+  if (!R) return;
+
+  var C = {
+    g: '#34E0A1', gDeep: '#10B981', sky: '#7DD3FC', white: '#E9EBE8',
+    amber: '#D9A441', rose: '#F87171', dim: '#6E7476', grid: '#1E1E1E', text: '#9AA0A1'
+  };
+  var charts = {};
+  var mode = 'month';
+  var riskBuilt = false;
+  var M = R.monthly || [];
+  var D = R.daily || { dates: [] };
+  var L = R.meta.latest || {};
+
+  /* ---------- utils ---------- */
+  function fmt(n, d) {
+    if (n === null || n === undefined || !isFinite(n)) return '—';
+    return Number(n).toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function sg(n, d) {
+    if (n === null || n === undefined || !isFinite(n)) return '—';
+    return (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n), d);
+  }
+  function clean(a) { return a.filter(function (v) { return v !== null && v !== undefined && isFinite(v); }); }
+  function mean(a) { var c = clean(a); return c.length ? c.reduce(function (s, v) { return s + v; }, 0) / c.length : null; }
+  function pearson(x, y) {
+    var xs = [], ys = [], i;
+    for (i = 0; i < Math.min(x.length, y.length); i++) {
+      if (x[i] === null || y[i] === null || x[i] === undefined || y[i] === undefined) continue;
+      xs.push(x[i]); ys.push(y[i]);
+    }
+    if (xs.length < 4) return null;
+    var mx = mean(xs), my = mean(ys), sxy = 0, sxx = 0, syy = 0;
+    for (i = 0; i < xs.length; i++) {
+      var dx = xs[i] - mx, dy = ys[i] - my;
+      sxy += dx * dy; sxx += dx * dx; syy += dy * dy;
+    }
+    if (!sxx || !syy) return null;
+    return sxy / Math.sqrt(sxx * syy);
+  }
+  // k>0 이면 지표가 k개월 선행
+  function lagR(a, b, k) {
+    var xs = [], ys = [];
+    for (var i = 0; i < a.length; i++) {
+      var j = i + k;
+      if (j < 0 || j >= b.length) continue;
+      if (a[i] === null || b[j] === null) continue;
+      xs.push(a[i]); ys.push(b[j]);
+    }
+    return pearson(xs, ys);
+  }
+  function band(score) {
+    if (score === null) return { t: '—', tone: '' };
+    if (score < 25) return { t: '극단적 공포', tone: 'risk' };
+    if (score < 45) return { t: '공포', tone: 'warn' };
+    if (score <= 55) return { t: '중립', tone: '' };
+    if (score <= 75) return { t: '탐욕', tone: '' };
+    return { t: '극단적 탐욕', tone: 'warn' };
+  }
+  function vixBand(v) {
+    if (v === null) return { t: '—', tone: '' };
+    if (v < 15) return { t: '안정', tone: '' };
+    if (v < 20) return { t: '보통', tone: '' };
+    if (v < 30) return { t: '경계', tone: 'warn' };
+    return { t: '공포', tone: 'risk' };
+  }
+  function vkBand(v) {
+    if (v === null) return { t: '—', tone: '' };
+    if (v < 15) return { t: '안정', tone: '' };
+    if (v < 20) return { t: '보통', tone: '' };
+    if (v < 25) return { t: '주의', tone: 'warn' };
+    if (v < 30) return { t: '높음', tone: 'warn' };
+    return { t: '매우 높음', tone: 'risk' };
+  }
+  function hyBand(v) {
+    if (v === null) return { t: '—', tone: '' };
+    if (v < 3.0) return { t: '타이트', tone: '' };
+    if (v < 3.5) return { t: '정상', tone: '' };
+    if (v < 4.5) return { t: '경계', tone: 'warn' };
+    return { t: '스트레스', tone: 'risk' };
+  }
+  function cdsBand(v) {
+    if (v === null) return { t: '—', tone: '' };
+    if (v < 25) return { t: '안정', tone: '' };
+    if (v < 35) return { t: '보통', tone: '' };
+    if (v < 50) return { t: '경계', tone: 'warn' };
+    return { t: '위험', tone: 'risk' };
+  }
+  function setTag(id, b) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = b.t;
+    el.className = 'tag' + (b.tone === 'warn' ? ' neutral' : '');
+    el.style.color = b.tone === 'risk' ? '#FCA5A5' : b.tone === 'warn' ? C.amber : C.g;
+    el.style.borderColor = b.tone === 'risk' ? 'rgba(248,113,113,.45)' : b.tone === 'warn' ? 'rgba(217,164,65,.45)' : 'rgba(52,224,161,.35)';
+    el.style.background = b.tone === 'risk' ? 'rgba(248,113,113,.12)' : b.tone === 'warn' ? 'rgba(217,164,65,.12)' : 'rgba(52,224,161,.12)';
+  }
+
+  /* ---------- mode data ---------- */
+  function labels() {
+    return mode === 'month'
+      ? M.map(function (r) { return r.month.slice(2).replace('-', '.'); })
+      : (D.dates || []).map(function (d) { return d.slice(5).replace('-', '.'); });
+  }
+  function series(field) {
+    if (mode === 'month') return M.map(function (r) { return r[field] === undefined ? null : r[field]; });
+    var key = { cnnFg: 'cnn', krFg: 'kr', vix: 'vix', vkospi: 'vkospi', hyOas: 'hyOas', kospi: 'kospi', cds: 'cds' }[field];
+    return (D[key] || []).slice();
+  }
+  function winStats(a) {
+    var c = clean(a);
+    if (!c.length) return { min: null, max: null, avg: null, last: null, prev: null };
+    return {
+      min: Math.min.apply(null, c), max: Math.max.apply(null, c), avg: mean(c),
+      last: c[c.length - 1], prev: c.length > 1 ? c[c.length - 2] : null
+    };
+
+  }
+  function mAvg(f) { return M.length ? M[M.length - 1][f] : null; }
+  function firstNonNull(a) { for (var i = 0; i < a.length; i++) if (a[i] !== null && a[i] !== undefined) return a[i]; return null; }
+
+  /* ---------- chart ---------- */
+  function mk(id, sets, scale, lbls) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (charts[id]) { charts[id].destroy(); charts[id] = null; }
+    charts[id] = new Chart(el, {
+      type: 'line',
+      data: { labels: lbls || labels(), datasets: sets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 6, right: 4, bottom: 0, left: 0 } },
+        plugins: {
+          legend: {
+            display: true,
+            labels: { boxWidth: 9, boxHeight: 9, padding: 9, color: C.text, font: { size: 11.5, weight: '700' } }
+          },
+          tooltip: {
+            backgroundColor: '#141414', borderColor: 'rgba(52,224,161,.45)', borderWidth: 1,
+            titleColor: C.white, bodyColor: C.text, padding: 9, cornerRadius: 8,
+            titleFont: { size: 12.5, weight: '800' }, bodyFont: { size: 12 },
+            callbacks: {
+              label: function (c) {
+                if (c.dataset.__hideTip) return null;
+                return c.dataset.label + ' ' + fmt(c.raw, c.dataset.__dec) + (c.dataset.__unit || '');
+              }
+            }
+          }
+        },
+        scales: scale
+      }
+    });
+  }
+  function axisLeft(o) {
+    return Object.assign({
+      position: 'left', grid: { color: C.grid, drawTicks: false }, border: { display: false },
+      ticks: { color: C.g, font: { size: 11, weight: '700' }, padding: 4, maxTicksLimit: 5 }
+    }, o || {});
+  }
+  function axisRight(o) {
+    return Object.assign({
+      position: 'right', grid: { display: false }, border: { display: false },
+      ticks: { color: '#B9BDBA', font: { size: 10.5, weight: '700' }, padding: 4, maxTicksLimit: 5, callback: function (v) { return Math.round(v / 1000) + 'k'; } }
+    }, o || {});
+  }
+  function thr(n, v, color, lbl) {
+    var arr = [];
+    for (var i = 0; i < n; i++) arr.push(v);
+    return {
+      label: lbl, data: arr, borderColor: color, borderWidth: 1.2, borderDash: [5, 4],
+      pointRadius: 0, pointHitRadius: 0, fill: false, tension: 0, __hideTip: true, order: 9
+    };
+  }
+  function kospiSet() {
+    return {
+      label: '코스피(우)', data: series('kospi'), yAxisID: 'y1',
+      borderColor: C.white, backgroundColor: 'transparent', borderWidth: 1.7, borderDash: [4, 3],
+      tension: .22, spanGaps: true, pointRadius: 0, pointHoverRadius: 3, __dec: 0, __unit: 'pt', order: 5
+    };
+  }
+
+  /* ---------- render ---------- */
+  function statCells(cells) {
+    return cells.map(function (c) {
+      return '<div class="rs"><span class="rs-k">' + c.k + '</span><span class="rs-v' + (c.g ? ' g' : '') + '">' + c.v + '</span></div>';
+    }).join('');
+  }
+  function corrHTML(rSame, rLag, note) {
+    return '<b>r ' + (rSame === null ? '—' : sg(rSame, 2)) + '</b><span>코스피와 같은 달 상관 · 지표가 1개월 앞설 때 ' +
+      (rLag === null ? '—' : sg(rLag, 2)) + ' (23개월)<br>' + note + '</span>';
+  }
+
+  function buildRisk() {
+    var lb = labels();
+    var ks = series('kospi');
+
+    /* R1 — 공포탐욕 */
+    mk('rchartFg', [
+      { label: '미국 CNN', data: series('cnnFg'), yAxisID: 'y', borderColor: C.g, backgroundColor: 'rgba(52,224,161,.13)',
+        borderWidth: 2.8, tension: .3, spanGaps: true, pointRadius: 0, pointHoverRadius: 4, fill: true, __dec: 1, order: 1 },
+      { label: '한국 SIGLENS', data: series('krFg'), yAxisID: 'y', borderColor: C.sky, backgroundColor: 'transparent',
+        borderWidth: 2.2, tension: .3, spanGaps: true, pointRadius: 0, pointHoverRadius: 4, __dec: 1, order: 2 },
+      thr(lb.length, 25, 'rgba(248,113,113,.55)', '공포 경계 25'),
+      thr(lb.length, 75, 'rgba(217,164,65,.55)', '과열 경계 75'),
+      kospiSet()
+    ], {
+      y: axisLeft({ min: 0, max: 100, ticks: { color: C.g, font: { size: 11, weight: '700' }, padding: 4, stepSize: 25 } }),
+      y1: axisRight({ min: 2000, max: 10000 })
+    });
+
+    /* R2 — VIX / VKOSPI */
+    mk('rchartVix', [
+      { label: '미국 VIX', data: series('vix'), yAxisID: 'y', borderColor: C.g, backgroundColor: 'rgba(52,224,161,.12)',
+        borderWidth: 2.6, tension: .3, spanGaps: true, pointRadius: 0, pointHoverRadius: 4, fill: true, __dec: 2, order: 1 },
+      { label: '한국 VKOSPI', data: series('vkospi'), yAxisID: 'y1', borderColor: C.sky, backgroundColor: 'transparent',
+        borderWidth: 2.4, tension: .3, spanGaps: true, pointRadius: 0, pointHoverRadius: 4, __dec: 2, order: 2 },
+      thr(lb.length, 20, 'rgba(217,164,65,.5)', 'VIX 20 경계'),
+      thr(lb.length, 30, 'rgba(248,113,113,.5)', 'VIX 30 공포')
+    ], {
+      y: axisLeft({ min: 8, max: 45 }),
+      y1: Object.assign(axisRight({ min: 0, max: 110 }), { ticks: { color: C.sky, font: { size: 10.5, weight: '700' }, padding: 4, maxTicksLimit: 5, callback: function (v) { return v; } } })
+    });
+
+    /* R3 — 하이일드 */
+    mk('rchartHy', [
+      { label: '미국 HY OAS', data: series('hyOas'), yAxisID: 'y', borderColor: C.g, backgroundColor: 'rgba(52,224,161,.12)',
+        borderWidth: 2.8, tension: .3, spanGaps: true, pointRadius: 0, pointHoverRadius: 4, fill: true, __dec: 2, __unit: '%p', order: 1 },
+      thr(lb.length, 3.5, 'rgba(217,164,65,.55)', '경계 3.5%p'),
+      kospiSet()
+    ], {
+      y: axisLeft({ min: 2, max: 5.2, ticks: { color: C.g, font: { size: 11, weight: '700' }, padding: 4, callback: function (v) { return Number(v).toFixed(1); } } }),
+      y1: axisRight({ min: 2000, max: 10000 })
+    });
+
+    /* R4 — CDS (월평균만 공표되므로 일별 보기에서도 월별 고정) */
+    var mlabel = M.map(function (r) { return r.month.slice(2).replace('-', '.'); });
+    mk('rchartCds', [
+      { label: '외평채 5년 CDS', data: M.map(function (r) { return r.cds; }), yAxisID: 'y', borderColor: C.g, backgroundColor: 'rgba(52,224,161,.12)',
+        borderWidth: 2.8, tension: .3, spanGaps: true, pointRadius: 0, pointHoverRadius: 4, fill: true, __dec: 1, __unit: 'bp', order: 1 },
+      thr(M.length, 30, 'rgba(217,164,65,.55)', '경계 30bp'),
+      { label: '코스피(우)', data: M.map(function (r) { return r.kospi; }), yAxisID: 'y1',
+        borderColor: C.white, backgroundColor: 'transparent', borderWidth: 1.7, borderDash: [4, 3],
+        tension: .22, spanGaps: true, pointRadius: 0, pointHoverRadius: 3, __dec: 0, __unit: 'pt', order: 5 }
+    ], {
+      y: axisLeft({ min: 10, max: 45, ticks: { color: C.g, font: { size: 11, weight: '700' }, padding: 4, callback: function (v) { return v; } } }),
+      y1: axisRight({ min: 2000, max: 10000 })
+    }, mlabel);
+  }
+
+  function renderRisk() {
+    if (!riskBuilt) { buildRisk(); riskBuilt = true; }
+    else {
+      var lb = labels();
+      Object.keys(charts).forEach(function (k) { if (charts[k]) charts[k].destroy(); charts[k] = null; });
+      buildRisk();
+    }
+    var daily = mode === 'day';
+    var wl = daily ? '90일' : '11월';
+
+    /* R1 */
+    var us = L.cnnFg || {}, kr = L.krFg || {};
+    var usS = winStats(series('cnnFg')), krS = winStats(series('krFg'));
+    document.getElementById('r1Us').innerHTML = fmt(us.value, 0) + '<small>/100</small>';
+    document.getElementById('r1UsD').innerHTML = (us.date || '') + ' · 11월 평균 ' + fmt(M.length ? M[M.length - 1].cnnFg : null, 1) +
+      ' · 전월 ' + fmt(M.length > 1 ? M[M.length - 2].cnnFg : null, 1);
+    document.getElementById('r1Kr').innerHTML = fmt(kr.value, 0) + '<small>/100</small>';
+    document.getElementById('r1KrD').innerHTML = (kr.date || '') + ' · 11월 평균 ' + fmt(M.length ? M[M.length - 1].krFg : null, 1) +
+      ' · 전월 ' + fmt(M.length > 1 ? M[M.length - 2].krFg : null, 1);
+    setTag('r1Band', band(kr.value));
+    document.getElementById('r1Stat').innerHTML = statCells([
+      { k: wl + ' 평균(미·한)', v: daily ? (fmt(usS.avg, 1) + ' · ' + fmt(krS.avg, 1)) : (fmt(mAvg('cnnFg'), 1) + ' · ' + fmt(mAvg('krFg'), 1)), g: true },
+      { k: '전월 대비(미·한)', v: sg(M.length > 1 ? M[M.length - 1].cnnFg - M[M.length - 2].cnnFg : null, 1) + ' · ' + sg(M.length > 1 ? M[M.length - 1].krFg - M[M.length - 2].krFg : null, 1) },
+      { k: daily ? 'CNN 90일 최저~최고' : 'CNN 23M 최저~최고', v: fmt(usS.min, 0) + '~' + fmt(usS.max, 0) }
+    ]);
+    document.getElementById('r1Corr').innerHTML = corrHTML(
+      pearson(series('cnnFg'), series('kospi')), lagR(series('cnnFg'), series('kospi'), 1),
+      '23개월 월별 기준. 미국 지수는 코스피와 뚜렷한 동행 관계가 없어, 심리 자체보다 <b>극단 구간</b>을 신호로 봅니다.');
+    document.getElementById('r1Cap').innerHTML = '왼쪽 초록축 = 0~100 점수(25 미만 극단적 공포, 75 초과 극단적 탐욕). 미국 CNN 지수는 11월 20일 <b>10</b>까지 밀렸다가 11월 30일 <b>30</b>으로 반등했고, 한국 지수도 11월 12일 <b>19</b>에서 11월 27일 <b>37</b>로 올라왔습니다. 두 지수 모두 <b>공포 구간의 반등 초입</b>입니다.';
+
+    /* R2 */
+    var vix = L.vix || {}, vk = L.vkospi || {};
+    var vixS = winStats(series('vix')), vkS2 = winStats(series('vkospi'));
+    document.getElementById('r2Vix').innerHTML = fmt(vix.value, 2);
+    document.getElementById('r2VixD').innerHTML = (vix.date || '') + ' · 8월 평균 15.2 → 11월 ' + fmt(M.length ? M[M.length - 1].vix : null, 2);
+    document.getElementById('r2Vk').innerHTML = fmt(vk.value, 2);
+    document.getElementById('r2VkD').innerHTML = (vk.date || '') + ' · 2025년 중앙값 22.0의 2.4배';
+    setTag('r2Band', vkBand(vk.value));
+    document.getElementById('r2Stat').innerHTML = statCells([
+      { k: 'VIX ' + wl + ' 평균', v: fmt(daily ? vixS.avg : mAvg('vix'), 2), g: true },
+      { k: 'VKOSPI ' + wl + ' 평균', v: fmt(daily ? vkS2.avg : mAvg('vkospi'), 2) },
+      { k: daily ? 'VKOSPI 90일 최고' : 'VKOSPI 23M 최고', v: fmt(vkS2.max, 1) }
+    ]);
+    document.getElementById('r2Corr').innerHTML = corrHTML(
+      pearson(series('vix'), series('kospi')), lagR(series('vix'), series('kospi'), 1),
+      'VIX는 월평균 기준 코스피와 약한 역상관입니다. 반면 VKOSPI는 2026년 <b>지수와 변동성이 함께 오른</b> 이례적 국면이라 상관이 +0.90으로 나타납니다.');
+    document.getElementById('r2Cap').innerHTML = '왼쪽 초록축 = VIX, 오른쪽 하늘축 = VKOSPI(축을 따로 둔 이유는 평소 수준이 다르기 때문입니다). VKOSPI는 2026년 <b>222거래일 내내 30을 웃돌았고 153일은 50을 넘었습니다</b>. 6월 29일 <b>96.94</b>가 정점이고 11월 30일 <b>53.05</b>로 내려왔지만, 2025년 중앙값(22.0)의 두 배가 넘는 「매우 높음」 구간입니다.';
+
+    /* R3 */
+    var hy = L.hyOas || {}, hyS = winStats(series('hyOas'));
+    document.getElementById('r3Val').innerHTML = fmt(hy.value, 2) + '<small>%p</small>';
+    document.getElementById('r3ValD').innerHTML = (hy.date || '') + ' · 8월 2.70%p 대비 +98bp';
+    document.getElementById('r3Ks').innerHTML = fmt(L.kospi ? L.kospi.value : null, 2);
+    document.getElementById('r3KsD').innerHTML = (L.kospi ? L.kospi.date : '') + ' 종가 · 11/27 4,915.68 → +6.2%';
+    setTag('r3Band', hyBand(hy.value));
+    document.getElementById('r3Stat').innerHTML = statCells([
+      { k: wl + ' 평균', v: fmt(M.length ? M[M.length - 1].hyOas : null, 2) + '%p', g: true },
+      { k: '전월 대비', v: sg(M.length > 1 ? M[M.length - 1].hyOas - M[M.length - 2].hyOas : null, 2) + '%p' },
+      { k: (daily ? '90일' : '23개월') + ' 최저~최고', v: fmt(hyS.min, 2) + '~' + fmt(hyS.max, 2) }
+    ]);
+    document.getElementById('r3Corr').innerHTML = corrHTML(
+      pearson(series('hyOas'), series('kospi')), lagR(series('hyOas'), series('kospi'), 1),
+      '스프레드가 벌어질수록 코스피에 불리한 <b>역상관</b>입니다. 2026년 3월(3.19%p) 이후 11월(3.48%p)이 가장 넓습니다.');
+    document.getElementById('r3Cap').innerHTML = '미국 하이일드 회사채의 국채 대비 가산금리(ICE BofA US HY OAS)입니다. 8월 <b>2.70%p</b>에서 11월 <b>3.48%p</b>, 11월 27일 <b>3.68%p</b>까지 벌어졌습니다(+98bp). 아직 <b>3.5%p 안팎의 경계선</b>이지만, 5%p를 넘으면 「신용 사건」으로 성격이 바뀝니다. 한국 신용위험은 R4(CDS)에서 따로 봅니다.';
+
+    /* R4 */
+    var cds = L.cds || {}, cdsS = winStats(series('cds'));
+    document.getElementById('r4Val').innerHTML = fmt(cds.value, 2) + '<small>bp</small>';
+    document.getElementById('r4ValD').innerHTML = (cds.date || '') + ' 잠정 · 10월 월평균 24bp';
+    document.getElementById('r4Ks').innerHTML = fmt(M.length ? M[M.length - 1].kospi : null, 2);
+    document.getElementById('r4KsD').innerHTML = '11/30 종가 · 11/27 4,915.68';
+    setTag('r4Band', cdsBand(cds.value));
+    document.getElementById('r4Stat').innerHTML = statCells([
+      { k: '11월 평균', v: fmt(M.length ? M[M.length - 1].cds : null, 1) + 'bp', g: true },
+      { k: '전월 대비', v: sg(M.length > 1 ? M[M.length - 1].cds - M[M.length - 2].cds : null, 1) + 'bp' },
+      { k: '23개월 최저~최고', v: fmt(cdsS.min, 0) + '~' + fmt(cdsS.max, 0) + 'bp' }
+    ]);
+    document.getElementById('r4Corr').innerHTML = corrHTML(
+      pearson(series('cds'), series('kospi')), lagR(series('cds'), series('kospi'), 1),
+      'CDS가 낮아질 때 코스피가 높은 <b>역상관(−0.46)</b>이 가장 뚜렷합니다. 다만 월평균이라 하루 단위 신호는 아닙니다.');
+    document.getElementById('r4Cap').innerHTML = '한국 국채(외평채 5년물) CDS 프리미엄의 <b>월평균</b>입니다. 2025년 1월 <b>37bp</b> → 2026년 3월 중동전쟁 <b>30bp</b> → 10월 <b>24bp</b> → 11월 23일 <b>23.28bp</b>로, 이번 조정에서 한국 대외신용은 흔들리지 않았습니다. 한국은행이 월평균만 공표하므로 <b>일별 보기에서는 월별 추세로 고정</b>됩니다(보간한 달 없음).';
+
+    document.getElementById('riskModeCap').innerHTML = daily
+      ? '최근 90일(2026.09.01~11.30) 일별 실측값입니다. 공포탐욕은 발표일 기준 종가 점수, VIX·HY OAS는 미국 거래일, VKOSPI·코스피는 한국 거래일이라 없는 날은 선이 끊깁니다.'
+      : '2025.01~2026.11 월평균(일별 값의 단순평균)으로 코스피와 같은 타임라인에 놓았습니다. 0에 가까울수록 공포, 100에 가까울수록 탐욕입니다.';
+  }
+
+  /* ---------- sources ---------- */
+  function renderRiskSources() {
+    var ul = document.getElementById('riskSrcList');
+    if (!ul) return;
+    ul.innerHTML = (R.meta.sources || []).map(function (s) {
+      return '<li><b>' + s.name + '</b><time>' + s.date + '</time>' + s.detail +
+        (s.url ? ' · <a href="' + s.url + '" target="_blank" rel="noopener" style="color:#34E0A1">원문</a>' : '') + '</li>';
+    }).join('');
+    var n = R.meta.notes || {};
+    document.getElementById('riskNotes').innerHTML =
+      '<b>공포탐욕</b> ' + n.fgMonthly + '<br><b>한국 지수 출처</b> ' + n.krSource +
+      '<br><b>VIX·VKOSPI</b> ' + n.vix + '<br><b>VKOSPI 산출</b> ' + n.vkospi +
+      '<br><b>하이일드</b> ' + n.hy + '<br><b>CDS</b> ' + n.cds;
+  }
+
+  /* ---------- summary ---------- */
+  function kpi(label, badge, value, sub) {
+    return '<div class="kpi"><div class="kpi-label"><span class="kpi-name">' + label + '</span>' +
+      '<span class="kpi-badge">' + badge + '</span></div>' +
+      '<div class="kpi-value">' + value + '</div><div class="kpi-sub">' + sub + '</div></div>';
+  }
+  function renderSummary() {
+    var g = document.getElementById('sumKpis');
+    if (!g) return;
+    g.innerHTML = [
+      kpi('코스피', '11/30 +6.21%', '5,221.17<small>pt</small>', '6월 고점 9,385 대비 <span class="dn">−44.4%</span> · 11/20 4,869.96 → <span class="up">+7.2%</span>'),
+      kpi('경기선행지수', '10월 −0.4p', '103.7', '9월 104.1 · 8월 104.2 → 두 달 연속 하락, 100 상회'),
+      kpi('장단기 금리차', '11/27 · 최저', '+0.15<small>%p</small>', '국고10Y 3.832 − 3Y 3.685 · 2025.3 이후 최저'),
+      kpi('뉴스심리 NSI', '11월 잠정', '92.07', '3개월 연속 100 하회 · 2026.1 정점 114.68'),
+      kpi('미국 공포탐욕', '11/30 공포', '29.1', '11/20 <span class="dn">10</span>(극단공포) → 11/30 30'),
+      kpi('한국 공포탐욕', '11/27 공포', '37', '11월 평균 30.9 · 1월 72.1에서 반토막'),
+      kpi('VIX', '11/27 · 8월 +56%', '23.81', '8월 평균 15.2 → 11월 23.82'),
+      kpi('VKOSPI', '11/30 매우 높음', '53.05', '2025년 중앙값 22.0의 2.4배 · 222거래일 연속 30↑'),
+      kpi('하이일드 OAS', '11/27 +98bp', '3.68<small>%p</small>', '8월 2.70 → 11월 3.48%p · 2026년 최고'),
+      kpi('CDS 5년', '11/23 안정', '23.3<small>bp</small>', '2025.1 37bp · 2026.3 30bp보다 낮음')
+    ].join('');
+  }
+
+  /* ---------- tabs ---------- */
+  function resizeMacro() {
+    ['chartRate', 'chartNsi', 'chart1', 'chart2', 'chart3'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || typeof Chart === 'undefined' || !Chart.getChart) return;
+      var c = Chart.getChart(el);
+      if (c) { c.resize(); c.update('none'); }
+    });
+  }
+  function showTab(name) {
+    Array.prototype.forEach.call(document.querySelectorAll('.tabbtn'), function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    ['summary', 'risk', 'macro'].forEach(function (n) {
+      var p = document.getElementById('panel-' + n);
+      if (p) p.classList.toggle('on', n === name);
+    });
+    if (name === 'risk') {
+      renderRisk();
+      setTimeout(function () { Object.keys(charts).forEach(function (k) { if (charts[k]) charts[k].resize(); }); }, 40);
+    }
+    if (name === 'macro') {
+      setTimeout(resizeMacro, 30);
+      setTimeout(resizeMacro, 240);
+    }
+    if (location.hash !== '#' + name) {
+      try { history.replaceState(null, '', '#' + name); } catch (e) { }
+    }
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tabbtn'), function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-goto')); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rmode]'), function (b) {
+    b.addEventListener('click', function () {
+      mode = b.getAttribute('data-rmode');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-rmode]'), function (x) {
+        x.classList.toggle('on', x === b);
+      });
+      renderRisk();
+    });
+  });
+
+  renderSummary();
+  renderRiskSources();
+  // data/risk.json 이 있으면 그 값으로 갱신(없거나 file:// 이면 내장값 유지)
+  fetch('data/risk.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .catch(function () { return null; })
+    .then(function (j) {
+      if (!j || !Array.isArray(j.monthly)) return;
+      R = j; M = R.monthly; D = R.daily || D; L = (R.meta && R.meta.latest) || L;
+      renderSummary(); renderRiskSources();
+      if (riskBuilt) renderRisk();
+    });
+  var h = (location.hash || '').replace('#', '');
+  if (h === 'risk' || h === 'macro') showTab(h);
+})();
+</script>
+
 </body>
 </html>

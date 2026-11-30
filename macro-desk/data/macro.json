@@ -2,8 +2,8 @@
   "meta": {
     "title": "거시 선행지표 · KOSPI 상관관계 데스크",
     "subtitle": "장단기 금리차 · 시장금리 · 뉴스심리지수(NSI) · 경기선행지수 · 일평균 수출 · KOSPI · 실질 GDP",
-    "asOf": "2026-11-30T10:40:00+09:00",
-    "asOfLabel": "2026.11.30 10:40 KST",
+    "asOf": "2026-12-01T08:45:00+09:00",
+    "asOfLabel": "2026.12.01 08:45 KST",
     "rangeLabel": "2025.01 – 2026.11",
     "baseRate": {
       "value": 3.25,
@@ -161,7 +161,7 @@
       {
         "name": "Yahoo Finance KOSPI(^KS11) 월말 종가",
         "date": "2026-11-27",
-        "detail": "2026.11은 11/27 종가 4,915.68(월 진행 중 잠정)",
+        "detail": "2026.11은 11/30 종가 5,221.17(11/27 4,915.68 → +6.21%)",
         "url": "https://finance.yahoo.com/quote/%5EKS11"
       }
     ],
@@ -201,6 +201,12 @@
       "cd91": 3.4,
       "creditSpread": 0.655,
       "spread10y1y": 0.155
+    },
+    "kospiIntraday": {
+      "value": 5221.17,
+      "asOf": "2026-11-30 종가",
+      "label": "11/30 종가 +6.21%",
+      "source": "Yahoo Finance ^KS11"
     }
   },
   "monthly": [
@@ -584,7 +590,7 @@
       "cliStatus": "na",
       "exportAvg": 48.4,
       "exportStatus": "prev",
-      "kospi": 4915.68,
+      "kospi": 5221.17,
       "kospiStatus": "prev",
       "t10y": 3.832,
       "t3y": 3.685,
@@ -593,7 +599,7 @@
       "nsi": 92.07,
       "ratesStatus": "prev",
       "nsiStatus": "prev",
-      "note": "한은 3.25% 인상·코스피 4,900선 급락"
+      "note": "한은 3.25% 인상 → 11/20 4,870까지 급락 후 11/30 5,221.17(+6.21%)"
     }
   ],
   "gdp": {
