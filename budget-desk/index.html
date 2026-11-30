@@ -220,6 +220,19 @@
     font-size:16.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--text);
     max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
+  .who .name.multi{
+    flex:1 1 100%;min-width:0;font-size:14px;line-height:1.45;white-space:normal;overflow:visible;
+    text-overflow:clip;overflow-wrap:anywhere;
+  }
+  .who .name.multi .att b{font-weight:800}
+  .who .name.multi .att em{font-style:normal;font-weight:700;font-size:11.5px;color:var(--muted);margin-left:1px;letter-spacing:0}
+  .who .name.multi .sep2{color:var(--dim);font-weight:600;padding:0 4px}
+  .cnt{
+    display:inline-flex;align-items:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+    font-size:9.5px;font-weight:800;letter-spacing:.01em;padding:2px 5px;border-radius:3px;
+    color:var(--muted);border:1px solid var(--line-2);background:rgba(255,255,255,.028);white-space:nowrap;flex:0 0 auto;
+  }
+  .entry-meta .cnt{color:var(--text-2);border-color:var(--line-2);font-size:9.5px;padding:1px 4px}
   .st{
     display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;letter-spacing:.01em;
     padding:2px 5px;border-radius:3px;white-space:nowrap;flex:0 0 auto;
@@ -339,6 +352,43 @@
   .seg button[aria-pressed="true"]{background:var(--em-soft);color:var(--em-2)}
   .seg.status button[data-status="예약중"][aria-pressed="true"]{background:var(--amber-soft);color:var(--amber)}
   .chips{display:flex;flex-wrap:wrap;gap:5px}
+
+  /* 참석자 · 인원 블록 (입력 시트) */
+  .pblock{border:1px solid var(--line-2);border-radius:8px;background:rgba(255,255,255,.022);padding:10px 10px 11px;margin:0 0 12px}
+  .pblock .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+  .pblock .ph > label{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  .pblock .ph > label .req{color:var(--amber)}
+  .stepper{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+  .stepper .sq{
+    width:30px;height:30px;border:1px solid var(--line-2);border-radius:6px;background:rgba(255,255,255,.035);
+    color:var(--text-2);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;
+  }
+  .stepper .sq:active{background:var(--em-soft);border-color:var(--em-line);color:var(--em-2)}
+  .stepper .sq:disabled{opacity:.32}
+  .stepper .cval{min-width:44px;text-align:center;font-size:14px;font-weight:800;color:var(--em-2);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .qcnt{display:flex;gap:5px;margin:0 0 9px}
+  .qcnt button{
+    flex:1;height:27px;border:1px solid var(--line);border-radius:5px;font-size:10.5px;font-weight:700;
+    color:var(--muted);background:rgba(255,255,255,.02);font-variant-numeric:tabular-nums;
+  }
+  .qcnt button:active{color:var(--em-2);border-color:var(--em-line)}
+  .qcnt button[aria-pressed="true"]{color:var(--em-2);border-color:var(--em-line);background:var(--em-soft)}
+  .ahead{display:grid;grid-template-columns:16px 1fr 1fr;gap:6px;margin:0 0 4px;padding:0 1px}
+  .ahead span{font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  .arow{display:grid;grid-template-columns:16px 1fr 1fr;gap:6px;align-items:center;margin:0 0 6px}
+  .arow .idx{font-family:var(--mono);font-size:9px;color:var(--em);text-align:center;font-variant-numeric:tabular-nums}
+  .arow input{
+    width:100%;min-width:0;height:38px;padding:0 8px;background:rgba(255,255,255,.04);border:1px solid var(--line-2);
+    border-radius:6px;font-size:13px;color:var(--text);appearance:none;-webkit-appearance:none;
+  }
+  .arow input::placeholder{color:var(--dim);font-size:11.5px;letter-spacing:0}
+  .arow input:focus{outline:none;border-color:var(--em-line);background:rgba(16,185,129,.07)}
+  .recent{margin:9px 0 0;padding:8px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+  .rrow{display:flex;align-items:flex-start;gap:7px}
+  .rrow[hidden]{display:none}
+  .rrow .rl{flex:0 0 auto;padding-top:5px;font-family:var(--mono);font-size:8px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+  .rrow .chips{flex:1 1 auto;min-width:0}
+  .recent .chips button{padding:4px 8px;font-size:10.5px}
   .chips button{
     padding:6px 10px;border:1px solid var(--line);border-radius:99px;font-size:11.5px;font-weight:700;
     color:var(--muted);background:rgba(255,255,255,.02);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -477,7 +527,7 @@
       </div>
       <div class="searchrow">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-        <input id="q" type="search" placeholder="성명 · 메모 · 장소 검색" autocomplete="off" enterkeyhint="search">
+        <input id="q" type="search" placeholder="성명 · 부서 · 메모 · 장소 검색" autocomplete="off" enterkeyhint="search">
         <button id="qClear" aria-label="검색어 지우기">✕</button>
       </div>
       <div class="cards" id="cards"></div>
@@ -504,10 +554,27 @@
 
     <form id="form" novalidate>
       <input type="hidden" id="fId">
-      <div class="field">
-        <label for="fName">성명 · 대상자 <span style="color:var(--amber)">*</span></label>
-        <input class="in" id="fName" type="text" placeholder="예약 대상자 성명" autocomplete="off" maxlength="40">
-        <div class="chips" id="nameChips" style="margin-top:6px"></div>
+      <div class="pblock">
+        <div class="ph">
+          <label>참석자 · 인원 <span class="req">*</span></label>
+          <div class="stepper" role="group" aria-label="참석 인원 조절">
+            <button type="button" class="sq" id="cntMinus" aria-label="인원 줄이기">−</button>
+            <span class="cval" id="cntVal" aria-live="polite">1명</span>
+            <button type="button" class="sq" id="cntPlus" aria-label="인원 늘리기">+</button>
+          </div>
+        </div>
+        <div class="qcnt" id="cntQuick" role="group" aria-label="빠른 인원 선택">
+          <button type="button" data-count="1" aria-pressed="true">1명</button>
+          <button type="button" data-count="2" aria-pressed="false">2명</button>
+          <button type="button" data-count="3" aria-pressed="false">3명</button>
+          <button type="button" data-count="4" aria-pressed="false">4명</button>
+        </div>
+        <div class="ahead" aria-hidden="true"><span></span><span>성명 *</span><span>부서명</span></div>
+        <div id="attList"></div>
+        <div class="recent" id="recentWrap">
+          <div class="rrow" id="nameRow"><span class="rl">최근</span><div class="chips" id="nameChips"></div></div>
+          <div class="rrow" id="deptRow"><span class="rl">부서</span><div class="chips" id="deptChips"></div></div>
+        </div>
       </div>
 
       <div class="row2">
@@ -663,9 +730,13 @@
   const START_CARRY = 15900;
   const TYPES = ["점심","저녁","커피","회식","미팅","기타"];
   const WEEK = ["일","월","화","수","목","금","토"];
+  const MAX_ATT = 10;                      // 참석 인원 상한
   let state;
   let filter = "ALL";
   let searchQ = "";
+  let attDraft = [{ name:"", dept:"" }];  // 시트에서 편집 중인 참석자(인원을 줄였다 늘려도 앞사람 입력 유지)
+  let attCount = 1;
+  let lastFocus = { kind:"name", idx:0 };  // 최근 성명/부서 칩을 채워 넣을 칸
 
   /* ───────── 유틸 ───────── */
   const $ = (id) => document.getElementById(id);
@@ -687,6 +758,25 @@
   };
   const uid = () => "e" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 
+  /* 참석자 정규화: attendees[] 우선, 구형(name만 있는 항목)은 [{name, dept:''}]로 호환 */
+  function normalizeAtts(it){
+    let arr = [];
+    if (Array.isArray(it.attendees)){
+      arr = it.attendees.filter(a => a && typeof a === "object").map(a => ({
+        name: String(a.name == null ? "" : a.name).trim().slice(0,40),
+        dept: String(a.dept == null ? "" : a.dept).trim().slice(0,30)
+      }));
+    }
+    if (!arr.length && it.name) arr = [{ name: String(it.name).trim().slice(0,40), dept: String(it.dept || "").trim().slice(0,30) }];
+    return arr.filter(a => a.name).slice(0, MAX_ATT);
+  }
+  function attsOf(it){
+    if (it && Array.isArray(it.attendees) && it.attendees.length) return it.attendees;
+    if (it && it.name) return [{ name: it.name, dept: it.dept || "" }];
+    return [];
+  }
+  const nameOf = (it) => attsOf(it).map(p => p.name).join(" · ");
+
   /* ───────── 상태 ───────── */
   // 빈 원장: 2026년 12월부터, 11월 잔액 15,900원을 전월 이월금으로 고정해 시작
   function blankState(){
@@ -705,23 +795,30 @@
     try {
       const p = JSON.parse(raw);
       if (!p || typeof p !== "object") throw new Error("bad");
+      let migrated = false;   // 구형(name만 저장) 항목을 attendees[]로 바꿨으면 다시 저장
       state = {
         v: 1,
         currentYM: /^\d{4}-\d{2}$/.test(p.currentYM || "") ? p.currentYM : ymOf(new Date()),
         yearAlloc: (p.yearAlloc && typeof p.yearAlloc === "object") ? p.yearAlloc : {},
         months: (p.months && typeof p.months === "object") ? p.months : {},
-        items: Array.isArray(p.items) ? p.items.filter(it => it && it.date && /^\d{4}-\d{2}-\d{2}$/.test(it.date)).map(it => ({
-          id: it.id || uid(),
-          date: it.date,
-          name: String(it.name || "").slice(0,40),
-          place: String(it.place || "").slice(0,40),
-          type: TYPES.indexOf(it.type) >= 0 ? it.type : (it.type ? String(it.type) : "기타"),
-          amount: Math.max(0, num(it.amount)),
-          status: it.status === "사용완료" ? "사용완료" : "예약중",
-          memo: String(it.memo || "").slice(0,120),
-          created: it.created || Date.now()
-        })) : []
+        items: Array.isArray(p.items) ? p.items.filter(it => it && it.date && /^\d{4}-\d{2}-\d{2}$/.test(it.date)).map(it => {
+          if (!Array.isArray(it.attendees) || !it.attendees.length) migrated = true;
+          const atts = normalizeAtts(it);
+          return {
+            id: it.id || uid(),
+            date: it.date,
+            attendees: atts,
+            name: (atts.map(a => a.name).join(" · ") || String(it.name || "")).slice(0,120),
+            place: String(it.place || "").slice(0,40),
+            type: TYPES.indexOf(it.type) >= 0 ? it.type : (it.type ? String(it.type) : "기타"),
+            amount: Math.max(0, num(it.amount)),
+            status: it.status === "사용완료" ? "사용완료" : "예약중",
+            memo: String(it.memo || "").slice(0,120),
+            created: it.created || Date.now()
+          };
+        }) : []
       };
+      if (migrated) persist();
     } catch (e) {
       state = blankState(); persist();
     }
@@ -836,12 +933,31 @@
     renderList();
   }
 
+  /* 검색 대상: 모든 참석자의 성명·부서명 + 메모·장소·유형 */
+  function searchBlob(it){
+    const people = attsOf(it).map(p => p.name + " " + p.dept).join(" ");
+    return (people + " " + (it.name || "") + " " + it.memo + " " + it.place + " " + it.type).toLowerCase();
+  }
+  /* 카드 상단: 1명이면 성명 + '부서 · 1명', 여러 명이면 '성명(부서) · 성명(부서)' */
+  function whoHTML(it){
+    const a = attsOf(it);
+    if (a.length <= 1){
+      const p = a[0] || { name:"이름 없음", dept:"" };
+      return '<span class="name">' + esc(p.name || "이름 없음") + '</span>' +
+        '<span class="cnt">' + (p.dept ? esc(p.dept) + " · " : "") + '1명</span>';
+    }
+    return '<span class="name multi">' + a.map(p =>
+      '<span class="att"><b>' + esc(p.name) + '</b>' + (p.dept ? '<em>(' + esc(p.dept) + ')</em>' : '') + '</span>'
+    ).join('<span class="sep2">·</span>') + '</span>';
+  }
+  function attCountOf(it){ return Math.max(1, attsOf(it).length); }
+
   function visibleItems(){
     const ym = state.currentYM;
     let list = itemsOf(ym);
     if (filter !== "ALL") list = list.filter(it => it.status === filter);
     const q = searchQ.trim().toLowerCase();
-    if (q) list = list.filter(it => (it.name + " " + it.memo + " " + it.place + " " + it.type).toLowerCase().indexOf(q) >= 0);
+    if (q) list = list.filter(it => searchBlob(it).indexOf(q) >= 0);
     list.sort((a, b) => a.date === b.date ? (a.status === b.status ? 0 : (a.status === "예약중" ? -1 : 1)) : a.date.localeCompare(b.date));
     return list;
   }
@@ -863,12 +979,13 @@
       const isRes = it.status === "예약중";
       return '<article class="entry ' + (isRes ? "res" : "done") + '" data-id="' + esc(it.id) + '">' +
         '<div class="entry-top">' +
-          '<div class="who"><span class="name">' + esc(it.name || "이름 없음") + '</span>' +
+          '<div class="who">' + whoHTML(it) +
             '<span class="st ' + (isRes ? "res" : "done") + '"><i></i>' + (isRes ? "예약중" : "사용완료") + '</span></div>' +
           '<div class="amt">' + money(it.amount) + '<small>원</small></div>' +
         '</div>' +
         '<div class="entry-meta">' +
           '<span class="d">' + esc(shortDate(it.date)) + '</span><span class="sep">·</span>' +
+          (attCountOf(it) > 1 ? '<span class="cnt">' + attCountOf(it) + '명</span><span class="sep">·</span>' : '') +
           '<span class="ty">' + esc(it.type) + '</span>' +
           (it.place ? '<span class="sep">·</span><span class="pl">' + esc(it.place) + '</span>' : '') +
         '</div>' +
@@ -916,7 +1033,10 @@
     $("sheetNo").textContent = item ? "Edit" : "New";
     $("saveBtn").textContent = item ? "수정 저장" : "약속 등록";
     $("fId").value = item ? item.id : "";
-    $("fName").value = item ? item.name : "";
+    const atts = item ? attsOf(item) : [];
+    attDraft = atts.length ? atts.map(p => ({ name: p.name, dept: p.dept || "" })) : [{ name:"", dept:"" }];
+    while (attDraft.length < MAX_ATT) attDraft.push({ name:"", dept:"" });
+    setCount(atts.length ? Math.min(MAX_ATT, atts.length) : 1);
     $("fDate").value = item ? item.date : defaultDate();
     $("fPlace").value = item ? item.place : "";
     $("fAmount").value = item ? money(item.amount) : "";
@@ -925,12 +1045,13 @@
     setType(item ? item.type : "점심");
     syncDateShow();
     renderNameChips();
+    renderDeptChips();
     $("sheetOverlay").classList.add("on");
     $("sheetWrap").classList.add("on");
     $("sheetWrap").setAttribute("aria-hidden","false");
     $("sheet").classList.add("open");
     document.body.style.overflow = "hidden";
-    setTimeout(() => { $("fName").focus(); }, 260);
+    setTimeout(() => { const el = document.querySelector('#attList input[data-k="name"]'); if (el) el.focus(); }, 260);
   }
   function closeSheet(){
     $("sheet").classList.remove("open");
@@ -975,16 +1096,75 @@
   function renderNameChips(){
     const names = [];
     state.items.slice().sort((a,b) => (b.created || 0) - (a.created || 0)).forEach(it => {
-      if (it.name && names.indexOf(it.name) < 0) names.push(it.name);
+      attsOf(it).forEach(p => { if (p.name && names.indexOf(p.name) < 0) names.push(p.name); });
     });
     const top = names.slice(0, 6);
     $("nameChips").innerHTML = top.map(n => '<button type="button" data-name="' + esc(n) + '">' + esc(n) + '</button>').join("");
+    $("nameRow").hidden = !top.length;
+  }
+  function renderDeptChips(){
+    const depts = [];
+    state.items.slice().sort((a,b) => (b.created || 0) - (a.created || 0)).forEach(it => {
+      attsOf(it).forEach(p => { if (p.dept && depts.indexOf(p.dept) < 0) depts.push(p.dept); });
+    });
+    const top = depts.slice(0, 6);
+    $("deptChips").innerHTML = top.map(n => '<button type="button" data-dept="' + esc(n) + '">' + esc(n) + '</button>').join("");
+    $("deptRow").hidden = !top.length;
+  }
+
+  /* ───── 참석자 · 인원 편집 ───── */
+  function setCount(n){
+    n = Math.max(1, Math.min(MAX_ATT, Math.round(num(n)) || 1));
+    attCount = n;
+    while (attDraft.length < n) attDraft.push({ name:"", dept:"" });
+    $("cntVal").textContent = n + "명";
+    $("cntMinus").disabled = n <= 1;
+    $("cntPlus").disabled = n >= MAX_ATT;
+    Array.prototype.forEach.call($("cntQuick").children, b => b.setAttribute("aria-pressed", String(+b.dataset.count === n)));
+    renderAttRows();
+  }
+  function renderAttRows(){
+    let h = "";
+    for (let i = 0; i < attCount; i++){
+      const d = attDraft[i] || { name:"", dept:"" };
+      h += '<div class="arow">' +
+        '<span class="idx">' + (i + 1) + '</span>' +
+        '<input type="text" data-k="name" data-i="' + i + '" value="' + esc(d.name) + '" placeholder="성명" autocomplete="off" maxlength="40" aria-label="참석자 ' + (i + 1) + ' 성명">' +
+        '<input type="text" data-k="dept" data-i="' + i + '" value="' + esc(d.dept) + '" placeholder="부서명 (선택)" autocomplete="off" maxlength="30" aria-label="참석자 ' + (i + 1) + ' 부서명">' +
+      '</div>';
+    }
+    $("attList").innerHTML = h;
+  }
+  /* 최근 칩 → 최근에 건드린 같은 종류 칸, 없으면 첫 빈 칸에 채우고 다음 칸으로 이동 */
+  function fillAtt(kind, val){
+    let el = null;
+    if (lastFocus.kind === kind){
+      el = document.querySelector('#attList input[data-k="' + kind + '"][data-i="' + lastFocus.idx + '"]');
+    }
+    if (!el){
+      const all = Array.prototype.slice.call(document.querySelectorAll('#attList input[data-k="' + kind + '"]'));
+      el = all.filter(x => !x.value.trim())[0] || all[0];
+    }
+    if (!el) return;
+    const i = +el.dataset.i;
+    if (!attDraft[i]) attDraft[i] = { name:"", dept:"" };
+    attDraft[i][kind] = val;
+    el.value = val;
+    el.focus();
+    if (kind === "name"){
+      const next = document.querySelector('#attList input[data-k="dept"][data-i="' + i + '"]');
+      if (next && !next.value.trim()) next.focus();
+    }
   }
 
   function submitForm(ev){
     ev.preventDefault();
     const id = $("fId").value;
-    const name = $("fName").value.trim();
+    const atts = attDraft.slice(0, attCount).map(p => ({
+      name: String(p && p.name || "").trim().slice(0,40),
+      dept: String(p && p.dept || "").trim().slice(0,30)
+    })).filter(p => p.name);
+    const name = atts.map(p => p.name).join(" · ");
     const date = $("fDate").value;
     const place = $("fPlace").value.trim();
     const amount = num($("fAmount").value);
@@ -992,11 +1172,11 @@
     const status = currentStatus();
     const type = currentType();
 
-    if (!name) { toast("성명을 입력해 주세요.", true); $("fName").focus(); return; }
+    if (!atts.length) { toast("성명을 1명 이상 입력해 주세요.", true); const f = document.querySelector('#attList input[data-k="name"]'); if (f) f.focus(); return; }
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("날짜를 선택해 주세요.", true); return; }
     if (!amount || amount <= 0) { toast("금액을 1원 이상 입력해 주세요.", true); $("fAmount").focus(); return; }
 
-    const item = { date, name, place, type, amount, status, memo };
+    const item = { date, name, attendees: atts, place, type, amount, status, memo };
     if (id){
       const idx = state.items.findIndex(x => x.id === id);
       if (idx >= 0){
@@ -1028,18 +1208,18 @@
     if (act === "settle"){
       item.status = "사용완료";
       persist(); render();
-      toast("<b>" + esc(item.name) + "</b> · " + money(item.amount) + "원 사용완료 처리 · 잔액에 반영했습니다.");
+      toast("<b>" + esc(nameOf(item)) + "</b> · " + money(item.amount) + "원 사용완료 처리 · 잔액에 반영했습니다.");
       return;
     }
     if (act === "revert"){
       item.status = "예약중";
       persist(); render();
-      toast("<b>" + esc(item.name) + "</b> 건을 예약중으로 되돌렸습니다.");
+      toast("<b>" + esc(nameOf(item)) + "</b> 건을 예약중으로 되돌렸습니다.");
       return;
     }
     if (act === "edit"){ openSheet(item); return; }
     if (act === "del"){
-      confirmAsk("내역 삭제", "'" + item.name + "' · " + won(item.amount) + " 내역을 삭제할까요? 잔액과 차월 이월액이 다시 계산됩니다.", () => {
+      confirmAsk("내역 삭제", "'" + nameOf(item) + "' · " + won(item.amount) + " 내역을 삭제할까요? 잔액과 차월 이월액이 다시 계산됩니다.", () => {
         state.items = state.items.filter(x => x.id !== id);
         persist(); render();
         toast("내역을 삭제했습니다.");
@@ -1138,10 +1318,17 @@
       ["예약중 건수", s.resCount],
       ["예약중 금액(잔액 미차감)", s.reserved],
       [],
-      ["날짜","성명","구분","모임유형","장소","금액","메모"]
+      ["날짜","성명(참석자)","부서명","인원","구분","모임유형","장소","금액","메모"]
     ];
     itemsOf(ym).slice().sort((a,b) => a.date.localeCompare(b.date)).forEach(it => {
-      rows.push([it.date, it.name, it.status, it.type, it.place, it.amount, it.memo]);
+      const a = attsOf(it);
+      rows.push([
+        it.date,
+        a.map(p => p.name).join(" / "),
+        a.map(p => p.dept).join(" / "),
+        a.length,
+        it.status, it.type, it.place, it.amount, it.memo
+      ]);
     });
     const csv = "\uFEFF" + rows.map(r => (r || []).map(c => {
       const v = String(c == null ? "" : c);
@@ -1235,7 +1422,28 @@
     });
     $("nameChips").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-name]");
-      if (b){ $("fName").value = b.dataset.name; }
+      if (b) fillAtt("name", b.dataset.name);
+    });
+    $("deptChips").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-dept]");
+      if (b) fillAtt("dept", b.dataset.dept);
+    });
+    $("cntMinus").addEventListener("click", () => setCount(attCount - 1));
+    $("cntPlus").addEventListener("click", () => setCount(attCount + 1));
+    $("cntQuick").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-count]");
+      if (b) setCount(+b.dataset.count);
+    });
+    $("attList").addEventListener("input", (e) => {
+      const el = e.target.closest("input[data-k]");
+      if (!el) return;
+      const i = +el.dataset.i;
+      if (!attDraft[i]) attDraft[i] = { name:"", dept:"" };
+      attDraft[i][el.dataset.k] = el.value;
+    });
+    $("attList").addEventListener("focusin", (e) => {
+      const el = e.target.closest("input[data-k]");
+      if (el) lastFocus = { kind: el.dataset.k, idx: +el.dataset.i };
     });
     $("fAmount").addEventListener("input", (e) => {
       const el = e.target;
