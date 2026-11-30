@@ -884,7 +884,16 @@
       x: {
         grid: { color: COLORS.grid, drawTicks: false },
         border: { color: COLORS.grid },
-        ticks: { color: COLORS.text, font: { size: 10, weight: '600' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7, padding: 4 }
+        // 끝(최신) 월을 기준으로 4~5칸 간격 눈금을 잡아, 마지막 월이 축에서 잘리지 않게 한다.
+        ticks: {
+          color: COLORS.text, font: { size: 10, weight: '600' }, maxRotation: 0, padding: 4,
+          autoSkip: false,
+          callback: function (v, i, ticks) {
+            var n = ticks.length, last = n - 1;
+            var step = Math.max(1, Math.ceil((n - 1) / 6));
+            return ((last - i) % step === 0) ? this.getLabelForValue(v) : null;
+          }
+        }
       }
     };
   }
@@ -903,6 +912,14 @@
     id: 'valueLabels',
     afterDatasetsDraw: function (chart) {
       var ctx = chart.ctx;
+      chart.$valueLabelBoxes = [];
+      // KOSPI 점·선이 막대 숫자에 닿으면 숫자를 위로 비켜 그린다.
+      var linePts = [];
+      chart.data.datasets.forEach(function (ds, di) {
+        var m = chart.getDatasetMeta(di);
+        if (!m || m.hidden || m.type !== 'line') return;
+        (m.data || []).forEach(function (pt) { if (pt && !pt.skip && isFinite(pt.x)) linePts.push(pt); });
+      });
       chart.data.datasets.forEach(function (ds, di) {
         if (!ds.barLabel) return;
         var metaD = chart.getDatasetMeta(di);
@@ -914,25 +931,69 @@
           ctx.fillStyle = ds.barLabelColor || '#34D399';
           ctx.font = '800 9.5px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(v.toFixed(1), bar.x, v >= 0 ? bar.y - 5 : bar.y + 11);
+          var txt = v.toFixed(1);
+          var w = ctx.measureText(txt).width + 5;
+          var y = v >= 0 ? bar.y - 8 : bar.y + 12;
+          linePts.forEach(function (pt) {
+            if (Math.abs(pt.x - bar.x) < w / 2 + 2 && pt.y > y - 13 && pt.y < y + 3) y = Math.min(y, pt.y - 10);
+          });
+          ctx.fillText(txt, bar.x, y);
           ctx.restore();
+          chart.$valueLabelBoxes.push({ x1: bar.x - w / 2, x2: bar.x + w / 2, y1: y - 9, y2: y + 2 });
         });
       });
     }
   };
 
-  // 예측 포인트 위에 값 라벨을 찍는다. 좌표가 겹치면 아래로 밀어 쌓아 잘리지 않게 한다.
+  // 예측 포인트 옆에 값 라벨을 찍는다. 선·막대 숫자·다른 라벨과 겹치지 않는 자리를 먼저 찾아 배치한다.
   var forecastLabelPlugin = {
     id: 'forecastLabels',
     afterDatasetsDraw: function (chart) {
-      var ctx = chart.ctx, placed = [], area = chart.chartArea;
-      function clash(r) {
-        for (var i = 0; i < placed.length; i++) {
-          var p = placed[i];
-          if (r.x1 < p.x2 && r.x2 > p.x1 && r.y1 < p.y2 && r.y2 > p.y1) return true;
+      var ctx = chart.ctx, area = chart.chartArea;
+      var placed = (chart.$valueLabelBoxes || []).slice();
+      var chips = [];
+      var canvasW = chart.width;   // Chart.js 4의 width는 CSS 픽셀
+      // 라벨이 플롯 오른쪽 여백으로 조금 넘어가되 축 눈금 숫자(x=area.right+20쯤)는 침범하지 않게.
+      var maxRight = Math.min(canvasW - 2, area.right + 12);
+      function overlap(a, b, m) {
+        m = m || 0;
+        return a.x1 < b.x2 + m && a.x2 > b.x1 - m && a.y1 < b.y2 + m && a.y2 > b.y1 - m;
+      }
+      // 데이터 선을 촘촘히 표본내 라벨 상자가 선 위에 얹히지 않게 한다.
+      var segs = [];
+      chart.data.datasets.forEach(function (ds, di) {
+        var m = chart.getDatasetMeta(di);
+        if (!m || m.hidden || m.type !== 'line') return;
+        var prev = null;
+        (m.data || []).forEach(function (pt, i) {
+          if (!pt || pt.skip || !isFinite(pt.x) || !isFinite(pt.y)) { prev = null; return; }
+          if (prev && i === prev.i + 1) segs.push([prev, { x: pt.x, y: pt.y }]);
+          prev = { x: pt.x, y: pt.y, i: i };
+        });
+      });
+      function hitsLine(box) {
+        for (var s = 0; s < segs.length; s++) {
+          var p = segs[s][0], q = segs[s][1];
+          var steps = Math.max(2, Math.ceil((Math.abs(q.x - p.x) + Math.abs(q.y - p.y)) / 2));
+          for (var k = 0; k <= steps; k++) {
+            var x = p.x + (q.x - p.x) * k / steps, y = p.y + (q.y - p.y) * k / steps;
+            if (x > box.x1 - 2 && x < box.x2 + 2 && y > box.y1 - 2 && y < box.y2 + 2) return true;
+          }
         }
         return false;
       }
+      var CAND = [
+        { dx: 0, dy: -14, align: 'center' },
+        { dx: 0, dy: 19, align: 'center' },
+        { dx: 0, dy: -25, align: 'center' },
+        { dx: 0, dy: 30, align: 'center' },
+        { dx: -7, dy: -11, align: 'right' },
+        { dx: 7, dy: -11, align: 'left' },
+        { dx: -7, dy: 13, align: 'right' },
+        { dx: 7, dy: 13, align: 'left' },
+        { dx: -7, dy: -22, align: 'right' },
+        { dx: 7, dy: -22, align: 'left' }
+      ];
       chart.data.datasets.forEach(function (ds, di) {
         if (!ds.fcLabel) return;
         var metaD = chart.getDatasetMeta(di);
@@ -946,24 +1007,40 @@
           ctx.save();
           ctx.font = '800 10px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
           var w = ctx.measureText(txt).width + 7;
-          var x = Math.min(Math.max(pt.x, area.left + w / 2 + 2), area.right - w / 2 - 2);
-          var y = ds.fcLabelBelow ? pt.y + 15 : pt.y - 7;
-          var box = { x1: x - w / 2, x2: x + w / 2, y1: y - 9, y2: y + 2 };
-          var guard = 0;
-          while (clash(box) && guard < 4) {
-            y += 12; box = { x1: x - w / 2, x2: x + w / 2, y1: y - 9, y2: y + 2 }; guard++;
+          ctx.restore();
+          var cands = ds.fcLabelBelow
+            ? [CAND[1], CAND[3], CAND[0], CAND[2], CAND[4], CAND[5], CAND[6], CAND[7], CAND[8], CAND[9]]
+            : [CAND[0], CAND[2], CAND[1], CAND[3], CAND[4], CAND[5], CAND[6], CAND[7], CAND[8], CAND[9]];
+          var best = null, bestScore = 1e9;
+          for (var c = 0; c < cands.length; c++) {
+            var cd = cands[c];
+            var ax = pt.x + cd.dx;
+            var x1 = cd.align === 'left' ? ax : cd.align === 'right' ? ax - w : ax - w / 2;
+            x1 = Math.min(Math.max(x1, area.left + 1), maxRight - w);
+            var y = pt.y + cd.dy;
+            var box = { x1: x1, x2: x1 + w, y1: y - 9, y2: y + 2 };
+            if (box.y1 < area.top + 1 || box.y2 > area.bottom - 1) continue;
+            var score = c;
+            for (var p = 0; p < placed.length; p++) if (overlap(box, placed[p], 1)) score += 100;
+            if (hitsLine(box)) score += 40;
+            if (score < bestScore) { bestScore = score; best = box; }
+            if (score === c) break;
           }
-          if (y > area.bottom - 2) { y = pt.y - 10; box = { x1: x - w / 2, x2: x + w / 2, y1: y - 9, y2: y + 2 }; }
-          placed.push(box);
-          ctx.fillStyle = 'rgba(10,10,10,.88)';
-          ctx.fillRect(box.x1, box.y1, w, 11);
+          if (!best) return;
+          placed.push(best);
+          chips.push(best);
+          ctx.save();
+          ctx.fillStyle = 'rgba(10,10,10,.92)';
+          ctx.fillRect(best.x1, best.y1, best.x2 - best.x1, best.y2 - best.y1);
           ctx.fillStyle = ds.fcLabelColor || '#7DD3FC';
+          ctx.font = '800 10px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'alphabetic';
-          ctx.fillText(txt, x, y);
+          ctx.fillText(txt, (best.x1 + best.x2) / 2, best.y2 - 2);
           ctx.restore();
         });
       });
+      chart.$chipBoxes = chips;
     }
   };
 
@@ -1001,8 +1078,9 @@
       var v = cliByLabel[l];
       return (v === null || v === undefined) ? null : pred(fc.cm, v);
     });
+    // 우측 끝 3개 값이 빽빽하므로 실측 월과 최종 전망월에만 값을 찍는다(중간 월은 툴팁·예측칸에 있음).
     var predIdx1 = [];
-    labels1.forEach(function (l, i) { if (projLabels.indexOf(l) >= 0 || l === baseLabel) predIdx1.push(i); });
+    labels1.forEach(function (l, i) { if (l === baseLabel || i === labels1.length - 1) predIdx1.push(i); });
 
     // Chart 1
     if (charts.c1) charts.c1.destroy();
@@ -1046,7 +1124,7 @@
       options: {
         responsive: true, maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
-        layout: { padding: { top: 6, right: 2, bottom: 0, left: 0 } },
+        layout: { padding: { top: 8, right: 22, bottom: 0, left: 0 } },
         plugins: {
           legend: legendStyle(),
           tooltip: Object.assign(tooltipStyle(), {
@@ -1086,10 +1164,8 @@
 
     // Chart 2 — 일평균 수출 선그래프 + KOSPI + 수출 기반 KOSPI 예측선
     var predExp = exp.map(function (v) { return v === null ? null : pred(fc.em, v); });
+    // 최종 전망월 값은 툴팁·아래 예측칸에 있고, 차트 우측 끝은 선 3개가 몰려 붙일 자리가 없다 — 라벨을 찍지 않는다.
     var predIdx2 = [];
-    monthly.forEach(function (r, i) {
-      if ((fc.expFinal && r.month === fc.expFinal.month) || (fc.expPrev && r.month === fc.expPrev.month)) predIdx2.push(i);
-    });
     if (charts.c2) charts.c2.destroy();
     charts.c2 = new Chart(document.getElementById('chart2'), {
       type: 'line',
@@ -1129,7 +1205,7 @@
       options: {
         responsive: true, maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
-        layout: { padding: { top: 6, right: 2, bottom: 0, left: 0 } },
+        layout: { padding: { top: 8, right: 22, bottom: 0, left: 0 } },
         plugins: {
           legend: legendStyle(),
           tooltip: Object.assign(tooltipStyle(), {
@@ -1205,7 +1281,7 @@
             label: 'KOSPI 예측', yAxisID: 'y1', type: 'line', data: kqPred,
             borderColor: '#7DD3FC', borderWidth: 1.8, borderDash: [5, 4], tension: .22,
             backgroundColor: 'transparent', spanGaps: false,
-            pointRadius: function (c) { return predIdx3.indexOf(c.dataIndex) >= 0 ? 3.6 : 2; },
+            pointRadius: function (c) { return predIdx3.indexOf(c.dataIndex) >= 0 ? 3 : 2; },
             pointBackgroundColor: '#7DD3FC', pointBorderColor: '#0A0A0A', pointBorderWidth: 1.2,
             fcLabel: true, fcLabelBelow: true, fcLabelColor: '#7DD3FC', labelIdx: predIdx3
           }
@@ -1213,7 +1289,7 @@
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        layout: { padding: { top: 16, right: 2, bottom: 0, left: 0 } },
+        layout: { padding: { top: 16, right: 8, bottom: 0, left: 0 } },
         plugins: {
           legend: legendStyle(),
           tooltip: Object.assign(tooltipStyle(), {
