@@ -2640,7 +2640,7 @@
     document.getElementById('r1Stat').innerHTML = statCells([
       { k: wl + ' 평균(미·한)', v: daily ? (fmt(usS.avg, 1) + ' · ' + fmt(krS.avg, 1)) : (fmt(mAvg('cnnFg'), 1) + ' · ' + fmt(mAvg('krFg'), 1)), g: true },
       { k: '전월 대비(미·한)', v: sg(M.length > 1 ? M[M.length - 1].cnnFg - M[M.length - 2].cnnFg : null, 1) + ' · ' + sg(M.length > 1 ? M[M.length - 1].krFg - M[M.length - 2].krFg : null, 1) },
-      { k: daily ? 'CNN 90일 최저~최고' : 'CNN 23M 최저~최고', v: fmt(usS.min, 0) + '~' + fmt(usS.max, 0) }
+      { k: daily ? 'CNN 90일 범위' : 'CNN 23M 범위', v: fmt(usS.min, 0) + '~' + fmt(usS.max, 0) }
     ]);
     document.getElementById('r1Corr').innerHTML = corrHTML(
       pearson(series('cnnFg'), series('kospi')), lagR(series('cnnFg'), series('kospi'), 1),
