@@ -1870,7 +1870,12 @@
 
   /* ---------- sources ---------- */
   function renderSources() {
-    var list = (meta.sources || []).map(function (s) {
+    // data/macro.json의 meta를 쓰는 경우, 페이지에 새로 넣은 출처(예: 11/30 장중 시세)도 빠지지 않게 이름 기준으로 합칩니다.
+    var srcs = (meta.sources || []).slice();
+    ((EMBEDDED.meta && EMBEDDED.meta.sources) || []).forEach(function (s) {
+      if (!srcs.some(function (x) { return x.name === s.name; })) srcs.push(s);
+    });
+    var list = srcs.map(function (s) {
       return '<li><b>' + s.name + '</b><time>' + (s.date || '') + '</time>' + s.detail + '</li>';
     }).join('');
     document.getElementById('srcList').innerHTML = list;
