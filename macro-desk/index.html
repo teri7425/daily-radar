@@ -124,9 +124,31 @@
   .lag-foot b{color:var(--em-2);font-weight:800}
   .pair-note{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.42}
 
+  /* ---------- forecast badges ---------- */
+  .fc{
+    margin:2px 0 9px;padding:9px 10px 8px;border-radius:11px;
+    border:1px dashed rgba(125,211,252,.34);background:rgba(125,211,252,.055);
+  }
+  .fc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .fc-title{font-size:11.5px;font-weight:800;letter-spacing:.01em;color:#7DD3FC}
+  .fc-r2{
+    font-size:10.5px;font-weight:800;color:#7DD3FC;background:rgba(125,211,252,.12);
+    border:1px solid rgba(125,211,252,.32);border-radius:6px;padding:1px 5px;
+    font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.02em;
+  }
+  .fc-grid{display:grid;gap:5px}
+  .fc-cell{background:rgba(255,255,255,.035);border:1px solid var(--line-soft);border-radius:8px;padding:6px 6px 5px;min-width:0}
+  .fc-k{font-size:10px;color:var(--dim);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+  .fc-v{font-size:18px;font-weight:800;line-height:1.16;letter-spacing:-.02em;color:#E9EBE8;font-variant-numeric:tabular-nums;margin-top:1px}
+  .fc-v small{font-size:10.5px;font-weight:700;color:var(--dim);margin-left:1px}
+  .fc-x{font-size:9.5px;font-weight:700;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .fc-x.warn{color:var(--amber)}
+  .fc-note{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.5;font-variant-numeric:tabular-nums}
+  .fc-note b{color:#7DD3FC;font-weight:700}
+
   /* ---------- charts ---------- */
-  .chart-wrap{position:relative;height:228px;width:100%;margin-top:2px}
-  .chart-wrap.tall{height:238px}
+  .chart-wrap{position:relative;height:232px;width:100%;margin-top:2px}
+  .chart-wrap.tall{height:248px}
 
   /* ---------- table ---------- */
   .toolbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
@@ -242,7 +264,7 @@
   <header class="top">
     <div class="kicker">Macro Desk · Monthly Monitor</div>
     <h1>선행지표 &amp; <em>KOSPI</em></h1>
-    <p class="sub">경기선행지수 순환변동치와 일평균 수출이 코스피·GDP와 얼마나, 몇 달 시차로 움직이는지 실제 발표치로 추적합니다.</p>
+    <p class="sub">경기선행지수·일평균 수출이 코스피·GDP와 얼마나, 몇 달 시차로 움직이는지 실제 발표치로 추적하고, 단순 회귀 예측선을 겹쳐 봅니다.</p>
     <div class="meta-row">
       <span class="dot"></span>
       <span id="asOfLabel">기준 2026.11.30 08:19 KST</span>
@@ -268,8 +290,9 @@
       <h2 id="c1Title"><span class="num">03</span> 선행지수 vs KOSPI</h2>
       <span class="tag" id="c1badge">r 0.00</span>
     </div>
-    <div class="chart-wrap"><canvas id="chart1" aria-label="경기선행지수 순환변동치와 KOSPI 월별 추이 이중축 차트" role="img"></canvas></div>
-    <p class="cap">왼쪽 초록축 = 선행지수 순환변동치(100 = 장기 추세), 오른쪽 흰축 = KOSPI 월말 종가(pt). <b>2026.11 선행지수는 12월 말 발표 전</b>이라 선이 끊깁니다.</p>
+    <div class="fc" id="c1fc"></div>
+    <div class="chart-wrap"><canvas id="chart1" aria-label="경기선행지수 순환변동치와 KOSPI 월별 추이, 선행지수 기반 KOSPI 예측선 이중축 차트" role="img"></canvas></div>
+    <p class="cap">왼쪽 초록축 = 선행지수 순환변동치(100 = 장기 추세), 오른쪽 흰축 = KOSPI 월말 종가(pt). <b>2026.11 선행지수는 12월 말 발표 전</b>이라 선이 끊기고, 하늘 점선이 그 자리를 회귀로 메운 값입니다. 코스피는 선행종합지수의 구성지표라 <b>같은 달 주가가 지수에 직접 반영</b>되고, 2025~26년처럼 주가가 먼저 꺾이면 지표가 2개월쯤 뒤늦게 따라와 <b>예측선이 실측 위에 뜨는 괴리</b>가 생깁니다.</p>
   </section>
 
   <section class="card" aria-labelledby="c2Title">
@@ -277,8 +300,9 @@
       <h2 id="c2Title"><span class="num">04</span> 일평균 수출 vs KOSPI</h2>
       <span class="tag" id="c2badge">r 0.00</span>
     </div>
-    <div class="chart-wrap"><canvas id="chart2" aria-label="일평균 수출액과 KOSPI 월별 추이 이중축 차트" role="img"></canvas></div>
-    <p class="cap">막대 = 일평균 수출액(억 달러). <b>초록은 확정치, 주황은 11월 1~20일 잠정치</b>입니다.</p>
+    <div class="fc" id="c2fc"></div>
+    <div class="chart-wrap"><canvas id="chart2" aria-label="일평균 수출액과 KOSPI 월별 추이, 수출 기반 KOSPI 예측선 이중축 차트" role="img"></canvas></div>
+    <p class="cap">초록 실선 = 일평균 수출액(억$) 확정치, <b>주황 점선·마름모 = 11월 1~20일 잠정치</b>(조업일수 16일). 하늘 점선은 수출로 적합한 KOSPI 예측선입니다. 수출이 늘어도 주가는 <b>배수(multiple)</b>를 곱해 읽으므로, 금리·수급이 배수를 누르면 두 선이 벌어집니다 — 2026 하반기가 그 경우입니다.</p>
   </section>
 
   <section class="card" aria-labelledby="c3Title">
@@ -286,8 +310,9 @@
       <h2 id="c3Title"><span class="num">05</span> 실질 GDP 성장률</h2>
       <span class="tag neutral" id="c3badge">2026.3Q 3.4%</span>
     </div>
-    <div class="chart-wrap tall"><canvas id="chart3" aria-label="분기별 실질 GDP 성장률과 전망 차트" role="img"></canvas></div>
-    <p class="cap">전년동기대비(%). 연한 초록 = 속보·잠정, 회색 = 한은 전망. 2026.11.26 전망 기준 <b>2026 3.9% · 2027 4.1% · 2028 3.0%</b>.</p>
+    <div class="fc" id="c3fc"></div>
+    <div class="chart-wrap tall"><canvas id="chart3" aria-label="분기별 실질 GDP 성장률과 전망, GDP 기반 KOSPI 예측선 차트" role="img"></canvas></div>
+    <p class="cap">막대 = 전년동기대비 GDP(%). 연한 초록 = 속보·잠정, 회색 = 한은 전망(2026.11.26 기준 <b>2026 3.9% · 2027 4.1% · 2028 3.0%</b>). 흰 선 = 분기 월평균 KOSPI, 하늘 점선 = GDP로 적합한 KOSPI 예측. 표본이 분기 7개뿐이라 <b>방향 참고용</b>이고, 2027~28년 점은 전망 성장률을 그대로 넣은 기계적 값입니다.</p>
   </section>
 
   <section class="card" aria-labelledby="tblTitle">
@@ -449,6 +474,25 @@
     }
     return { r: pearson(xs, ys), n: xs.length };
   }
+  function avg(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return a.length ? s / a.length : null; }
+  // 단순 최소제곱 직선 y = a + b·x. r2는 표본 내 결정계수, sigma는 잔차 표준편차(±1σ 오차)
+  function ols(xs, ys) {
+    var n = Math.min(xs.length, ys.length);
+    if (n < 3) return null;
+    var mx = 0, my = 0, i;
+    for (i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+    mx /= n; my /= n;
+    var sxy = 0, sxx = 0, syy = 0, dx, dy;
+    for (i = 0; i < n; i++) {
+      dx = xs[i] - mx; dy = ys[i] - my;
+      sxy += dx * dy; sxx += dx * dx; syy += dy * dy;
+    }
+    if (!sxx || !syy) return null;
+    var b = sxy / sxx, a = my - b * mx, ssr = 0;
+    for (i = 0; i < n; i++) { var e = ys[i] - (a + b * xs[i]); ssr += e * e; }
+    return { a: a, b: b, r2: 1 - ssr / syy, sigma: n > 2 ? Math.sqrt(ssr / (n - 2)) : null, n: n };
+  }
+  function pred(m, x) { return (m && x !== null && x !== undefined) ? m.a + m.b * x : null; }
 
   /* ---------- data load ---------- */
   function normalize(rows) {
@@ -701,6 +745,139 @@
     document.getElementById('c2badge').textContent = 'r ' + (zeroE.r === null ? '—' : zeroE.r.toFixed(2));
   }
 
+  /* ---------- regression forecasts (선행지표 → KOSPI) ---------- */
+  var FC = null;
+  function qLabel(p) { return p.replace(/^20(\d\d)Q(\d)$/, "$1.$2Q").replace(/^20(\d\d)E$/, "$1E"); }
+  // 분기 라벨을 그 분기 월평균 KOSPI로 옮긴다(분기 GDP 한 점 vs 월별 지수 한 점).
+  function quarterKospi(period) {
+    var y = period.slice(0, 4), q = +period.slice(-1), vals = [];
+    for (var k = 1; k <= 3; k++) {
+      var mm = y + '-' + ('0' + ((q - 1) * 3 + k)).slice(-2);
+      for (var i = 0; i < monthly.length; i++) if (monthly[i].month === mm && num(monthly[i].kospi) !== null) vals.push(monthly[i].kospi);
+    }
+    return vals.length ? avg(vals) : null;
+  }
+  function computeForecasts() {
+    // 1) 선행지수 → KOSPI
+    var cx = [], cy = [], obs = [];
+    monthly.forEach(function (r) {
+      if (num(r.cli) !== null) obs.push(r);
+      if (num(r.cli) !== null && num(r.kospi) !== null) { cx.push(r.cli); cy.push(r.kospi); }
+    });
+    var cm = ols(cx, cy);
+    // 최근 4개 관측치의 월별 기울기(가정 구간 연결)
+    var slope = null;
+    var recent = obs.slice(-4);
+    if (recent.length >= 3) {
+      var ti = [], tv = [];
+      recent.forEach(function (r) { ti.push(monthly.indexOf(r)); tv.push(r.cli); });
+      var tm = ols(ti, tv); if (tm) slope = tm.b;
+    }
+    var base = obs.length ? obs[obs.length - 1] : null;
+    var proj = [];
+    if (base && slope !== null && cm) {
+      var m1 = nextMonth(base.month);
+      proj.push({ month: m1, hop: 1, cli: base.cli + slope, kospi: pred(cm, base.cli + slope) });
+      proj.push({ month: nextMonth(m1), hop: 2, cli: base.cli + 2 * slope, kospi: pred(cm, base.cli + 2 * slope) });
+    }
+
+    // 2) 일평균 수출 → KOSPI
+    var ex = [], ey = [];
+    monthly.forEach(function (r) {
+      if (num(r.exportAvg) !== null && num(r.kospi) !== null) { ex.push(r.exportAvg); ey.push(r.kospi); }
+    });
+    var em = ols(ex, ey);
+    var expFinal = null, expPrev = null;
+    monthly.forEach(function (r) {
+      if (num(r.exportAvg) === null) return;
+      if (r.exportStatus === 'prev') expPrev = r; else expFinal = r;
+    });
+
+    // 3) 실질 GDP → KOSPI (분기, 월평균 지수)
+    var gdp = meta.gdp || { actual: [], forecast: [] };
+    var gx = [], gy = [];
+    gdp.actual.forEach(function (d) {
+      var k = quarterKospi(d.period);
+      if (k !== null && isFinite(d.yoy)) { gx.push(d.yoy); gy.push(k); }
+    });
+    var gm = ols(gx, gy);
+    var gpts = gdp.actual.map(function (d) {
+      return { label: qLabel(d.period), full: d.period.replace(/^20(\d\d)Q(\d)$/, "$1.$2Q"), yoy: d.yoy, kospi: quarterKospi(d.period), fc: pred(gm, d.yoy), kind: 'actual' };
+    }).concat(gdp.forecast.map(function (d) {
+      return { label: qLabel(d.period), full: d.period.replace(/^20(\d\d)E$/, "$1E"), yoy: d.yoy, kospi: null, fc: pred(gm, d.yoy), kind: 'forecast' };
+    }));
+
+    return { cm: cm, slope: slope, base: base, proj: proj, em: em, expFinal: expFinal, expPrev: expPrev, gm: gm, gdp: gdp, gpts: gpts };
+  }
+
+  function fcCell(k, v, x, warn) {
+    return '<div class="fc-cell"><div class="fc-k">' + k + '</div>' +
+      '<div class="fc-v">' + v + '</div>' +
+      '<div class="fc-x' + (warn ? ' warn' : '') + '">' + x + '</div></div>';
+  }
+  function fcBlock(id, title, r2, cells, cols, note) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '<div class="fc-head"><span class="fc-title">' + title + '</span>' +
+      '<span class="fc-r2">' + r2 + '</span></div>' +
+      '<div class="fc-grid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + cells.join('') + '</div>' +
+      '<div class="fc-note">' + note + '</div>';
+  }
+  function renderForecasts() {
+    if (!FC) return;
+    var fc = FC;
+
+    // ① 선행지수
+    if (fc.cm && fc.base) {
+      document.getElementById('c1badge').textContent = 'R² ' + fc.cm.r2.toFixed(2);
+      var cells = [];
+      var pk = pred(fc.cm, fc.base.cli);
+      cells.push(fcCell(fc.base.month.slice(5).replace(/^0/, '') + '월 ' + fmt(fc.base.cli, 1), fmt(pk, 0) + '<small>pt</small>',
+        '실측 ' + fmt(fc.base.kospi, 0) + ' · ' + signed(Math.round(pk) - Math.round(fc.base.kospi), 0), true));
+      fc.proj.forEach(function (p) {
+        cells.push(fcCell('+' + p.hop + 'M ' + fmt(p.cli, 1), fmt(p.kospi, 0) + '<small>pt</small>', '추세 연장'));
+      });
+      fcBlock('c1fc', '선행지수 → KOSPI 예측', 'R² ' + fc.cm.r2.toFixed(2), cells, 3,
+        '단순 선형회귀 · KOSPI = ' + fmt(fc.cm.a, 0) + ' + ' + fmt(fc.cm.b, 1) + '×CLI · n=' + fc.cm.n +
+        ' · <b>±1σ ±' + fmt(fc.cm.sigma, 0) + 'pt</b> · 11·12월은 최근 4개월 추세(' + signed(fc.slope, 2) + 'p/월) 가정');
+    }
+
+    // ② 일평균 수출
+    if (fc.em) {
+      document.getElementById('c2badge').textContent = 'R² ' + fc.em.r2.toFixed(2);
+      var cells2 = [];
+      if (fc.expFinal) {
+        var pe = pred(fc.em, fc.expFinal.exportAvg);
+        cells2.push(fcCell('10월 확정 ' + fmt(fc.expFinal.exportAvg, 1) + '억$', fmt(pe, 0) + '<small>pt</small>',
+          '실측 ' + fmt(fc.expFinal.kospi, 0) + ' · ' + signed(Math.round(pe) - Math.round(fc.expFinal.kospi), 0), true));
+      }
+      if (fc.expPrev) {
+        var pp = pred(fc.em, fc.expPrev.exportAvg);
+        cells2.push(fcCell('11월 잠정 ' + fmt(fc.expPrev.exportAvg, 1) + '억$', fmt(pp, 0) + '<small>pt</small>',
+          '실측 ' + fmt(fc.expPrev.kospi, 0) + ' · ' + signed(Math.round(pp) - Math.round(fc.expPrev.kospi), 0), true));
+      }
+      fcBlock('c2fc', '일평균 수출 → KOSPI 예측', 'R² ' + fc.em.r2.toFixed(2), cells2, cells2.length || 1,
+        '단순 선형회귀 · KOSPI = ' + fmt(fc.em.a, 0) + ' + ' + fmt(fc.em.b, 1) + '×수출 · n=' + fc.em.n +
+        ' · <b>±1σ ±' + fmt(fc.em.sigma, 0) + 'pt</b> · 11월 값은 1~20일 잠정이라 확정 시 예측도 이동');
+    }
+
+    // ③ GDP
+    if (fc.gm) {
+      var cells3 = [];
+      var lastQ = null, f26 = null;
+      fc.gpts.forEach(function (p) { if (p.kind === 'actual') lastQ = p; else if (!f26) f26 = p; });
+      [lastQ, f26, fc.gpts[fc.gpts.length - 2]].forEach(function (p) {
+        if (!p || p.fc === null) return;
+        cells3.push(fcCell((p.kind === 'forecast' ? p.full : p.full) + ' ' + signed(p.yoy, 1) + '%', fmt(p.fc, 0) + '<small>pt</small>',
+          p.kind === 'forecast' ? '한은 전망' : '분기평균 ' + fmt(p.kospi, 0), p.kind === 'actual'));
+      });
+      document.getElementById('c3badge').textContent = 'R² ' + fc.gm.r2.toFixed(2);
+      fcBlock('c3fc', '실질 GDP → KOSPI 예측', 'R² ' + fc.gm.r2.toFixed(2), cells3, cells3.length || 1,
+        '단순 선형회귀 · 분기 월평균 KOSPI로 적합 · n=' + fc.gm.n + ' · <b>±1σ ±' + fmt(fc.gm.sigma, 0) + 'pt</b> · 표본 7분기로 방향만 참고 · 2028E 3.0% → ' +
+        fmt(pred(fc.gm, 3.0), 0) + 'pt');
+    }
+  }
+
   /* ---------- charts ---------- */
   function scaleCommon() {
     return {
@@ -719,7 +896,7 @@
     };
   }
   function legendStyle() {
-    return { labels: { color: '#C9CDCB', font: { size: 11.5, weight: '600' }, boxWidth: 9, boxHeight: 9, usePointStyle: true, pointStyle: 'circle', padding: 10 } };
+    return { labels: { color: '#C9CDCB', font: { size: 10.5, weight: '700' }, boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: 'circle', padding: 8 } };
   }
 
   var valueLabelPlugin = {
@@ -727,16 +904,63 @@
     afterDatasetsDraw: function (chart) {
       var ctx = chart.ctx;
       chart.data.datasets.forEach(function (ds, di) {
+        if (!ds.barLabel) return;
         var metaD = chart.getDatasetMeta(di);
         if (metaD.hidden) return;
         metaD.data.forEach(function (bar, i) {
           var v = ds.data[i];
-          if (v === null || !isFinite(v)) return;
+          if (v === null || v === undefined || !isFinite(v)) return;
           ctx.save();
-          ctx.fillStyle = di === 2 ? 'rgba(233,235,232,.68)' : '#34D399';
+          ctx.fillStyle = ds.barLabelColor || '#34D399';
           ctx.font = '800 9.5px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(v.toFixed(1), bar.x, bar.y - 6);
+          ctx.fillText(v.toFixed(1), bar.x, v >= 0 ? bar.y - 5 : bar.y + 11);
+          ctx.restore();
+        });
+      });
+    }
+  };
+
+  // 예측 포인트 위에 값 라벨을 찍는다. 좌표가 겹치면 아래로 밀어 쌓아 잘리지 않게 한다.
+  var forecastLabelPlugin = {
+    id: 'forecastLabels',
+    afterDatasetsDraw: function (chart) {
+      var ctx = chart.ctx, placed = [], area = chart.chartArea;
+      function clash(r) {
+        for (var i = 0; i < placed.length; i++) {
+          var p = placed[i];
+          if (r.x1 < p.x2 && r.x2 > p.x1 && r.y1 < p.y2 && r.y2 > p.y1) return true;
+        }
+        return false;
+      }
+      chart.data.datasets.forEach(function (ds, di) {
+        if (!ds.fcLabel) return;
+        var metaD = chart.getDatasetMeta(di);
+        if (metaD.hidden) return;
+        metaD.data.forEach(function (pt, i) {
+          var v = ds.data[i];
+          if (v === null || v === undefined || !isFinite(v)) return;
+          if (ds.labelIdx && ds.labelIdx.indexOf(i) < 0) return;
+          if (!pt || pt.skip) return;
+          var txt = Math.round(v).toLocaleString('ko-KR');
+          ctx.save();
+          ctx.font = '800 10px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
+          var w = ctx.measureText(txt).width + 7;
+          var x = Math.min(Math.max(pt.x, area.left + w / 2 + 2), area.right - w / 2 - 2);
+          var y = ds.fcLabelBelow ? pt.y + 15 : pt.y - 7;
+          var box = { x1: x - w / 2, x2: x + w / 2, y1: y - 9, y2: y + 2 };
+          var guard = 0;
+          while (clash(box) && guard < 4) {
+            y += 12; box = { x1: x - w / 2, x2: x + w / 2, y1: y - 9, y2: y + 2 }; guard++;
+          }
+          if (y > area.bottom - 2) { y = pt.y - 10; box = { x1: x - w / 2, x2: x + w / 2, y1: y - 9, y2: y + 2 }; }
+          placed.push(box);
+          ctx.fillStyle = 'rgba(10,10,10,.88)';
+          ctx.fillRect(box.x1, box.y1, w, 11);
+          ctx.fillStyle = ds.fcLabelColor || '#7DD3FC';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(txt, x, y);
           ctx.restore();
         });
       });
@@ -761,28 +985,56 @@
     var expPrevFlags = monthly.map(function (r) { return r.exportStatus === 'prev'; });
     var ksPrevFlags = monthly.map(function (r) { return r.kospiStatus === 'prev'; });
 
+    var fc = FC || (FC = computeForecasts());
+
+    // Chart 1 — 선행지수·KOSPI 위에 선행지수 기반 KOSPI 예측선
+    var labels1 = labels.slice();
+    var projLabels = fc.proj.map(function (p) { return monthLabel(p.month); });
+    projLabels.forEach(function (l) { if (labels1.indexOf(l) < 0) labels1.push(l); });
+    var cliByLabel = {};
+    monthly.forEach(function (r) { cliByLabel[monthLabel(r.month)] = num(r.cli); });
+    fc.proj.forEach(function (p) { cliByLabel[monthLabel(p.month)] = p.cli; });
+    var baseLabel = fc.base ? monthLabel(fc.base.month) : '';
+    var cliLine = labels1.map(function (l, i) { return i < monthly.length ? cli[i] : null; });
+    var ksLine = labels1.map(function (l, i) { return i < monthly.length ? ks[i] : null; });
+    var predCli = labels1.map(function (l) {
+      var v = cliByLabel[l];
+      return (v === null || v === undefined) ? null : pred(fc.cm, v);
+    });
+    var predIdx1 = [];
+    labels1.forEach(function (l, i) { if (projLabels.indexOf(l) >= 0 || l === baseLabel) predIdx1.push(i); });
+
     // Chart 1
     if (charts.c1) charts.c1.destroy();
     charts.c1 = new Chart(document.getElementById('chart1'), {
       type: 'line',
       data: {
-        labels: labels,
+        labels: labels1,
         datasets: [
           {
-            label: '선행지수 순환변동치', yAxisID: 'y', data: cli,
+            label: '선행지수', yAxisID: 'y', data: cliLine,
             borderColor: COLORS.green, backgroundColor: 'transparent',
             borderWidth: 2.4, tension: .3, spanGaps: true,
-            pointRadius: function (ctx) { var i = ctx.dataIndex; return cli[i] === null ? 0 : (cliPrevFlags[i] ? 4 : 2.4); },
+            pointRadius: function (ctx) { var i = ctx.dataIndex; return (i >= monthly.length || cli[i] === null) ? 0 : (cliPrevFlags[i] ? 4 : 2.4); },
             pointStyle: function (ctx) { return cliPrevFlags[ctx.dataIndex] ? 'rectRot' : 'circle'; },
             pointBackgroundColor: COLORS.green, pointBorderColor: '#0A0A0A', pointBorderWidth: 1
           },
           {
-            label: 'KOSPI', yAxisID: 'y1', data: ks,
+            label: 'KOSPI', yAxisID: 'y1', data: ksLine,
             borderColor: COLORS.white, backgroundColor: 'transparent',
             borderWidth: 2, tension: .22, spanGaps: true,
-            pointRadius: function (ctx) { return ksPrevFlags[ctx.dataIndex] ? 3.6 : 1.8; },
-            pointStyle: function (ctx) { return ksPrevFlags[ctx.dataIndex] ? 'rectRot' : 'circle'; },
+            pointRadius: function (ctx) { var i = ctx.dataIndex; return (i < monthly.length && ksPrevFlags[i]) ? 3.6 : 1.8; },
+            pointStyle: function (ctx) { return (ctx.dataIndex < monthly.length && ksPrevFlags[ctx.dataIndex]) ? 'rectRot' : 'circle'; },
             pointBackgroundColor: COLORS.white
+          },
+          {
+            label: 'KOSPI 예측', yAxisID: 'y1', data: predCli,
+            borderColor: '#7DD3FC', backgroundColor: 'transparent',
+            borderWidth: 1.8, borderDash: [5, 4], tension: .22, spanGaps: false,
+            pointRadius: function (ctx) { return predIdx1.indexOf(ctx.dataIndex) >= 0 ? 3.8 : 0; },
+            pointBackgroundColor: '#7DD3FC', pointBorderColor: '#0A0A0A', pointBorderWidth: 1.4,
+            pointHoverRadius: 4,
+            fcLabel: true, fcLabelColor: '#7DD3FC', labelIdx: predIdx1
           },
           {
             label: '추세 100', yAxisID: 'y', data: monthly.map(function () { return 100; }),
@@ -801,9 +1053,13 @@
             callbacks: {
               label: function (c) {
                 var i = c.dataIndex;
-                if (c.dataset.label === 'KOSPI') return 'KOSPI ' + fmt(ks[i], 2) + 'pt' + (ksPrevFlags[i] ? ' (잠정)' : '');
+                if (c.dataset.label === 'KOSPI') return 'KOSPI ' + fmt(ksLine[i], 2) + 'pt' + (i < monthly.length && ksPrevFlags[i] ? ' (잠정)' : '');
                 if (c.dataset.label === '추세 100') return null;
-                return '선행지수 ' + fmt(cli[i], 1) + (cliPrevFlags[i] ? ' (잠정)' : '');
+                if (c.dataset.label === 'KOSPI 예측') {
+                  var cl = cliByLabel[labels1[i]];
+                  return '예측 KOSPI ' + fmt(c.raw, 0) + 'pt (CLI ' + fmt(cl, 1) + ')';
+                }
+                return '선행지수 ' + fmt(cliLine[i], 1) + (i < monthly.length && cliPrevFlags[i] ? ' (잠정)' : '');
               }
             }
           })
@@ -824,27 +1080,49 @@
             min: 2000, max: 10000
           }
         }, scaleCommon())
-      }
+      },
+      plugins: [forecastLabelPlugin]
     });
 
-    // Chart 2
-    var barColors = exp.map(function (v, i) { return expPrevFlags[i] ? 'rgba(217,164,65,.62)' : 'rgba(16,185,129,.82)'; });
-    var barBorders = exp.map(function (v, i) { return expPrevFlags[i] ? 'rgba(217,164,65,.9)' : 'rgba(52,211,153,.9)'; });
+    // Chart 2 — 일평균 수출 선그래프 + KOSPI + 수출 기반 KOSPI 예측선
+    var predExp = exp.map(function (v) { return v === null ? null : pred(fc.em, v); });
+    var predIdx2 = [];
+    monthly.forEach(function (r, i) {
+      if ((fc.expFinal && r.month === fc.expFinal.month) || (fc.expPrev && r.month === fc.expPrev.month)) predIdx2.push(i);
+    });
     if (charts.c2) charts.c2.destroy();
     charts.c2 = new Chart(document.getElementById('chart2'), {
-      type: 'bar',
+      type: 'line',
       data: {
         labels: labels,
         datasets: [
           {
-            label: '일평균 수출(억$)', yAxisID: 'y', data: exp,
-            backgroundColor: barColors, borderColor: barBorders, borderWidth: 1,
-            borderRadius: 3, barPercentage: .66, categoryPercentage: .9
+            label: '일평균 수출', yAxisID: 'y', data: exp,
+            borderColor: COLORS.greenDeep, backgroundColor: 'transparent',
+            borderWidth: 2.4, tension: .3, spanGaps: false,
+            segment: {
+              borderColor: function (c) { return expPrevFlags[c.p1DataIndex] ? 'rgba(217,164,65,.98)' : COLORS.greenDeep; },
+              borderDash: function (c) { return expPrevFlags[c.p1DataIndex] ? [4, 3] : undefined; }
+            },
+            pointRadius: function (c) { var i = c.dataIndex; return exp[i] === null || exp[i] === undefined ? 0 : (expPrevFlags[i] ? 4 : 2.2); },
+            pointStyle: function (c) { return expPrevFlags[c.dataIndex] ? 'rectRot' : 'circle'; },
+            pointBackgroundColor: function (c) { return expPrevFlags[c.dataIndex] ? COLORS.amber : COLORS.greenDeep; },
+            pointBorderColor: '#0A0A0A', pointBorderWidth: 1
           },
           {
-            label: 'KOSPI', yAxisID: 'y1', type: 'line', data: ks,
-            borderColor: COLORS.white, borderWidth: 2, tension: .22, pointRadius: 1.6,
-            pointBackgroundColor: COLORS.white, backgroundColor: 'transparent', spanGaps: true
+            label: 'KOSPI', yAxisID: 'y1', data: ks,
+            borderColor: COLORS.white, borderWidth: 2, tension: .22, spanGaps: true,
+            pointRadius: function (c) { return ksPrevFlags[c.dataIndex] ? 3.4 : 1.6; },
+            pointStyle: function (c) { return ksPrevFlags[c.dataIndex] ? 'rectRot' : 'circle'; },
+            pointBackgroundColor: COLORS.white, backgroundColor: 'transparent'
+          },
+          {
+            label: 'KOSPI 예측', yAxisID: 'y1', data: predExp,
+            borderColor: '#7DD3FC', borderWidth: 1.8, borderDash: [5, 4], tension: .22,
+            backgroundColor: 'transparent', spanGaps: false,
+            pointRadius: function (c) { return predIdx2.indexOf(c.dataIndex) >= 0 ? 3.8 : 0; },
+            pointBackgroundColor: '#7DD3FC', pointBorderColor: '#0A0A0A', pointBorderWidth: 1.4,
+            fcLabel: true, fcLabelColor: '#7DD3FC', labelIdx: predIdx2
           }
         ]
       },
@@ -859,6 +1137,7 @@
               label: function (c) {
                 var i = c.dataIndex;
                 if (c.dataset.label === 'KOSPI') return 'KOSPI ' + fmt(ks[i], 2) + 'pt' + (ksPrevFlags[i] ? ' (잠정)' : '');
+                if (c.dataset.label === 'KOSPI 예측') return '예측 KOSPI ' + fmt(c.raw, 0) + 'pt';
                 return '일평균 수출 ' + fmt(exp[i], 1) + '억$' + (expPrevFlags[i] ? ' (11월 1~20일 잠정)' : '');
               }
             }
@@ -869,8 +1148,8 @@
             position: 'left',
             grid: { color: COLORS.grid, drawTicks: false },
             border: { display: false },
-            ticks: { color: COLORS.green, font: { size: 10, weight: '700' }, padding: 4, maxTicksLimit: 5 },
-            suggestedMin: 15, suggestedMax: 62
+            ticks: { color: COLORS.green, font: { size: 10, weight: '700' }, padding: 4, maxTicksLimit: 6, stepSize: 10 },
+            min: 10, max: 60
           },
           y1: {
             position: 'right',
@@ -880,17 +1159,22 @@
             min: 2000, max: 10000
           }
         }, scaleCommon())
-      }
+      },
+      plugins: [forecastLabelPlugin]
     });
 
-    // Chart 3 (GDP)
-    var gdp = (meta.gdp || { actual: [], forecast: [] });
-    var cats = gdp.actual.map(function (d) { return d.period.replace(/^20(\d\d)Q(\d)$/, "$1.$2Q"); })
-      .concat(gdp.forecast.map(function (d) { return d.period.replace(/^20(\d\d)E$/, "$1E"); }));
-    var actualFinal = gdp.actual.map(function (d) { return d.status === 'final' ? d.yoy : null; });
-    var actualPrev = gdp.actual.map(function (d) { return d.status === 'prev' ? d.yoy : null; });
+    // Chart 3 (GDP) + GDP 기반 KOSPI 예측선
+    var gdp = fc.gdp;
+    var cats = fc.gpts.map(function (p) { return p.label; });
+    var pad = gdp.forecast.length;
+    var nulls = new Array(pad).fill(null);
+    var actualFinal = gdp.actual.map(function (d) { return d.status === 'final' ? d.yoy : null; }).concat(nulls);
+    var actualPrev = gdp.actual.map(function (d) { return d.status === 'prev' ? d.yoy : null; }).concat(nulls);
     var fcst = gdp.actual.map(function () { return null; }).concat(gdp.forecast.map(function (d) { return d.yoy; }));
-    // 2026 연간 전망을 2026 분기 뒤에 자연스럽게 붙이기 위해 두 번째 '2026' 값은 합치지 않음(전망 카테고리로 표시)
+    var kqAvg = fc.gpts.map(function (p) { return p.kospi; });
+    var kqPred = fc.gpts.map(function (p) { return p.fc; });
+    var predIdx3 = [];
+    fc.gpts.forEach(function (p, i) { if (i === fc.gpts.length - 4 || i === fc.gpts.length - 3) predIdx3.push(i); });
     if (charts.c3) charts.c3.destroy();
     charts.c3 = new Chart(document.getElementById('chart3'), {
       type: 'bar',
@@ -898,22 +1182,38 @@
         labels: cats,
         datasets: [
           {
-            label: '확정', yAxisID: 'y', data: actualFinal, grouped: false,
-            backgroundColor: 'rgba(16,185,129,.88)', borderColor: 'rgba(52,211,153,.9)', borderWidth: 1, borderRadius: 3, barPercentage: .54, categoryPercentage: .9
+            label: 'GDP 확정', yAxisID: 'y', data: actualFinal, grouped: false,
+            backgroundColor: 'rgba(16,185,129,.88)', borderColor: 'rgba(52,211,153,.9)', borderWidth: 1, borderRadius: 3, barPercentage: .54, categoryPercentage: .9,
+            barLabel: true, barLabelColor: '#34D399'
           },
           {
             label: '속보·잠정', yAxisID: 'y', data: actualPrev, grouped: false,
-            backgroundColor: 'rgba(52,211,153,.42)', borderColor: 'rgba(52,211,153,.75)', borderWidth: 1, borderRadius: 3, barPercentage: .54, categoryPercentage: .9
+            backgroundColor: 'rgba(52,211,153,.42)', borderColor: 'rgba(52,211,153,.75)', borderWidth: 1, borderRadius: 3, barPercentage: .54, categoryPercentage: .9,
+            barLabel: true, barLabelColor: 'rgba(52,211,153,.85)'
           },
           {
             label: '전망', yAxisID: 'y', data: fcst, grouped: false,
-            backgroundColor: 'rgba(233,235,232,.16)', borderColor: 'rgba(233,235,232,.5)', borderWidth: 1, borderRadius: 3, barPercentage: .54, categoryPercentage: .9
+            backgroundColor: 'rgba(233,235,232,.16)', borderColor: 'rgba(233,235,232,.5)', borderWidth: 1, borderRadius: 3, barPercentage: .54, categoryPercentage: .9,
+            barLabel: true, barLabelColor: 'rgba(233,235,232,.6)'
+          },
+          {
+            label: 'KOSPI 평균', yAxisID: 'y1', type: 'line', data: kqAvg,
+            borderColor: '#CFD3D0', borderWidth: 1.7, tension: .22, spanGaps: false,
+            pointRadius: 2.2, pointBackgroundColor: '#CFD3D0', backgroundColor: 'transparent'
+          },
+          {
+            label: 'KOSPI 예측', yAxisID: 'y1', type: 'line', data: kqPred,
+            borderColor: '#7DD3FC', borderWidth: 1.8, borderDash: [5, 4], tension: .22,
+            backgroundColor: 'transparent', spanGaps: false,
+            pointRadius: function (c) { return predIdx3.indexOf(c.dataIndex) >= 0 ? 3.6 : 2; },
+            pointBackgroundColor: '#7DD3FC', pointBorderColor: '#0A0A0A', pointBorderWidth: 1.2,
+            fcLabel: true, fcLabelBelow: true, fcLabelColor: '#7DD3FC', labelIdx: predIdx3
           }
         ]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        layout: { padding: { top: 14, right: 2, bottom: 0, left: 0 } },
+        layout: { padding: { top: 16, right: 2, bottom: 0, left: 0 } },
         plugins: {
           legend: legendStyle(),
           tooltip: Object.assign(tooltipStyle(), {
@@ -921,19 +1221,29 @@
               label: function (c) {
                 var v = c.raw;
                 if (v === null || v === undefined) return null;
-                var note = c.datasetIndex === 2 ? ' (한은 전망)' : '';
+                if (c.dataset.label === 'KOSPI 평균') return 'KOSPI 분기 월평균 ' + fmt(v, 0) + 'pt';
+                if (c.dataset.label === 'KOSPI 예측') return '예측 KOSPI ' + fmt(v, 0) + 'pt';
+                var note = c.dataset.label === '전망' ? ' (한은 전망)' : '';
                 return '전년동기대비 ' + signed(v, 1) + '%' + note;
               }
             }
           })
         },
-        scales: Object.assign({}, scaleCommon(), {
+        scales: Object.assign({
           y: {
             grid: { color: COLORS.grid, drawTicks: false },
             border: { display: false },
             ticks: { color: COLORS.green, font: { size: 10, weight: '700' }, padding: 4, maxTicksLimit: 5, callback: function (v) { return v + '%'; } },
             suggestedMin: -1, suggestedMax: 5
           },
+          y1: {
+            position: 'right',
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: '#B9BDBA', font: { size: 10, weight: '600' }, padding: 4, stepSize: 2000, callback: function (v) { return Math.round(v / 1000) + 'k'; } },
+            min: 1000, max: 9000
+          }
+        }, scaleCommon(), {
           x: {
             grid: { color: COLORS.grid, drawTicks: false },
             border: { color: COLORS.grid },
@@ -941,7 +1251,7 @@
           }
         })
       },
-      plugins: [valueLabelPlugin]
+      plugins: [valueLabelPlugin, forecastLabelPlugin]
     });
     var g3 = document.getElementById('c3badge');
     var lastActual = gdp.actual[gdp.actual.length - 1];
@@ -1049,6 +1359,8 @@
     renderFreshness();
     renderKpis();
     renderCorr();
+    FC = computeForecasts();
+    renderForecasts();
     renderCharts();
     renderTable();
     renderInsights();
