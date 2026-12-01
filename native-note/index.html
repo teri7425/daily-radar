@@ -7,9 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="NativeNote AI — 원어민 영어 표현 수첩, 대화·표 자동 추출, 4개국 억양 쉐도잉 플레이어" />
-<link rel="manifest" href="manifest.json" />
+<link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="NativeNote" />
 <title>NativeNote AI — 원어민 표현 수첩 &amp; 쉐도잉</title>
 <style>
@@ -753,31 +754,25 @@
     <div class="modal modal-rel" role="dialog" aria-modal="true" aria-labelledby="homeTitle">
       <button class="modal-close" data-act="close" aria-label="닫기">✕</button>
       <h3 id="homeTitle">📲 홈 화면에 추가</h3>
-      <p class="mdesc">두 가지 방법이 있습니다. 지금 보고 있는 모드에서는 <b>반대쪽으로 바로 넘어갈 수 있습니다.</b></p>
-      <div class="mode-badge" id="homeModeBadge"><span class="mb-dot"></span><span id="homeModeText">지금은 앱 설치 모드</span></div>
+      <p class="mdesc">Chrome에서 열면 <b>앱</b>으로도, <b>웹페이지 바로가기</b>로도 추가할 수 있습니다. 둘 중 원하는 쪽을 고르세요.</p>
       <div class="home-steps">
-        <div class="home-step" id="homeStepApp" data-mode="app">
-          <b>📱 앱으로 설치 <span class="tag">index.html</span></b>
-          <p>앱 매니페스트가 붙은 <b>설치용 페이지</b>입니다. Chrome <b>⋮</b>에 <b>앱 설치</b>가 뜨면 설치하세요.</p>
-          <button class="btn ghost small" data-act="go-app" id="goAppBtn" hidden>앱 설치 페이지로 이동</button>
+        <div class="home-step on">
+          <b>🤖 갤럭시 · 안드로이드 Chrome</b>
+          <p>오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b> → <b>앱 설치</b>(앱으로 사용) 또는 <b>바로가기 만들기</b>(웹페이지로 사용) 중 선택</p>
         </div>
-        <div class="home-step" id="homeStepWeb" data-mode="web">
-          <b>🌐 웹페이지로 추가 <span class="tag">native-note-web/</span></b>
-          <p>매니페스트가 없는 <b>일반 웹페이지</b>입니다. <b>⋮ → 홈 화면에 추가</b>로 브라우저 탭 바로가기를 만듭니다.</p>
-          <button class="btn ghost small" data-act="go-web" id="goWebBtn" hidden>웹페이지 추가 모드로 열기</button>
+        <div class="home-step">
+          <b>🧭 인앱 브라우저에서 열렸다면</b>
+          <p><b>⋮</b> → <b>Chrome(다른 브라우저)으로 열기</b>로 옮긴 뒤 위 방법으로 진행하세요.</p>
         </div>
       </div>
       <div class="home-howto">
-        <div class="hh">
-          <b>🤖 갤럭시 · 안드로이드 (Chrome)</b>
-          <p>오른쪽 위 <b>⋮</b> → <b>앱 설치</b>(앱) 또는 <b>홈 화면에 추가</b>(웹페이지)</p>
-        </div>
         <div class="hh">
           <b>🍎 아이폰 (Safari)</b>
           <p>하단 가운데 <b>공유</b> → 아래로 스크롤 → <b>홈 화면에 추가</b></p>
         </div>
       </div>
-      <button class="btn primary" data-act="close" style="margin-top:14px">확인</button>
+      <button class="btn ghost small" data-act="go-web" style="margin-top:12px">웹페이지 바로가기 전용 링크 열기 (native-note-web/)</button>
+      <button class="btn primary" data-act="close" style="margin-top:10px">확인</button>
     </div>
   </div>
 
@@ -2328,21 +2323,16 @@
   });
 
   /* ---------------- init ---------------- */
-  /* ---------------- home-add modal: app vs webpage mode ---------------- */
+  /* ---------------- home-add modal: 설치 가능 여부 표시 ---------------- */
+  /* 매니페스트가 붙은 페이지(/native-note/)면 Chrome이 '앱 설치'를 제공하고,
+     같은 페이지에서 '바로가기 만들기'를 고르면 웹페이지로 추가됩니다. */
   function isAppMode() { return !!document.querySelector('link[rel="manifest"]'); }
   function setupHomeModal() {
     var app = isAppMode();
-    var badge = $('homeModeBadge'), txt = $('homeModeText');
-    if (badge) badge.classList.toggle('web', !app);
-    if (txt) txt.textContent = app ? '지금은 앱 설치 모드 (/native-note/)' : '지금은 웹페이지 바로가기 모드 (/native-note-web/)';
-    var stepApp = $('homeStepApp'), stepWeb = $('homeStepWeb');
-    if (stepApp) stepApp.classList.toggle('on', app);
-    if (stepWeb) stepWeb.classList.toggle('on', !app);
-    var goApp = $('goAppBtn'), goWeb = $('goWebBtn');
-    if (goApp) goApp.hidden = app;
-    if (goWeb) goWeb.hidden = !app;
-    // 앱모드(index)에서도 매니페스트가 실제로 잡히는지 확인 (아이콘/설치 프롬프트 전제)
-    window.NativeNoteHome = { mode: app ? 'app' : 'web' };
+    window.NativeNoteHome = {
+      mode: app ? 'app' : 'web',
+      canInstall: app
+    };
   }
 
   function init() {
@@ -2360,6 +2350,13 @@
         };
       } catch (e) {}
     }
+  }
+
+  /* ---------------- service worker: PWA 설치용 (캐시 없음) ---------------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
