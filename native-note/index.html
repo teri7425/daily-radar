@@ -762,7 +762,7 @@
           <button class="btn ghost small" data-act="go-app" id="goAppBtn" hidden>앱 설치 페이지로 이동</button>
         </div>
         <div class="home-step" id="homeStepWeb" data-mode="web">
-          <b>🌐 웹페이지로 추가 <span class="tag">web.html</span></b>
+          <b>🌐 웹페이지로 추가 <span class="tag">native-note-web/</span></b>
           <p>매니페스트가 없는 <b>일반 웹페이지</b>입니다. <b>⋮ → 홈 화면에 추가</b>로 브라우저 탭 바로가기를 만듭니다.</p>
           <button class="btn ghost small" data-act="go-web" id="goWebBtn" hidden>웹페이지 추가 모드로 열기</button>
         </div>
@@ -2274,7 +2274,7 @@
         break;
       case 'open-home': openOverlay('home'); break;
       case 'go-app': location.href = 'index.html'; break;
-      case 'go-web': location.href = 'web.html'; break;
+      case 'go-web': location.href = '../native-note-web/'; break;
       case 'close': closeAll(); break;
       case 'confirm-ok':
         var cb = canvas.confirmCb; canvas.confirmCb = null; closeOverlay('confirm');
@@ -2334,7 +2334,7 @@
     var app = isAppMode();
     var badge = $('homeModeBadge'), txt = $('homeModeText');
     if (badge) badge.classList.toggle('web', !app);
-    if (txt) txt.textContent = app ? '지금은 앱 설치 모드 (index.html)' : '지금은 웹페이지 바로가기 모드 (web.html)';
+    if (txt) txt.textContent = app ? '지금은 앱 설치 모드 (/native-note/)' : '지금은 웹페이지 바로가기 모드 (/native-note-web/)';
     var stepApp = $('homeStepApp'), stepWeb = $('homeStepWeb');
     if (stepApp) stepApp.classList.toggle('on', app);
     if (stepWeb) stepWeb.classList.toggle('on', !app);
