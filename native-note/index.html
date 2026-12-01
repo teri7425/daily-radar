@@ -1535,8 +1535,9 @@
     return callGemini(korean, cfg);
   }
 
-  /* Gemini: 기본 모델이 404(신규 사용자 차단·단종)면 순서대로 대체 모델로 재시도 */
-  var GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+  /* Gemini: 기본 모델이 404(신규 사용자 차단·단종)·503(과부하)·429(한도 초과)면 순서대로 대체 모델로 재시도 */
+  var GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'];
+  var GEMINI_RETRY = [404, 429, 503];
 
   function callGemini(korean, cfg) {
     var body = JSON.stringify({
@@ -1551,8 +1552,8 @@
         headers: { 'Content-Type': 'application/json' },
         body: body
       }).then(function (res) {
-        if (res.status === 404) {
-          var e404 = new Error('model_not_found'); e404.code = 404; e404.model = model; throw e404;
+        if (GEMINI_RETRY.indexOf(res.status) >= 0) {
+          var eRetry = new Error('gemini_retry_' + res.status); eRetry.code = res.status; eRetry.model = model; throw eRetry;
         }
         if (!res.ok) return res.text().then(function (t) { throw new Error('Gemini ' + res.status + ' (' + model + ') · ' + String(t).slice(0, 140)); });
         return res.json();
@@ -1562,12 +1563,13 @@
         if (!txt) throw new Error('Gemini 응답이 비어 있습니다 (' + model + ')');
         return { data: JSON.parse(stripFences(txt)), model: model };
       }, function (err) {
-        if (err && err.code === 404) {
+        if (err && GEMINI_RETRY.indexOf(err.code) >= 0) {
           if (i + 1 < GEMINI_MODELS.length) {
-            console.warn('Gemini ' + model + ' 404 → ' + GEMINI_MODELS[i + 1] + ' 로 재시도');
+            console.warn('Gemini ' + model + ' ' + err.code + ' → ' + GEMINI_MODELS[i + 1] + ' 로 재시도');
             return attempt(i + 1);
           }
-          throw new Error('Gemini 모델을 찾을 수 없습니다 (' + GEMINI_MODELS.join(' → ') + ') · 키와 모델 접근 권한을 확인해 주세요');
+          if (err.code === 404) throw new Error('Gemini 모델을 찾을 수 없습니다 (' + GEMINI_MODELS.join(' → ') + ') · 키와 모델 접근 권한을 확인해 주세요');
+          throw new Error('Gemini ' + err.code + ' (' + model + ') · 대체 모델 전부 응답하지 않았습니다 (' + GEMINI_MODELS.join(' → ') + ') · 잠시 후 다시 시도해 주세요');
         }
         throw err;
       });
