@@ -753,16 +753,16 @@
       <button class="modal-close" data-act="close" aria-label="닫기">✕</button>
       <h3 id="homeTitle">📲 홈 화면에 추가</h3>
       <p class="mdesc">두 가지 방법이 있습니다. 지금 보고 있는 모드에서는 <b>반대쪽으로 바로 넘어갈 수 있습니다.</b></p>
-      <div class="mode-badge" id="homeModeBadge"><span class="mb-dot"></span><span id="homeModeText">지금은 앱 설치 가능 모드</span></div>
+      <div class="mode-badge" id="homeModeBadge"><span class="mb-dot"></span><span id="homeModeText">지금은 앱 설치 모드</span></div>
       <div class="home-steps">
         <div class="home-step" id="homeStepApp" data-mode="app">
           <b>📱 앱으로 설치 <span class="tag">index.html</span></b>
-          <p>주소창·브라우저 버튼 없이 <b>단독 앱</b>처럼 전체 화면으로 열립니다.</p>
+          <p>앱 매니페스트가 붙은 <b>설치용 페이지</b>입니다. Chrome <b>⋮</b>에 <b>앱 설치</b>가 뜨면 설치하세요.</p>
           <button class="btn ghost small" data-act="go-app" id="goAppBtn" hidden>앱 설치 페이지로 이동</button>
         </div>
         <div class="home-step" id="homeStepWeb" data-mode="web">
           <b>🌐 웹페이지로 추가 <span class="tag">web.html</span></b>
-          <p><b>브라우저 탭</b>으로 열리는 바로가기입니다. 주소창·탭이 그대로 보입니다.</p>
+          <p>매니페스트가 없는 <b>일반 웹페이지</b>입니다. <b>⋮ → 홈 화면에 추가</b>로 브라우저 탭 바로가기를 만듭니다.</p>
           <button class="btn ghost small" data-act="go-web" id="goWebBtn" hidden>웹페이지 추가 모드로 열기</button>
         </div>
       </div>
@@ -2333,7 +2333,7 @@
     var app = isAppMode();
     var badge = $('homeModeBadge'), txt = $('homeModeText');
     if (badge) badge.classList.toggle('web', !app);
-    if (txt) txt.textContent = app ? '지금은 앱 설치 가능 모드 (index.html)' : '지금은 웹페이지 바로가기 모드 (web.html)';
+    if (txt) txt.textContent = app ? '지금은 앱 설치 모드 (index.html)' : '지금은 웹페이지 바로가기 모드 (web.html)';
     var stepApp = $('homeStepApp'), stepWeb = $('homeStepWeb');
     if (stepApp) stepApp.classList.toggle('on', app);
     if (stepWeb) stepWeb.classList.toggle('on', !app);
