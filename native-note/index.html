@@ -370,6 +370,22 @@
   .home-step{background:#0B1310; border:1px solid var(--line); border-radius:11px; padding:10px}
   .home-step b{display:block; font-size:12.5px; color:var(--green); margin-bottom:3px}
   .home-step p{margin:0; font-size:12px; line-height:1.5; color:#C3D6CE}
+  .home-step p b{display:inline; font-size:inherit; color:#EAF4EF; margin:0}
+  .home-step.on{background:#0E1B15; border-color:#2E7A5C; box-shadow:inset 0 0 0 1px rgba(52,224,161,.3)}
+  .home-step .tag{display:inline-block; font-size:10.5px; font-weight:800; color:var(--muted2);
+    border:1px solid var(--line2); border-radius:5px; padding:1px 5px; margin-left:5px; vertical-align:1px}
+  .home-step .btn{margin-top:8px}
+  .btn[hidden]{display:none}
+  .mode-badge{display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800; color:var(--green);
+    background:rgba(52,224,161,.1); border:1px solid rgba(52,224,161,.3); border-radius:10px; padding:8px 10px; margin:0 0 4px}
+  .mode-badge.web{color:#FFC86B; background:rgba(255,200,107,.1); border-color:rgba(255,200,107,.34)}
+  .mode-badge .mb-dot{width:7px; height:7px; border-radius:50%; background:currentColor; flex:none}
+  .home-howto{margin-top:11px; padding-top:10px; border-top:1px dashed var(--line2)}
+  .home-howto .hh{margin-bottom:7px}
+  .home-howto .hh:last-child{margin-bottom:0}
+  .home-howto .hh>b{display:block; font-size:11.5px; font-weight:800; color:#9FB5AC; margin-bottom:2px}
+  .home-howto p{margin:0; font-size:11.5px; line-height:1.5; color:#8FA79E}
+  .home-howto p b{color:#CFE2DA; font-weight:800}
   .bk-row{display:flex; gap:8px; margin-top:10px}
   .bk-row .btn{margin-top:0}
 </style>
@@ -736,14 +752,27 @@
   <div class="overlay center" id="homeOverlay" data-overlay="home">
     <div class="modal modal-rel" role="dialog" aria-modal="true" aria-labelledby="homeTitle">
       <button class="modal-close" data-act="close" aria-label="닫기">✕</button>
-      <h3 id="homeTitle">📱 홈 화면에 앱으로 저장</h3>
-      <p class="mdesc">앱스토어 설치 없이 홈 화면에 추가하면 전체 화면으로 바로 열립니다.</p>
+      <h3 id="homeTitle">📲 홈 화면에 추가</h3>
+      <p class="mdesc">두 가지 방법이 있습니다. 지금 보고 있는 모드에서는 <b>반대쪽으로 바로 넘어갈 수 있습니다.</b></p>
+      <div class="mode-badge" id="homeModeBadge"><span class="mb-dot"></span><span id="homeModeText">지금은 앱 설치 가능 모드</span></div>
       <div class="home-steps">
-        <div class="home-step">
-          <b>🤖 갤럭시 · 안드로이드 (Chrome)</b>
-          <p>오른쪽 위 <b>⋮</b> 메뉴 → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></p>
+        <div class="home-step" id="homeStepApp" data-mode="app">
+          <b>📱 앱으로 설치 <span class="tag">index.html</span></b>
+          <p>주소창 없는 <b>단독 앱</b>으로 열립니다. 설치하면 오프라인에서도 열립니다.</p>
+          <button class="btn ghost small" data-act="go-app" id="goAppBtn" hidden>앱 설치 페이지로 이동</button>
         </div>
-        <div class="home-step">
+        <div class="home-step" id="homeStepWeb" data-mode="web">
+          <b>🌐 웹페이지로 추가 <span class="tag">web.html</span></b>
+          <p><b>브라우저 탭</b>으로 열리는 바로가기입니다. 주소창·탭이 그대로 보입니다.</p>
+          <button class="btn ghost small" data-act="go-web" id="goWebBtn" hidden>웹페이지 추가 모드로 열기</button>
+        </div>
+      </div>
+      <div class="home-howto">
+        <div class="hh">
+          <b>🤖 갤럭시 · 안드로이드 (Chrome)</b>
+          <p>오른쪽 위 <b>⋮</b> → <b>앱 설치</b>(앱) 또는 <b>홈 화면에 추가</b>(웹페이지)</p>
+        </div>
+        <div class="hh">
           <b>🍎 아이폰 (Safari)</b>
           <p>하단 가운데 <b>공유</b> → 아래로 스크롤 → <b>홈 화면에 추가</b></p>
         </div>
@@ -2244,6 +2273,8 @@
           : '전체 복원: 지금 문장을 모두 지우고 백업 내용으로 바꿉니다.';
         break;
       case 'open-home': openOverlay('home'); break;
+      case 'go-app': location.href = 'index.html'; break;
+      case 'go-web': location.href = 'web.html'; break;
       case 'close': closeAll(); break;
       case 'confirm-ok':
         var cb = canvas.confirmCb; canvas.confirmCb = null; closeOverlay('confirm');
@@ -2297,11 +2328,29 @@
   });
 
   /* ---------------- init ---------------- */
+  /* ---------------- home-add modal: app vs webpage mode ---------------- */
+  function isAppMode() { return !!document.querySelector('link[rel="manifest"]'); }
+  function setupHomeModal() {
+    var app = isAppMode();
+    var badge = $('homeModeBadge'), txt = $('homeModeText');
+    if (badge) badge.classList.toggle('web', !app);
+    if (txt) txt.textContent = app ? '지금은 앱 설치 가능 모드 (index.html)' : '지금은 웹페이지 바로가기 모드 (web.html)';
+    var stepApp = $('homeStepApp'), stepWeb = $('homeStepWeb');
+    if (stepApp) stepApp.classList.toggle('on', app);
+    if (stepWeb) stepWeb.classList.toggle('on', !app);
+    var goApp = $('goAppBtn'), goWeb = $('goWebBtn');
+    if (goApp) goApp.hidden = app;
+    if (goWeb) goWeb.hidden = !app;
+    // 앱모드(index)에서도 매니페스트가 실제로 잡히는지 확인 (아이콘/설치 프롬프트 전제)
+    window.NativeNoteHome = { mode: app ? 'app' : 'web' };
+  }
+
   function init() {
     load();
     renderAll();
     renderAI();
     switchTab('study');
+    setupHomeModal();
 
     if ('speechSynthesis' in window) {
       try {
