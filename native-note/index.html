@@ -437,7 +437,7 @@
         <div style="margin-top:10px">
           <label class="lbl" for="aiEngine">엔진</label>
           <select id="aiEngine">
-            <option value="gemini">Google Gemini · gemini-2.5-flash</option>
+            <option value="gemini">Google Gemini · gemini-3.8-flash</option>
             <option value="openai">OpenAI · gpt-4o-mini</option>
           </select>
         </div>
@@ -1471,7 +1471,7 @@
     $('aiEngine').value = cfg.engine;
     $('aiKey').placeholder = cfg.engine === 'openai' ? 'sk-...' : 'AIza...';
     if (cfg.key) {
-      $('aiKeyStatus').textContent = (cfg.engine === 'openai' ? 'OpenAI · gpt-4o-mini' : 'Gemini · gemini-2.5-flash') + ' 키 저장됨';
+      $('aiKeyStatus').textContent = (cfg.engine === 'openai' ? 'OpenAI · gpt-4o-mini' : 'Gemini · ' + GEMINI_MODELS[0]) + ' 키 저장됨';
       $('aiKeyMask').textContent = '****' + cfg.key.slice(-4);
       $('aiNotice').hidden = true;
     } else {
@@ -1529,26 +1529,50 @@
       }).then(function (data) {
         var txt = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
         if (!txt) throw new Error('OpenAI 응답이 비어 있습니다');
-        return JSON.parse(stripFences(txt));
+        return { data: JSON.parse(stripFences(txt)), model: 'gpt-4o-mini' };
       });
     }
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(cfg.key);
-    return fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: AI_SYSTEM + '\n\n한글 문장: ' + korean }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
-      })
-    }).then(function (res) {
-      if (!res.ok) return res.text().then(function (t) { throw new Error('Gemini ' + res.status + ' · ' + String(t).slice(0, 140)); });
-      return res.json();
-    }).then(function (data) {
-      var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-      var txt = (parts || []).map(function (p) { return p.text || ''; }).join('');
-      if (!txt) throw new Error('Gemini 응답이 비어 있습니다');
-      return JSON.parse(stripFences(txt));
+    return callGemini(korean, cfg);
+  }
+
+  /* Gemini: 기본 모델이 404(신규 사용자 차단·단종)면 순서대로 대체 모델로 재시도 */
+  var GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+
+  function callGemini(korean, cfg) {
+    var body = JSON.stringify({
+      contents: [{ parts: [{ text: AI_SYSTEM + '\n\n한글 문장: ' + korean }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
     });
+    function attempt(i) {
+      var model = GEMINI_MODELS[i];
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(cfg.key);
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: body
+      }).then(function (res) {
+        if (res.status === 404) {
+          var e404 = new Error('model_not_found'); e404.code = 404; e404.model = model; throw e404;
+        }
+        if (!res.ok) return res.text().then(function (t) { throw new Error('Gemini ' + res.status + ' (' + model + ') · ' + String(t).slice(0, 140)); });
+        return res.json();
+      }).then(function (data) {
+        var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+        var txt = (parts || []).map(function (p) { return p.text || ''; }).join('');
+        if (!txt) throw new Error('Gemini 응답이 비어 있습니다 (' + model + ')');
+        return { data: JSON.parse(stripFences(txt)), model: model };
+      }, function (err) {
+        if (err && err.code === 404) {
+          if (i + 1 < GEMINI_MODELS.length) {
+            console.warn('Gemini ' + model + ' 404 → ' + GEMINI_MODELS[i + 1] + ' 로 재시도');
+            return attempt(i + 1);
+          }
+          throw new Error('Gemini 모델을 찾을 수 없습니다 (' + GEMINI_MODELS.join(' → ') + ') · 키와 모델 접근 권한을 확인해 주세요');
+        }
+        throw err;
+      });
+    }
+    return attempt(0);
   }
 
   function convert() {
@@ -1566,13 +1590,14 @@
     btn.textContent = '표현을 만드는 중…';
     var box = $('aiResults');
 
-    callAI(ko, cfg).then(function (obj) {
+    callAI(ko, cfg).then(function (res) {
+      var obj = res && res.data;
       var list = (obj && (obj.variants || obj.expressions || obj)) || [];
       if (!Array.isArray(list)) throw new Error('결과 형식이 올바르지 않습니다');
       list = list.filter(function (v) { return v && v.english; }).slice(0, 3);
       if (!list.length) throw new Error('표현을 찾지 못했습니다');
       renderVariants(ko, list);
-      toast('원어민 표현 ' + list.length + '개를 만들었습니다');
+      toast('원어민 표현 ' + list.length + '개를 만들었습니다 · ' + (res.model || cfg.engine));
     }).catch(function (err) {
       box.innerHTML = '<div class="notice err" style="margin:0 14px">AI 호출에 실패했습니다: ' + esc(err.message || err) +
         '<br>키·엔진·네트워크를 확인하거나, 직접 입력으로 추가해 주세요.</div>';
