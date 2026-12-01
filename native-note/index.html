@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="NativeNote AI — 원어민 영어 표현 수첩, 대화·표 자동 추출, 4개국 억양 쉐도잉 플레이어" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<meta name="apple-mobile-web-app-title" content="NativeNote" />
 <title>NativeNote AI — 원어민 표현 수첩 &amp; 쉐도잉</title>
 <style>
   :root{
@@ -39,10 +43,11 @@
     border-bottom:1px solid var(--line);
   }
   .logo{
-    width:36px; height:36px; flex:none; border-radius:12px;
-    background:linear-gradient(145deg,#34E0A1,#0C7A58); display:grid; place-items:center;
-    color:#04170F; box-shadow:0 6px 18px -8px rgba(52,224,161,.7);
+    width:36px; height:36px; flex:none; border-radius:12px; overflow:hidden;
+    background:#000; display:block;
+    box-shadow:0 0 0 1px rgba(52,224,161,.28), 0 6px 18px -8px rgba(52,224,161,.7);
   }
+  .logo img{width:100%; height:100%; display:block; object-fit:cover; border-radius:12px}
   .logo svg{width:20px;height:20px}
   .brand{min-width:0}
   .brand h1{
@@ -374,10 +379,7 @@
 
   <header class="topbar">
     <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/>
-        <path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M9 21h6"/>
-      </svg>
+      <img src="icon-180.png" alt="" width="36" height="36" />
     </div>
     <div class="brand">
       <h1>NativeNote <span class="ai-badge">AI</span></h1>
