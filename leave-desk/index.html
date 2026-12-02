@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070B09">
+<meta name="description" content="입사일 기준 법정 연차와 정기휴가의 발생·사용·잔여를 관리하는 모바일 데스크. 달력에서 날짜를 눌러 바로 등록하고, 데이터는 이 브라우저에만 저장됩니다.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="연차관리">
+<title>연차·정기휴가 관리 · Leave Desk</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png">
+<style>
+  :root{
+    --bg:#070B09;
+    --card:#111815;
+    --card2:#0C1210;
+    --line:#1A2420;
+    --line2:#243029;
+    --em:#34E0A1;
+    --em-deep:#0B6B4F;
+    --em-mid:#17B37E;
+    --text:#F2F6F3;
+    --text2:#C9D3CD;
+    --muted:#8B9A92;
+    --amber:#F5B860;
+    --amber-deep:#B87A2E;
+    --red:#F0716C;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,"Segoe UI",Roboto,sans-serif;
+    font-size:14px;line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    -webkit-text-size-adjust:100%;
+    overflow-x:hidden;
+  }
+  body.sheet-open{overflow:hidden}
+  .hidden{display:none!important}
+  .app{max-width:460px;margin:0 auto;padding:0 12px calc(26px + env(safe-area-inset-bottom))}
+
+  /* ── header ───────────────────────────────── */
+  .hdr{padding:14px 0 10px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-logo{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#0A100D;flex:0 0 auto}
+  .brand-txt{min-width:0}
+  .brand-txt h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .brand-txt p{margin:2px 0 0;font-size:12px;color:var(--muted);font-weight:600}
+  .brand-txt p b{color:var(--text2);font-weight:700}
+  .hdr-row{display:flex;flex-direction:column;gap:7px;margin-top:11px}
+  .year-pick{display:flex;align-items:center;justify-content:space-between;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:0 10px;height:40px;width:100%}
+  .year-pick span{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .year-pick select{
+    background:transparent;border:0;color:var(--em);font-family:inherit;font-size:14px;font-weight:800;
+    padding:0 2px;min-width:74px;height:38px;outline:none;font-variant-numeric:tabular-nums;text-align:right;
+  }
+  .year-pick select option{background:#111815;color:#F2F6F3;font-weight:600}
+  .hdr-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    min-height:38px;padding:0 11px;border-radius:9px;
+    background:#131C18;border:1px solid var(--line);color:var(--text2);
+    font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.01em;
+    cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .06s;
+  }
+  .btn:active{transform:scale(.98);background:#18231D}
+  .btn-pri{background:var(--em);border-color:var(--em);color:#04120C;font-weight:800}
+  .btn-pri:active{background:#2BC98F}
+  .btn-quiet{color:var(--muted)}
+  .btn-danger{background:#3A1414;border-color:#5C2020;color:#F6B5B2;font-weight:800}
+  .btn-block{width:100%;min-height:44px;font-size:13.5px}
+  .btn-ghost{background:transparent;border-color:var(--line2);color:var(--text2);min-height:34px;padding:0 10px}
+  .btn-xs{min-height:32px;font-size:12px;padding:0 9px;border-radius:7px}
+
+  .resetbar{margin-top:9px;background:#1E1113;border:1px solid #5C2020;border-radius:9px;padding:11px 12px}
+  .resetbar p{margin:0;font-size:12px;color:#F3C7C5;line-height:1.5}
+  .resetbar .rb-actions{display:flex;gap:7px;margin-top:9px}
+
+  /* ── tabs ─────────────────────────────────── */
+  .tabs{
+    position:sticky;top:0;z-index:30;
+    display:flex;gap:3px;
+    background:rgba(7,11,9,.96);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    padding:5px 0 0;
+  }
+  .tab{
+    flex:1 1 0;min-width:0;height:42px;
+    background:transparent;border:0;border-bottom:2px solid transparent;
+    color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.02em;
+    cursor:pointer;padding:0 2px;white-space:nowrap;
+  }
+  .tab.is-on{color:#FFFFFF;border-bottom-color:var(--em);font-weight:800}
+
+  /* ── cards / sections ─────────────────────── */
+  .main{padding-top:11px}
+  .panel{display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:13px}
+  .sec-head{margin-bottom:10px}
+  .sec-kicker{margin:0 0 3px;font-size:11px;font-weight:800;letter-spacing:.09em;color:var(--muted);text-transform:uppercase}
+  .sec-title{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.02em;line-height:1.32}
+  .sec-title .sub{font-size:12px;font-weight:700;color:var(--muted);margin-left:4px}
+  .hint{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+  .body-text{margin:0;font-size:12.5px;color:var(--text2);line-height:1.6;word-break:keep-all}
+  .body-text b{color:#FFFFFF}
+  .body-text .g{color:var(--em);font-weight:800}
+
+  /* ── hero ─────────────────────────────────── */
+  .hero{background:linear-gradient(180deg,#12201A 0%,#101713 72%);border-color:#1E2E26;padding:15px 14px 13px}
+  .hero-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .hero-label{margin:0;font-size:12px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:6px}
+  .dot{width:7px;height:7px;border-radius:2px;background:var(--em);display:inline-block;flex:0 0 auto}
+  .hero-num{margin:5px 0 0;font-size:44px;font-weight:800;line-height:1;letter-spacing:-.035em;color:var(--em);font-variant-numeric:tabular-nums}
+  .hero-num .unit{font-size:15px;font-weight:800;margin-left:3px;color:var(--em);letter-spacing:-.01em}
+  .hero-sub{margin:7px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .hero-side{text-align:right;flex:0 0 auto;padding-top:2px}
+  .hero-tenure{display:inline-block;font-size:12px;font-weight:700;color:var(--text2);background:#0A100D;border:1px solid var(--line2);border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .stack{position:relative;height:9px;border-radius:999px;background:rgba(52,224,161,.32);margin-top:12px;overflow:hidden}
+  .stack-used{position:absolute;right:0;top:0;bottom:0;background:var(--amber);border-radius:0 999px 999px 0}
+  .stack-legend{display:flex;justify-content:space-between;gap:8px;margin-top:7px}
+  .stack-legend span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+  .stack-legend b{color:var(--text);font-weight:800;font-size:12px}
+  .lg{width:9px;height:9px;border-radius:2px;display:inline-block;flex:0 0 auto}
+  .lg-rem{background:var(--em)}
+  .lg-used{background:var(--amber)}
+  .hero-next{margin:11px 0 0;padding-top:10px;border-top:1px dashed var(--line2);font-size:12px;color:var(--muted);line-height:1.5;font-variant-numeric:tabular-nums}
+  .hero-next b{color:var(--em);font-weight:800;font-size:12px}
+
+  /* ── KPI 2×2 ──────────────────────────────── */
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .kpi{padding:11px 12px 12px}
+  .kpi-label{margin:0;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+  .kpi-num{margin:5px 0 0;font-size:27px;font-weight:800;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#FFFFFF}
+  .kpi-num .unit{font-size:12px;font-weight:700;color:var(--muted);margin-left:3px;letter-spacing:-.01em}
+  .kpi-num.g{color:var(--em)}
+  .kpi-num.a{color:var(--amber)}
+  .kpi-num.r{color:var(--red)}
+  .kpi-sub{margin:5px 0 0;font-size:12px;color:var(--muted);line-height:1.4;font-variant-numeric:tabular-nums}
+  .kpi-sub b{color:var(--text2);font-weight:700}
+
+  /* ── waterfall ────────────────────────────── */
+  .wf-row{margin-top:9px}
+  .wf-row:first-child{margin-top:2px}
+  .wf-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .wf-label{font-size:12.5px;font-weight:700;color:var(--text2);letter-spacing:-.01em}
+  .wf-label em{font-style:normal;font-size:12px;color:var(--muted);font-weight:600;margin-left:4px}
+  .wf-val{font-size:13px;font-weight:800;color:#FFFFFF;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .wf-val.g{color:var(--em)}
+  .wf-val.a{color:var(--amber)}
+  .wf-track{position:relative;height:11px;margin-top:5px;background:#0A100D;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+  .wf-bar{position:absolute;top:0;bottom:0;border-radius:4px;min-width:0}
+  .wf-bar.b1{background:var(--em-deep)}
+  .wf-bar.b2{background:var(--em-mid)}
+  .wf-bar.b3{background:var(--em)}
+  .wf-bar.b4{background:var(--amber)}
+  .wf-bar.b5{background:var(--amber-deep)}
+  .wf-bar.b6{background:var(--em);box-shadow:0 0 10px rgba(52,224,161,.45)}
+  .wf-step{font-size:12px;font-weight:800;color:var(--muted);width:14px;flex:0 0 auto}
+  .wf-note{margin:11px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.5;font-variant-numeric:tabular-nums}
+  .wf-note b{color:var(--em);font-weight:800;font-size:12px}
+
+  /* ── calendar ─────────────────────────────── */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .cal-nav{
+    width:40px;height:40px;flex:0 0 auto;border-radius:10px;background:#0E1512;border:1px solid var(--line2);
+    color:var(--text);font-size:20px;line-height:1;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;padding-bottom:3px;
+  }
+  .cal-nav:active{background:#16211C}
+  .cal-mid{text-align:center;min-width:0}
+  .cal-title{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+  .cal-stat{margin:2px 0 0;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .cal-stat.has{color:var(--em)}
+  .cal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px}
+  .cal-wd span{text-align:center;font-size:12px;font-weight:800;color:var(--muted);padding:1px 0 3px}
+  .cal-wd span.sun{color:rgba(240,113,108,.95)}
+  .cal-wd span.sat{color:rgba(140,180,235,.95)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+  .cal-cell{
+    min-height:54px;min-width:0;padding:3px 2px 4px;border:1px solid var(--line);border-radius:7px;background:var(--card2);
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-family:inherit;cursor:pointer;color:var(--text2);overflow:hidden;
+  }
+  .cal-cell:active{background:rgba(52,224,161,.12)}
+  .cal-cell.blank{background:transparent;border-color:transparent;pointer-events:none;cursor:default}
+  .cal-cell .d{font-size:12.5px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+  .cal-cell.sun .d{color:rgba(240,113,108,.95)}
+  .cal-cell.sat .d{color:rgba(140,180,235,.95)}
+  .cal-cell.has{border-color:rgba(52,224,161,.42);background:linear-gradient(180deg,rgba(52,224,161,.14),rgba(52,224,161,.05))}
+  .cal-cell.has .d{color:#FFFFFF;font-weight:800}
+  .cal-cell.today{box-shadow:inset 0 0 0 1px rgba(240,246,242,.5)}
+  .ch{
+    display:inline-block;font-size:12px;font-weight:800;line-height:1.2;letter-spacing:-.04em;
+    padding:0 2px;border-radius:3px;max-width:100%;overflow:hidden;white-space:nowrap;font-style:normal;
+  }
+  .ch-reg{background:rgba(52,224,161,.2);border:1px solid rgba(52,224,161,.5);color:var(--em)}
+  .ch-ann{background:#1B2620;border:1px solid #2C3B33;color:#EAF1EC}
+  .ch-half{background:rgba(245,184,96,.14);border:1px solid rgba(245,184,96,.4);color:var(--amber)}
+  .ch-more{background:#16211C;border:1px solid var(--line2);color:var(--muted);font-size:12px}
+  .cal-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+  .cal-legend span{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+  .cal-legend .cal-legend-hint{margin-left:auto;color:#6F7E76;font-weight:600}
+
+  /* ── monthly ──────────────────────────────── */
+  .months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:84px;padding-top:4px}
+  .mcol{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-width:0}
+  .mval{font-size:12px;font-weight:800;color:var(--em);font-variant-numeric:tabular-nums;line-height:1;height:14px;letter-spacing:-.03em}
+  .mbar{width:100%;max-width:22px;border-radius:3px 3px 0 0;background:#1A2420}
+  .mbar.has{background:var(--em)}
+  .months-x{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:4px}
+  .months-x span{text-align:center;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* ── forms ────────────────────────────────── */
+  .form{margin-top:9px}
+  .field{display:block;min-width:0}
+  .field > span{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:5px}
+  .field > span .req{color:var(--em);font-weight:800}
+  .inp{
+    width:100%;min-height:42px;background:#0A100D;border:1px solid var(--line);border-radius:8px;
+    color:var(--text);font-family:inherit;font-size:15px;font-weight:600;padding:8px 10px;outline:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .inp:focus{border-color:var(--em);box-shadow:0 0 0 2px rgba(52,224,161,.18)}
+  .inp::placeholder{color:#66756D;font-weight:500}
+  .inp-sm{min-height:36px;font-size:13.5px;padding:6px 9px;border-radius:7px}
+  select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8B9A92 50%),linear-gradient(135deg,#8B9A92 50%,transparent 50%);background-position:calc(100% - 15px) 17px,calc(100% - 10px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
+  input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.82) sepia(.35) saturate(2) hue-rotate(108deg);opacity:.85;cursor:pointer}
+  .form > .field + .field,.form > .field + .form-row,.form > .form-row + .field{margin-top:9px}
+  .form-row{display:flex;gap:8px;margin-top:9px}
+  .form-row .field{flex:1 1 0}
+  .form-row .field.grow{flex:1.5 1 0}
+  .form > .btn-block{margin-top:11px}
+
+  /* ── usage list ───────────────────────────── */
+  .tools{margin-top:9px}
+  .filters{display:flex;gap:4px;background:#0A100D;border:1px solid var(--line);border-radius:9px;padding:3px}
+  .pill{
+    flex:1 1 0;min-width:0;height:33px;border:0;border-radius:7px;background:transparent;
+    color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;padding:0 3px;
+  }
+  .pill.is-on{background:#1E2E26;color:#FFFFFF;font-weight:800;box-shadow:inset 0 0 0 1px rgba(52,224,161,.38)}
+  .tools-row{display:flex;gap:7px;margin-top:7px}
+  .tools-row .inp{flex:1 1 auto;min-width:0}
+  .tools-row .sort{flex:0 0 108px;font-size:13px}
+  .ulist{margin-top:10px}
+  .uc{border:1px solid var(--line);border-radius:9px;background:var(--card2);padding:10px 11px}
+  .uc + .uc{margin-top:7px}
+  .uc.editing{border-color:rgba(52,224,161,.45);background:#0E1713}
+  .uc.confirm{border-color:#5C2020;background:#1A1113}
+  .uc-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .uc-date{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .uc-date em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+  .tag{display:inline-block;font-size:12px;font-weight:800;line-height:1.25;padding:0 4px;border-radius:3px;letter-spacing:-.03em}
+  .uc-days{margin-left:auto;font-size:14px;font-weight:800;color:var(--amber);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .uc-reason{margin:6px 0 0;font-size:12.5px;color:var(--text2);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+  .uc-reason.none{color:#6F7E76}
+  .uc-meta{margin:4px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .uc-meta b{color:var(--text2);font-weight:700}
+  .uc-actions{display:flex;gap:6px;margin-top:9px}
+  .uc-actions .btn{flex:1 1 0}
+  .uc-edit-grid{display:flex;gap:7px}
+  .uc-edit-grid .field:first-child{flex:0 0 46%}
+  .uc-edit-grid2{display:flex;gap:7px;margin-top:8px}
+  .uc-edit-grid2 .field:first-child{flex:0 0 34%}
+  .empty{padding:24px 8px;text-align:center;border:1px dashed var(--line2);border-radius:9px;color:var(--muted);font-size:12.5px;line-height:1.5}
+  .card-actions{display:flex;gap:6px;margin-top:10px}
+  .card-actions .btn{flex:1 1 0;padding:0 6px;font-size:12px}
+  .importbar{margin-top:10px;padding:11px 12px;border-radius:9px;background:#0E1D17;border:1px solid rgba(52,224,161,.4)}
+  .importbar p{margin:0;font-size:12px;color:#CDE9DC;line-height:1.5}
+  .importbar .rb-actions{display:flex;gap:7px;margin-top:9px}
+
+  /* ── policy ───────────────────────────────── */
+  .param-summary{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0A100D}
+  .ps-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:2px 0;font-variant-numeric:tabular-nums}
+  .ps-row b{color:var(--text2);font-weight:700;text-align:right}
+  .ps-row.hl b{color:var(--em);font-weight:800}
+  .yadd{display:flex;gap:7px;margin-bottom:10px}
+  .yadd .inp{flex:0 0 96px}
+  .yadd .btn{flex:1 1 auto}
+  .ycard{border:1px solid var(--line);border-radius:9px;background:var(--card2);padding:10px 11px}
+  .ycard + .ycard{margin-top:7px}
+  .ycard.is-sel{border-color:rgba(52,224,161,.45);background:#0E1713}
+  .y-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .y-name{background:transparent;border:0;padding:0;color:#FFFFFF;font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;font-variant-numeric:tabular-nums}
+  .y-name:active{color:var(--em)}
+  .y-tenure{font-size:12px;color:var(--muted);font-weight:600}
+  .y-sel{font-size:12px;font-weight:800;color:#04120C;background:var(--em);border-radius:3px;padding:0 4px;line-height:1.3}
+  .y-grid{display:flex;gap:7px;margin-top:8px}
+  .y-grid .field{flex:1 1 0}
+  .y-grid .field > span{font-size:12px;margin-bottom:4px;color:var(--muted)}
+  .y-grid .inp{min-height:36px;font-size:14px;padding:5px 8px}
+  .y-stats{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+  .y-stats span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;background:#0A100D;border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+  .y-stats b{color:var(--text2);font-weight:800;font-size:12px}
+  .y-stats span.rem b{color:var(--em)}
+  .y-note{margin-top:7px}
+
+  /* ── footer ───────────────────────────────── */
+  .foot{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#0C1210;padding:12px}
+  .foot p{margin:0 0 6px;font-size:12px;color:var(--muted);line-height:1.55;word-break:keep-all}
+  .foot p:last-child{margin-bottom:0}
+  .foot b{color:var(--text2)}
+  .foot code{font-family:inherit;color:var(--text2);font-weight:700}
+
+  /* ── sheet ────────────────────────────────── */
+  .sheet-bd{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.66);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
+  .sheet-bd.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s,visibility 0s 0s}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:90vh;overflow-y:auto;
+    background:#0E1512;border-top:1px solid var(--line2);border-radius:16px 16px 0 0;
+    padding:9px 14px calc(16px + env(safe-area-inset-bottom));
+    transform:translateY(106%);visibility:hidden;
+    transition:transform .24s cubic-bezier(.32,.72,.28,1),visibility 0s .24s;
+    box-shadow:0 -18px 40px rgba(0,0,0,.5);
+  }
+  .sheet.on{transform:none;visibility:visible;transition:transform .24s cubic-bezier(.32,.72,.28,1),visibility 0s 0s}
+  .sheet-in{max-width:440px;margin:0 auto}
+  .sheet-grab{width:38px;height:4px;border-radius:99px;background:#2A3A32;margin:0 auto 10px}
+  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .sheet-kicker{margin:0;font-size:12px;font-weight:700;color:var(--muted)}
+  .sheet-date{margin:2px 0 0;font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .x{width:38px;height:38px;flex:0 0 auto;border-radius:9px;background:#131C18;border:1px solid var(--line);color:var(--text2);font-family:inherit;font-size:15px;cursor:pointer}
+  .sheet-balance{margin:9px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sheet-balance b{color:var(--text2);font-weight:700}
+  .sheet-balance .warn{color:var(--amber);font-weight:800;font-size:12px;margin-left:4px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  .seg button{
+    min-height:42px;border-radius:8px;background:#0A100D;border:1px solid var(--line);color:var(--text2);
+    font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  }
+  .seg button.is-on{background:var(--em);border-color:var(--em);color:#04120C;font-weight:800}
+  .sheet .btn-block{margin-top:11px}
+
+  /* ── toast ────────────────────────────────── */
+  .toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;width:calc(100% - 26px);max-width:420px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+  .toasts .toast:nth-last-child(n+4){display:none}
+  .toast{background:#152019;border:1px solid rgba(52,224,161,.5);border-radius:9px;padding:10px 13px;font-size:12.5px;font-weight:600;color:#EAF2ED;box-shadow:0 10px 26px rgba(0,0,0,.55);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+  .toast.on{opacity:1;transform:none}
+  .toast.err{border-color:#7A2A28;background:#1D1213;color:#F3C7C5}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="hdr">
+    <div class="brand">
+      <img class="brand-logo" src="./assets/icon-192.png" alt="" width="40" height="40" decoding="async">
+      <div class="brand-txt">
+        <h1>Leave Desk</h1>
+        <p>연차·정기휴가 관리 · <b>기준 2026-12-01</b></p>
+      </div>
+    </div>
+
+    <div class="hdr-row">
+      <label class="year-pick">
+        <span>조회 연도</span>
+        <select id="yearSelector" aria-label="조회 연도"></select>
+      </label>
+      <div class="hdr-btns">
+        <button type="button" class="btn" data-act="copy">요약 복사</button>
+        <button type="button" class="btn" data-act="backup">JSON 백업</button>
+        <button type="button" class="btn btn-quiet" data-act="reset-toggle">초기화</button>
+      </div>
+    </div>
+
+    <div class="resetbar hidden" id="resetBar">
+      <p>2026-12-01 초기값(총 발생 25.0일 · 사용 8.5일 · 잔여 16.5일)으로 복원할까요? 이 브라우저에 저장된 내역이 모두 지워집니다.</p>
+      <div class="rb-actions">
+        <button type="button" class="btn btn-danger" data-act="reset-confirm">초기화 확인</button>
+        <button type="button" class="btn" data-act="reset-cancel">취소</button>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="대시보드 탭">
+      <button type="button" class="tab is-on" data-act="tab" data-tab="overview">01 현황·달력</button>
+      <button type="button" class="tab" data-act="tab" data-tab="usage">02 사용 내역</button>
+      <button type="button" class="tab" data-act="tab" data-tab="policy">03 연도별 한도</button>
+    </nav>
+  </header>
+
+  <main class="main">
+    <!-- ═══════════ TAB 1 · 현황 · 달력 ═══════════ -->
+    <section class="panel" id="tab-overview">
+
+      <section class="card hero">
+        <div class="hero-head">
+          <div style="min-width:0">
+            <p class="hero-label"><span class="dot"></span><span id="heroYear">2026년</span> 총 잔여 휴가</p>
+            <p class="hero-num"><span id="heroRemain">16.5</span><span class="unit">일</span></p>
+            <p class="hero-sub" id="heroSub">총 발생 25.0일 − 총 사용 8.5일 · 34.0% 사용</p>
+          </div>
+          <div class="hero-side">
+            <span class="hero-tenure" id="heroTenure">만 12년 · 13년차</span>
+          </div>
+        </div>
+        <div class="stack" aria-hidden="true"><span class="stack-used" id="stackUsed" style="width:34%"></span></div>
+        <div class="stack-legend">
+          <span><i class="lg lg-rem"></i>잔여 <b id="lgRem">16.5일</b></span>
+          <span><i class="lg lg-used"></i>사용 <b id="lgUsed">8.5일</b></span>
+        </div>
+        <p class="hero-next" id="heroNext">2027년 만 13년 도달 시 <b>법정 연차 21.0일 + 정기휴가 5.0일 = 총 26.0일</b> 예정</p>
+      </section>
+
+      <section class="kpis" aria-label="핵심 지표">
+        <div class="card kpi">
+          <p class="kpi-label">총 잔여일수</p>
+          <p class="kpi-num g" id="kTotal">16.5<span class="unit">일</span></p>
+          <p class="kpi-sub" id="kTotalSub">발생 25.0 − 사용 8.5</p>
+        </div>
+        <div class="card kpi">
+          <p class="kpi-label">법정 연차 잔여</p>
+          <p class="kpi-num" id="kStat">16.5<span class="unit">/ 20.0일</span></p>
+          <p class="kpi-sub" id="kStatSub">사용 3.5일 · 17.5%</p>
+        </div>
+        <div class="card kpi">
+          <p class="kpi-label">정기휴가 잔여</p>
+          <p class="kpi-num" id="kReg">0.0<span class="unit">/ 5.0일</span></p>
+          <p class="kpi-sub" id="kRegSub">사용 5.0일 · 100.0%</p>
+        </div>
+        <div class="card kpi">
+          <p class="kpi-label">누적 사용일수</p>
+          <p class="kpi-num a" id="kUsed">8.5<span class="unit">일</span></p>
+          <p class="kpi-sub" id="kUsedSub">정기 5.0 + 연차·반차 3.5 · 5건</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="sec-head">
+          <p class="sec-kicker">Exhibit 01 · Waterfall</p>
+          <h2 class="sec-title" id="wfTitle">총 발생 25.0일에서 8.5일을 빼면 잔여 16.5일</h2>
+        </div>
+        <div id="waterfall"></div>
+        <p class="wf-note" id="wfNote">정기휴가 5.0일 전액 소진 · 법정 연차 3.5일 사용 후 <b>16.5일</b>이 남았습니다.</p>
+      </section>
+
+      <section class="card">
+        <div class="cal-head">
+          <button type="button" class="cal-nav" data-act="cal-prev" aria-label="이전 달">‹</button>
+          <div class="cal-mid">
+            <p class="cal-title" id="calTitle">2026년 12월</p>
+            <p class="cal-stat" id="calStat">이 달 0.0일 · 0건</p>
+          </div>
+          <button type="button" class="cal-nav" data-act="cal-next" aria-label="다음 달">›</button>
+        </div>
+        <div class="cal-wd" aria-hidden="true">
+          <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><i class="ch ch-reg">정기</i>정기휴가</span>
+          <span><i class="ch ch-ann">연차</i>연차</span>
+          <span><i class="ch ch-half">반차</i>반차</span>
+          <span class="cal-legend-hint">날짜를 탭하면 등록</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="sec-head">
+          <p class="sec-kicker">Exhibit 02 · Monthly</p>
+          <h2 class="sec-title">월별 사용 분포 <span class="sub" id="monthTotal">연간 8.5일</span></h2>
+        </div>
+        <div class="months" id="months"></div>
+        <div class="months-x" id="monthsX"></div>
+      </section>
+    </section>
+
+    <!-- ═══════════ TAB 2 · 사용 내역 ═══════════ -->
+    <section class="panel hidden" id="tab-usage">
+
+      <section class="card">
+        <div class="sec-head">
+          <p class="sec-kicker">Usage Entry</p>
+          <h2 class="sec-title">휴가 사용 내역 추가</h2>
+          <p class="hint" id="formBalance">현재 잔여 · 연차 16.5일 · 정기휴가 0.0일</p>
+        </div>
+        <form class="form" id="addForm" novalidate>
+          <label class="field">
+            <span>일자 <span class="req">*</span></span>
+            <input type="date" id="addDate" class="inp" required>
+          </label>
+          <label class="field">
+            <span>구분 <span class="req">*</span></span>
+            <select id="addCat" class="inp">
+              <option value="연차 (종일)" data-days="1.0">연차 (종일) — 법정 연차 차감</option>
+              <option value="연차 (오전 반차)" data-days="0.5">연차 (오전 반차) — 0.5일</option>
+              <option value="연차 (오후 반차)" data-days="0.5">연차 (오후 반차) — 0.5일</option>
+              <option value="정기휴가" data-days="1.0">정기휴가 — 정기휴가 차감</option>
+            </select>
+          </label>
+          <div class="form-row">
+            <label class="field" style="flex:0 0 104px">
+              <span>일수 <span class="req">*</span></span>
+              <input type="number" id="addDays" class="inp" step="0.5" min="0.5" max="30" value="1.0" required inputmode="decimal">
+            </label>
+            <label class="field grow">
+              <span>메모</span>
+              <input type="text" id="addMemo" class="inp" placeholder="예: 연말 휴가" maxlength="60">
+            </label>
+          </div>
+          <button type="submit" class="btn btn-pri btn-block">+ 내역 추가</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="sec-head">
+          <p class="sec-kicker">Utilization Ledger</p>
+          <h2 class="sec-title" id="usageTitle">2026년 사용 내역</h2>
+          <p class="hint" id="usageTotals">사용 8.5일 · 잔여 16.5일 · 5건</p>
+        </div>
+
+        <div class="tools">
+          <div class="filters" role="group" aria-label="구분 필터">
+            <button type="button" class="pill is-on" data-act="filter" data-filter="ALL">전체</button>
+            <button type="button" class="pill" data-act="filter" data-filter="연차">연차</button>
+            <button type="button" class="pill" data-act="filter" data-filter="반차">반차</button>
+            <button type="button" class="pill" data-act="filter" data-filter="정기휴가">정기휴가</button>
+          </div>
+          <div class="tools-row">
+            <input type="search" id="ledgerSearch" class="inp inp-sm" placeholder="메모·일자 검색" autocomplete="off">
+            <select id="sortSel" class="inp inp-sm sort" aria-label="정렬">
+              <option value="desc">최신순</option>
+              <option value="asc">오래된순</option>
+              <option value="days">일수 큰 순</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ulist" id="usageList"></div>
+
+        <div class="card-actions">
+          <button type="button" class="btn" data-act="csv">CSV 내보내기</button>
+          <button type="button" class="btn" data-act="backup">JSON 백업</button>
+          <button type="button" class="btn" data-act="restore">JSON 복원</button>
+        </div>
+        <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+
+        <div class="importbar hidden" id="importBar">
+          <p id="importText"></p>
+          <div class="rb-actions">
+            <button type="button" class="btn btn-pri" data-act="import-confirm">복원</button>
+            <button type="button" class="btn" data-act="import-cancel">취소</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ═══════════ TAB 3 · 연도별 한도 ═══════════ -->
+    <section class="panel hidden" id="tab-policy">
+
+      <section class="card">
+        <div class="sec-head">
+          <p class="sec-kicker">Policy Parameters</p>
+          <h2 class="sec-title">입사일 · 정기휴가 기준</h2>
+        </div>
+        <div class="form-row" style="margin-top:0">
+          <label class="field">
+            <span>입사일</span>
+            <input type="date" id="pHire" class="inp">
+          </label>
+          <label class="field" style="flex:0 0 46%">
+            <span>정기휴가 (일/년)</span>
+            <input type="number" id="pReg" class="inp" step="0.5" min="0" max="20" inputmode="decimal">
+          </label>
+        </div>
+        <div class="param-summary" id="paramSummary"></div>
+        <button type="button" class="btn btn-pri btn-block" data-act="apply-params">기준 적용 · 전체 재계산</button>
+      </section>
+
+      <section class="card">
+        <div class="sec-head">
+          <p class="sec-kicker">Statutory &amp; Company Cap</p>
+          <h2 class="sec-title">법정 25.0일 + 정기 5.0일 = 최대 30.0일</h2>
+        </div>
+        <p class="body-text">
+          근로기준법 제60조에 따라 1년 이상 근속 시 기본 <b>15.0일</b>이 발생하고, 3년차부터 2년마다 <b>1.0일</b>씩 가산되며 법정 연차 상한은 <b>25.0일</b>입니다.
+          2014-01-20 입사 기준 2026년(만 12년)은 법정 연차 <span class="g">20.0일</span> + 정기휴가 <span class="g">5.0일</span> = 총 <span class="g">25.0일</span>,
+          2027년(만 13년)은 연차 <span class="g">21.0일</span> + 정기휴가 5.0일 = <span class="g">26.0일</span>이 발생합니다.
+          법정 연차가 상한 25.0일에 이르면 정기휴가 5.0일을 더해 <b>30.0일</b>이 최종 상한입니다.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="sec-head">
+          <p class="sec-kicker">Annual Schedule 2025 – 2036</p>
+          <h2 class="sec-title">연도별 발생일수 · 잔여</h2>
+          <p class="hint">연도를 탭하면 그 해 현황으로 전환됩니다. 발생일수와 비고는 직접 수정할 수 있습니다.</p>
+        </div>
+        <div class="yadd">
+          <input type="number" id="newYear" class="inp inp-sm" value="2037" min="2000" max="2099" aria-label="추가할 연도" inputmode="numeric">
+          <button type="button" class="btn" data-act="add-year">+ 연도 추가</button>
+        </div>
+        <div id="yearList"></div>
+      </section>
+    </section>
+
+    <footer class="foot">
+      <p><b>기준</b> 2026-12-01 · 입사일 <span id="footHire">2014-01-20</span> (만 12년 근속, 13년차)</p>
+      <p><b>산정</b> 법정 연차 20.0일 + 정기휴가 5.0일 = 25.0일 발생 / 정기휴가 5.0일 + 연차 2.0일 + 반차 1.5일 = 8.5일 사용 / 잔여 16.5일(연차 16.5 + 정기 0.0).</p>
+      <p>모든 변경은 이 브라우저에만 저장됩니다(<code>leave_desk_v1</code>). 기기를 옮길 때는 JSON 백업으로 내보내고 복원하세요.</p>
+    </footer>
+  </main>
+</div>
+
+<!-- 날짜 탭 → 휴가 등록 시트 -->
+<div class="sheet-bd" id="sheetBd" data-act="sheet-close"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-in">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <div>
+        <p class="sheet-kicker">휴가 등록</p>
+        <p class="sheet-date" id="sheetTitle">12월 2일 (수)</p>
+      </div>
+      <button type="button" class="x" data-act="sheet-close" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-balance" id="sheetBalance"></p>
+    <div class="seg" id="sheetSeg">
+      <button type="button" data-act="cat" data-cat="연차 (종일)" class="is-on">연차 종일</button>
+      <button type="button" data-act="cat" data-cat="연차 (오전 반차)">오전 반차</button>
+      <button type="button" data-act="cat" data-cat="연차 (오후 반차)">오후 반차</button>
+      <button type="button" data-act="cat" data-cat="정기휴가">정기휴가</button>
+    </div>
+    <div class="form-row">
+      <label class="field" style="flex:0 0 104px">
+        <span>일수</span>
+        <input type="number" id="sheetDays" class="inp" step="0.5" min="0.5" max="30" value="1.0" inputmode="decimal">
+      </label>
+      <label class="field grow">
+        <span>메모</span>
+        <input type="text" id="sheetMemo" class="inp" placeholder="예: 병원 방문" maxlength="60">
+      </label>
+    </div>
+    <button type="button" class="btn btn-pri btn-block" data-act="sheet-save">이 날짜로 등록</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ─────────── 상수 ─────────── */
+  const AS_OF = '2026-12-01';
+  const STORE_KEY = 'leave_desk_v1';
+  const STAT_CAP = 25.0;
+  const TOTAL_CAP = 30.0;
+  const CAT = { F:'연차 (종일)', AM:'연차 (오전 반차)', PM:'연차 (오후 반차)', REG:'정기휴가' };
+  const CATS = [CAT.F, CAT.AM, CAT.PM, CAT.REG];
+  const DEF_DAYS = { [CAT.F]:'1.0', [CAT.AM]:'0.5', [CAT.PM]:'0.5', [CAT.REG]:'1.0' };
+  const WD = ['일','월','화','수','목','금','토'];
+  const EMPTY_REASON = '메모 없음';
+
+  /* ─────────── 유틸 ─────────── */
+  const $ = id => document.getElementById(id);
+  const round2 = n => Math.round((Number(n)||0) * 100) / 100;
+  const fmt = n => round2(n).toFixed(1);
+  const pad2 = n => String(n).padStart(2,'0');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const isReg = c => String(c).trim() === CAT.REG;
+  const isHalf = c => String(c).includes('반차');
+  const catShort = c => isReg(c) ? '정기' : isHalf(c) ? '반차' : '연차';
+  const catCls = c => isReg(c) ? 'ch-reg' : isHalf(c) ? 'ch-half' : 'ch-ann';
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); };
+  const wdOf = ds => { const d = new Date(ds + 'T00:00:00'); return isNaN(d) ? '' : WD[d.getDay()]; };
+
+  /* ─────────── 계산 엔진 ─────────── */
+  function computeAnnualBaseline(year, hireDateStr, regularBase){
+    const yr = Number(year);
+    const hire = String(hireDateStr || '2014-01-20');
+    const hireYear = Number(hire.slice(0,4)) || 2014;
+    const tenure = Math.max(0, yr - hireYear);
+    let statutory = 15.0;
+    if (tenure === 0) {
+      statutory = 11.0;
+    } else if (tenure >= 3) {
+      statutory = Math.min(STAT_CAP, 15.0 + Math.floor((tenure - 1) / 2));
+    }
+    const reg = Math.max(0, Number(regularBase == null ? 5.0 : regularBase) || 0);
+    return {
+      year: yr,
+      tenureYears: tenure,
+      statutory: round2(statutory),
+      regular: round2(reg),
+      total: round2(Math.min(TOTAL_CAP, statutory + reg))
+    };
+  }
+
+  function genNote(year, info){
+    if (year === 2026 && info.tenureYears === 12 && info.regular === 5) {
+      return '2026-12-01 기준 · 만 12년 근속 (연차 20.0일 + 정기휴가 5.0일 = 25.0일)';
+    }
+    if (year === 2027 && info.tenureYears === 13 && info.regular === 5) {
+      return '만 13년 도달 · 법정 연차 +1.0일 가산 (연차 21.0일 + 정기휴가 5.0일 = 26.0일)';
+    }
+    if (info.statutory >= STAT_CAP) {
+      return '법정 연차 상한(25.0일) + 정기휴가 ' + fmt(info.regular) + '일 (총 상한 ' + fmt(info.total) + '일)';
+    }
+    return '만 ' + info.tenureYears + '년 근속 (' + (info.tenureYears + 1) + '년차) · 연차 ' + fmt(info.statutory) + '일 + 정기휴가 ' + fmt(info.regular) + '일';
+  }
+
+  function defaultSchedule(hire, reg){
+    const out = {};
+    for (let y = 2025; y <= 2036; y++) {
+      const i = computeAnnualBaseline(y, hire, reg);
+      out[y] = { year:y, tenureYears:i.tenureYears, statutory:i.statutory, regular:i.regular, total:i.total, isCustomTotal:false, note:genNote(y, i) };
+    }
+    return out;
+  }
+
+  const INITIAL_USAGES = [
+    { id:'u-2026-reg-1',  year:2026, date:'2026-07-27', category:'정기휴가',          reason:'하계 정기휴가 전액 사용 (5.0일)',        days:5.0 },
+    { id:'u-2026-ann-1',  year:2026, date:'2026-03-13', category:'연차 (종일)',       reason:'봄 개인 휴가 사용',                      days:2.0 },
+    { id:'u-2026-half-1', year:2026, date:'2026-05-08', category:'연차 (오전 반차)',  reason:'가정의달 오전 반차 사용',                days:0.5 },
+    { id:'u-2026-half-2', year:2026, date:'2026-09-11', category:'연차 (오후 반차)',  reason:'병원 진료 오후 반차 사용',                days:0.5 },
+    { id:'u-2026-half-3', year:2026, date:'2026-11-06', category:'연차 (오후 반차)',  reason:'가을 개인 일정 오후 반차 사용',          days:0.5 }
+  ];
+
+  function initialState(){
+    return {
+      selectedYear: 2026,
+      activeTab: 'overview',
+      activeFilter: 'ALL',
+      sortOrder: 'desc',
+      searchQuery: '',
+      editingUsageId: null,
+      confirmDeleteId: null,
+      pendingImport: null,
+      hireDate: '2014-01-20',
+      regularLeaveDefault: 5.0,
+      schedule: defaultSchedule('2014-01-20', 5.0),
+      usages: INITIAL_USAGES.map(u => Object.assign({}, u)),
+      calCursor: '2026-12'
+    };
+  }
+
+  function normalizeUsage(u){
+    if (!u || !u.date) return null;
+    const date = String(u.date).slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const category = CATS.indexOf(String(u.category)) >= 0 ? String(u.category) : CAT.F;
+    const days = round2(u.days);
+    return {
+      id: String(u.id || ('u-' + Date.now() + '-' + Math.random().toString(36).slice(2,6))),
+      year: Number(String(date).slice(0,4)),
+      date: date,
+      category: category,
+      reason: String(u.reason == null ? '' : u.reason),
+      days: days > 0 ? days : 0.5
+    };
+  }
+
+  const PERSIST_KEYS = ['selectedYear','activeTab','activeFilter','sortOrder','hireDate','regularLeaveDefault','schedule','usages','calCursor'];
+
+  function persistable(){
+    const o = {};
+    PERSIST_KEYS.forEach(k => { o[k] = state[k]; });
+    return JSON.parse(JSON.stringify(o));
+  }
+
+  function loadState(){
+    const base = initialState();
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return base;
+      const p = JSON.parse(raw);
+      if (!p || typeof p !== 'object' || !p.schedule || !Array.isArray(p.usages)) return base;
+      const s = Object.assign({}, base, p);
+      if (!s.schedule || !Object.keys(s.schedule).length) s.schedule = base.schedule;
+      s.usages = p.usages.map(normalizeUsage).filter(Boolean);
+      s.selectedYear = Number(s.selectedYear) || 2026;
+      s.hireDate = typeof s.hireDate === 'string' && s.hireDate.length === 10 ? s.hireDate : '2014-01-20';
+      s.regularLeaveDefault = Math.max(0, Number(s.regularLeaveDefault) || 5);
+      s.calCursor = /^\d{4}-\d{2}$/.test(String(s.calCursor || '')) ? s.calCursor : (s.selectedYear + '-12');
+      s.editingUsageId = null;
+      s.confirmDeleteId = null;
+      s.pendingImport = null;
+      s.searchQuery = typeof s.searchQuery === 'string' ? s.searchQuery : '';
+      if (['overview','usage','policy'].indexOf(s.activeTab) < 0) s.activeTab = 'overview';
+      if (['ALL','연차','반차','정기휴가'].indexOf(s.activeFilter) < 0) s.activeFilter = 'ALL';
+      if (['desc','asc','days'].indexOf(s.sortOrder) < 0) s.sortOrder = 'desc';
+      return s;
+    } catch (err) {
+      return base;
+    }
+  }
+
+  let state = loadState();
+  let sheetDate = null;
+  let sheetCat = CAT.F;
+
+  function saveState(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(persistable())); }
+    catch (err) { toast('브라우저 저장소 저장에 실패했습니다.', 'err'); }
+  }
+
+  function ensureYear(y){
+    const yr = Number(y);
+    if (!state.schedule[yr]) {
+      const info = computeAnnualBaseline(yr, state.hireDate, state.regularLeaveDefault);
+      state.schedule[yr] = { year:yr, tenureYears:info.tenureYears, statutory:info.statutory, regular:info.regular, total:info.total, isCustomTotal:false, note:genNote(yr, info) };
+    }
+    return state.schedule[yr];
+  }
+
+  function yearRow(yr){
+    const base = computeAnnualBaseline(yr, state.hireDate, state.regularLeaveDefault);
+    const row = state.schedule[yr];
+    if (!row) return Object.assign({}, base, { isCustomTotal:false, note:genNote(yr, base) });
+    return row;
+  }
+
+  function getYearSummary(year){
+    const yr = Number(year);
+    const row = yearRow(yr);
+    const statutoryGranted = round2(row.statutory);
+    const regularGranted = round2(row.regular);
+    const totalGranted = row.isCustomTotal
+      ? round2(row.total)
+      : round2(Math.min(TOTAL_CAP, statutoryGranted + regularGranted));
+
+    const yearUsages = state.usages
+      .filter(u => Number(u.year) === yr)
+      .slice()
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+    let statutoryUsed = 0, regularUsed = 0, fullAnnualUsed = 0, halfDayUsed = 0;
+    const monthly = new Array(12).fill(0);
+
+    yearUsages.forEach(item => {
+      const d = Number(item.days) || 0;
+      if (isReg(item.category)) {
+        regularUsed += d;
+      } else {
+        statutoryUsed += d;
+        if (isHalf(item.category)) halfDayUsed += d; else fullAnnualUsed += d;
+      }
+      const mi = parseInt(String(item.date).slice(5,7), 10) - 1;
+      if (mi >= 0 && mi < 12) monthly[mi] += d;
+    });
+
+    statutoryUsed = round2(statutoryUsed);
+    regularUsed = round2(regularUsed);
+    fullAnnualUsed = round2(fullAnnualUsed);
+    halfDayUsed = round2(halfDayUsed);
+
+    const totalUsed = round2(statutoryUsed + regularUsed);
+    const statutoryRemaining = round2(statutoryGranted - statutoryUsed);
+    const regularRemaining = round2(regularGranted - regularUsed);
+    const totalRemaining = round2(totalGranted - totalUsed);
+    const pct = (a, b) => b > 0 ? (a / b) * 100 : 0;
+
+    return {
+      year: yr,
+      tenureYears: Number(row.tenureYears != null ? row.tenureYears : computeAnnualBaseline(yr, state.hireDate, state.regularLeaveDefault).tenureYears),
+      statutoryGranted, regularGranted, totalGranted,
+      statutoryUsed, regularUsed, fullAnnualUsed, halfDayUsed, totalUsed,
+      statutoryRemaining, regularRemaining, totalRemaining,
+      statutoryUsedPct: pct(statutoryUsed, statutoryGranted),
+      regularUsedPct: pct(regularUsed, regularGranted),
+      totalUsedPct: pct(totalUsed, totalGranted),
+      monthly, usages: yearUsages, note: row.note || ''
+    };
+  }
+
+  /* ─────────── toast ─────────── */
+  function toast(msg, type){
+    const box = $('toasts');
+    if (!box) return;
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'err' ? ' err' : '');
+    el.textContent = msg;
+    box.appendChild(el);
+    while (box.children.length > 3) box.removeChild(box.firstElementChild);
+    requestAnimationFrame(() => el.classList.add('on'));
+    setTimeout(() => {
+      el.classList.remove('on');
+      setTimeout(() => el.remove(), 240);
+    }, 2200);
+  }
+
+  /* ─────────── 탭 / 연도 ─────────── */
+  function switchTab(tab, opts){
+    if (['overview','usage','policy'].indexOf(tab) < 0) tab = 'overview';
+    state.activeTab = tab;
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('is-on', b.dataset.tab === tab));
+    if (!opts || opts.save !== false) saveState();
+    if (opts && opts.scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setYear(y){
+    const yr = Number(y);
+    if (!yr) return;
+    ensureYear(yr);
+    state.selectedYear = yr;
+    if (state.calCursor) state.calCursor = yr + '-' + state.calCursor.slice(5,7);
+    state.editingUsageId = null;
+    state.confirmDeleteId = null;
+    saveState();
+    renderAll();
+    toast(yr + '년 현황으로 전환했습니다.');
+  }
+
+  function shiftMonth(delta){
+    const parts = String(state.calCursor || (state.selectedYear + '-12')).split('-').map(Number);
+    let y = parts[0], m = parts[1] + delta;
+    if (m < 1) { m = 12; y -= 1; }
+    if (m > 12) { m = 1; y += 1; }
+    if (y < 2000 || y > 2099) return;
+    state.calCursor = y + '-' + pad2(m);
+    if (y !== state.selectedYear) { ensureYear(y); state.selectedYear = y; }
+    saveState();
+    renderAll();
+  }
+
+  /* ─────────── 렌더 ─────────── */
+  function renderAll(){
+    renderYearSelect();
+    const sum = getYearSummary(state.selectedYear);
+    renderHero(sum);
+    renderKpi(sum);
+    renderWaterfall(sum);
+    renderCalendar();
+    renderMonthly(sum);
+    renderUsage(sum);
+    renderPolicy();
+    syncAddForm(sum);
+    $('footHire').textContent = state.hireDate;
+  }
+
+  function renderYearSelect(){
+    const years = Object.keys(state.schedule).map(Number).sort((a,b) => a - b);
+    if (years.indexOf(Number(state.selectedYear)) < 0) years.push(Number(state.selectedYear));
+    years.sort((a,b) => a - b);
+    $('yearSelector').innerHTML = years.map(y =>
+      '<option value="' + y + '"' + (y === Number(state.selectedYear) ? ' selected' : '') + '>' + y + '년</option>'
+    ).join('');
+  }
+
+  function renderHero(sum){
+    $('heroYear').textContent = sum.year + '년';
+    $('heroRemain').textContent = fmt(sum.totalRemaining);
+    $('heroSub').textContent = '총 발생 ' + fmt(sum.totalGranted) + '일 − 총 사용 ' + fmt(sum.totalUsed) + '일 · ' + sum.totalUsedPct.toFixed(1) + '% 사용';
+    $('heroTenure').textContent = '만 ' + sum.tenureYears + '년 · ' + (sum.tenureYears + 1) + '년차';
+    const usedPct = Math.max(0, Math.min(100, sum.totalUsedPct));
+    $('stackUsed').style.width = (sum.totalGranted > 0 ? usedPct : 0) + '%';
+    $('lgRem').textContent = fmt(sum.totalRemaining) + '일';
+    $('lgUsed').textContent = fmt(sum.totalUsed) + '일';
+
+    const nxt = computeAnnualBaseline(sum.year + 1, state.hireDate, state.regularLeaveDefault);
+    $('heroNext').innerHTML = (sum.year + 1) + '년 만 ' + nxt.tenureYears + '년 도달 시 <b>법정 연차 ' +
+      fmt(nxt.statutory) + '일 + 정기휴가 ' + fmt(nxt.regular) + '일 = 총 ' + fmt(nxt.total) + '일</b> 예정';
+  }
+
+  function renderKpi(sum){
+    const t = $('kTotal');
+    t.innerHTML = fmt(sum.totalRemaining) + '<span class="unit">일</span>';
+    t.classList.toggle('r', sum.totalRemaining < 0);
+    t.classList.toggle('g', sum.totalRemaining >= 0);
+    $('kTotalSub').textContent = '발생 ' + fmt(sum.totalGranted) + ' − 사용 ' + fmt(sum.totalUsed);
+
+    $('kStat').innerHTML = fmt(sum.statutoryRemaining) + '<span class="unit">/ ' + fmt(sum.statutoryGranted) + '일</span>';
+    $('kStatSub').textContent = '사용 ' + fmt(sum.statutoryUsed) + '일 · ' + sum.statutoryUsedPct.toFixed(1) + '%';
+
+    $('kReg').innerHTML = fmt(sum.regularRemaining) + '<span class="unit">/ ' + fmt(sum.regularGranted) + '일</span>';
+    $('kRegSub').textContent = '사용 ' + fmt(sum.regularUsed) + '일 · ' + sum.regularUsedPct.toFixed(1) + '%';
+
+    $('kUsed').innerHTML = fmt(sum.totalUsed) + '<span class="unit">일</span>';
+    $('kUsedSub').textContent = '정기 ' + fmt(sum.regularUsed) + ' + 연차·반차 ' + fmt(sum.statutoryUsed) + ' · ' + sum.usages.length + '건';
+  }
+
+  function renderWaterfall(sum){
+    const max = Math.max(sum.totalGranted, 1);
+    const baseDeductReg = Math.max(0, sum.totalGranted - sum.regularUsed);
+    const steps = [
+      { label:'법정 연차 발생', sub:'', val:sum.statutoryGranted, base:0, cls:'b1', valCls:'', text:fmt(sum.statutoryGranted) + '일' },
+      { label:'+ 정기휴가 발생', sub:'', val:sum.regularGranted, base:sum.statutoryGranted, cls:'b2', valCls:'g', text:'+' + fmt(sum.regularGranted) + '일' },
+      { label:'= 총 발생', sub:'', val:sum.totalGranted, base:0, cls:'b3', valCls:'', text:fmt(sum.totalGranted) + '일' },
+      { label:'− 정기휴가 사용', sub:'', val:sum.regularUsed, base:baseDeductReg, cls:'b4', valCls:'a', text:'−' + fmt(sum.regularUsed) + '일' },
+      { label:'− 연차·반차 사용', sub:'', val:sum.statutoryUsed, base:Math.max(0, sum.totalRemaining), cls:'b5', valCls:'a', text:'−' + fmt(sum.statutoryUsed) + '일' },
+      { label:'잔여', sub:'법정 연차 ' + fmt(sum.statutoryRemaining) + ' + 정기 ' + fmt(sum.regularRemaining), val:sum.totalRemaining, base:0, cls:'b6', valCls:'g', text:fmt(sum.totalRemaining) + '일' }
+    ];
+
+    $('wfTitle').textContent = '총 발생 ' + fmt(sum.totalGranted) + '일에서 ' + fmt(sum.totalUsed) + '일을 빼면 잔여 ' + fmt(sum.totalRemaining) + '일';
+
+    $('waterfall').innerHTML = steps.map(st => {
+      const offset = Math.max(0, Math.min(100, (st.base / max) * 100));
+      const width = Math.max(0, Math.min(100 - offset, (Math.max(0, st.val) / max) * 100));
+      return '<div class="wf-row">' +
+        '<div class="wf-head">' +
+          '<span class="wf-label">' + esc(st.label) + (st.sub ? '<em>' + esc(st.sub) + '</em>' : '') + '</span>' +
+          '<span class="wf-val ' + st.valCls + '">' + esc(st.text) + '</span>' +
+        '</div>' +
+        '<div class="wf-track"><span class="wf-bar ' + st.cls + '" style="left:' + offset.toFixed(2) + '%;width:' + width.toFixed(2) + '%"></span></div>' +
+      '</div>';
+    }).join('');
+
+    $('wfNote').innerHTML = '정기휴가 ' + fmt(sum.regularUsed) + '일 사용(잔여 ' + fmt(sum.regularRemaining) + '일) · 법정 연차 ' +
+      fmt(sum.statutoryUsed) + '일 사용(연차 ' + fmt(sum.fullAnnualUsed) + ' + 반차 ' + fmt(sum.halfDayUsed) + ') 후 <b>' +
+      fmt(sum.totalRemaining) + '일</b>이 남았습니다.';
+  }
+
+  function renderCalendar(){
+    const cursor = state.calCursor || (state.selectedYear + '-12');
+    const cy = Number(cursor.slice(0,4));
+    const cm = Number(cursor.slice(5,7));
+    const daysIn = new Date(cy, cm, 0).getDate();
+    const firstWd = new Date(cy, cm - 1, 1).getDay();
+    const today = todayStr();
+
+    const byDate = {};
+    state.usages.forEach(u => {
+      if (Number(u.year) !== cy) return;
+      if (String(u.date).slice(0,7) !== cursor) return;
+      (byDate[u.date] = byDate[u.date] || []).push(u);
+    });
+
+    let html = '';
+    for (let i = 0; i < firstWd; i++) html += '<span class="cal-cell blank"></span>';
+
+    let monthDays = 0, monthCount = 0;
+    for (let d = 1; d <= daysIn; d++) {
+      const ds = cy + '-' + pad2(cm) + '-' + pad2(d);
+      const list = byDate[ds] || [];
+      const daySum = list.reduce((a, u) => a + (Number(u.days) || 0), 0);
+      monthDays += daySum;
+      monthCount += list.length;
+      const wd = (firstWd + d - 1) % 7;
+      const cls = ['cal-cell'];
+      if (wd === 0) cls.push('sun');
+      if (wd === 6) cls.push('sat');
+      if (list.length) cls.push('has');
+      if (ds === today) cls.push('today');
+
+      let chips = '';
+      list.slice(0, 2).forEach(u => {
+        chips += '<span class="ch ' + catCls(u.category) + '">' + catShort(u.category) + '</span>';
+      });
+      if (list.length > 2) chips += '<span class="ch ch-more">+' + (list.length - 2) + '</span>';
+
+      html += '<button type="button" class="' + cls.join(' ') + '" data-act="cell" data-date="' + ds + '" aria-label="' +
+        cy + '년 ' + cm + '월 ' + d + '일' + (list.length ? ', ' + fmt(daySum) + '일 사용' : '') + '">' +
+        '<span class="d">' + d + '</span>' + chips + '</button>';
+    }
+
+    $('calGrid').innerHTML = html;
+    $('calTitle').textContent = cy + '년 ' + cm + '월';
+    const st = $('calStat');
+    st.textContent = '이 달 ' + fmt(monthDays) + '일 · ' + monthCount + '건';
+    st.classList.toggle('has', monthDays > 0 || monthCount > 0);
+  }
+
+  function renderMonthly(sum){
+    const max = Math.max.apply(null, sum.monthly.concat([1]));
+    $('months').innerHTML = sum.monthly.map((v, i) => {
+      const h = v > 0 ? Math.max(6, (v / max) * 100) : 2;
+      return '<div class="mcol" title="' + (i + 1) + '월 ' + fmt(v) + '일">' +
+        '<span class="mval">' + (v > 0 ? fmt(v) : '') + '</span>' +
+        '<span class="mbar' + (v > 0 ? ' has' : '') + '" style="height:' + h.toFixed(1) + '%"></span>' +
+      '</div>';
+    }).join('');
+    $('monthsX').innerHTML = sum.monthly.map((_, i) => '<span>' + (i + 1) + '</span>').join('');
+    $('monthTotal').textContent = '연간 ' + fmt(sum.totalUsed) + '일';
+  }
+
+  function catOptions(selected){
+    return CATS.map(c => '<option value="' + esc(c) + '"' + (c === selected ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  }
+
+  function renderUsage(sum){
+    $('usageTitle').textContent = sum.year + '년 사용 내역';
+    $('usageTotals').textContent = '사용 ' + fmt(sum.totalUsed) + '일 · 잔여 ' + fmt(sum.totalRemaining) + '일 · ' + sum.usages.length + '건';
+
+    // 순차 잔여 계산(날짜 오름차순)
+    let rs = sum.statutoryGranted;
+    let rr = sum.regularGranted;
+    const enriched = sum.usages.map(u => {
+      const d = Number(u.days) || 0;
+      if (isReg(u.category)) rr = round2(rr - d); else rs = round2(rs - d);
+      return Object.assign({}, u, { runStat: rs, runReg: rr, runTotal: round2(rs + rr) });
+    });
+
+    const q = String(state.searchQuery || '').trim().toLowerCase();
+    let list = enriched.filter(u => {
+      const f = state.activeFilter;
+      const matchFilter = f === 'ALL' ||
+        (f === '반차' ? isHalf(u.category) : (f === '정기휴가' ? isReg(u.category) : (!isReg(u.category) && !isHalf(u.category))));
+      const hay = (u.date + ' ' + u.category + ' ' + (u.reason || '')).toLowerCase();
+      return matchFilter && (!q || hay.indexOf(q) >= 0);
+    });
+
+    if (state.sortOrder === 'asc') {
+      list.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    } else if (state.sortOrder === 'days') {
+      list.sort((a, b) => (Number(b.days) - Number(a.days)) || String(b.date).localeCompare(String(a.date)));
+    } else {
+      list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    }
+
+    document.querySelectorAll('.pill').forEach(p => p.classList.toggle('is-on', p.dataset.filter === state.activeFilter));
+    $('sortSel').value = state.sortOrder;
+
+    if (!list.length) {
+      $('usageList').innerHTML = '<div class="empty">' + (q || state.activeFilter !== 'ALL'
+        ? '조건에 맞는 내역이 없습니다. 필터나 검색어를 바꿔 보세요.'
+        : '등록된 휴가 사용 내역이 없습니다. 위 폼이나 달력에서 추가하세요.') + '</div>';
+      return;
+    }
+
+    $('usageList').innerHTML = list.map(u => {
+      if (state.editingUsageId === u.id) {
+        return '<div class="uc editing" data-id="' + esc(u.id) + '">' +
+          '<div class="uc-edit-grid">' +
+            '<label class="field"><span>일자</span><input type="date" class="inp inp-sm" data-role="date" value="' + esc(u.date) + '"></label>' +
+            '<label class="field"><span>구분</span><select class="inp inp-sm" data-role="cat">' + catOptions(u.category) + '</select></label>' +
+          '</div>' +
+          '<div class="uc-edit-grid2">' +
+            '<label class="field"><span>일수</span><input type="number" class="inp inp-sm" data-role="days" step="0.5" min="0.5" max="30" value="' + Number(u.days) + '" inputmode="decimal"></label>' +
+            '<label class="field"><span>메모</span><input type="text" class="inp inp-sm" data-role="reason" value="' + esc(u.reason) + '" maxlength="60"></label>' +
+          '</div>' +
+          '<div class="uc-actions">' +
+            '<button type="button" class="btn btn-pri" data-act="save-edit" data-id="' + esc(u.id) + '">저장</button>' +
+            '<button type="button" class="btn" data-act="cancel-edit">취소</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      if (state.confirmDeleteId === u.id) {
+        return '<div class="uc confirm" data-id="' + esc(u.id) + '">' +
+          '<p class="uc-reason">' + esc(u.date) + ' ' + esc(catShort(u.category)) + ' ' + fmt(u.days) + '일 내역을 삭제할까요?</p>' +
+          '<p class="uc-meta">삭제하면 잔여일수가 다시 늘어납니다.</p>' +
+          '<div class="uc-actions">' +
+            '<button type="button" class="btn btn-danger" data-act="del-confirm" data-id="' + esc(u.id) + '">삭제</button>' +
+            '<button type="button" class="btn" data-act="del-cancel">취소</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      return '<div class="uc" data-id="' + esc(u.id) + '">' +
+        '<div class="uc-top">' +
+          '<span class="uc-date">' + esc(u.date) + '<em>(' + wdOf(u.date) + ')</em></span>' +
+          '<span class="tag ' + catCls(u.category) + '">' + catShort(u.category) + '</span>' +
+          '<span class="uc-days">−' + fmt(u.days) + '일</span>' +
+        '</div>' +
+        '<p class="uc-reason' + (u.reason ? '' : ' none') + '">' + esc(u.reason || EMPTY_REASON) + '</p>' +
+        '<p class="uc-meta">이 건 후 잔여 · 연차 <b>' + fmt(u.runStat) + '일</b> · 정기 <b>' + fmt(u.runReg) + '일</b></p>' +
+        '<div class="uc-actions">' +
+          '<button type="button" class="btn btn-ghost" data-act="edit" data-id="' + esc(u.id) + '">수정</button>' +
+          '<button type="button" class="btn btn-ghost" data-act="del" data-id="' + esc(u.id) + '">삭제</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderPolicy(){
+    $('pHire').value = state.hireDate;
+    $('pReg').value = Number(state.regularLeaveDefault).toFixed(1);
+
+    const cur = computeAnnualBaseline(state.selectedYear, state.hireDate, state.regularLeaveDefault);
+    const nxt = computeAnnualBaseline(state.selectedYear + 1, state.hireDate, state.regularLeaveDefault);
+    $('paramSummary').innerHTML =
+      '<div class="ps-row"><span>' + state.selectedYear + '년 (만 ' + cur.tenureYears + '년)</span><b>연차 ' + fmt(cur.statutory) + ' + 정기 ' + fmt(cur.regular) + ' = ' + fmt(cur.total) + '일</b></div>' +
+      '<div class="ps-row hl"><span>' + (state.selectedYear + 1) + '년 (만 ' + nxt.tenureYears + '년)</span><b>연차 ' + fmt(nxt.statutory) + ' + 정기 ' + fmt(nxt.regular) + ' = ' + fmt(nxt.total) + '일</b></div>' +
+      '<div class="ps-row"><span>총 상한 (법정 25.0 + 정기 ' + fmt(state.regularLeaveDefault) + ')</span><b>30.0일</b></div>';
+
+    const years = Object.keys(state.schedule).map(Number).sort((a,b) => a - b);
+    $('yearList').innerHTML = years.map(y => {
+      const s = getYearSummary(y);
+      const sel = y === Number(state.selectedYear);
+      return '<div class="ycard' + (sel ? ' is-sel' : '') + '">' +
+        '<div class="y-top">' +
+          '<button type="button" class="y-name" data-act="sel-year" data-year="' + y + '">' + y + '년</button>' +
+          '<span class="y-tenure">만 ' + s.tenureYears + '년 · ' + (s.tenureYears + 1) + '년차</span>' +
+          (sel ? '<span class="y-sel">선택중</span>' : '') +
+        '</div>' +
+        '<div class="y-grid">' +
+          '<label class="field"><span>연차 발생(일)</span><input type="number" class="inp" step="0.5" min="0" max="30" value="' + s.statutoryGranted + '" data-sched="statutory" data-year="' + y + '" inputmode="decimal"></label>' +
+          '<label class="field"><span>정기휴가 발생(일)</span><input type="number" class="inp" step="0.5" min="0" max="20" value="' + s.regularGranted + '" data-sched="regular" data-year="' + y + '" inputmode="decimal"></label>' +
+        '</div>' +
+        '<div class="y-stats">' +
+          '<span>합계 <b>' + fmt(s.totalGranted) + '일</b></span>' +
+          '<span>사용 <b>' + fmt(s.totalUsed) + '일</b></span>' +
+          '<span class="rem">잔여 <b>' + fmt(s.totalRemaining) + '일</b></span>' +
+        '</div>' +
+        '<input type="text" class="inp inp-sm y-note" value="' + esc(s.note) + '" data-sched="note" data-year="' + y + '" maxlength="90" aria-label="' + y + '년 비고">' +
+      '</div>';
+    }).join('');
+  }
+
+  function syncAddForm(sum){
+    const rem = getYearSummary(state.selectedYear);
+    $('formBalance').textContent = '현재 잔여 · 연차 ' + fmt(rem.statutoryRemaining) + '일 · 정기휴가 ' + fmt(rem.regularRemaining) + '일';
+    if (!$('addDate').value) $('addDate').value = (todayStr() >= AS_OF ? todayStr() : AS_OF);
+  }
+
+  /* ─────────── 시트 ─────────── */
+  function balanceLine(cat){
+    const y = Number(String(sheetDate || '').slice(0,4)) || state.selectedYear;
+    const s = getYearSummary(y);
+    let out = '등록 후 잔여 · 연차 <b>' + fmt(s.statutoryRemaining - (isReg(cat) ? 0 : Number($('sheetDays').value || 0))) +
+      '일</b> · 정기 <b>' + fmt(s.regularRemaining - (isReg(cat) ? Number($('sheetDays').value || 0) : 0)) + '일</b>';
+    if (isReg(cat) && s.regularRemaining <= 0) {
+      out += '<span class="warn">정기휴가 잔여 ' + fmt(s.regularRemaining) + '일</span>';
+    }
+    return out;
+  }
+
+  function updateSeg(){
+    document.querySelectorAll('#sheetSeg button').forEach(b => b.classList.toggle('is-on', b.dataset.cat === sheetCat));
+    $('sheetBalance').innerHTML = balanceLine(sheetCat);
+  }
+
+  function openSheet(ds){
+    sheetDate = ds;
+    sheetCat = CAT.F;
+    const y = Number(ds.slice(0,4)), m = Number(ds.slice(5,7)), d = Number(ds.slice(8,10));
+    $('sheetTitle').textContent = m + '월 ' + d + '일 (' + WD[new Date(y, m - 1, d).getDay()] + ')';
+    $('sheetDays').value = '1.0';
+    $('sheetMemo').value = '';
+    updateSeg();
+    $('sheetBd').classList.add('on');
+    $('sheet').classList.add('on');
+    document.body.classList.add('sheet-open');
+  }
+
+  function closeSheet(){
+    $('sheetBd').classList.remove('on');
+    $('sheet').classList.remove('on');
+    document.body.classList.remove('sheet-open');
+  }
+
+  function addUsage(dateStr, category, days, reason, opts){
+    const y = Number(dateStr.slice(0,4));
+    ensureYear(y);
+    state.usages.push({
+      id: 'u-' + Date.now() + '-' + Math.random().toString(36).slice(2,6),
+      year: y,
+      date: dateStr,
+      category: category,
+      reason: String(reason || '').trim(),
+      days: round2(days)
+    });
+    state.selectedYear = y;
+    state.calCursor = dateStr.slice(0,7);
+    state.editingUsageId = null;
+    state.confirmDeleteId = null;
+    saveState();
+    renderAll();
+    const s = getYearSummary(y);
+    toast(dateStr + ' ' + catShort(category) + ' ' + fmt(days) + '일 등록 · 총 잔여 ' + fmt(s.totalRemaining) + '일');
+    if (opts && opts.scrollList) {
+      const el = $('usageList');
+      if (el && window.scrollY < el.offsetTop) window.scrollTo({ top: el.offsetTop - 70, behavior: 'smooth' });
+    }
+  }
+
+  /* ─────────── 내보내기 ─────────── */
+  function downloadBlob(blob, name){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function exportCsv(){
+    const sum = getYearSummary(state.selectedYear);
+    let rs = sum.statutoryGranted, rr = sum.regularGranted;
+    const headers = ['연도','일자','휴가구분','메모','사용일수','법정연차잔여','정기휴가잔여','총잔여일수'];
+    const rows = sum.usages.map(u => {
+      const d = Number(u.days) || 0;
+      if (isReg(u.category)) rr = round2(rr - d); else rs = round2(rs - d);
+      return [sum.year, u.date, '"' + String(u.category).replace(/"/g,'""') + '"',
+        '"' + String(u.reason || '').replace(/"/g,'""') + '"',
+        fmt(d), fmt(rs), fmt(rr), fmt(round2(rs + rr))].join(',');
+    });
+    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    downloadBlob(new Blob([csv], { type:'text/csv;charset=utf-8;' }), '연차_정기휴가_원장_' + sum.year + '년_' + AS_OF + '.csv');
+    toast(sum.year + '년 사용 원장 CSV를 내려받았습니다.');
+  }
+
+  function backupJson(){
+    const payload = {
+      app: 'leave-desk',
+      version: 1,
+      basisDate: AS_OF,
+      exportedAt: new Date().toISOString(),
+      data: persistable()
+    };
+    const name = 'leave-desk-backup-' + todayStr().replace(/-/g,'') + '.json';
+    downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' }), name);
+    toast('JSON 백업을 내려받았습니다 · ' + name);
+  }
+
+  function copySummary(){
+    const sum = getYearSummary(state.selectedYear);
+    const text = [
+      '[' + sum.year + '년 연차·정기휴가 잔여 현황 · ' + AS_OF + ' 기준]',
+      '- 입사일: ' + state.hireDate + ' (만 ' + sum.tenureYears + '년 근속)',
+      '- 총 잔여일수: ' + fmt(sum.totalRemaining) + '일 (총 발생 ' + fmt(sum.totalGranted) + '일 / 총 사용 ' + fmt(sum.totalUsed) + '일, ' + sum.totalUsedPct.toFixed(1) + '% 사용)',
+      '- 법정 연차: 잔여 ' + fmt(sum.statutoryRemaining) + '일 / 발생 ' + fmt(sum.statutoryGranted) + '일 (사용 ' + fmt(sum.statutoryUsed) + '일: 연차 ' + fmt(sum.fullAnnualUsed) + '일 + 반차 ' + fmt(sum.halfDayUsed) + '일)',
+      '- 정기휴가: 잔여 ' + fmt(sum.regularRemaining) + '일 / 발생 ' + fmt(sum.regularGranted) + '일 (사용 ' + fmt(sum.regularUsed) + '일, ' + sum.regularUsedPct.toFixed(1) + '% 사용)'
+    ].join('\n');
+
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.position = 'fixed';
+      ta.style.top = '-100px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? '요약을 클립보드에 복사했습니다.' : '복사에 실패했습니다. 텍스트를 길게 눌러 복사해 주세요.', ok ? undefined : 'err');
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast('요약을 클립보드에 복사했습니다.'), fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ─────────── 복원 ─────────── */
+  function handleRestoreFile(file){
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(){
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const d = (parsed && parsed.data) ? parsed.data : parsed;
+        if (!d || !d.schedule || !Array.isArray(d.usages)) throw new Error('shape');
+        const usages = d.usages.map(normalizeUsage).filter(Boolean);
+        const schedule = {};
+        Object.keys(d.schedule).forEach(k => {
+          const y = Number(k);
+          if (!y) return;
+          const r = d.schedule[k] || {};
+          schedule[y] = {
+            year: y,
+            tenureYears: Number(r.tenureYears) || Math.max(0, y - Number(String(d.hireDate || '2014-01-20').slice(0,4))),
+            statutory: round2(r.statutory),
+            regular: round2(r.regular),
+            total: round2(r.total),
+            isCustomTotal: !!r.isCustomTotal,
+            note: String(r.note || '')
+          };
+        });
+        if (!Object.keys(schedule).length) throw new Error('schedule');
+
+        state.pendingImport = {
+          hireDate: /^\d{4}-\d{2}-\d{2}$/.test(String(d.hireDate)) ? String(d.hireDate) : '2014-01-20',
+          regularLeaveDefault: Math.max(0, Number(d.regularLeaveDefault) || 5),
+          schedule: schedule,
+          usages: usages,
+          exportedAt: parsed && parsed.exportedAt ? String(parsed.exportedAt) : '',
+          fileName: file.name
+        };
+        const when = state.pendingImport.exportedAt ? new Date(state.pendingImport.exportedAt) : null;
+        const whenTxt = when && !isNaN(when) ? when.toLocaleString('ko-KR') : '시각 정보 없음';
+        $('importText').innerHTML = '백업 <b>' + esc(file.name) + '</b><br>내역 ' + usages.length + '건 · 일정 ' +
+          Object.keys(schedule).length + '개년 · 백업 ' + esc(whenTxt) + '<br>현재 데이터를 이 백업으로 바꿀까요?';
+        $('importBar').classList.remove('hidden');
+        toast('백업 파일을 확인했습니다. 복원 여부를 선택하세요.');
+      } catch (err) {
+        toast('백업 파일을 읽을 수 없습니다. Leave Desk JSON 백업인지 확인해 주세요.', 'err');
+      }
+    };
+    reader.onerror = function(){ toast('파일을 읽지 못했습니다.', 'err'); };
+    reader.readAsText(file);
+  }
+
+  /* ─────────── 이벤트 ─────────── */
+  document.addEventListener('click', function(e){
+    const t = e.target.closest('[data-act]');
+    if (!t) return;
+    const act = t.dataset.act;
+
+    switch (act) {
+      case 'tab':
+        switchTab(t.dataset.tab, { scroll: true });
+        break;
+      case 'copy':
+        copySummary();
+        break;
+      case 'backup':
+        backupJson();
+        break;
+      case 'reset-toggle':
+        $('resetBar').classList.toggle('hidden');
+        break;
+      case 'reset-cancel':
+        $('resetBar').classList.add('hidden');
+        break;
+      case 'reset-confirm': {
+        const tab = state.activeTab;
+        const fresh = initialState();
+        fresh.activeTab = tab;
+        state = fresh;
+        saveState();
+        renderAll();
+        $('resetBar').classList.add('hidden');
+        toast('2026-12-01 초기값(총 잔여 16.5일)으로 복원했습니다.');
+        break;
+      }
+      case 'cal-prev':
+        shiftMonth(-1);
+        break;
+      case 'cal-next':
+        shiftMonth(1);
+        break;
+      case 'cell':
+        openSheet(t.dataset.date);
+        break;
+      case 'sheet-close':
+        closeSheet();
+        break;
+      case 'cat':
+        sheetCat = t.dataset.cat;
+        $('sheetDays').value = DEF_DAYS[sheetCat] || '1.0';
+        updateSeg();
+        break;
+      case 'sheet-save': {
+        const days = parseFloat($('sheetDays').value);
+        if (!sheetDate) return;
+        if (isNaN(days) || days <= 0 || days > 30) { toast('일수는 0.5일 이상 30일 이하로 입력해 주세요.', 'err'); return; }
+        const memo = $('sheetMemo').value.trim();
+        closeSheet();
+        addUsage(sheetDate, sheetCat, days, memo);
+        break;
+      }
+      case 'filter':
+        state.activeFilter = t.dataset.filter;
+        saveState();
+        renderUsage(getYearSummary(state.selectedYear));
+        break;
+      case 'edit':
+        state.editingUsageId = t.dataset.id;
+        state.confirmDeleteId = null;
+        renderUsage(getYearSummary(state.selectedYear));
+        break;
+      case 'cancel-edit':
+        state.editingUsageId = null;
+        renderUsage(getYearSummary(state.selectedYear));
+        break;
+      case 'save-edit': {
+        const id = t.dataset.id;
+        const card = document.querySelector('.uc.editing');
+        if (!card) return;
+        const dateEl = card.querySelector('[data-role="date"]');
+        const catEl = card.querySelector('[data-role="cat"]');
+        const daysEl = card.querySelector('[data-role="days"]');
+        const reasonEl = card.querySelector('[data-role="reason"]');
+        const date = dateEl.value;
+        const days = parseFloat(daysEl.value);
+        if (!date || isNaN(days) || days <= 0) { toast('일자와 일수(0.5일 이상)를 확인해 주세요.', 'err'); return; }
+        const target = state.usages.find(u => u.id === id);
+        if (!target) return;
+        const newYear = Number(date.slice(0,4));
+        ensureYear(newYear);
+        target.date = date;
+        target.year = newYear;
+        target.category = catEl.value;
+        target.days = round2(days);
+        target.reason = reasonEl.value.trim();
+        state.editingUsageId = null;
+        state.selectedYear = newYear;
+        state.calCursor = date.slice(0,7);
+        saveState();
+        renderAll();
+        const s = getYearSummary(newYear);
+        toast('내역을 수정했습니다 · 총 잔여 ' + fmt(s.totalRemaining) + '일');
+        break;
+      }
+      case 'del':
+        state.confirmDeleteId = t.dataset.id;
+        state.editingUsageId = null;
+        renderUsage(getYearSummary(state.selectedYear));
+        break;
+      case 'del-cancel':
+        state.confirmDeleteId = null;
+        renderUsage(getYearSummary(state.selectedYear));
+        break;
+      case 'del-confirm': {
+        const id = t.dataset.id;
+        const found = state.usages.find(u => u.id === id);
+        if (!found) return;
+        state.usages = state.usages.filter(u => u.id !== id);
+        state.confirmDeleteId = null;
+        saveState();
+        renderAll();
+        const s = getYearSummary(state.selectedYear);
+        toast(found.date + ' ' + fmt(found.days) + '일 삭제 · 총 잔여 ' + fmt(s.totalRemaining) + '일');
+        break;
+      }
+      case 'csv':
+        exportCsv();
+        break;
+      case 'restore':
+        $('restoreFile').value = '';
+        $('restoreFile').click();
+        break;
+      case 'import-cancel':
+        state.pendingImport = null;
+        $('importBar').classList.add('hidden');
+        break;
+      case 'import-confirm': {
+        const imp = state.pendingImport;
+        if (!imp) return;
+        state.hireDate = imp.hireDate;
+        state.regularLeaveDefault = imp.regularLeaveDefault;
+        state.schedule = imp.schedule;
+        state.usages = imp.usages;
+        state.pendingImport = null;
+        state.editingUsageId = null;
+        state.confirmDeleteId = null;
+        if (!state.schedule[state.selectedYear]) state.selectedYear = Number(Object.keys(state.schedule).sort()[0]) || 2026;
+        if (!state.calCursor || state.calCursor.slice(0,4) !== String(state.selectedYear)) state.calCursor = state.selectedYear + '-12';
+        saveState();
+        renderAll();
+        $('importBar').classList.add('hidden');
+        toast('백업을 복원했습니다 · 내역 ' + state.usages.length + '건');
+        break;
+      }
+      case 'apply-params': {
+        const h = $('pHire').value || '2014-01-20';
+        const r = parseFloat($('pReg').value);
+        if (isNaN(r) || r < 0 || r > 20) { toast('정기휴가 기본일수는 0~20일로 입력해 주세요.', 'err'); return; }
+        state.hireDate = h;
+        state.regularLeaveDefault = round2(r);
+        Object.keys(state.schedule).map(Number).forEach(y => {
+          const base = computeAnnualBaseline(y, h, r);
+          const ex = state.schedule[y];
+          const keep = !!(ex && ex.isCustomTotal);
+          state.schedule[y] = {
+            year: y,
+            tenureYears: base.tenureYears,
+            statutory: base.statutory,
+            regular: base.regular,
+            total: keep ? ex.total : base.total,
+            isCustomTotal: keep,
+            note: genNote(y, base)
+          };
+        });
+        saveState();
+        renderAll();
+        toast('입사일(' + h + ') · 정기휴가(' + fmt(r) + '일) 기준으로 재계산했습니다.');
+        break;
+      }
+      case 'add-year': {
+        const y = parseInt($('newYear').value, 10);
+        if (isNaN(y) || y < 2000 || y > 2099) { toast('2000~2099 사이의 연도를 입력해 주세요.', 'err'); return; }
+        if (state.schedule[y]) { toast(y + '년 일정이 이미 있습니다.'); return; }
+        ensureYear(y);
+        $('newYear').value = String(y + 1);
+        saveState();
+        renderAll();
+        toast(y + '년 일정을 추가했습니다.');
+        break;
+      }
+      case 'sel-year':
+        setYear(t.dataset.year);
+        switchTab('overview', { scroll: true });
+        break;
+      default:
+        break;
+    }
+  });
+
+  document.addEventListener('change', function(e){
+    const t = e.target;
+
+    if (t.id === 'yearSelector') {
+      setYear(t.value);
+      return;
+    }
+    if (t.id === 'addCat') {
+      const opt = t.options[t.selectedIndex];
+      const d = opt ? opt.getAttribute('data-days') : null;
+      if (d) $('addDays').value = d;
+      return;
+    }
+    if (t.id === 'sortSel') {
+      state.sortOrder = t.value;
+      saveState();
+      renderUsage(getYearSummary(state.selectedYear));
+      return;
+    }
+    if (t.id === 'restoreFile') {
+      handleRestoreFile(t.files && t.files[0]);
+      return;
+    }
+    if (t.id === 'sheetDays') {
+      updateSeg();
+      return;
+    }
+    if (t.hasAttribute && t.hasAttribute('data-sched')) {
+      const y = Number(t.dataset.year);
+      const field = t.dataset.sched;
+      const row = ensureYear(y);
+      if (field === 'note') {
+        row.note = String(t.value || '').trim();
+        saveState();
+        toast(y + '년 비고를 저장했습니다.');
+        return;
+      }
+      const v = parseFloat(t.value);
+      if (isNaN(v) || v < 0) { toast('0 이상의 일수를 입력해 주세요.', 'err'); renderAll(); return; }
+      row[field] = round2(v);
+      if (!row.isCustomTotal) row.total = round2(Math.min(TOTAL_CAP, row.statutory + row.regular));
+      state.schedule[y] = row;
+      saveState();
+      renderAll();
+      toast(y + '년 발생일수를 수정했습니다.');
+    }
+  });
+
+  document.addEventListener('input', function(e){
+    if (e.target.id === 'ledgerSearch') {
+      state.searchQuery = e.target.value;
+      renderUsage(getYearSummary(state.selectedYear));
+    }
+    if (e.target.id === 'sheetDays') {
+      updateSeg();
+    }
+  });
+
+  $('addForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const date = $('addDate').value;
+    const cat = $('addCat').value;
+    const days = parseFloat($('addDays').value);
+    const memo = $('addMemo').value.trim();
+    if (!date) { toast('일자를 선택해 주세요.', 'err'); return; }
+    if (isNaN(days) || days <= 0 || days > 30) { toast('일수는 0.5일 이상 30일 이하로 입력해 주세요.', 'err'); return; }
+    $('addMemo').value = '';
+    addUsage(date, cat, days, memo, { scrollList: true });
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && $('sheet').classList.contains('on')) closeSheet();
+  });
+
+  /* ─────────── 시작 ─────────── */
+  function init(){
+    $('addDate').value = todayStr();
+    $('ledgerSearch').value = state.searchQuery || '';
+    renderAll();
+    switchTab(state.activeTab || 'overview', { save: false });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

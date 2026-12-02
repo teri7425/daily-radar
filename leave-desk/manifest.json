@@ -1,0 +1,26 @@
+{
+  "name": "연차·정기휴가 관리",
+  "short_name": "연차관리",
+  "description": "입사일 기준 법정 연차와 정기휴가의 발생·사용·잔여를 관리하는 모바일 데스크. 데이터는 이 브라우저에만 저장됩니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#070B09",
+  "background_color": "#070B09",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
