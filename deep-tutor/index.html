@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070B09">
+<meta name="description" content="내 영어 자료로 1:1 과외를 받고, 실전 퀴즈로 꺼내 쓰고, 약점 표현을 복습하는 AI 영어 개인 과외 앱. 데이터는 이 브라우저에만 저장됩니다.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DeepTutor">
+<title>DeepTutor English · AI 개인 영어 과외</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo"><img src="./icon-192.png" alt="DeepTutor 아이콘" width="42" height="42" decoding="async"></span>
+      <div class="brand-text">
+        <h1>DeepTutor <em>English</em></h1>
+        <p class="sub" id="topSub">AI 개인 과외 · 체험 모드</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="settingsBtn" aria-label="AI 설정 열기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2"></circle>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.6h.09A1.7 1.7 0 0 0 10 3.04V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 8.9v.09A1.7 1.7 0 0 0 20.96 10H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ 1. 튜터링 ============ -->
+    <section id="screen-tutor" class="screen">
+
+      <div class="hero">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <div class="kicker">Today&rsquo;s Tutor</div>
+            <h2 id="heroTitle">내 자료가 <span>나만의 교재</span>가 됩니다</h2>
+            <p id="heroDesc">뉴스·이메일·여행 회화를 올리면 핵심 표현과 뉘앙스를 단계별로 짚어 드려요.</p>
+          </div>
+          <div class="ring" aria-label="전체 마스터리">
+            <svg viewBox="0 0 76 76" aria-hidden="true">
+              <circle class="bg-c" cx="38" cy="38" r="32"></circle>
+              <circle class="fg-c" id="heroRing" cx="38" cy="38" r="32" stroke-dasharray="201.06" stroke-dashoffset="201.06"></circle>
+            </svg>
+            <span class="num" id="heroPct">0%</span>
+          </div>
+        </div>
+        <div class="today-en" id="todayEn">
+          <div class="lab">오늘의 한 문장</div>
+          <div class="en" id="todayEnText">&nbsp;</div>
+          <div class="ko" id="todayEnKo">&nbsp;</div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn" id="continueBtn">이어서 과외</button>
+          <button class="btn ghost" id="todaySpeakBtn" aria-label="오늘의 문장 듣기">🔊 듣기</button>
+        </div>
+      </div>
+
+      <button class="ai-chip" id="aiChip" aria-label="AI 설정 열기">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="aiChipText">체험 모드 · <b>내장 레슨 3종</b>으로 바로 시작</span>
+        <span class="arrow" aria-hidden="true">›</span>
+      </button>
+
+      <div class="wrap">
+        <section class="section">
+          <div class="section-head">
+            <h2>내장 레슨 3종</h2>
+            <span class="more">키 없이 바로</span>
+          </div>
+          <div class="list" id="builtinList"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>내 자료로 과외</h2>
+            <span class="more" id="materialCount"></span>
+          </div>
+          <div class="card paste-box">
+            <textarea id="materialInput" placeholder="뉴스 기사, 비즈니스 이메일, 여행 회화 문장을 그대로 붙여넣으세요. (영어)" aria-label="과외 자료 입력"></textarea>
+            <div class="paste-actions">
+              <button class="btn small" id="makeLocalBtn">바로 과외 만들기</button>
+              <button class="btn small ghost" id="makeAiBtn">AI로 분석</button>
+            </div>
+            <div class="samples" id="sampleChips"></div>
+            <p class="muted" style="margin-top:10px">AI 분석은 설정에서 Gemini 키를 저장한 뒤 쓸 수 있어요. 저장 전에도 문장·단어 추출로 과외가 만들어집니다.</p>
+          </div>
+          <div class="list" id="customList" style="margin-top:10px"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>최근 학습</h2>
+            <span class="more" id="recentMore">전체 보기</span>
+          </div>
+          <div class="card" id="recentList"></div>
+        </section>
+
+        <p class="foot-note">DeepTutor English · 학습 기록은 <b>내 폰 브라우저에만</b> 저장됩니다 · JSON 백업 지원</p>
+      </div>
+    </section>
+
+    <!-- ============ 2. 실전 퀴즈 ============ -->
+    <section id="screen-quiz" class="screen hidden">
+      <div class="wrap">
+        <div class="card" style="margin-top:16px">
+          <div class="kicker">Practical Quiz</div>
+          <h2 style="font-size:22px;font-weight:800;letter-spacing:-.035em;margin-top:6px">배운 표현을 <span class="green">바로 꺼내 쓰는</span> 퀴즈</h2>
+          <p class="muted" style="margin-top:6px">학습한 자료와 약점 표현에서 골라 출제합니다. 틀리면 해설과 함께 오답노트에 쌓여요.</p>
+          <div class="stat-grid">
+            <div class="stat"><div class="n" id="qStatTotal">0</div><div class="l">푼 문제</div></div>
+            <div class="stat"><div class="n" id="qStatAcc">0%</div><div class="l">정답률</div></div>
+            <div class="stat"><div class="n" id="qStatStreak">0</div><div class="l">연속 정답</div></div>
+          </div>
+        </div>
+
+        <div class="field-label">1 · 출제 범위</div>
+        <div class="opt-row" id="quizSource"></div>
+
+        <div class="field-label">2 · 문제 유형</div>
+        <div class="opt-row" id="quizTypes"></div>
+
+        <div class="field-label">3 · 문제 수</div>
+        <div class="opt-row" id="quizCount"></div>
+
+        <button class="btn block" id="startQuizBtn" style="margin-top:22px">퀴즈 시작</button>
+        <button class="btn ghost block" id="aiQuizBtn" style="margin-top:8px">AI로 새 문제 만들기</button>
+        <p class="muted" style="margin-top:9px">틀린 문제는 자동으로 복습 노트의 약점 카드에 저장됩니다.</p>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>약점 표현</h2>
+            <span class="more" id="weakMore">노트 열기</span>
+          </div>
+          <div id="weakPreview"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ 3. 복습 노트 ============ -->
+    <section id="screen-notebook" class="screen hidden">
+      <div class="wrap">
+        <div class="card" style="margin-top:16px">
+          <div class="row" style="align-items:flex-start;gap:14px">
+            <div style="flex:1;min-width:0">
+              <div class="kicker">Notebook</div>
+              <h2 style="font-size:21px;font-weight:800;letter-spacing:-.035em;margin-top:5px">쌓인 표현이<br><span class="green">말할 수 있는 힘</span>이 됩니다</h2>
+              <p class="muted" style="margin-top:6px">학습 이력·마스터리·약점 카드를 한곳에서 봅니다.</p>
+            </div>
+            <div class="ring" aria-label="전체 마스터리">
+              <svg viewBox="0 0 76 76" aria-hidden="true">
+                <circle class="bg-c" cx="38" cy="38" r="32"></circle>
+                <circle class="fg-c" id="noteRing" cx="38" cy="38" r="32" stroke-dasharray="201.06" stroke-dashoffset="201.06"></circle>
+              </svg>
+              <span class="num" id="notePct">0%</span>
+            </div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><div class="n" id="ovMastered">0</div><div class="l">외운 표현</div></div>
+            <div class="stat"><div class="n" id="ovWeak">0</div><div class="l">약점 카드</div></div>
+            <div class="stat"><div class="n" id="ovLessons">0</div><div class="l">학습 자료</div></div>
+          </div>
+        </div>
+
+        <div class="seg" id="nbSeg" role="tablist">
+          <button class="on" data-nb="history" role="tab">학습 이력</button>
+          <button data-nb="mastery" role="tab">마스터리</button>
+          <button data-nb="weak" role="tab">약점 카드</button>
+          <button data-nb="backup" role="tab">백업</button>
+        </div>
+
+        <div id="nbHistory" class="nb-panel" style="margin-top:14px"></div>
+        <div id="nbMastery" class="nb-panel hidden" style="margin-top:14px"></div>
+        <div id="nbWeak" class="nb-panel hidden" style="margin-top:14px"></div>
+        <div id="nbBackup" class="nb-panel hidden" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ tabbar ============ -->
+  <nav class="tabbar" aria-label="주요 화면">
+    <div class="tabbar-inner">
+      <button class="tab active" data-tab="tutor" aria-label="튜터링">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H12v16H5.5A2.5 2.5 0 0 0 3 22z"></path>
+          <path d="M21 6.5A2.5 2.5 0 0 0 18.5 4H12v16h6.5A2.5 2.5 0 0 1 21 22z"></path>
+        </svg>
+        <span>튜터링</span>
+      </button>
+      <button class="tab" data-tab="quiz" aria-label="실전 퀴즈">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 9a3 3 0 1 1 5.2 2c-.9 1-1.7 1.5-1.7 2.8"></path>
+          <path d="M12.5 17.5h.01"></path>
+          <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+        </svg>
+        <span>실전 퀴즈</span>
+      </button>
+      <button class="tab" data-tab="notebook" aria-label="복습 노트">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"></path>
+          <path d="M8 7.5h6.5M8 11.5h5M4 17h15"></path>
+        </svg>
+        <span>복습 노트</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============ 레슨 화면 ============ -->
+  <section class="screen-overlay hidden" id="screen-lesson" aria-label="과외 화면">
+    <div class="ov-head">
+      <button class="icon-btn" id="lessonBack" aria-label="닫기">←</button>
+      <div class="title">
+        <h2 id="lessonTitle">레슨</h2>
+        <p id="lessonSub"></p>
+      </div>
+      <button class="icon-btn" id="lessonSpeakAll" aria-label="자료 전체 듣기">🔊</button>
+    </div>
+    <div class="ov-body" id="lessonBody">
+      <div class="steps" id="lessonSteps"></div>
+      <div id="lessonPanel"></div>
+    </div>
+    <div class="ov-foot" id="lessonFoot">
+      <button class="btn ghost" id="stepPrev">이전</button>
+      <button class="btn" id="stepNext">다음</button>
+    </div>
+    <div class="chat-input hidden" id="chatFoot">
+      <textarea id="chatInput" rows="1" placeholder="튜터에게 무엇이든 물어보세요" aria-label="튜터에게 질문"></textarea>
+      <button class="send-btn" id="chatSend" aria-label="질문 보내기">↑</button>
+    </div>
+  </section>
+
+  <!-- ============ 퀴즈 진행 화면 ============ -->
+  <section class="screen-overlay hidden" id="screen-quizrun" aria-label="퀴즈 풀기">
+    <div class="ov-head">
+      <button class="icon-btn" id="quizClose" aria-label="퀴즈 닫기">✕</button>
+      <div class="title">
+        <h2 id="quizRunTitle">실전 퀴즈</h2>
+        <p id="quizRunSub"></p>
+      </div>
+    </div>
+    <div class="ov-body" id="quizRunBody"></div>
+    <div class="ov-foot" id="quizRunFoot"></div>
+  </section>
+
+  <!-- ============ 설정 시트 ============ -->
+  <div class="backdrop hidden" id="sheetBackdrop"></div>
+  <div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-label="AI 튜터 설정">
+    <div class="sheet-grip"></div>
+    <h3>AI 튜터 설정</h3>
+    <p class="desc">Gemini 키를 넣으면 내 질문에 직접 답하고, 내 자료로 레슨과 퀴즈를 새로 만듭니다. 키는 이 브라우저에만 저장됩니다.</p>
+
+    <label class="lab" for="apiKeyInput">Gemini API 키</label>
+    <div class="key-row">
+      <input type="password" id="apiKeyInput" placeholder="AIza…" autocomplete="off" spellcheck="false">
+      <button class="ghost-mini" id="keyToggle" type="button">보기</button>
+    </div>
+    <div class="status" id="keyStatus">저장된 키 없음 · 체험 모드로 동작합니다.</div>
+    <div class="key-row" style="margin-top:9px">
+      <button class="btn small" id="keySave" type="button">키 저장</button>
+      <button class="btn small ghost" id="keyClear" type="button">삭제</button>
+    </div>
+    <p class="muted" style="margin-top:7px">모델 자동 폴백: gemini-3.8-flash → 3.5-flash-lite → 3.6-flash → 2.5-flash-lite (404·429·503 시)</p>
+
+    <label class="lab">발음 억양</label>
+    <div class="radio-row" id="accentRow">
+      <button data-accent="en-US" type="button">미국 발음 · en-US</button>
+      <button data-accent="en-GB" type="button">영국 발음 · en-GB</button>
+    </div>
+
+    <label class="lab">데이터</label>
+    <div class="key-row">
+      <button class="btn small ghost" id="sheetBackup" type="button">JSON 백업 내려받기</button>
+      <button class="btn small ghost" id="sheetRestore" type="button">JSON 복원</button>
+    </div>
+    <input type="file" id="restoreFile" accept="application/json,.json" class="hidden">
+    <div class="note">
+      <b>내 정보 보호</b> · 학습 기록·오답·API 키는 <b>이 기기의 localStorage</b>에만 저장됩니다. 서버로 보내지 않으며, 키는 Gemini 요청에만 쓰입니다. AI를 쓰지 않아도 내장 레슨·퀴즈·복습은 모두 동작합니다.
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost danger" id="resetAll" type="button">학습 기록 초기화</button>
+      <button class="btn" id="sheetClose" type="button">닫기</button>
+    </div>
+    <p class="foot-note" style="margin-top:14px">DeepTutor English v1.0 · 케인리님 전용</p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="./assets/data.js"></script>
+<script src="./assets/app.js"></script>
+</body>
+</html>

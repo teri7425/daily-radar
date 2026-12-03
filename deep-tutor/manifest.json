@@ -1,0 +1,26 @@
+{
+  "name": "DeepTutor English — AI 개인 영어 과외",
+  "short_name": "DeepTutor",
+  "description": "내 영어 자료로 1:1 과외를 받고, 실전 퀴즈로 꺼내 쓰고, 약점 표현을 복습하는 AI 영어 개인 과외 앱. 데이터는 이 브라우저에만 저장됩니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#070B09",
+  "background_color": "#070B09",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
