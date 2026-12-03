@@ -244,6 +244,56 @@
   .kpi-btn:active{color:var(--em-2);border-color:var(--em-line);background:var(--em-soft)}
   .kpi.wide{grid-column:1 / -1}
 
+  /* ───────── daily pace · 일 가용금액 / 잔여 영업일 ───────── */
+  .pace{
+    position:relative;margin:9px 0 0;padding:11px 11px 11px 14px;
+    border:1px solid rgba(52,224,161,.36);border-radius:5px;overflow:hidden;
+    background:
+      linear-gradient(104deg,rgba(52,224,161,.15),rgba(52,224,161,.04) 44%,rgba(255,255,255,.014) 100%),
+      var(--panel-2);
+  }
+  .pace::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--em-2),rgba(52,224,161,.12))}
+  .pace.is-closed{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.012)),var(--panel-2);border-color:var(--line-2)}
+  .pace.is-closed::before{background:linear-gradient(180deg,var(--line-3),rgba(255,255,255,.05))}
+  .pace.is-closed .pace-kicker{color:var(--muted)}
+  .pace.is-closed .pcell.main{background:rgba(9,13,11,.5);border-color:var(--line)}
+  .pace-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 1px 9px 2px}
+  .pace-kicker{display:flex;align-items:center;gap:7px;margin:0;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--em-hi);white-space:nowrap;min-width:0}
+  .pace-kicker .kr{font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--text-2);text-transform:none}
+  .pace-note{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+    color:var(--em-hi);background:var(--em-soft);border:1px solid rgba(52,224,161,.34)}
+  .pace-note i{width:5px;height:5px;border-radius:50%;background:var(--em-2);box-shadow:0 0 0 3px rgba(52,224,161,.16);flex:0 0 auto}
+  .pace-note.off{color:var(--muted);background:rgba(255,255,255,.035);border-color:var(--line)}
+  .pace-note.off i{background:var(--dim);box-shadow:none}
+  .pace-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:8px}
+  .pcell{min-width:0;padding:9px 10px 10px;border:1px solid var(--line);border-radius:4px;background:rgba(9,13,11,.52)}
+  .pcell.main{background:linear-gradient(180deg,rgba(52,224,161,.12),rgba(9,13,11,.4));border-color:rgba(52,224,161,.26)}
+  .pk{font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv{display:flex;align-items:baseline;gap:2px;margin:5px 0 0;font-size:27px;line-height:1.02;font-weight:800;letter-spacing:-.045em;
+    font-variant-numeric:tabular-nums;color:var(--em-hi);white-space:nowrap}
+  .pv small{font-size:13.5px;font-weight:800;letter-spacing:0;color:rgba(52,224,161,.86)}
+  .pv.sm{font-size:20px;letter-spacing:-.05em}
+  .pv.sm small{font-size:12px}
+  .pv.zero{color:var(--muted)}
+  .pv.zero small{color:var(--dim)}
+  .pv.over{color:var(--rose)}
+  .pv.over small{color:rgba(240,113,108,.8)}
+  .pv.dash{color:var(--muted);letter-spacing:0;font-size:24px;line-height:1.16;padding-bottom:2px}
+  .pv2{display:flex;align-items:baseline;gap:2px;margin:6px 0 0;font-size:23px;line-height:1.02;font-weight:800;letter-spacing:-.04em;
+    font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
+  .pv2 small{font-size:13px;font-weight:800;letter-spacing:0;color:var(--text-2)}
+  .pv2.dash{color:var(--dim)}
+  .pd{margin:7px 0 0;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:-.01em;line-height:1.35;font-variant-numeric:tabular-nums;
+    white-space:normal;overflow-wrap:anywhere}
+  .pd b{color:var(--em-hi);font-weight:800;font-size:12px}
+  .pd.warn{color:var(--amber)}
+  .pd.over{color:var(--rose)}
+  .pace-res{margin:9px 1px 0 2px;padding:7px 8px;border:1px solid rgba(217,164,65,.26);border-radius:4px;background:var(--amber-soft);
+    font-size:12px;font-weight:700;line-height:1.4;color:var(--muted);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+  .pace-res b{color:var(--amber);font-weight:800;font-size:12px}
+  .pace-res .go2{color:var(--text-2)}
+  .pace-res[hidden]{display:none}
+
   /* ───────── section head ───────── */
   .sec{margin:22px 0 0}
   .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap;row-gap:7px}
@@ -590,6 +640,27 @@
       </div>
     </section>
 
+    <!-- 일 가용금액 · 잔여 영업일 -->
+    <section class="pace" aria-labelledby="paceTitle">
+      <div class="pace-top">
+        <h2 class="pace-kicker" id="paceTitle">Daily pace<span class="kr">일일 집행 페이스</span></h2>
+        <span class="pace-note" id="paceNote"><i></i>오늘 포함</span>
+      </div>
+      <div class="pace-grid">
+        <div class="pcell main">
+          <div class="pk">일 가용금액</div>
+          <div class="pv" id="dayAvail">0<small>원</small></div>
+          <div class="pd" id="dayBase">잔액 ÷ 20영업일</div>
+        </div>
+        <div class="pcell">
+          <div class="pk">잔여 영업일</div>
+          <div class="pv2" id="dayBiz">0<small>일</small></div>
+          <div class="pd" id="bizRange">–</div>
+        </div>
+      </div>
+      <div class="pace-res" id="paceRes" hidden></div>
+    </section>
+
     <!-- EXHIBIT 02 : 월간 달력 -->
     <section class="cal-panel" aria-labelledby="calTitle">
       <div class="cal-head">
@@ -835,6 +906,30 @@
   const START_CARRY = 15900;
   const TYPES = ["점심","저녁","커피","회식","미팅","기타"];
   const WEEK = ["일","월","화","수","목","금","토"];
+  /* 법정공휴일 (관공서의 공휴일에 관한 규정 · 2026년 개정 반영: 노동절 5/1, 제헌절 7/17 공휴일)
+     2026년 6/3 지방선거일 포함 · 2027년 월력요항 기준. 임시공휴일은 지정 시 추가. */
+  const HOLIDAYS = {
+    "2026-01-01":"신정",
+    "2026-02-16":"설날 연휴", "2026-02-17":"설날", "2026-02-18":"설날 연휴",
+    "2026-03-01":"삼일절", "2026-03-02":"삼일절 대체",
+    "2026-05-01":"노동절", "2026-05-05":"어린이날",
+    "2026-05-24":"부처님오신날", "2026-05-25":"부처님오신날 대체",
+    "2026-06-03":"지방선거일", "2026-06-06":"현충일", "2026-07-17":"제헌절",
+    "2026-08-15":"광복절", "2026-08-17":"광복절 대체",
+    "2026-09-24":"추석 연휴", "2026-09-25":"추석", "2026-09-26":"추석 연휴",
+    "2026-10-03":"개천절", "2026-10-05":"개천절 대체", "2026-10-09":"한글날",
+    "2026-12-25":"성탄절",
+    "2027-01-01":"신정",
+    "2027-02-06":"설날 연휴", "2027-02-07":"설날", "2027-02-08":"설날 연휴", "2027-02-09":"설날 대체",
+    "2027-03-01":"삼일절",
+    "2027-05-01":"노동절", "2027-05-03":"노동절 대체", "2027-05-05":"어린이날", "2027-05-13":"부처님오신날",
+    "2027-06-06":"현충일",
+    "2027-07-17":"제헌절", "2027-07-19":"제헌절 대체",
+    "2027-08-15":"광복절", "2027-08-16":"광복절 대체",
+    "2027-09-14":"추석 연휴", "2027-09-15":"추석", "2027-09-16":"추석 연휴",
+    "2027-10-03":"개천절", "2027-10-04":"개천절 대체", "2027-10-09":"한글날", "2027-10-11":"한글날 대체",
+    "2027-12-25":"성탄절", "2027-12-27":"성탄절 대체"
+  };
   const MAX_ATT = 10;                      // 참석 인원 상한
   let state;
   let filter = "ALL";
@@ -940,6 +1035,92 @@
     catch (e) { toast("저장 공간이 부족해 저장하지 못했습니다.", true); }
   }
 
+  /* ───────── 영업일 · 일 가용금액 ───────── */
+  const isoOf = (y, m, d) => y + "-" + pad2(m) + "-" + pad2(d);
+  const todayISO = () => { const t = new Date(); return isoOf(t.getFullYear(), t.getMonth() + 1, t.getDate()); };
+  function isWeekend(iso){
+    const p = iso.split("-").map(Number);
+    const wd = new Date(p[0], p[1] - 1, p[2]).getDay();
+    return wd === 0 || wd === 6;
+  }
+  function isBizDay(iso){ return !isWeekend(iso) && !HOLIDAYS[iso]; }
+  /* 월의 잔여 영업일 — 현재 달은 오늘 포함, 미래 달은 월 전체, 과거 달은 0(마감) */
+  function paceInfo(ym){
+    const tISO = todayISO(), curYM = tISO.slice(0, 7);
+    const y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+    const dim = new Date(y, m, 0).getDate();
+    if (ym < curYM) return { days: 0, closed: true, cur: false, fromDay: 1, dim: dim, hol: [], y: y, m: m };
+    const cur = (ym === curYM);
+    const fromDay = cur ? +tISO.slice(8, 10) : 1;
+    let days = 0; const hol = [];
+    for (let d = fromDay; d <= dim; d++){
+      const iso = isoOf(y, m, d);
+      if (isWeekend(iso)) continue;
+      if (HOLIDAYS[iso]) { hol.push(HOLIDAYS[iso]); continue; }
+      days++;
+    }
+    return { days: days, closed: false, cur: cur, fromDay: fromDay, dim: dim, hol: hol, y: y, m: m };
+  }
+  function renderPace(s){
+    const ym = state.currentYM;
+    const p = paceInfo(ym);
+    const availEl = $("dayAvail"), bizEl = $("dayBiz"), baseEl = $("dayBase"), rangeEl = $("bizRange"), noteEl = $("paceNote");
+    const holTxt = p.hol.length === 0 ? "공휴일 없음" : (p.hol.length === 1 ? p.hol[0] + " 제외" : "공휴일 " + p.hol.length + "일 제외");
+    const paceEl = document.querySelector(".pace");
+    if (paceEl) paceEl.classList.toggle("is-closed", p.closed);
+
+    /* 잔여 영업일 */
+    bizEl.innerHTML = p.days + "<small>일</small>";
+    bizEl.classList.toggle("dash", p.closed);
+    if (p.closed){
+      rangeEl.textContent = "지난 달 · 마감";
+    } else {
+      rangeEl.textContent = p.m + "." + p.fromDay + "~" + p.m + "." + p.dim + " · " + holTxt;
+    }
+    rangeEl.classList.remove("warn", "over");
+
+    /* 기준일 태그 */
+    noteEl.className = "pace-note" + (p.closed ? " off" : "");
+    noteEl.innerHTML = "<i></i>" + (p.closed ? "마감" : (p.cur ? "오늘 포함" : "월 전체"));
+
+    /* 일 가용금액 */
+    let val = "—", unit = "", sub = "", cls = "pv dash";
+    if (p.closed){
+      sub = "지난 달 · 집행 종료";
+    } else if (p.days <= 0){
+      sub = "남은 영업일 없음";
+    } else if (s.remain < 0){
+      val = "0"; unit = "원"; cls = "pv over";
+      sub = "예산 초과 " + money(-s.remain) + "원";
+      baseEl.classList.add("over");
+    } else if (s.remain === 0){
+      val = "0"; unit = "원"; cls = "pv zero";
+      sub = "잔액 없음 · 한도 소진";
+      baseEl.classList.add("warn");
+    } else {
+      const per = Math.floor(s.remain / p.days);
+      val = money(per); unit = "원"; cls = "pv";
+      sub = "잔액 " + money(s.remain) + "원 ÷ " + p.days + "영업일";
+    }
+    if (!baseEl.classList.contains("over") && !baseEl.classList.contains("warn")) baseEl.classList.remove("warn", "over");
+    availEl.className = cls + (String(val).length >= 9 ? " sm" : "");
+    availEl.innerHTML = esc(val) + (unit ? "<small>" + unit + "</small>" : "");
+    baseEl.textContent = sub;
+
+    /* 예약중 참고 — 잔액 미차감 구조 유지 */
+    const resEl = $("paceRes");
+    if (s.resCount > 0 && !p.closed){
+      resEl.hidden = false;
+      resEl.innerHTML = (s.reserved > 0
+        ? "예약중 <b>" + money(s.reserved) + "원</b>은 잔액에서 빼지 않았습니다"
+        : "금액 미정 예약 <b>" + s.resCount + "건</b>은 잔액에서 빼지 않았습니다") +
+        " · <span class=\"go2\">사용완료로 바꾸면 다시 계산됩니다</span>";
+    } else {
+      resEl.hidden = true;
+      resEl.innerHTML = "";
+    }
+  }
+
   /* ───────── 예산 계산 ───────── */
   function monthCfg(ym){ return state.months[ym] || {}; }
   function allocOf(ym){
@@ -1034,6 +1215,8 @@
     if (s.spent > 0 && s.total > 0) $("kTotalTag").textContent = Math.round((s.spent / s.total) * 100) + "% 집행";
     else $("kTotalTag").textContent = "이월+부여";
     $("kTotalTag").className = "tag " + (s.remain < 0 ? "rose" : "neutral");
+
+    renderPace(s);
 
     // counts
     const list = itemsOf(ym);
