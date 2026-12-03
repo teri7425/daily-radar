@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070B09">
+<title>TradingAgents · 4인 AI 리서치 데스크</title>
+<meta name="description" content="기업·거시·퀀트·리스크 4명의 AI 애널리스트가 한 종목을 토론하고 최종 리서치 리포트를 만듭니다. 공부·리서치 참고용.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TradingAgents">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="./assets/app.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <img src="./icon-192.png" alt="" width="36" height="36" decoding="async">
+    <div class="brand">
+      <h1>TradingAgents</h1>
+      <p>4인 AI 리서치 데스크 · 공부·리서치용</p>
+    </div>
+    <button class="iconbtn" id="btnTopShelf" aria-label="보관함 열기">▤</button>
+    <button class="iconbtn" id="btnTopSet" aria-label="설정 열기">⚙</button>
+  </header>
+
+  <!-- ================= 후보 선택 ================= -->
+  <section class="screen on" id="scr-pick">
+    <div class="hero">
+      <div class="kicker">AI RESEARCH DESK</div>
+      <h2>한 종목을<br>네 명이 토론합니다</h2>
+      <p class="lede">기업·거시·퀀트·리스크 네 관점의 토론과 최종 리포트. 매수 추천이 아니라 <b>생각의 재료</b>입니다.</p>
+      <div class="snap" id="snap"></div>
+    </div>
+
+    <div class="cats" role="tablist" aria-label="후보 카테고리">
+      <button class="cat on" data-cat="srim" role="tab" aria-selected="true">S-RIM 저평가<em id="cnt-srim">-</em></button>
+      <button class="cat" data-cat="moat" role="tab" aria-selected="false">Moat &amp; Value<em id="cnt-moat">-</em></button>
+      <button class="cat" data-cat="growth" role="tab" aria-selected="false">성장 산업<em id="cnt-growth">-</em></button>
+    </div>
+    <p class="catnote" id="catNote"></p>
+    <ul class="cands" id="candList"></ul>
+
+    <div class="direct">
+      <label for="directInput">직접 입력 — 티커 또는 기업명</label>
+      <div class="drow">
+        <input id="directInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
+               placeholder="예: 005930, NVDA, 삼성전자">
+        <button id="directBtn">찾기</button>
+      </div>
+      <p class="hint" id="directHint">내장 후보 외 종목은 티커만으로 분석합니다(내장 재무데이터 없음 표시).</p>
+    </div>
+
+    <div class="picked hidden" id="picked"></div>
+
+    <div class="ctawrap">
+      <button class="cta" id="startBtn" disabled>4인 에이전트 토론 시작<small>Gemini API 키가 필요합니다 · 설정에서 입력</small></button>
+    </div>
+
+    <div class="sech"><h3>API 키 없이 바로 보기</h3><small>사전 토론 리포트 3건</small></div>
+    <ul class="presets" id="presetList"></ul>
+
+    <div class="sech"><h3>오늘의 시장 스냅샷</h3><small id="macroAsOf"></small></div>
+    <div class="card" style="margin-top:0"><ul class="src" id="macroList"></ul></div>
+  </section>
+
+  <!-- ================= 토론 / 리포트 ================= -->
+  <section class="screen" id="scr-debate">
+    <div class="dbhead">
+      <button class="iconbtn" id="btnBack" aria-label="후보로 돌아가기">←</button>
+      <div class="who">
+        <h2 id="dbName">종목</h2>
+        <p id="dbMeta"></p>
+      </div>
+      <button class="iconbtn" id="btnShelf2" aria-label="보관함">▤</button>
+    </div>
+
+    <div id="dbEmpty" class="empty" style="margin-top:16px">
+      아직 토론이 없습니다.<br>후보 화면에서 종목을 고르고 <b>4인 에이전트 토론 시작</b>을 눌러 주세요.
+    </div>
+
+    <div id="dbMain" class="hidden">
+      <div class="tagline" id="dbTags"></div>
+      <div class="facts" id="dbFacts"></div>
+
+      <div class="agents" id="agentList"></div>
+
+      <div class="final hidden" id="finalCard">
+        <div class="fhead">
+          <div class="lab">FINAL REPORT · 최종 투자 리서치</div>
+          <div class="verdict">
+            <b id="fvTitle">-</b>
+            <span class="vbadge" id="fvBadge">-</span>
+            <span class="score" id="fvScore"></span>
+          </div>
+        </div>
+        <div class="fbody">
+          <p class="thesis" id="fvThesis"></p>
+          <div class="tblock">
+            <h5>찬성 vs 반대</h5>
+            <div id="fvTable"></div>
+          </div>
+          <div class="tblock">
+            <h5>체크포인트 — 이 숫자가 바뀌면 결론이 바뀝니다</h5>
+            <ul class="chk" id="fvChk"></ul>
+          </div>
+          <p class="disc" id="fvDisc"></p>
+        </div>
+      </div>
+
+      <div class="acts hidden" id="debateActs">
+        <button class="primary" id="btnMd">마크다운 복사</button>
+        <button id="btnMdFile">MD 파일 저장</button>
+        <button id="btnJson">JSON 저장</button>
+        <button id="btnRerun">다시 토론</button>
+      </div>
+      <div id="dbErr"></div>
+    </div>
+  </section>
+
+  <!-- ================= 보관함 ================= -->
+  <section class="screen" id="scr-shelf">
+    <div class="sech" style="margin-top:16px"><h3>리포트 보관함</h3><small id="shelfCount"></small></div>
+    <ul class="shelf" id="shelfList"></ul>
+    <div class="empty hidden" id="shelfEmpty" style="margin-top:12px">
+      아직 저장된 리포트가 없습니다.<br>토론이 끝나면 자동으로 저장되고, 사전 리포트도 열면 보관함에 담깁니다.
+    </div>
+    <div class="acts">
+      <button id="btnExportAll">전체 JSON 내보내기</button>
+      <button class="danger" id="btnClearShelf">보관함 비우기</button>
+    </div>
+  </section>
+
+  <!-- ================= 설정 ================= -->
+  <section class="screen" id="scr-set">
+    <div class="card">
+      <h4>Gemini API 키</h4>
+      <p class="desc">키는 이 기기 브라우저(localStorage)에만 저장되고 서버로 보내지 않습니다. 브라우저에서 Google API로 직접 호출합니다.</p>
+      <div class="field">
+        <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza...">
+        <button id="keySave">저장</button>
+      </div>
+      <div class="keyrow">
+        <span class="state" id="keyState">저장된 키 없음</span>
+        <button class="ghost" id="keyTest" style="margin-left:auto">연결 테스트</button>
+        <button class="ghost" id="keyDel">삭제</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>모델 폴백 순서</h4>
+      <p class="desc">404·429·503이 오면 다음 모델로 자동 전환합니다. 성공한 모델은 리포트에 기록됩니다.</p>
+      <ul class="chain" id="chainList"></ul>
+    </div>
+
+    <div class="card">
+      <h4>데이터 기준</h4>
+      <ul class="src" id="srcList"></ul>
+    </div>
+
+    <div class="card">
+      <h4>이 앱에 대해</h4>
+      <p class="desc" style="margin:0">
+        TauricResearch의 <b>TradingAgents</b> 개념(역할 분담 에이전트 토론 → 종합 판단)을 스마트폰용으로 옮긴 로컬 시안입니다.
+        S-RIM 적정가는 valuation-lab 데이터로 계산하고, 해자·공정가치는 stock-lab 데이터를 사용합니다.
+        모든 결과물은 공부·리서치 참고용이며 투자 권유가 아닙니다.
+      </p>
+    </div>
+
+    <div class="acts">
+      <button class="danger" id="btnReset">기기 저장 데이터 초기화</button>
+    </div>
+  </section>
+
+  <nav class="tabbar" aria-label="탭">
+    <button class="on" data-tab="pick"><span class="ico">◈</span>후보</button>
+    <button data-tab="debate"><span class="ico">⚖</span>토론</button>
+    <button data-tab="shelf"><span class="ico">▤</span>보관함</button>
+    <button data-tab="set"><span class="ico">⚙</span>설정</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./assets/data.js"></script>
+<script src="./assets/presets.js"></script>
+<script src="./assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "TradingAgents · 4인 AI 리서치 데스크",
+  "short_name": "TradingAgents",
+  "description": "기업·거시·퀀트·리스크 4명의 AI 애널리스트 토론과 최종 리서치 리포트 — 공부·리서치 참고용",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#070B09",
+  "background_color": "#070B09",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
