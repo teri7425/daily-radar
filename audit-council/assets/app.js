@@ -886,6 +886,19 @@
     var m = S.cur.mgr;
     $('mgrTitle').textContent = m.rec.title;
     $('mgrSum').textContent = m.summary;
+    var high = (S.cur.agents || []).filter(function (a) { return a.risk === '상'; }).length;
+    var pri = (S.cur.agents || []).map(function (a) { return a.priority || 0; });
+    var avg = pri.length ? (pri.reduce(function (x, y) { return x + y; }, 0) / pri.length) : 0;
+    var stats = $('mgrStats');
+    stats.innerHTML = '';
+    [[(S.cur.scope && S.cur.scope.points ? S.cur.scope.points.length : 0) + '', '감사 쟁점'],
+     [high + '', '리스크 상'],
+     [avg.toFixed(1), '평균 우선순위']].forEach(function (p) {
+      var d = el('div', 'stat');
+      d.appendChild(el('b', null, p[0]));
+      d.appendChild(el('span', null, p[1]));
+      stats.appendChild(d);
+    });
     var ul = $('mgrReas');
     ul.innerHTML = '';
     m.reasoning.forEach(function (r, i) {
