@@ -1,0 +1,26 @@
+{
+  "name": "App Council · 나만의 AI 앱 선정 위원회",
+  "short_name": "App Council",
+  "description": "5명의 전문가 위원이 내 문제를 토론하고, 신규 구축인지 기존 앱 수정인지 판정해 최종 권고안과 대안 2개를 내는 모바일 데스크. 결정은 이 브라우저에만 저장됩니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#070B09",
+  "background_color": "#070B09",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

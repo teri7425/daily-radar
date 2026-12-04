@@ -1,0 +1,974 @@
+/* App Council — 5인 앱 기획 위원회
+   구조: 의뢰 → (1R 5인 의견) → (2R 상호 반박) → 관리자 결정 → 최종 선택·보관함·제작 요청문 */
+(function () {
+  'use strict';
+
+  var APPS = window.AC_APPS || [];
+  var PRESETS = window.AC_PRESETS || [];
+  var MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'];
+  var K_KEY = 'appc.key.v1', K_LOG = 'appc.log.v1', K_SET = 'appc.set.v1';
+
+  var AGENTS = [
+    { id: 'life', name: '생활·업무 문제 분석가', sub: '반복 불편·시간 절감 진단', ico: '◎',
+      ask: '이 문제가 실제로 얼마나 자주, 한 번에 몇 분씩 드는지 먼저 따진다. 시간이 거의 안 드는 문제면 만들지 말라고 분명히 말한다. 절감 시간은 분 단위로 추정한다.' },
+    { id: 'trend', name: '트렌드·GitHub 스카우트', sub: '최신 AI 패턴·유사 사례 접목', ico: '✧',
+      ask: '최근 AI 앱·오픈소스에서 같은 문제를 푸는 방식을 떠올려 이 환경에 맞게 접목한다. 유행하지만 이 사람의 폰·데이터 조건에서 안 되는 것은 안 된다고 말한다.' },
+    { id: 'ux', name: '모바일 UX·구현 설계자', sub: '390px·PWA 구조 설계', ico: '▤',
+      ask: '390px 한 손 조작 기준으로 화면 몇 개, 탭 몇 개, 입력 몇 단계면 되는지 구체적으로 설계한다. 기존 앱에 얹을 때와 새 앱일 때의 화면 복잡도를 비교한다.' },
+    { id: 'overlap', name: '중복·실효성 검증자', sub: '보유 25종 대조 · 신규 vs 수정', ico: '⇄',
+      ask: '보유 앱 목록과 기능을 하나씩 대조해 가장 가까운 앱을 지목하고, 신규 구축인지 기존 앱 수정인지 판정한다. 겹치는 화면·탭 이름을 구체적으로 댄다. 중복이면 반드시 기존 앱 이름을 target에 쓴다.' },
+    { id: 'roi', name: '수익성·비용효율 판단자', sub: 'API 비용·유지비 대비 체감 효용', ico: '₩',
+      ask: 'Gemini 호출 횟수와 무료 한도, 사람이 직접 갱신해야 하는 데이터, 월 유지보수 시간을 따져 1~5점으로 매긴다. 비용·유지 부담이 효용을 넘으면 보류를 말한다.' }
+  ];
+
+  var TOPICS = [
+    '카드 결제 문자를 붙여넣으면 가계부가 자동으로 분류되면 좋겠다',
+    '팀 회식 장소를 고르는 데 30분씩 쓰는 게 싫다',
+    '매일 아침 신문·뉴스 3곳을 5분에 훑고 싶다',
+    '영어 단어를 잊지 않게 매일 10개씩 굴려주는 앱',
+    '월말에 연차·예산·일정을 한 화면에서 점검하고 싶다'
+  ];
+
+  var S = { key: '', deep: false, log: [], lastTest: {}, cur: null, running: false, abort: false, tab: 'brief' };
+
+  /* ---------------- utils ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function nowText() {
+    var d = new Date();
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+  function copyText(text) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+
+  /* ---------------- storage ---------------- */
+  function loadStore() {
+    try {
+      var k = localStorage.getItem(K_KEY);
+      if (k) S.key = k;
+      var st = JSON.parse(localStorage.getItem(K_SET) || '{}');
+      S.deep = !!st.deep;
+      var lg = JSON.parse(localStorage.getItem(K_LOG) || '[]');
+      S.log = Array.isArray(lg) ? lg : [];
+    } catch (e) { S.log = []; }
+  }
+  function saveKey() {
+    try { if (S.key) localStorage.setItem(K_KEY, S.key); else localStorage.removeItem(K_KEY); } catch (e) {}
+  }
+  function saveSet() {
+    try { localStorage.setItem(K_SET, JSON.stringify({ deep: S.deep })); } catch (e) {}
+  }
+  function saveLog() {
+    try { localStorage.setItem(K_LOG, JSON.stringify(S.log.slice(0, 60))); } catch (e) {}
+  }
+
+  /* ---------------- tabs ---------------- */
+  function showTab(name) {
+    S.tab = name;
+    ['brief', 'debate', 'shelf', 'set'].forEach(function (t) {
+      var sc = $('scr-' + t);
+      if (sc) sc.classList.toggle('on', t === name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === name);
+    });
+    if (name === 'shelf') renderShelf();
+    if (name === 'set') renderSettings();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- brief screen ---------------- */
+  function renderTopicChips() {
+    var box = $('topicChips');
+    box.innerHTML = '';
+    TOPICS.forEach(function (t) {
+      var b = el('button', 'chip', t);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        $('topic').value = t;
+        Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('on'); });
+        b.classList.add('on');
+        updateTopicCount();
+      });
+      box.appendChild(b);
+    });
+  }
+  function updateTopicCount() {
+    var v = $('topic').value || '';
+    $('topicCnt').textContent = v.length + '/400';
+    Array.prototype.forEach.call($('topicChips').children, function (c) {
+      c.classList.toggle('on', c.textContent === v);
+    });
+  }
+  function renderPresets() {
+    var box = $('presetList');
+    box.innerHTML = '';
+    PRESETS.forEach(function (p) {
+      var b = el('button', 'preset');
+      b.type = 'button';
+      var head = el('div', 'pt');
+      head.appendChild(el('em', null, '사전 회의'));
+      head.appendChild(el('i', null, p.tag + ' · ' + (p.deep ? '2라운드' : '1라운드')));
+      b.appendChild(head);
+      b.appendChild(el('b', null, p.topic));
+      b.appendChild(el('span', null, '권고: ' + p.manager.rec.title + ' · 대안 2'));
+      b.addEventListener('click', function () { openPreset(p); });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------------- debate ---------------- */
+  function setProgress(step, msg, pct) {
+    $('pmsg').textContent = msg;
+    var P = Math.max(0, Math.min(100, pct));
+    $('pbar').style.width = P + '%';
+    ['st1', 'st2', 'st3'].forEach(function (id, i) {
+      var n = $(id);
+      n.classList.remove('on', 'done');
+      if (i < step) n.classList.add('done');
+      if (i === step) n.classList.add('on');
+      var fill = n.querySelector('.rline i');
+      if (fill) fill.style.width = (i < step ? 100 : i === step ? Math.max(8, Math.min(100, P)) : 0) + '%';
+    });
+  }
+  function badgeOf(a) {
+    if (!a.stance) return '<span class="abadge pend">발언 대기</span>';
+    if (a.stance === '신규구축') return '<span class="abadge new">신규 구축</span>';
+    if (a.stance === '기존수정') return '<span class="abadge mod">기존 수정</span>';
+    if (a.stance === '보류') return '<span class="abadge hold">보류</span>';
+    return '<span class="abadge pend">' + esc(a.stance) + '</span>';
+  }
+  function renderAgents() {
+    var box = $('agentList');
+    box.innerHTML = '';
+    var list = (S.cur && S.cur.agents) || [];
+    list.forEach(function (a) {
+      var card = el('div', 'acard' + (a.stance ? ' done' : ' wait'));
+      card.id = 'ag-' + a.id;
+
+      var head = el('div', 'ahead');
+      head.appendChild(el('div', 'aico', a.ico));
+      var nm = el('div', 'aname');
+      nm.appendChild(el('b', null, a.name));
+      nm.appendChild(el('span', null, a.sub));
+      head.appendChild(nm);
+      var bw = el('div');
+      bw.innerHTML = badgeOf(a);
+      head.appendChild(bw.firstChild);
+      card.appendChild(head);
+
+      if (a.headline) card.appendChild(el('p', 'aheadline', a.headline));
+      if (a.points && a.points.length) {
+        var ul = el('ul', 'apts');
+        a.points.forEach(function (p) { ul.appendChild(el('li', null, p)); });
+        card.appendChild(ul);
+      }
+      if (a.rebut) {
+        var r = el('div', 'arebut');
+        r.innerHTML = '<b>' + (a.changed ? '2R 입장 수정' : '2R 반박') + '</b> ' + esc(a.rebut);
+        card.appendChild(r);
+      }
+      if (a.stance && a.target && a.stance === '기존수정') {
+        var t = el('p', 'hint', '대상 앱: ' + a.target);
+        t.style.marginTop = '7px';
+        card.appendChild(t);
+      }
+      if (a.score) {
+        var sc = el('div', 'ascore');
+        for (var i = 1; i <= 5; i++) sc.appendChild(el('i', i <= a.score ? 'on' : ''));
+        sc.appendChild(el('span', null, '효용 ' + a.score + '/5'));
+        card.appendChild(sc);
+      }
+      box.appendChild(card);
+    });
+  }
+  function showDebateShell() {
+    $('dbEmpty').classList.add('hidden');
+    $('dbMain').classList.remove('hidden');
+    $('dbTopic').textContent = S.cur ? S.cur.topic : '아직 회의가 없습니다';
+    $('dbMeta').textContent = S.cur
+      ? (S.cur.at + ' · ' + (S.cur.deep ? '2라운드 심화' : '1라운드') + (S.cur.preset ? ' · 사전 회의' : ''))
+      : '';
+  }
+
+  /* ---------------- Gemini ---------------- */
+  function fetchOnce(model, key, prompt, cfg) {
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
+    var body = {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: Object.assign({ temperature: 0.45, maxOutputTokens: 1400, topP: 0.9 }, cfg || {})
+    };
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 90000);
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal })
+      .then(function (res) {
+        return res.text().then(function (txt) {
+          if (!res.ok) {
+            var err = new Error('HTTP ' + res.status);
+            err.status = res.status; err.body = txt.slice(0, 300);
+            throw err;
+          }
+          var j;
+          try { j = JSON.parse(txt); } catch (e) { throw new Error('응답 파싱 실패'); }
+          var cand = (j.candidates || [])[0];
+          var parts = (cand && cand.content && cand.content.parts) || [];
+          var out = parts.map(function (p) { return p.text || ''; }).join('').trim();
+          if (!out) { var e2 = new Error('빈 응답'); e2.status = 200; throw e2; }
+          return out;
+        });
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+  function callModels(prompt, cfg) {
+    var key = S.key;
+    if (!key) return Promise.reject(Object.assign(new Error('NO_KEY'), { code: 'NO_KEY' }));
+    var tried = [];
+    function attempt(i) {
+      if (i >= MODELS.length) { var e = new Error('ALL_FAILED'); e.tried = tried; return Promise.reject(e); }
+      var m = MODELS[i];
+      return fetchOnce(m, key, prompt, cfg).then(function (text) {
+        tried.push({ model: m, ok: true });
+        S.lastTest[m] = { ok: true };
+        return { text: text, model: m, tried: tried };
+      }).catch(function (err) {
+        tried.push({ model: m, ok: false, status: err.status || 0, msg: (err.body || err.message || '').slice(0, 100) });
+        S.lastTest[m] = { ok: false, status: err.status || 0, msg: err.message };
+        var fatal = err.status === 400 || err.status === 403;
+        if (fatal || err.name === 'AbortError') {
+          var e2 = new Error(fatal ? 'KEY_OR_REQUEST' : 'TIMEOUT');
+          e2.tried = tried; e2.status = err.status;
+          return Promise.reject(e2);
+        }
+        return attempt(i + 1);
+      });
+    }
+    return attempt(0);
+  }
+  function parseJsonLoose(txt) {
+    if (!txt) throw new Error('빈 응답');
+    var s = String(txt).trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    try { return JSON.parse(s); } catch (e) {}
+    var i = s.indexOf('{'), j = s.lastIndexOf('}');
+    if (i >= 0 && j > i) { try { return JSON.parse(s.slice(i, j + 1)); } catch (e2) {} }
+    throw new Error('JSON 파싱 실패');
+  }
+  function askJson(prompt, schema, cfg) {
+    var base = Object.assign({ temperature: 0.35, maxOutputTokens: 1200 }, cfg || {});
+    var withSchema = Object.assign({}, base, { responseMimeType: 'application/json', responseSchema: schema });
+    return callModels(prompt, withSchema).then(function (r) {
+      try { return { json: parseJsonLoose(r.text), model: r.model }; }
+      catch (e) {
+        return callModels(prompt, base).then(function (r2) {
+          return { json: parseJsonLoose(r2.text), model: r2.model };
+        });
+      }
+    }, function (err) {
+      if (err && (err.code === 'KEY_OR_REQUEST' || err.status === 400)) {
+        return callModels(prompt, base).then(function (r2) { return { json: parseJsonLoose(r2.text), model: r2.model }; });
+      }
+      throw err;
+    });
+  }
+
+  /* ---------------- prompts ---------------- */
+  function inventoryBlock() {
+    return APPS.map(function (a, i) {
+      return (i + 1) + '. ' + a.name + ' (' + a.path + ' · ' + a.domain + ' · ' + a.auto + ') — ' + a.role;
+    }).join('\n');
+  }
+  function baseRules() {
+    return [
+      '너는 한국어로 쓰는 앱 기획 위원회의 위원이다. 읽는 사람은 안드로이드 갤럭시 한 대로 생활·업무·투자·학습을 관리하는 개인이다.',
+      '환경: 390px 세로 화면, 단일 HTML 정적 페이지 + localStorage, GitHub Pages 배포, 홈 화면 PWA 설치(앱 설치 또는 웹페이지 바로가기 선택). Gemini API 키는 브라우저에 저장해 직접 호출한다.',
+      '원칙:',
+      '1) 보유 앱과 기능이 겹치면 신규 구축이 아니라 기존 앱 수정으로 판정한다.',
+      '2) 비용은 Gemini 호출 횟수·무료 한도와 사람이 직접 갱신해야 하는 데이터 양으로 따진다.',
+      '3) 확인되지 않은 서비스·모델 이름을 지어내지 말고 "확인 필요"라고 쓴다.',
+      '4) 개인 식별정보(실명·연락처·계좌·회사명)는 쓰지 않는다.',
+      '5) 문장은 짧게. 형식은 지정된 JSON만 출력한다.'
+    ].join('\n');
+  }
+  function agentPrompt(agent, topic) {
+    return [
+      baseRules(),
+      '',
+      '[의뢰 주제]',
+      topic,
+      '',
+      '[보유 앱 ' + APPS.length + '종]',
+      inventoryBlock(),
+      '',
+      '[너의 역할] ' + agent.name + ' — ' + agent.sub,
+      agent.ask,
+      '',
+      '[출력] 아래 JSON만. 다른 말은 쓰지 않는다.',
+      '{"stance":"신규구축|기존수정|보류","target":"기존 앱 이름(기존수정일 때만, 아니면 빈 문자열)","headline":"30자 이내 한 줄 결론","points":["45자 이내 근거","45자 이내 근거","45자 이내 근거"],"score":1}',
+      'score는 1~5 정수(5=효용이 가장 크고 근거가 분명함).'
+    ].join('\n');
+  }
+  var AGENT_SCHEMA = {
+    type: 'object',
+    properties: {
+      stance: { type: 'string', enum: ['신규구축', '기존수정', '보류'] },
+      target: { type: 'string' },
+      headline: { type: 'string' },
+      points: { type: 'array', items: { type: 'string' } },
+      score: { type: 'integer' }
+    },
+    required: ['stance', 'target', 'headline', 'points', 'score']
+  };
+  function rebutPrompt(agent, topic, agents) {
+    var others = agents.filter(function (x) { return x.id !== agent.id; }).map(function (x) {
+      return '- ' + x.name + ' [' + x.stance + (x.target ? ' · ' + x.target : '') + '] ' + x.headline + ' / ' + (x.points || []).join(' ');
+    }).join('\n');
+    return [
+      baseRules(),
+      '',
+      '[의뢰 주제]', topic,
+      '',
+      '[1라운드 다른 위원들의 주장]', others,
+      '',
+      '[너의 1라운드 주장] ' + agent.stance + (agent.target ? ' · ' + agent.target : '') + ' — ' + agent.headline + ' / ' + (agent.points || []).join(' '),
+      '',
+      '[요구] 다른 위원의 주장 중 가장 약한 지점 하나를 골라 반박하거나, 반박할 것이 없으면 그 이유를 쓴다. 그 뒤 자기 입장을 유지할지 수정할지 정한다. 서로 같은 말을 반복하지 않는다.',
+      '너의 역할: ' + agent.name + ' — ' + agent.ask,
+      '',
+      '[출력] JSON만.',
+      '{"position":"유지|수정","stance":"신규구축|기존수정|보류","target":"기존 앱 이름 또는 빈 문자열","rebut":"80자 이내"}'
+    ].join('\n');
+  }
+  var REBUT_SCHEMA = {
+    type: 'object',
+    properties: {
+      position: { type: 'string', enum: ['유지', '수정'] },
+      stance: { type: 'string', enum: ['신규구축', '기존수정', '보류'] },
+      target: { type: 'string' },
+      rebut: { type: 'string' }
+    },
+    required: ['position', 'stance', 'target', 'rebut']
+  };
+  function managerPrompt(topic, agents, deep) {
+    var body = agents.map(function (a) {
+      return '### ' + a.name + ' [' + a.stance + (a.target ? ' · ' + a.target : '') + '] 효용 ' + (a.score || 3) + '/5\n' +
+        a.headline + '\n' + (a.points || []).map(function (p) { return '- ' + p; }).join('\n') +
+        (a.rebut ? '\n(2R ' + (a.changed ? '입장 수정' : '반박') + ') ' + a.rebut : '');
+    }).join('\n\n');
+    return [
+      baseRules(),
+      '',
+      '[의뢰 주제]', topic,
+      '',
+      '[보유 앱 ' + APPS.length + '종]', inventoryBlock(),
+      '',
+      '[위원회 토론 전문]', body,
+      '',
+      '[요구] 너는 프로덕트 총괄 관리자다. 위 토론을 종합해 결정한다.',
+      '- summary: 3~4문장. 무엇으로 모였고 무엇이 쟁점이었는지.',
+      '- reasoning: 결정 근거 3개(각 45자 이내).',
+      '- recommendation: 최종 권고안 1개. title(25자 이내), kind(신규구축|기존수정|보류), target(수정이면 앱 이름), effect(기대 효과 1문장), scope(구현 범위 1문장, 화면·탭 수 포함), cost(비용·유지비 1문장).',
+      '- alternatives: 대안 2개. 각각 recommendation과 다른 방향이어야 하고 같은 형식을 쓴다. 하나는 범위를 줄인 안, 하나는 범위를 넓힌 안이 좋다.',
+      '- confidence: 1~5 정수. next: 다음에 확인할 것 1문장.',
+      '숫자·앱 이름은 제공된 목록과 일치해야 한다. 사실이 불확실하면 "확인 필요"라고 쓴다.',
+      '',
+      '[출력] JSON만.'
+    ].join('\n');
+  }
+  var OPT_PROPS = {
+    type: 'object',
+    properties: {
+      title: { type: 'string' }, kind: { type: 'string', enum: ['신규구축', '기존수정', '보류'] },
+      target: { type: 'string' }, effect: { type: 'string' }, scope: { type: 'string' }, cost: { type: 'string' }
+    },
+    required: ['title', 'kind', 'target', 'effect', 'scope', 'cost']
+  };
+  var MGR_SCHEMA = {
+    type: 'object',
+    properties: {
+      summary: { type: 'string' },
+      reasoning: { type: 'array', items: { type: 'string' } },
+      recommendation: OPT_PROPS,
+      alternatives: { type: 'array', items: OPT_PROPS },
+      confidence: { type: 'integer' },
+      next: { type: 'string' }
+    },
+    required: ['summary', 'reasoning', 'recommendation', 'alternatives', 'confidence', 'next']
+  };
+
+  /* ---------------- normalize model output ---------------- */
+  function normStance(v) {
+    var s = String(v || '').replace(/\s/g, '');
+    if (s.indexOf('보류') >= 0) return '보류';
+    if (s.indexOf('수정') >= 0) return '기존수정';
+    if (s.indexOf('신규') >= 0) return '신규구축';
+    return '신규구축';
+  }
+  function normAgent(j) {
+    var st = normStance(j && j.stance);
+    var pts = (j && Array.isArray(j.points)) ? j.points : [];
+    return {
+      stance: st,
+      target: st === '기존수정' ? String((j && j.target) || '').trim() : '',
+      headline: String((j && j.headline) || '').trim(),
+      points: pts.slice(0, 4).map(function (p) { return String(p).trim(); }).filter(Boolean),
+      score: Math.max(1, Math.min(5, parseInt(j && j.score, 10) || 3))
+    };
+  }
+  function normOpt(o, fallbackKind) {
+    o = o || {};
+    var raw = String(o.kind || '');
+    var kind = raw.indexOf('보류') >= 0 ? '보류'
+      : raw.indexOf('수정') >= 0 ? '기존수정'
+      : raw.indexOf('신규') >= 0 ? '신규구축'
+      : (fallbackKind || '신규구축');
+    return {
+      title: String(o.title || '제목 없음').trim(),
+      kind: kind,
+      target: String(o.target || '').trim(),
+      effect: String(o.effect || '').trim(),
+      scope: String(o.scope || '').trim(),
+      cost: String(o.cost || '').trim()
+    };
+  }
+  function normMgr(j) {
+    j = j || {};
+    var alts = Array.isArray(j.alternatives) ? j.alternatives.slice(0, 2) : [];
+    while (alts.length < 2) alts.push({});
+    return {
+      summary: String(j.summary || '').trim(),
+      reasoning: (Array.isArray(j.reasoning) ? j.reasoning : []).slice(0, 4).map(function (r) { return String(r).trim(); }),
+      rec: normOpt(j.recommendation, '신규구축'),
+      alts: [normOpt(alts[0], '기존수정'), normOpt(alts[1], '보류')],
+      confidence: Math.max(1, Math.min(5, parseInt(j.confidence, 10) || 3)),
+      next: String(j.next || '').trim()
+    };
+  }
+
+  /* ---------------- run ---------------- */
+  function startDebate() {
+    var topic = ($('topic').value || '').trim();
+    if (topic.length < 4) { toast('해결하고 싶은 문제를 한 줄 이상 적어 주세요'); $('topic').focus(); return; }
+    if (!S.key) {
+      toast('Gemini API 키를 먼저 저장해 주세요');
+      showTab('set');
+      $('keyInput').focus();
+      return;
+    }
+    runDebate(topic, S.deep, null);
+  }
+
+  function runDebate(topic, deep, preset) {
+    if (S.running) { toast('이미 회의가 진행 중입니다'); return; }
+    S.running = true; S.abort = false;
+    S.cur = {
+      topic: topic, deep: !!deep, preset: !!preset, at: nowText(), model: '',
+      agents: AGENTS.map(function (a) {
+        return { id: a.id, name: a.name, sub: a.sub, ico: a.ico, stance: '', target: '', headline: '', points: [], score: 0, rebut: '', changed: false, position: '' };
+      }),
+      mgr: null, decided: ''
+    };
+    ['mgrCard', 'decBar', 'doneCard', 'debateActs', 'dbErr'].forEach(function (id) { $(id).classList.add('hidden'); });
+    Array.prototype.forEach.call(document.querySelectorAll('#decBar .dec'), function (b) { b.classList.remove('picked'); });
+    $('dbErr').innerHTML = '';
+    showTab('debate');
+    showDebateShell();
+    renderAgents();
+    $('mgrCard').classList.add('hidden');
+    $('dbMeta').textContent = S.cur.at + ' · ' + (deep ? '2라운드 심화' : '1라운드') + (preset ? ' · 사전 회의' : '');
+    var total = 5 * (deep ? 2 : 1) + 1;
+    var done = 0;
+    function prog(msg, step) {
+      done++;
+      setProgress(step, msg, Math.round(done / total * 100));
+    }
+    setProgress(0, '1라운드 · 다섯 위원이 각자 의견을 정리합니다…', 2);
+
+    var seq = Promise.resolve();
+    AGENTS.forEach(function (def, idx) {
+      seq = seq.then(function () {
+        if (S.abort) throw new Error('ABORT');
+        setProgress(0, '1라운드 · ' + def.name + ' 발언 중… (' + (idx + 1) + '/5)', Math.round(done / total * 100));
+        return askJson(agentPrompt(def, topic), AGENT_SCHEMA, { temperature: 0.45, maxOutputTokens: 700 })
+          .then(function (r) {
+            var na = normAgent(r.json);
+            Object.assign(S.cur.agents[idx], na, { st: 1 });
+            if (r.model) S.cur.model = r.model;
+            renderAgents();
+            prog('1라운드 · ' + def.name + ' 완료', 0);
+          });
+      });
+    });
+
+    if (deep) {
+      seq = seq.then(function () {
+        setProgress(1, '2라운드 · 서로의 주장에 반박합니다…', Math.round(done / total * 100));
+      });
+      AGENTS.forEach(function (def, idx) {
+        seq = seq.then(function () {
+          if (S.abort) throw new Error('ABORT');
+          setProgress(1, '2라운드 · ' + def.name + ' 반박 준비… (' + (idx + 1) + '/5)', Math.round(done / total * 100));
+          return askJson(rebutPrompt(def, topic, S.cur.agents), REBUT_SCHEMA, { temperature: 0.5, maxOutputTokens: 420 })
+            .then(function (r) {
+              var a = S.cur.agents[idx];
+              var j = r.json || {};
+              a.rebut = String(j.rebut || '').trim();
+              a.position = String(j.position || '유지');
+              var nst = normStance(j.stance || a.stance);
+              a.changed = nst !== a.stance;
+              a.stance = nst;
+              a.target = nst === '기존수정' ? String(j.target || a.target || '').trim() : '';
+              if (r.model) S.cur.model = r.model;
+              renderAgents();
+              prog('2라운드 · ' + def.name + ' 완료', 1);
+            });
+        });
+      });
+    }
+
+    seq = seq.then(function () {
+      setProgress(2, '관리자 · 최종 권고안과 대안 2개를 정리합니다…', Math.round(done / total * 100));
+      return askJson(managerPrompt(topic, S.cur.agents, deep), MGR_SCHEMA, { temperature: 0.4, maxOutputTokens: 1800 });
+    }).then(function (r) {
+      if (r.model) S.cur.model = r.model;
+      S.cur.mgr = normMgr(r.json);
+      renderManager();
+      done = total;
+      setProgress(3, '결정 완료 · 최종 권고안을 채택하거나 대안을 고르세요', 100);
+      S.running = false;
+      $('debateActs').classList.remove('hidden');
+    }).catch(function (err) {
+      S.running = false;
+      showError(err);
+    });
+  }
+
+  function showError(err) {
+    var box = $('dbErr');
+    box.innerHTML = '';
+    var d = el('div', 'err');
+    if (err && err.message === 'ABORT') {
+      d.innerHTML = '<b>토론을 중단했습니다.</b> 다시 소집하려면 의뢰 화면에서 시작해 주세요.';
+      $('pmsg').textContent = '중단됨';
+    } else if (err && (err.code === 'NO_KEY' || err.message === 'NO_KEY')) {
+      d.innerHTML = '<b>Gemini API 키가 없습니다.</b> 설정에서 키를 저장하거나, 의뢰 화면의 사전 회의 2건으로 흐름을 먼저 볼 수 있습니다.';
+      $('pmsg').textContent = '키 필요';
+    } else if (err && err.message === 'KEY_OR_REQUEST') {
+      d.innerHTML = '<b>키 또는 요청이 거부되었습니다(400/403).</b> 키가 올바른지, 해당 모델 사용이 허용되는지 확인해 주세요.<br>모델: ' +
+        ((err.tried || []).map(function (t) { return esc(t.model) + '(' + esc(t.status) + ')'; }).join(' · '));
+      $('pmsg').textContent = '요청 거부';
+    } else if (err && err.message === 'ALL_FAILED') {
+      d.innerHTML = '<b>모든 모델 호출이 실패했습니다.</b><br>' +
+        ((err.tried || []).map(function (t) { return esc(t.model) + ' · ' + esc(t.status || '요청 실패'); }).join('<br>')) +
+        '<br>잠시 뒤 다시 시도하거나, 의뢰 화면의 사전 회의를 열어 보세요.';
+      $('pmsg').textContent = '호출 실패';
+    } else {
+      d.innerHTML = '<b>회의를 마치지 못했습니다.</b> ' + esc((err && err.message) || '알 수 없는 오류') +
+        '<br>JSON 응답이 깨졌다면 같은 주제로 한 번 더 시도해 주세요.';
+      $('pmsg').textContent = '일부 실패';
+    }
+    box.appendChild(d);
+    // 이미 나온 위원 발언은 남기고 관리자 카드만 열지 않는다.
+    if (S.cur && S.cur.mgr) renderManager();
+    $('debateActs').classList.remove('hidden');
+  }
+
+  function kindText(kind) { return kind === '신규구축' ? '신규 구축' : kind === '기존수정' ? '기존 앱 수정' : '보류'; }
+  function kindClass(kind) { return kind === '신규구축' ? 'new' : kind === '기존수정' ? 'mod' : 'hold'; }
+  function optionCard(o, tag, cls) {
+    var card = el('div', ('opt ' + cls).trim());
+    var head = el('div', 'ohead');
+    head.appendChild(el('div', 'otag', tag));
+    var b = el('span', 'abadge ' + kindClass(o.kind), kindText(o.kind));
+    head.appendChild(b);
+    card.appendChild(head);
+    card.appendChild(el('p', 'otitle', o.title));
+
+    function row(label, val) {
+      if (!val) return;
+      var r = el('div', 'orow');
+      r.appendChild(el('em', null, label));
+      r.appendChild(el('span', null, val));
+      card.appendChild(r);
+    }
+    row('대상', o.target);
+    row('기대효과', o.effect);
+    row('구현범위', o.scope);
+    row('비용·유지', o.cost);
+
+    var pick = el('button', 'opick', '이 안으로 결정');
+    pick.type = 'button';
+    pick.setAttribute('data-pick', o.which);
+    pick.addEventListener('click', function () { decide(o.which); });
+    card.appendChild(pick);
+    return card;
+  }
+  function renderManager() {
+    if (!S.cur || !S.cur.mgr) return;
+    var m = S.cur.mgr;
+    $('mgrTitle').textContent = m.rec.title;
+    $('mgrSum').textContent = m.summary;
+    var ul = $('mgrReas');
+    ul.innerHTML = '';
+    m.reasoning.forEach(function (r, i) {
+      var li = el('li');
+      li.appendChild(el('em', null, String(i + 1)));
+      li.appendChild(el('span', null, r));
+      ul.appendChild(li);
+    });
+    var box = $('optList');
+    box.innerHTML = '';
+    var rec = Object.assign({}, m.rec, { which: 'rec' });
+    var a1 = Object.assign({}, m.alts[0], { which: 'alt1' });
+    var a2 = Object.assign({}, m.alts[1], { which: 'alt2' });
+    box.appendChild(optionCard(rec, '최종 권고안', 'rec'));
+    box.appendChild(optionCard(a1, '대안 1', ''));
+    box.appendChild(optionCard(a2, '대안 2', ''));
+    if (m.next) {
+      var n = el('p', 'hint', '다음 확인: ' + m.next);
+      box.appendChild(n);
+    }
+    $('mgrCard').classList.remove('hidden');
+    $('decBar').classList.remove('hidden');
+  }
+
+  /* ---------------- decision ---------------- */
+  function pickOption(which) {
+    var m = S.cur.mgr;
+    if (which === 'rec') return Object.assign({ which: which }, m.rec);
+    if (which === 'alt1') return Object.assign({ which: which }, m.alts[0]);
+    if (which === 'alt2') return Object.assign({ which: which }, m.alts[1]);
+    return {
+      which: 'hold', title: '보류 — 지금은 만들지 않는다', kind: '보류', target: '',
+      effect: '이번 결정에서는 작업을 시작하지 않고 기록만 남긴다.',
+      scope: '재검토 시 주제부터 다시 토론. 보관함에 당시 근거가 남는다.',
+      cost: '0원. 미루는 동안 같은 문제가 반복되면 그만큼 시간이 계속 든다.'
+    };
+  }
+  var PICK_LABEL = { rec: '최종 권고안 채택', alt1: '대안 1 선택', alt2: '대안 2 선택', hold: '보류' };
+
+  function decide(which) {
+    if (!S.cur || !S.cur.mgr) { toast('아직 관리자 결정이 없습니다'); return; }
+    var choice = pickOption(which);
+    S.cur.decided = which;
+    var rec = {
+      id: uid(), at: Date.now(), atText: nowText(), topic: S.cur.topic, debateAt: S.cur.at,
+      deep: S.cur.deep, preset: S.cur.preset, model: S.cur.model,
+      pick: which, pickLabel: PICK_LABEL[which], choice: choice,
+      mgr: S.cur.mgr,
+      agents: S.cur.agents.map(function (a) {
+        return { id: a.id, name: a.name, stance: a.stance, target: a.target, headline: a.headline, score: a.score, rebut: a.rebut, changed: a.changed };
+      })
+    };
+    // 같은 회의를 다시 고르면 새 기록을 만들지 않고 그 결정을 바꾼다.
+    S.log = S.log.filter(function (x) { return x.debateAt !== rec.debateAt; });
+    S.log.unshift(rec);
+    saveLog();
+    Array.prototype.forEach.call(document.querySelectorAll('#decBar .dec'), function (b) {
+      b.classList.toggle('picked', b.getAttribute('data-pick') === which);
+    });
+    renderDone(rec);
+    toast(which === 'hold' ? '보류로 기록했습니다' : '결정을 보관함에 저장했습니다');
+  }
+
+  function requestText(rec) {
+    var c = rec.choice;
+    var L = [];
+    if (c.kind === '보류') {
+      L.push('[보류 기록] ' + c.title);
+      L.push('');
+      L.push('- 주제: ' + rec.topic);
+      L.push('- 판단: ' + (rec.mgr && rec.mgr.summary ? rec.mgr.summary : '지금은 만들지 않는다.'));
+      if (rec.mgr && rec.mgr.next) L.push('- 재검토 조건: ' + rec.mgr.next);
+      L.push('- 당시 검토한 대안: ' + ((rec.mgr && rec.mgr.alts) || []).map(function (a) { return a.title; }).join(' / '));
+      L.push('');
+      L.push('지아나, 이 건은 보류로 두고 조건이 갖춰지면 다시 꺼내줘.');
+      return L.join('\n');
+    }
+    L.push('[제작 요청] ' + c.title);
+    L.push('');
+    L.push('- 구분: ' + (c.kind === '기존수정' ? '기존 앱 수정' + (c.target ? ' (대상: ' + c.target + ')' : '') : '신규 구축'));
+    L.push('- 해결할 문제: ' + rec.topic);
+    if (c.effect) L.push('- 기대 효과: ' + c.effect);
+    if (c.scope) L.push('- 구현 범위: ' + c.scope);
+    if (c.cost) L.push('- 비용·유지: ' + c.cost);
+    if (rec.mgr && rec.mgr.summary) L.push('- 위원회 판단: ' + rec.mgr.summary);
+    if (rec.mgr && rec.mgr.next) L.push('- 먼저 확인할 것: ' + rec.mgr.next);
+    L.push('');
+    L.push('- 필수 조건: 390px 모바일 단일 화면(가로 넘침 0), 맥킨지 블랙&그린 톤, 그린 글씨 #34E0A1 12px 이상·주요 수치 21px 이상, 맞춤형 아이콘(180/192/512), Chrome에서 "앱 설치"와 "웹페이지 바로가기"를 함께 고를 수 있는 PWA(manifest.json, sw.js 없음), 데이터는 localStorage, GitHub Pages 배포.');
+    L.push('- 검증: 390×844에서 콘솔 에러 0·가로 오버플로 0을 확인하고 라이브 스크린샷까지 보내줘.');
+    L.push('');
+    L.push('지아나, 이대로 만들어줘.');
+    return L.join('\n');
+  }
+
+  function renderDone(rec) {
+    $('doneCard').classList.remove('hidden');
+    $('doneTitle').textContent = PICK_LABEL[rec.pick] + ' · ' + rec.choice.title;
+    var sub = rec.choice.kind === '보류'
+      ? '보류로 기록했습니다. 조건이 갖춰지면 보관함에서 꺼내 다시 토론할 수 있습니다.'
+      : (rec.choice.kind === '기존수정' && rec.choice.target ? '대상: ' + rec.choice.target + ' · ' : '') + '요청문을 복사해 지아나에게 보내면 바로 제작을 시작할 수 있습니다.';
+    $('doneSub').textContent = sub;
+    $('reqText').value = requestText(rec);
+    $('doneCard').setAttribute('data-rec', rec.id);
+  }
+
+  /* ---------------- preset ---------------- */
+  function openPreset(p) {
+    if (S.running) { toast('회의가 진행 중입니다'); return; }
+    S.cur = {
+      topic: p.topic, deep: !!p.deep, preset: true, at: nowText(), model: '사전 회의',
+      agents: AGENTS.map(function (def) {
+        var s = (p.agents || []).filter(function (x) { return x.id === def.id; })[0] || {};
+        return {
+          id: def.id, name: def.name, sub: def.sub, ico: def.ico,
+          stance: s.stance || '신규구축', target: s.target || '', headline: s.headline || '',
+          points: s.points || [], score: s.score || 3, rebut: s.rebut || '',
+          changed: !!s.rebut && s.position === '수정', position: s.position || ''
+        };
+      }),
+      mgr: {
+        summary: p.manager.summary, reasoning: p.manager.reasoning,
+        rec: Object.assign({}, p.manager.rec), alts: p.manager.alts.map(function (a) { return Object.assign({}, a); }),
+        confidence: p.manager.confidence, next: p.manager.next
+      },
+      decided: ''
+    };
+    ['doneCard', 'debateActs', 'dbErr'].forEach(function (id) { $(id).classList.add('hidden'); });
+    Array.prototype.forEach.call(document.querySelectorAll('#decBar .dec'), function (b) { b.classList.remove('picked'); });
+    $('dbErr').innerHTML = '';
+    showTab('debate');
+    showDebateShell();
+    $('dbMeta').textContent = '사전 회의 · ' + p.tag + ' · ' + (p.deep ? '2라운드' : '1라운드');
+    renderAgents();
+    renderManager();
+    setProgress(3, '사전 회의 · API 키 없이 보는 예시입니다', 100);
+    $('decBar').classList.remove('hidden');
+  }
+
+  /* ---------------- shelf ---------------- */
+  function renderShelf() {
+    var box = $('logList');
+    box.innerHTML = '';
+    $('shelfCount').textContent = S.log.length + '건';
+    $('shelfEmpty').classList.toggle('hidden', S.log.length > 0);
+    S.log.forEach(function (rec) {
+      var b = el('button', 'log');
+      b.type = 'button';
+      var head = el('div', 'lhead');
+      head.appendChild(el('span', 'ltag', rec.pickLabel + ' · ' + kindText(rec.choice.kind)));
+      head.appendChild(el('span', 'ldate', rec.atText));
+      b.appendChild(head);
+      b.appendChild(el('b', null, rec.choice.title));
+      b.appendChild(el('span', 'lsub', rec.topic));
+      b.addEventListener('click', function () { showShelfDetail(rec, b); });
+      box.appendChild(b);
+    });
+    $('shelfDetail').classList.add('hidden');
+  }
+  function showShelfDetail(rec, btn) {
+    var d = $('shelfDetail');
+    d.innerHTML = '';
+    d.classList.remove('hidden');
+    var wrap = el('div', 'dtl');
+    wrap.appendChild(el('div', 'ltag', rec.pickLabel + ' · ' + kindText(rec.choice.kind)));
+    var h = el('h4', null, rec.choice.title);
+    h.style.marginTop = '5px';
+    wrap.appendChild(h);
+    wrap.appendChild(el('p', null, rec.topic));
+    var meta = el('p', null, rec.atText + (rec.preset ? ' · 사전 회의' : (rec.model ? ' · ' + rec.model : '')) +
+      (rec.deep ? ' · 2라운드' : ' · 1라운드'));
+    wrap.appendChild(meta);
+    var ta = el('textarea', 'reqbox');
+    ta.readOnly = true;
+    ta.value = requestText(rec);
+    ta.setAttribute('aria-label', '이 결정의 제작 요청문');
+    wrap.appendChild(ta);
+    var acts = el('div', 'acts');
+    var cp = el('button', 'btn pri', '제작 요청문 복사');
+    cp.type = 'button';
+    cp.addEventListener('click', function () {
+      copyText(ta.value).then(function (ok) { toast(ok ? '제작 요청문을 복사했습니다' : '복사가 막혔습니다. 요청문을 길게 눌러 복사해 주세요'); });
+    });
+    var dl = el('button', 'btn danger', '이 결정 삭제');
+    dl.type = 'button';
+    dl.addEventListener('click', function () {
+      S.log = S.log.filter(function (x) { return x.id !== rec.id; });
+      saveLog(); renderShelf(); toast('결정을 삭제했습니다');
+    });
+    acts.appendChild(cp);
+    acts.appendChild(dl);
+    wrap.appendChild(acts);
+    d.appendChild(wrap);
+    d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /* ---------------- settings ---------------- */
+  function renderSettings() {
+    $('keyInput').value = S.key;
+    $('keyState').textContent = S.key ? ('저장됨 · ' + S.key.slice(0, 6) + '…' + S.key.slice(-4)) : '저장된 키 없음';
+    var chain = $('chainList');
+    chain.innerHTML = '';
+    MODELS.forEach(function (m, i) {
+      var li = el('li');
+      li.appendChild(el('em', null, String(i + 1)));
+      li.appendChild(el('span', null, m));
+      var st = S.lastTest[m];
+      var note = el('span', null, st ? (st.ok ? '성공' : ('실패 ' + (st.status || ''))) : '대기');
+      li.appendChild(note);
+      chain.appendChild(li);
+    });
+    $('swDeep2').classList.toggle('on', S.deep);
+    $('swDeep2').setAttribute('aria-checked', S.deep ? 'true' : 'false');
+    $('deepState').textContent = S.deep ? '2라운드(상호 반박)까지 진행합니다' : '1라운드로 진행합니다';
+    $('swDeep').classList.toggle('on', S.deep);
+    $('swDeep').setAttribute('aria-checked', S.deep ? 'true' : 'false');
+    renderAppList();
+  }
+  function renderAppList() {
+    var box = $('appList');
+    box.innerHTML = '';
+    var domains = [];
+    APPS.forEach(function (a) { if (domains.indexOf(a.domain) < 0) domains.push(a.domain); });
+    domains.forEach(function (dm) {
+      var g = el('div', 'grp', dm);
+      box.appendChild(g);
+      APPS.filter(function (a) { return a.domain === dm; }).forEach(function (a) {
+        var row = el('div', 'approw');
+        var r1 = el('div', 'ar1');
+        r1.appendChild(el('b', null, a.name));
+        r1.appendChild(el('em', null, a.auto));
+        row.appendChild(r1);
+        row.appendChild(el('p', null, a.role));
+        box.appendChild(row);
+      });
+    });
+    $('appCount').textContent = APPS.length + '종';
+    $('appCount2').textContent = APPS.length;
+  }
+
+  /* ---------------- wiring ---------------- */
+  function bind() {
+    $('topic').addEventListener('input', updateTopicCount);
+    $('startBtn').addEventListener('click', startDebate);
+    $('swDeep').addEventListener('click', function () { S.deep = !S.deep; saveSet(); renderSettings(); });
+    $('swDeep2').addEventListener('click', function () { S.deep = !S.deep; saveSet(); renderSettings(); });
+    $('btnSeeApps').addEventListener('click', function () { showTab('set'); });
+    $('btnTopShelf').addEventListener('click', function () { showTab('shelf'); });
+    $('btnShelf2').addEventListener('click', function () { showTab('shelf'); });
+    $('btnTopSet').addEventListener('click', function () { showTab('set'); });
+    $('btnBack').addEventListener('click', function () { showTab('brief'); });
+    $('btnGoShelf').addEventListener('click', function () { showTab('shelf'); });
+
+    $('btnCopyReq').addEventListener('click', function () {
+      var t = $('reqText').value;
+      copyText(t).then(function (ok) { toast(ok ? '제작 요청문을 복사했습니다' : '복사가 막혔습니다. 요청문을 길게 눌러 복사해 주세요'); });
+    });
+    $('btnCopyMgr').addEventListener('click', function () {
+      if (!S.cur || !S.cur.mgr) return;
+      var rec = { topic: S.cur.topic, mgr: S.cur.mgr, choice: Object.assign({ which: 'rec' }, S.cur.mgr.rec), deep: S.cur.deep };
+      copyText(requestText(rec)).then(function (ok) { toast(ok ? '최종 권고안 요청문을 복사했습니다' : '복사가 막혔습니다'); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.decbar .dec'), function (b) {
+      b.addEventListener('click', function () { decide(b.getAttribute('data-pick')); });
+    });
+    $('btnRerun').addEventListener('click', function () {
+      if (!S.cur) return;
+      if (!S.key) { toast('Gemini API 키를 먼저 저장해 주세요'); showTab('set'); return; }
+      runDebate(S.cur.topic, S.deep, null);
+    });
+
+    $('keySave').addEventListener('click', function () {
+      var v = ($('keyInput').value || '').trim();
+      if (v.length < 10) { toast('키가 너무 짧습니다'); return; }
+      S.key = v; saveKey(); renderSettings(); toast('키를 이 기기에 저장했습니다');
+    });
+    $('keyDel').addEventListener('click', function () {
+      S.key = ''; saveKey(); $('keyInput').value = ''; renderSettings(); toast('저장된 키를 삭제했습니다');
+    });
+    $('keyTest').addEventListener('click', function () {
+      var v = ($('keyInput').value || '').trim();
+      if (v.length >= 10) { S.key = v; saveKey(); }
+      if (!S.key) { toast('키를 먼저 입력해 주세요'); return; }
+      toast('연결 확인 중…');
+      callModels('한국어로 "연결됨"이라고만 답해라.', { temperature: 0, maxOutputTokens: 20 })
+        .then(function (r) { renderSettings(); toast(r.model + ' 연결 성공'); })
+        .catch(function (err) {
+          renderSettings();
+          toast(err.message === 'ALL_FAILED' ? '모든 모델 호출 실패' : '연결 실패 · 키와 모델 권한을 확인해 주세요');
+        });
+    });
+    $('btnExportAll').addEventListener('click', function () {
+      if (!S.log.length) { toast('내보낼 결정이 없습니다'); return; }
+      var blob = new Blob([JSON.stringify({ app: 'app-council', exportedAt: nowText(), items: S.log }, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'app-council-decisions-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+      toast('보관함 JSON을 내보냈습니다');
+    });
+    $('btnClearShelf').addEventListener('click', function () {
+      if (!S.log.length) { toast('보관함이 이미 비어 있습니다'); return; }
+      if (!window.confirm('보관함의 결정 ' + S.log.length + '건을 모두 지웁니다. 되돌릴 수 없습니다.')) return;
+      S.log = []; saveLog(); renderShelf(); toast('보관함을 비웠습니다');
+    });
+    $('btnReset').addEventListener('click', function () {
+      if (!window.confirm('이 기기에 저장한 키·설정·보관함을 모두 지웁니다. 계속할까요?')) return;
+      S.key = ''; S.deep = false; S.log = []; S.lastTest = {};
+      try { localStorage.removeItem(K_KEY); localStorage.removeItem(K_LOG); localStorage.removeItem(K_SET); } catch (e) {}
+      renderSettings(); renderShelf(); toast('기기 저장 데이터를 초기화했습니다');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'), function (b) {
+      b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot() {
+    loadStore();
+    renderTopicChips();
+    renderPresets();
+    renderAppList();
+    updateTopicCount();
+    renderAgents();
+    bind();
+    renderSettings();
+    if (S.log.length) $('shelfCount').textContent = S.log.length + '건';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

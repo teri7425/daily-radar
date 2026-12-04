@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070B09">
+<title>App Council · 나만의 AI 앱 선정 위원회</title>
+<meta name="description" content="5명의 전문가 위원이 내 문제를 토론하고, 신규 구축인지 기존 앱 수정인지 판정해 최종 권고안과 대안 2개를 냅니다. 결정은 이 브라우저에만 저장됩니다.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="App Council">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="./assets/app.css?v=1">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <img src="./icon-192.png" alt="" width="36" height="36" decoding="async">
+    <div class="brand">
+      <h1>App Council</h1>
+      <p>나만의 AI 앱 선정 위원회 · 5인 토론</p>
+    </div>
+    <button class="iconbtn" id="btnTopShelf" aria-label="결정 보관함 열기">▤</button>
+    <button class="iconbtn" id="btnTopSet" aria-label="설정 열기">⚙</button>
+  </header>
+
+  <!-- ================= 의뢰 ================= -->
+  <section class="screen on" id="scr-brief">
+    <div class="hero">
+      <div class="kicker">APP COUNCIL · 5 SEATS</div>
+      <h2>무엇을 만들지,<br>다섯 명이 먼저 토론합니다</h2>
+      <p class="lede">해결하고 싶은 문제를 적으면 <b>생활·업무 분석</b>, <b>트렌드 스카우트</b>, <b>모바일 UX 설계</b>, <b>중복 검증</b>, <b>비용효율</b> 다섯 위원이 토론합니다. 관리자가 <b>최종 권고안 1개와 대안 2개</b>를 내고, 결정은 보관함에 남습니다.</p>
+      <div class="seat"><span>1R 의견</span><span>2R 상호 반박</span><span>관리자 결정</span><span>보관함</span></div>
+    </div>
+
+    <label class="label" for="topic">해결하고 싶은 문제·아이디어·트렌드</label>
+    <div class="chips" id="topicChips" aria-label="추천 주제"></div>
+    <textarea id="topic" class="topicbox" rows="3" maxlength="400"
+      placeholder="예: 카드 결제 문자를 붙여넣으면 가계부가 자동으로 분류되면 좋겠다"></textarea>
+    <div class="cnt"><span id="topicHint">짧아도 됩니다. 조건이 있으면 함께 적어 주세요.</span><span id="topicCnt" class="num">0/400</span></div>
+
+    <div class="tgrow">
+      <div class="tt">
+        <b>2라운드 심화 토론</b>
+        <span>1차 의견 → 상호 반박 → 관리자 결정. 끄면 1라운드만으로 결정합니다.</span>
+      </div>
+      <button class="sw" id="swDeep" role="switch" aria-checked="false" aria-label="2라운드 심화 토론"><i></i></button>
+    </div>
+
+    <div class="ctawrap">
+      <button class="cta" id="startBtn">5인 위원회 소집<small>Gemini API 키가 필요합니다 · 설정에서 입력</small></button>
+    </div>
+
+    <div class="sech"><h3>API 키 없이 바로 보기</h3><small>사전 회의 2건</small></div>
+    <ul class="presets" id="presetList"></ul>
+
+    <div class="sech"><h3>위원이 참고하는 보유 앱</h3><small id="appCount">25종</small></div>
+    <div class="card" style="margin-top:0">
+      <p class="desc" id="appSummary">이미 배포한 앱의 역할과 특징을 위원이 모두 알고 토론합니다. 새 앱을 만들기 전에 <b>기존 앱을 고치면 되는지</b>를 먼저 판정합니다.</p>
+      <button class="btn" id="btnSeeApps" style="margin-top:9px">보유 앱 25종 보기</button>
+    </div>
+  </section>
+
+  <!-- ================= 회의 ================= -->
+  <section class="screen" id="scr-debate">
+    <div class="dbhead">
+      <button class="iconbtn" id="btnBack" aria-label="의뢰로 돌아가기">←</button>
+      <div class="who">
+        <h2 id="dbTopic">아직 회의가 없습니다</h2>
+        <p id="dbMeta">의뢰 화면에서 주제를 적고 위원회를 소집해 주세요.</p>
+      </div>
+      <button class="iconbtn" id="btnShelf2" aria-label="결정 보관함">▤</button>
+    </div>
+
+    <div class="empty" id="dbEmpty">
+      다섯 위원이 아직 모이지 않았습니다.<br><b>의뢰</b> 화면에서 주제를 적거나, 사전 회의 2건을 열어 흐름을 먼저 볼 수 있습니다.
+    </div>
+
+    <div id="dbMain" class="hidden">
+      <div class="roundbar">
+        <div class="roundrow">
+          <div class="rstep on" id="st1"><span>1R</span><div class="rline"><i></i></div></div>
+          <div class="rstep" id="st2"><span>2R</span><div class="rline"><i></i></div></div>
+          <div class="rstep" id="st3"><span>결정</span><div class="rline"><i></i></div></div>
+        </div>
+        <p class="pmsg" id="pmsg">대기 중입니다.</p>
+        <div class="pbar"><i id="pbar"></i></div>
+      </div>
+
+      <div class="agents" id="agentList"></div>
+
+      <div class="mgr hidden" id="mgrCard">
+        <div class="mlab">MANAGER · 최종 결정</div>
+        <h3 id="mgrTitle">-</h3>
+        <p class="msum" id="mgrSum"></p>
+        <ul class="mreas" id="mgrReas"></ul>
+        <div id="optList"></div>
+        <div class="acts" style="margin-top:11px">
+          <button class="btn" id="btnCopyMgr">제작 요청문 복사</button>
+        </div>
+      </div>
+
+      <div class="decbar hidden" id="decBar">
+        <button class="dec pri" data-pick="rec">최종 권고안 채택</button>
+        <button class="dec" data-pick="alt1">대안 1 선택</button>
+        <button class="dec" data-pick="alt2">대안 2 선택</button>
+        <button class="dec hold" data-pick="hold">보류</button>
+      </div>
+
+      <div class="done hidden" id="doneCard">
+        <div class="dlab">DECIDED · 결정 저장됨</div>
+        <h4 id="doneTitle">-</h4>
+        <p id="doneSub">-</p>
+        <textarea class="reqbox" id="reqText" readonly aria-label="지아나에게 보낼 제작 요청문"></textarea>
+        <div class="acts">
+          <button class="btn pri" id="btnCopyReq">제작 요청문 복사</button>
+          <button class="btn" id="btnGoShelf">보관함에서 보기</button>
+        </div>
+      </div>
+
+      <div class="acts hidden" id="debateActs">
+        <button class="btn" id="btnRerun">같은 주제로 다시 토론</button>
+      </div>
+      <div id="dbErr"></div>
+    </div>
+  </section>
+
+  <!-- ================= 보관함 ================= -->
+  <section class="screen" id="scr-shelf">
+    <div class="sech" style="margin-top:16px"><h3>결정 보관함</h3><small id="shelfCount">0건</small></div>
+    <p class="hint" style="margin-top:0">채택·대안·보류로 남긴 결정이 이 기기에만 저장됩니다. 항목을 누르면 제작 요청문을 다시 꺼낼 수 있습니다.</p>
+    <ul class="logs" id="logList"></ul>
+    <div class="empty hidden" id="shelfEmpty">
+      아직 남긴 결정이 없습니다.<br>회의가 끝나면 <b>최종 권고안 채택 / 대안 1 / 대안 2 / 보류</b> 중 하나를 골라 주세요.
+    </div>
+    <div class="detail hidden" id="shelfDetail"></div>
+    <div class="acts" style="margin-top:14px">
+      <button class="btn" id="btnExportAll">보관함 JSON 내보내기</button>
+      <button class="btn danger" id="btnClearShelf">보관함 비우기</button>
+    </div>
+  </section>
+
+  <!-- ================= 설정 ================= -->
+  <section class="screen" id="scr-set">
+    <div class="card">
+      <h4>Gemini API 키</h4>
+      <p class="desc">키는 이 기기 브라우저(localStorage)에만 저장되고 서버로 보내지 않습니다. 브라우저에서 Google API로 직접 호출합니다.</p>
+      <div class="field">
+        <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza...">
+        <button id="keySave">저장</button>
+      </div>
+      <div class="keyrow">
+        <span class="state" id="keyState">저장된 키 없음</span>
+        <button class="ghost" id="keyTest">연결 테스트</button>
+        <button class="ghost" id="keyDel">삭제</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>모델 폴백 순서</h4>
+      <p class="desc">404·429·503이 오면 다음 모델로 자동 전환합니다. 성공한 모델은 회의 기록에 남습니다.</p>
+      <ul class="chain" id="chainList"></ul>
+    </div>
+
+    <div class="card">
+      <h4>토론 깊이 기본값</h4>
+      <p class="desc">의뢰 화면의 토글과 같은 설정입니다. 켜면 2라운드(상호 반박)까지 진행합니다.</p>
+      <div class="tgrow" style="margin-top:9px; background:#0F1A15">
+        <div class="tt">
+          <b>2라운드 심화 토론</b>
+          <span id="deepState">1라운드로 진행합니다</span>
+        </div>
+        <button class="sw" id="swDeep2" role="switch" aria-checked="false" aria-label="2라운드 심화 토론 기본값"><i></i></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>보유 앱 <span id="appCount2">25</span>종</h4>
+      <p class="desc">위원들이 중복 판정에 쓰는 목록입니다. 회의를 열 때마다 프롬프트에 함께 들어갑니다.</p>
+      <div id="appList"></div>
+    </div>
+
+    <div class="card">
+      <h4>이 앱에 대해</h4>
+      <p class="desc" style="margin:0">TradingAgents의 역할 분담 토론 구조를 앱 기획에 옮긴 데스크입니다. 위원의 판단은 참고용이며, 최종 선택과 승인은 사용자의 몫입니다. 회의 기록과 API 키는 이 브라우저에만 저장됩니다.</p>
+    </div>
+
+    <div class="acts" style="margin-top:14px">
+      <button class="btn danger" id="btnReset">기기 저장 데이터 초기화</button>
+    </div>
+  </section>
+
+  <nav class="tabbar" aria-label="탭">
+    <button class="on" data-tab="brief"><span class="ico">◇</span>의뢰</button>
+    <button data-tab="debate"><span class="ico">⚖</span>회의</button>
+    <button data-tab="shelf"><span class="ico">▤</span>보관함</button>
+    <button data-tab="set"><span class="ico">⚙</span>설정</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./assets/apps.js?v=1"></script>
+<script src="./assets/presets.js?v=1"></script>
+<script src="./assets/app.js?v=1"></script>
+</body>
+</html>
