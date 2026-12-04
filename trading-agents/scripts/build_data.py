@@ -51,6 +51,22 @@ def price_fmt(market, v):
     return f"{v:,.0f}원" if market == "KR" else f"${v :,.2f}".replace(" ", "")
 
 
+def pbr_val(v):
+    """PBR 표시값. 0·0.01배 미만·음수(자본잠식, 데이터 오류)는 배수로 읽을 수 없어 미산출(None)."""
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    return v if v >= 0.01 else None
+
+
+MOAT_KO = {"None": "없음(No Moat)", "Wide": "Wide", "Narrow": "Narrow"}
+
+
+def moat_text(v):
+    return MOAT_KO.get(v, v) if v else v
+
+
 # ---------------------------------------------------------------- 큐레이션
 THEME = {
     # KR
@@ -95,7 +111,7 @@ THEME = {
 }
 
 BRIEF = {
-    "005930": "HBM 점유 32%로 추격, PER 6.5배. 모닝스타 해자 등급은 None — 범용 비중과 사이클성이 이유입니다.",
+    "005930": "HBM 점유 32%로 추격, PER 6.5배. 모닝스타 해자 등급은 없음(No Moat) — 범용 비중과 사이클성이 이유입니다.",
     "000660": "HBM 최대 공급사. 2026E ROE 100%는 사이클 정점값 — 이익이 꺾이면 배수가 급히 오릅니다.",
     "402340": "SK하이닉스 지분을 직접 보유한 투자회사. NAV 할인과 주주환원이 핵심 변수.",
     "005380": "PBR 0.6배대. 52주 고점 대비 크게 낮지만 200일선 아래 역배열이 이어집니다.",
@@ -123,7 +139,7 @@ BRIEF = {
     "SPCX": "스타링크·발사체. 상장 초기로 200일선·1년 수익률이 아직 없습니다.",
     "ANT": "AI 모델 기업. 상장 2주 차로 일봉 이력이 짧아 기술지표가 비어 있습니다.",
     "LLY": "GLP-1 비만약. 2026E ROE 85% — 이익 성장이 밸류에이션을 정당화하는지가 관건.",
-    "BRK.B": "보험·철도·에너지 복합. PBR 1.7배, 현금성 자산이 두껍습니다.",
+    "BRK.B": "보험·철도·에너지 복합. BPS 산출이 왜곡돼 PBR은 미산출로 두었고, 현금성 자산이 두껍습니다.",
     "JPM": "미국 최대 은행. ROE 17%대, 금리·신용 사이클에 민감.",
     "WMT": "리테일 방어주. PER 45배는 역사적 상단입니다.",
     "VRT": "AI 데이터센터 전력·냉각 인프라. 52주 고점 대비 조정.",
@@ -185,7 +201,8 @@ def parse_moat():
         fv = float(re.sub(r"[^\d.]", "", fv_raw)) if re.search(r"\d", fv_raw) else None
         out[key] = {
             "stars": g("stars"), "fv": fv, "fvText": fv_raw, "disc": g("disc"),
-            "moat": g("moat"), "unc": g("unc"), "date": g("date"), "note": g("note"),
+            "moat": moat_text(g("moat")), "unc": g("unc"), "date": g("date"),
+            "note": (g("note") or "").replace("해자 등급 None", "해자 등급 없음(No Moat)") or None,
         }
     return out
 
@@ -238,11 +255,22 @@ def macro_rows(live):
             return str(v)
         return f"{v:+.{d}f}%"
 
+    KST = dt.timezone(dt.timedelta(hours=9))
+
+    def hm(v):
+        """시각 표기 — 네이버 localTradedAt(ISO) 또는 야후 epoch → '12/4 12:38' (KST)."""
+        try:
+            d = dt.datetime.fromtimestamp(int(v), KST) if str(v).isdigit() else dt.datetime.fromisoformat(str(v))
+            return f"{d.month}/{d.day} {d.hour:02d}:{d.minute:02d}"
+        except (TypeError, ValueError):
+            return dt.datetime.now(KST).strftime("%-m/%-d %H:%M")
+
     rows = []
     if k.get("v"):
-        rows.append({"k": "코스피", "v": k["v"], "c": pct(k.get("c")), "n": "12/4 10:39 장중 · 6거래일 연속 상승 뒤 추가 상승"})
+        rows.append({"k": "코스피", "v": k["v"], "c": pct(k.get("c")),
+                     "n": f"{hm(k.get('at'))} 장중 · 전일 5,518.27(+3.17%) 6거래일 연속 상승 마감"})
     if kq.get("v"):
-        rows.append({"k": "코스닥", "v": kq["v"], "c": pct(kq.get("c")), "n": "12/4 10:39 장중"})
+        rows.append({"k": "코스닥", "v": kq["v"], "c": pct(kq.get("c")), "n": f"{hm(kq.get('at'))} 장중"})
     if spx.get("v"):
         rows.append({"k": "S&P 500", "v": f"{spx['v']:,.2f}", "c": pct(spx.get("c")), "n": f"12/3 종가 · SOX {sox.get('v', 0):,.1f} ({pct(sox.get('c'))})"})
     if ixic.get("v"):
@@ -250,7 +278,7 @@ def macro_rows(live):
     if dji.get("v"):
         rows.append({"k": "다우", "v": f"{dji['v']:,.2f}", "c": pct(dji.get("c")), "n": "12/3 종가"})
     if fx.get("v"):
-        rows.append({"k": "원/달러", "v": f"{fx['v']:,.1f}원", "c": "", "n": "12/4 10:39 · 12/3 종가 1,321.3원"})
+        rows.append({"k": "원/달러", "v": f"{fx['v']:,.1f}원", "c": "", "n": f"{hm(fx.get('at'))} · 12/3 종가 1,321.3원"})
     if ust10.get("v"):
         rows.append({"k": "미 10년", "v": f"{ust10['v']:.3f}%", "c": "",
                      "n": f"5년 {live.get('ust5', {}).get('v', 0):.3f}% · 30년 {ust30.get('v', 0):.3f}% (12/4 06:00 KST)"})
@@ -276,7 +304,7 @@ def main():
         market = s["market"]
         v = {
             "per": s.get("per"), "cnsPer": s.get("cnsPer"), "fpe": s.get("fpe"),
-            "pbr": s.get("pbr"), "eps": s.get("eps"), "cnsEps": s.get("cnsEps"),
+            "pbr": pbr_val(s.get("pbr")), "eps": s.get("eps"), "cnsEps": s.get("cnsEps"),
             "feps": s.get("feps"), "roe": s.get("roe"), "roeLabel": s.get("roeLabel"),
             "roeNA": s.get("roeNA"),
             "div": s.get("div"), "foreign": s.get("foreign"),

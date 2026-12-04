@@ -46,6 +46,20 @@
     var n = Number(v), d = (digits == null ? 2 : digits);
     return (n > 0 ? '+' : '') + n.toFixed(d) + '%';
   }
+  function pbrText(v) {
+    var p = (v || {}).pbr;
+    if (p == null || !isFinite(Number(p)) || Number(p) < 0.01) return '—';
+    return Number(p).toFixed(2) + '배';
+  }
+  function moatText(m) {
+    if (!m) return '—';
+    return m === 'None' ? '없음(No Moat)' : m;
+  }
+  function mvCls(s) {
+    var v = Number(String(s == null ? '' : s).replace(/[%,+\s]/g, ''));
+    if (!isFinite(v) || v === 0) return 'flat';
+    return v > 0 ? 'up' : 'down';
+  }
   function chgCls(v) { var n = Number(v); return n > 0 ? 'up' : (n < 0 ? 'down' : 'flat'); }
   function tone(v) { var n = Number(v); return n > 0 ? 'pos' : (n < 0 ? 'neg' : ''); }
   function find(key) { return BYKEY[key] || null; }
@@ -186,7 +200,7 @@
       d.appendChild(el('b', cls || null, val));
       box.appendChild(d);
     }
-    cell('코스피', m['코스피'] ? m['코스피'].v : '—', 'up');
+    cell('코스피', m['코스피'] ? m['코스피'].v : '—', m['코스피'] ? mvCls(m['코스피'].c) : '');
     cell('미 10년', m['미 10년'] ? m['미 10년'].v : '—');
     cell('CNN F&G', m['CNN F&G'] ? m['CNN F&G'].v + ' · 중립' : '—');
   }
@@ -216,11 +230,11 @@
     var v = c.val || {}, t = c.tech || {};
     var perTxt = v.per ? 'PER ' + v.per.toFixed(1) + '배' : (v.perNeg ? 'PER 적자' : 'PER —');
     if (cat === 'srim') {
-      return perTxt + ' · PBR ' + (v.pbr ? v.pbr.toFixed(2) + '배' : '—') +
+      return perTxt + ' · PBR ' + pbrText(v) +
         ' · ROE ' + (v.roe != null ? v.roe.toFixed(1) + '%' : '—');
     }
     if (cat === 'moat') {
-      return '해자 ' + (c.ms ? c.ms.moat : '—') + ' · ' + perTxt + ' · ROE ' + (v.roe != null ? v.roe.toFixed(1) + '%' : '—');
+      return '해자 ' + (c.ms ? moatText(c.ms.moat) : '—') + ' · ' + perTxt + ' · ROE ' + (v.roe != null ? v.roe.toFixed(1) + '%' : '—');
     }
     var bits = [];
     if (c.market === 'KR' && c.rank) bits.push('시총 ' + c.rank + '위');
@@ -319,7 +333,7 @@
     F.push({ k: '시총', v: v.mcap || '—' });
     F.push({ k: 'PER', v: v.per ? v.per.toFixed(1) + '배' : (v.perNeg ? '적자' : '—') });
     F.push({ k: 'PER 추정', v: v.cnsPer ? v.cnsPer.toFixed(1) + '배' : (v.fpe ? v.fpe.toFixed(1) + '배' : '—') });
-    F.push({ k: 'PBR', v: v.pbr ? v.pbr.toFixed(2) + '배' : '—' });
+    F.push({ k: 'PBR', v: pbrText(v) });
     F.push({ k: 'ROE', v: roeText(c) });
     F.push({ k: 'EPS', v: v.eps != null ? priceStr(c, v.eps).replace('.00', '') : '—' });
     F.push({ k: 'EPS 추정', v: (v.cnsEps != null ? priceStr(c, v.cnsEps).replace('.00', '') : (v.feps != null ? priceStr(c, v.feps).replace('.00', '') : '—')) });
@@ -413,7 +427,7 @@
     var ul = $('macroList'); ul.innerHTML = '';
     (D.macro || []).forEach(function (r) {
       var li = el('li');
-      li.innerHTML = '<b>' + esc(r.k) + '</b> ' + esc(r.v) + (r.c ? ' <span style="color:#34E0A1">' + esc(r.c) + '</span>' : '') + ' — ' + esc(r.n);
+      li.innerHTML = '<b>' + esc(r.k) + '</b> ' + esc(r.v) + (r.c ? ' <span class="' + mvCls(r.c) + '">' + esc(r.c) + '</span>' : '') + ' — ' + esc(r.n);
       ul.appendChild(li);
     });
     $('macroAsOf').textContent = '한국 12/4 장중 · 미국 12/3 종가';
@@ -619,7 +633,7 @@
     L.push('현재가: ' + priceStr(c, c.price) + ' (' + pct(c.chg) + ') · 시총 ' + (v.mcap || '—'));
     L.push('PER: ' + (v.per ? v.per.toFixed(2) + '배' : (v.perNeg ? '적자(N/A)' : '—')) +
       (v.cnsPer ? ' / 추정 ' + v.cnsPer.toFixed(2) + '배' : (v.fpe ? ' / 선행 ' + v.fpe.toFixed(2) + '배' : '')) +
-      ' · PBR ' + (v.pbr ? v.pbr.toFixed(2) + '배' : '—'));
+      ' · PBR ' + pbrText(v));
     L.push('EPS: ' + (v.eps != null ? priceStr(c, v.eps) : '—') +
       (v.cnsEps != null ? ' / 추정 ' + priceStr(c, v.cnsEps) : (v.feps != null ? ' / 선행 ' + priceStr(c, v.feps) : '')) +
       ' · ROE ' + (v.roe != null ? v.roe.toFixed(2) + '%' : (v.roeNA ? 'N/A(' + v.roeNA + ')' : '—')) + (v.roeLabel ? ' (' + v.roeLabel + ')' : ''));
@@ -640,7 +654,7 @@
       L.push('S-RIM 출처: ' + c.srim.src);
     }
     if (c.ms && c.ms.fv) {
-      L.push('모닝스타: 공정가치 ' + priceStr(c, c.ms.fv) + ' (괴리율 ' + pct((c.ms.fv - c.price) / c.price * 100, 1) + ') · ' + c.ms.stars + '★ · 해자 ' + c.ms.moat + ' · 불확실성 ' + c.ms.unc + ' · ' + c.ms.date);
+      L.push('모닝스타: 공정가치 ' + priceStr(c, c.ms.fv) + ' (괴리율 ' + pct((c.ms.fv - c.price) / c.price * 100, 1) + ') · ' + c.ms.stars + '★ · 해자 ' + moatText(c.ms.moat) + ' · 불확실성 ' + c.ms.unc + ' · ' + c.ms.date);
     }
     return L.join('\n');
   }
@@ -780,7 +794,7 @@
     var tags = [];
     if (c.theme) tags.push(c.theme);
     if (c.srim && c.srim.fair) tags.push('S-RIM ' + pct(gapOf(c), 1));
-    if (c.ms) tags.push('해자 ' + c.ms.moat);
+    if (c.ms) tags.push('해자 ' + moatText(c.ms.moat));
     if (c.rank) tags.push((c.market === 'KR' ? '한국 ' : '미국 ') + '시총 ' + c.rank + '위');
     tags.push(c.market === 'KR' ? 'KRX' : 'US');
     return tags;

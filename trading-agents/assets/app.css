@@ -324,6 +324,9 @@ a{color:var(--green)}
 .src{list-style:none; margin:8px 0 0; padding:0}
 .src li{font-size:12px; line-height:1.6; color:var(--muted); padding:4px 0; border-bottom:1px dashed var(--line)}
 .src li b{color:var(--txt2); font-weight:700}
+.src li span.up{color:var(--green); font-weight:700}
+.src li span.down{color:var(--red); font-weight:700}
+.src li span.flat{color:var(--muted)}
 
 /* ---------- tabbar ---------- */
 .tabbar{
