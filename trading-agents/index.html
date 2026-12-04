@@ -34,26 +34,38 @@
     <div class="hero">
       <div class="kicker">AI RESEARCH DESK</div>
       <h2>한 종목을<br>네 명이 토론합니다</h2>
-      <p class="lede">기업·거시·퀀트·리스크 네 관점의 토론과 최종 리포트. 매수 추천이 아니라 <b>생각의 재료</b>입니다.</p>
+      <p class="lede">한국 시총 50 · 미국 시총 100 종목의 실측 시세·재무·기술지표로 기업·거시·퀀트·리스크 네 관점이 토론하고 최종 리포트를 만듭니다. 매수 추천이 아니라 <b>생각의 재료</b>입니다.</p>
       <div class="snap" id="snap"></div>
     </div>
 
+    <div class="search">
+      <span class="sic" aria-hidden="true">⌕</span>
+      <input id="q" type="search" inputmode="search" autocomplete="off" spellcheck="false"
+             placeholder="티커·종목코드·이름 (MU, 005930, 마이크론, 삼성전자)" aria-label="종목 검색">
+      <button id="qClear" class="qclear" hidden aria-label="검색어 지우기">✕</button>
+    </div>
+
     <div class="cats" role="tablist" aria-label="후보 카테고리">
-      <button class="cat on" data-cat="srim" role="tab" aria-selected="true">S-RIM 저평가<em id="cnt-srim">-</em></button>
+      <button class="cat on" data-cat="all" role="tab" aria-selected="true">전체<em id="cnt-all">-</em></button>
+      <button class="cat" data-cat="kr50" role="tab" aria-selected="false">한국 시총 50<em id="cnt-kr50">-</em></button>
+      <button class="cat" data-cat="us100" role="tab" aria-selected="false">미국 시총 100<em id="cnt-us100">-</em></button>
+      <button class="cat" data-cat="srim" role="tab" aria-selected="false">S-RIM 저평가<em id="cnt-srim">-</em></button>
       <button class="cat" data-cat="moat" role="tab" aria-selected="false">Moat &amp; Value<em id="cnt-moat">-</em></button>
       <button class="cat" data-cat="growth" role="tab" aria-selected="false">성장 산업<em id="cnt-growth">-</em></button>
     </div>
     <p class="catnote" id="catNote"></p>
     <ul class="cands" id="candList"></ul>
+    <button class="more" id="listMore" hidden></button>
+    <p class="hint" id="listEmpty" hidden></p>
 
     <div class="direct">
-      <label for="directInput">직접 입력 — 티커 또는 기업명</label>
+      <label for="directInput">목록에 없는 티커 직접 조회</label>
       <div class="drow">
         <input id="directInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
-               placeholder="예: 005930, NVDA, 삼성전자">
+               placeholder="예: 000660, GOOGL, 삼성전자">
         <button id="directBtn">찾기</button>
       </div>
-      <p class="hint" id="directHint">내장 후보 외 종목은 티커만으로 분석합니다(내장 재무데이터 없음 표시).</p>
+      <p class="hint" id="directHint">내장 154종목은 실측 수치로 바로 토론합니다. 목록에 없는 티커는 실측 데이터 없이 일반 지식으로만 토론합니다.</p>
     </div>
 
     <div class="picked hidden" id="picked"></div>
@@ -86,6 +98,7 @@
 
     <div id="dbMain" class="hidden">
       <div class="tagline" id="dbTags"></div>
+      <p class="dbnote" id="dbNote" hidden></p>
       <div class="facts" id="dbFacts"></div>
 
       <div class="agents" id="agentList"></div>

@@ -1,17 +1,22 @@
-/* TradingAgents — 4인 AI 리서치 데스크 (로컬 시안)
-   데이터: assets/data.js (valuation.json + stock-lab + 실시간 시세 스냅샷)
+/* TradingAgents — 4인 AI 리서치 데스크
+   데이터: assets/data.js (한국 시총 50 + 미국 시총 100 + α, 실측 시세·재무·기술지표)
    사전 리포트: assets/presets.js */
 (function () {
   'use strict';
 
-  var D = window.TA_DATA || { pools: { srim: [], moat: [], growth: [] }, macro: [], universe: {} };
+  var D = window.TA_DATA || { stocks: [], macro: [], pools: {}, universe: {} };
   var PRESETS = window.TA_PRESETS || [];
   var MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'];
   var LS = { key: 'ta.key.v1', reports: 'ta.reports.v1', sel: 'ta.sel.v1', cat: 'ta.cat.v1' };
+  var PAGE = 24;
+
+  var STOCKS = D.stocks || [];
+  var BYKEY = {};
+  STOCKS.forEach(function (o) { BYKEY[o.key] = o; });
 
   var ROLES = [
     { id: 'equity', g: 'EQ', name: 'Equity Research', sub: '기업·밸류에이션',
-      ask: 'S-RIM 적정주가·PER/PBR·ROE·실적·해자를 근거로 기업 가치를 판단하세요. 적정가 가정(ROE, Ke, w)이 무엇이며 얼마나 민감한지 반드시 밝히세요.' },
+      ask: 'S-RIM 적정주가·PER/PBR·ROE·EPS·목표주가·해자를 근거로 기업 가치를 판단하세요. 적정가 가정(ROE, Ke, w)이 무엇이며 얼마나 민감한지 반드시 밝히세요.' },
     { id: 'macro', g: 'MC', name: 'Macro Strategy', sub: '거시·산업 사이클',
       ask: '금리·환율·정책·산업 사이클 관점에서 이 종목의 수요와 마진에 무엇이 유리하고 불리한지 판단하세요. 제공된 거시 수치만 사용하세요.' },
     { id: 'quant', g: 'QT', name: 'Quant / Technical', sub: '모멘텀·변동성·갭',
@@ -20,13 +25,12 @@
       ask: '앞선 세 관점의 매수 논리를 깨는 핵심 리스크를 3~5개 제시하고, 각각에 대해 관찰 가능한 조기 경보 지표(수치·이벤트)를 붙이세요.' }
   ];
 
-  var state = { cat: 'srim', sel: null, current: null, busy: false, lastTest: {} };
+  var state = { cat: 'all', q: '', shown: PAGE, sel: null, current: null, busy: false, lastTest: {} };
 
   /* ---------------- helpers ---------------- */
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-
   function toast(msg) {
     var t = $('toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 2400);
@@ -37,19 +41,18 @@
     if (c.cur === 'USD') return '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return num(Math.round(v)) + '원';
   }
-  function bigMoney(c, s) { return s || '—'; }
   function pct(v, digits) {
     if (v == null || !isFinite(Number(v))) return '—';
-    var n = Number(v), d = digits == null ? 2 : digits;
+    var n = Number(v), d = (digits == null ? 2 : digits);
     return (n > 0 ? '+' : '') + n.toFixed(d) + '%';
   }
   function chgCls(v) { var n = Number(v); return n > 0 ? 'up' : (n < 0 ? 'down' : 'flat'); }
-  function all() { return (D.pools.srim || []).concat(D.pools.moat || [], D.pools.growth || []); }
-  function find(key) { return all().filter(function (c) { return c.key === key; })[0] || null; }
+  function tone(v) { var n = Number(v); return n > 0 ? 'pos' : (n < 0 ? 'neg' : ''); }
+  function find(key) { return BYKEY[key] || null; }
   function fairOf(c) {
     if (!c) return null;
-    if (c.srim) return { v: c.srim.fair, label: 'S-RIM 적정가', short: 'S-RIM' };
-    if (c.ms) return { v: c.ms.fv, label: '모닝스타 공정가치', short: '공정가치' };
+    if (c.srim && c.srim.fair) return { v: c.srim.fair, label: 'S-RIM 적정가', short: 'S-RIM', weak: c.srim.weak };
+    if (c.ms && c.ms.fv) return { v: c.ms.fv, label: '모닝스타 공정가치', short: '공정가치' };
     return null;
   }
   function gapOf(c) {
@@ -62,6 +65,91 @@
     if (!t.hi52 || !t.lo52 || !c.price) return null;
     return (c.price - t.lo52) / (t.hi52 - t.lo52) * 100;
   }
+  function vsMa(c, ma) {
+    if (!ma || !c.price) return null;
+    return (c.price / ma - 1) * 100;
+  }
+  function roeOf(c) { return (c.val && c.val.roe != null) ? c.val.roe : null; }
+
+  /* ---------------- 검색(초성·부분일치) ---------------- */
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  function chosung(s) {
+    var out = '';
+    s = String(s || '');
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) out += CHO[Math.floor((c - 0xAC00) / 588)];
+      else out += s.charAt(i);
+    }
+    return out;
+  }
+  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+
+  function scoreOf(o, q) {
+    if (!q) return 0;
+    var t = norm(o.ticker), k = norm(o.key);
+    var names = [norm(o.name), norm(o.ko), norm(o.en)].filter(Boolean);
+    var wantChos = /[\u3131-\u314E]/.test(q);
+    var chos = [];
+    if (wantChos) {
+      if (/[\uAC00-\uD7A3]/.test(o.ko || '')) chos.push(chosung(o.ko));
+      if (/[\uAC00-\uD7A3]/.test(o.name || '') && o.name !== o.ko) chos.push(chosung(o.name));
+    }
+    if (t === q || k === q) return 0;
+    if (t.indexOf(q) === 0 || k.indexOf(q) === 0) return 1;
+    for (var i = 0; i < names.length; i++) {
+      if (names[i] === q) return 2;
+      if (names[i].indexOf(q) === 0) return 3;
+    }
+    // 부분일치는 3자 이상일 때만 — 'MU'가 'Communications'에 걸리는 잡음을 막는다
+    if (q.length >= 3) {
+      for (var j = 0; j < names.length; j++) if (names[j].indexOf(q) >= 0) return 4;
+    }
+    for (var m = 0; m < chos.length; m++) {
+      var cs = chos[m];
+      if (cs.indexOf(q) === 0) return 5;
+      if (q.length >= 2 && cs.indexOf(q) >= 0) return 6;
+    }
+    if (t.indexOf(q) >= 0 || k.indexOf(q) >= 0) return 7;
+    return -1;
+  }
+
+  function matchQuery(q) {
+    var qq = norm(q);
+    if (!qq) return null;
+    var out = [];
+    STOCKS.forEach(function (o) {
+      var sc = scoreOf(o, qq);
+      if (sc >= 0) out.push({ o: o, sc: sc });
+    });
+    out.sort(function (a, b) { return a.sc - b.sc || (a.o.rank || 999) - (b.o.rank || 999); });
+    return out.map(function (x) { return x.o; });
+  }
+
+  /* ---------------- 필터 ---------------- */
+  function poolKeys(id) { var p = (D.pools || {})[id] || []; return p; }
+
+  function poolList(id) {
+    if (id === 'kr50') return STOCKS.filter(function (o) { return o.market === 'KR' && !o.extra; })
+      .sort(function (a, b) { return (a.rank || 999) - (b.rank || 999); });
+    if (id === 'us100') return STOCKS.filter(function (o) { return o.market === 'US' && !o.extra; })
+      .sort(function (a, b) { return (a.rank || 999) - (b.rank || 999); });
+    if (id === 'all') return STOCKS.slice().sort(function (a, b) {
+      return (a.market === b.market ? 0 : a.market === 'KR' ? -1 : 1) ||
+        ((a.rank || 999) - (b.rank || 999));
+    });
+    var keys = poolKeys(id);
+    return keys.map(function (k) { return BYKEY[k]; }).filter(Boolean);
+  }
+
+  var CAT_NOTE = {
+    all: '한국 시총 50 + 미국 시총 100 + α(사전 리포트 참조 종목). 카드를 누르면 실측 수치가 4인 토론에 그대로 주입됩니다.',
+    kr50: '네이버 금융 시가총액 순위(코스피+코스닥, 보통주) 2026-12-04 기준 상위 50. 가격은 12/4 장중 조회값입니다.',
+    us100: '나스닥 스크리너 기준 미국 기업 보통주 시총 상위 100(ADR·ADS·ETF 제외). 가격은 12/3 16:00 ET 종가입니다.',
+    srim: 'S-RIM 적정가가 현재가보다 높은 종목(괴리율 큰 순). 자본이 얇거나 ROE가 60%를 넘는 종목은 모형이 왜곡돼 제외했습니다.',
+    moat: 'stock-lab Moat & Value 6종목. 모닝스타 경제적 해자 등급과 공정가치, PER/PEG를 함께 봅니다.',
+    growth: '성장 산업 대표 종목. 전력기기·원전·HBM 장비·우주 등 최근 사이클 종목입니다.'
+  };
 
   /* ---------------- storage ---------------- */
   function lsGet(k, dflt) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; } }
@@ -95,57 +183,80 @@
     function cell(label, val, cls) {
       var d = el('div');
       d.appendChild(el('span', null, label));
-      var b = el('b', cls || null, val); d.appendChild(b);
+      d.appendChild(el('b', cls || null, val));
       box.appendChild(d);
     }
     cell('코스피', m['코스피'] ? m['코스피'].v : '—', 'up');
     cell('미 10년', m['미 10년'] ? m['미 10년'].v : '—');
-    cell('CNN F&G', m['CNN F&G'] ? m['CNN F&G'].v + ' · 공포' : '—', 'down');
+    cell('CNN F&G', m['CNN F&G'] ? m['CNN F&G'].v + ' · 중립' : '—');
   }
-
-  var CAT_NOTE = {
-    srim: 'valuation.json의 S-RIM 적정가(ROE 2026E 컨센서스 · Ke 10.52% · w 0.8) 대비 괴리율이 큰 순서입니다. 미국 60종목은 이번 스냅샷에서 모두 적정가 아래(음의 괴리율)여서 후보가 없습니다 — Ke 10.08% 가정이 보수적이기 때문입니다.',
-    moat: 'stock-lab의 Moat & Value 6종목입니다. 모닝스타 경제적 해자 등급과 공정가치, PER/PEG를 함께 봅니다.',
-    growth: '최근 성장 섹터 대표 종목입니다. 전력기기 3종이 오늘 동반 급등(+13~22%)해 단기 과열 신호가 있습니다.'
-  };
 
   function candMetric(cat, c) {
     if (cat === 'srim') {
       var g = gapOf(c);
-      return { text: pct(g, 1), cls: g != null && g >= 0 ? 'soft' : 'warn' };
+      return { text: 'S-RIM ' + pct(g, 1), cls: g != null && g >= 0 ? 'soft' : 'warn' };
     }
     if (cat === 'moat') {
-      if (c.ms) {
-        var d = (c.ms.fv - c.price) / c.price * 100;
-        return { text: pct(d, 1), cls: d >= 0 ? 'soft' : 'warn' };
+      if (c.ms && c.ms.fv) {
+        var dd = (c.ms.fv - c.price) / c.price * 100;
+        return { text: (c.ms.stars ? c.ms.stars + '★ ' : '') + pct(dd, 1), cls: dd >= 0 ? 'soft' : 'warn' };
       }
       return { text: '—', cls: 'soft' };
     }
-    var r = (c.tech || {}).ret1m;
-    return { text: '1M ' + pct(r, 1), cls: r != null && r >= 0 ? 'soft' : 'warn' };
+    if (cat === 'kr50' || cat === 'us100' || cat === 'all') {
+      var r52 = (c.tech || {}).ret52;
+      if (r52 != null) return { text: '1Y ' + pct(r52, 0), cls: r52 >= 0 ? 'soft' : 'warn' };
+      return { text: c.market === 'KR' ? 'KRX' : 'US', cls: 'soft' };
+    }
+    var r1 = (c.tech || {}).ret1m;
+    return { text: '1M ' + pct(r1, 1), cls: r1 != null && r1 >= 0 ? 'soft' : 'warn' };
   }
 
   function candSub(cat, c) {
     var v = c.val || {}, t = c.tech || {};
+    var perTxt = v.per ? 'PER ' + v.per.toFixed(1) + '배' : (v.perNeg ? 'PER 적자' : 'PER —');
     if (cat === 'srim') {
-      return 'PER ' + (v.per || '—') + ' · PBR ' + (v.pbr || '—') + ' · ROE ' + (c.srim ? c.srim.roe.toFixed(1) + '%' : '—');
+      return perTxt + ' · PBR ' + (v.pbr ? v.pbr.toFixed(2) + '배' : '—') +
+        ' · ROE ' + (v.roe != null ? v.roe.toFixed(1) + '%' : '—');
     }
     if (cat === 'moat') {
-      var grade = c.ms ? c.ms.moat : '—';
-      var stars = c.ms ? ' · ' + c.ms.stars + '★' : '';
-      return '해자 ' + grade + stars + ' · PER ' + (v.per || '—') + (v.peg ? ' · PEG ' + v.peg : '');
+      return '해자 ' + (c.ms ? c.ms.moat : '—') + ' · ' + perTxt + ' · ROE ' + (v.roe != null ? v.roe.toFixed(1) + '%' : '—');
     }
-    return (c.theme ? c.theme + ' · ' : '') + 'PER ' + (v.per || '—') + ' · 52주 ' + (t.ret52 != null ? pct(t.ret52, 0) : '—');
+    var bits = [];
+    if (c.market === 'KR' && c.rank) bits.push('시총 ' + c.rank + '위');
+    if (c.market === 'US' && c.rank) bits.push('시총 ' + c.rank + '위');
+    if (c.extra) bits.push('100선+α');
+    bits.push(perTxt);
+    if (v.roe != null) bits.push('ROE ' + v.roe.toFixed(1) + '%');
+    if (t.rsi != null) bits.push('RSI ' + t.rsi.toFixed(0));
+    return bits.join(' · ');
   }
 
-  function renderPools() {
-    ['srim', 'moat', 'growth'].forEach(function (k) {
-      var n = (D.pools[k] || []).length;
-      var e = $('cnt-' + k); if (e) e.textContent = n + '종목';
+  function candListItems() {
+    var q = state.q;
+    if (q) return matchQuery(q) || [];
+    return poolList(state.cat);
+  }
+
+  function renderList() {
+    // 칩 카운트
+    var counts = {
+      all: STOCKS.length,
+      kr50: STOCKS.filter(function (o) { return o.market === 'KR' && !o.extra; }).length,
+      us100: STOCKS.filter(function (o) { return o.market === 'US' && !o.extra; }).length,
+      srim: poolKeys('srim').length, moat: poolKeys('moat').length, growth: poolKeys('growth').length
+    };
+    Object.keys(counts).forEach(function (k) {
+      var e = $('cnt-' + k); if (e) e.textContent = counts[k] + '종목';
     });
-    $('catNote').textContent = CAT_NOTE[state.cat] || '';
+    $('catNote').textContent = state.q
+      ? '검색 결과 — 티커·종목코드·한글명·영문명·초성으로 찾습니다.'
+      : (CAT_NOTE[state.cat] || '');
+
+    var items = candListItems();
     var list = $('candList'); list.innerHTML = '';
-    (D.pools[state.cat] || []).forEach(function (c) {
+    var slice = state.q ? items : items.slice(0, state.shown);
+    slice.forEach(function (c) {
       var li = el('li');
       var b = el('button', 'cand' + (state.sel && state.sel.key === c.key ? ' sel' : ''));
       b.type = 'button';
@@ -153,8 +264,8 @@
 
       var c1 = el('div', 'c1');
       c1.appendChild(el('span', 'tk', c.ticker));
-      c1.appendChild(el('span', 'nm', c.name));
-      var m = candMetric(state.cat, c);
+      c1.appendChild(el('span', 'nm', c.ko || c.name));
+      var m = candMetric(state.q ? (c.cat.indexOf('moat') >= 0 ? 'moat' : c.cat.indexOf('srim') >= 0 ? 'srim' : 'all') : state.cat, c);
       c1.appendChild(el('span', 'pill ' + m.cls, m.text));
       b.appendChild(c1);
 
@@ -169,6 +280,104 @@
 
       li.appendChild(b); list.appendChild(li);
     });
+
+    var more = $('listMore');
+    if (!state.q && items.length > slice.length) {
+      more.hidden = false;
+      more.textContent = '더 보기 — ' + items.length + '종목 중 ' + slice.length + '개 표시 (' + (items.length - slice.length) + '개 남음)';
+    } else {
+      more.hidden = true;
+    }
+    var empty = $('listEmpty');
+    if (!items.length) {
+      empty.hidden = false;
+      empty.textContent = state.q
+        ? '「' + state.q + '」에 해당하는 내장 종목이 없습니다. 아래 "목록에 없는 티커 직접 조회"로 티커만 입력하면 실측 데이터 없이 토론합니다.'
+        : '이 필터에 해당하는 종목이 없습니다.';
+    } else empty.hidden = true;
+  }
+
+  function roeText(c) {
+    var v = (c && c.val) || {};
+    if (v.roe != null) return v.roe.toFixed(1) + '%';
+    if (v.roeNA) return '—';
+    return '—';
+  }
+
+  function factCell(f) {
+    var d = el('div');
+    d.appendChild(el('span', null, f.k));
+    d.appendChild(el('b', 'num ' + (f.tone || ''), f.v));
+    return d;
+  }
+
+  // 선택 종목의 실측 요약 — 화면과 프롬프트가 같은 숫자를 쓴다
+  function buildFacts(c) {
+    var v = c.val || {}, t = c.tech || {}, F = [];
+    F.push({ k: '현재가', v: priceStr(c, c.price), tone: chgCls(c.chg) });
+    F.push({ k: '등락률', v: pct(c.chg), tone: chgCls(c.chg) });
+    F.push({ k: '시총', v: v.mcap || '—' });
+    F.push({ k: 'PER', v: v.per ? v.per.toFixed(1) + '배' : (v.perNeg ? '적자' : '—') });
+    F.push({ k: 'PER 추정', v: v.cnsPer ? v.cnsPer.toFixed(1) + '배' : (v.fpe ? v.fpe.toFixed(1) + '배' : '—') });
+    F.push({ k: 'PBR', v: v.pbr ? v.pbr.toFixed(2) + '배' : '—' });
+    F.push({ k: 'ROE', v: roeText(c) });
+    F.push({ k: 'EPS', v: v.eps != null ? priceStr(c, v.eps).replace('.00', '') : '—' });
+    F.push({ k: 'EPS 추정', v: (v.cnsEps != null ? priceStr(c, v.cnsEps).replace('.00', '') : (v.feps != null ? priceStr(c, v.feps).replace('.00', '') : '—')) });
+    F.push({ k: '배당수익률', v: v.div != null ? v.div.toFixed(2) + '%' : '—' });
+    F.push({ k: '52주 위치', v: pos52(c) == null ? '—' : Math.round(pos52(c)) + '%' });
+    F.push({ k: '52주 범위', v: (t.lo52 && t.hi52) ? priceStr(c, t.lo52).replace('.00', '') + ' ~ ' + priceStr(c, t.hi52).replace('.00', '') : '—' });
+    F.push({ k: 'MA50', v: t.ma50 ? priceStr(c, t.ma50).replace('.00', '') + ' (' + pct(vsMa(c, t.ma50), 1) + ')' : '—', tone: tone(vsMa(c, t.ma50)) });
+    F.push({ k: 'MA200', v: t.ma200 ? priceStr(c, t.ma200).replace('.00', '') + ' (' + pct(vsMa(c, t.ma200), 1) + ')' : '—', tone: tone(vsMa(c, t.ma200)) });
+    F.push({ k: 'RSI(14)', v: t.rsi != null ? t.rsi.toFixed(1) : '—' });
+    F.push({ k: '수익률 1M/3M/1Y', v: pct(t.ret1m, 0) + ' / ' + pct(t.ret3m, 0) + ' / ' + pct(t.ret52, 0), tone: tone(t.ret52) });
+    F.push({ k: '목표주가', v: v.target ? priceStr(c, v.target) + ' (' + pct((v.target - c.price) / c.price * 100, 1) + ')' : '—' });
+    var fa = fairOf(c);
+    F.push({ k: fa ? fa.short : '적정가', v: fa ? priceStr(c, fa.v) : '—', tone: '' });
+    F.push({ k: '괴리율', v: gapOf(c) == null ? '—' : pct(gapOf(c), 1), tone: tone(gapOf(c)) });
+    if (c.market === 'KR' && v.foreign != null) F.push({ k: '외인 소진율', v: v.foreign.toFixed(2) + '%' });
+    return F;
+  }
+
+  function renderPicked() {
+    var box = $('picked'); var c = state.sel;
+    box.innerHTML = '';
+    if (!c) { box.classList.add('hidden'); $('startBtn').disabled = true; updateCta(); return; }
+    box.classList.remove('hidden');
+    box.appendChild(el('div', 'lab', '선택된 종목'));
+    var row = el('div', 'row');
+    row.appendChild(el('b', null, c.ko || c.name));
+    row.appendChild(el('span', null, c.ticker + ' · ' + (c.market === 'KR' ? 'KRX' : 'US') +
+      (c.rank ? ' · 시총 ' + c.rank + '위' : '')));
+    if (c.price != null) row.appendChild(el('span', 'num ' + chgCls(c.chg), priceStr(c, c.price) + ' ' + pct(c.chg)));
+    box.appendChild(row);
+
+    var f = el('div', 'facts');
+    if (c.custom) {
+      box.appendChild(el('p', 'hint warnline',
+        '내장 실측 데이터가 없는 티커입니다. 현재가·재무·기술지표가 프롬프트에 주입되지 않으며, 모델의 일반 지식으로만 토론합니다.'));
+      box.appendChild(el('p', 'hint', '실측 수치가 필요한 종목은 위 검색창에서 한국 시총 50 · 미국 시총 100 안에서 고르세요.'));
+      $('startBtn').disabled = state.busy;
+      updateCta();
+      return;
+    }
+    buildFacts(c).forEach(function (x) { f.appendChild(factCell(x)); });
+    box.appendChild(f);
+
+    if (c.srim && c.srim.weak) {
+      box.appendChild(el('p', 'hint', 'S-RIM 신뢰 낮음 — ' + (c.srim.weakWhy || '자본 왜곡') + '. 적정가보다 PER·PBR·추세를 우선 보세요.'));
+    }
+    if (c.val && c.val.roeNA) {
+      box.appendChild(el('p', 'hint', 'ROE 없음 — ' + c.val.roeNA + '.'));
+    }
+    if (c.note) box.appendChild(el('p', 'hint warnline', c.note));
+
+    var det = el('details', 'pv');
+    det.appendChild(el('summary', null, '4인 토론에 주입될 실측 데이터 보기'));
+    det.appendChild(el('pre', null, factsBlock(c)));
+    box.appendChild(det);
+
+    $('startBtn').disabled = state.busy;
+    updateCta();
   }
 
   function updateCta() {
@@ -176,37 +385,10 @@
     if (!small) return;
     var hasKey = !!getKey();
     if (state.sel) {
-      small.textContent = '선택: ' + state.sel.name + (hasKey ? ' · 약 20~40초' : ' · Gemini 키 필요');
+      small.textContent = '선택: ' + (state.sel.ko || state.sel.name) + (hasKey ? ' · 약 20~40초' : ' · Gemini 키 필요');
     } else {
-      small.textContent = hasKey ? '후보에서 종목을 고르세요' : 'Gemini API 키가 필요합니다 · 설정에서 입력';
+      small.textContent = hasKey ? '목록에서 종목을 고르세요' : 'Gemini API 키가 필요합니다 · 설정에서 입력';
     }
-  }
-
-  function renderPicked() {
-    var box = $('picked'); var c = state.sel;
-    box.innerHTML = '';
-    if (!c) { box.classList.add('hidden'); $('startBtn').disabled = true; return; }
-    box.classList.remove('hidden');
-    box.appendChild(el('div', 'lab', '선택된 종목'));
-    var row = el('div', 'row');
-    row.appendChild(el('b', null, c.name));
-    row.appendChild(el('span', null, c.ticker + ' · ' + (c.market === 'KR' ? 'KRX' : 'US')));
-    row.appendChild(el('span', 'num ' + chgCls(c.chg), priceStr(c, c.price) + ' ' + pct(c.chg)));
-    box.appendChild(row);
-
-    var f = el('div', 'facts');
-    function cell(k, v) { var d = el('div'); d.appendChild(el('span', null, k)); d.appendChild(el('b', 'num', v)); f.appendChild(d); }
-    var fa = fairOf(c), g = gapOf(c);
-    cell(fa ? fa.short : '적정가', fa ? priceStr(c, fa.v) : '—');
-    cell('괴리율', g == null ? '—' : pct(g !== null ? g : 0, 1));
-    cell('52주 위치', pos52(c) == null ? '—' : Math.round(pos52(c)) + '%');
-    box.appendChild(f);
-
-    if (c.custom) {
-      box.appendChild(el('p', 'hint', '내장 재무데이터가 없는 종목입니다. 토론은 가능하지만 수치는 모델의 일반 지식 기반 추정으로 표시됩니다.'));
-    }
-    $('startBtn').disabled = state.busy;
-    updateCta();
   }
 
   function renderPresets() {
@@ -216,7 +398,7 @@
       var li = el('li');
       var b = el('button', 'preset'); b.type = 'button';
       var p1 = el('div', 'p1');
-      p1.appendChild(el('b', null, c ? c.name : p.key));
+      p1.appendChild(el('b', null, c ? (c.ko || c.name) : p.key));
       p1.appendChild(el('span', 'tag', p.label));
       b.appendChild(p1);
       var fa = c ? fairOf(c) : null;
@@ -234,21 +416,31 @@
       li.innerHTML = '<b>' + esc(r.k) + '</b> ' + esc(r.v) + (r.c ? ' <span style="color:#34E0A1">' + esc(r.c) + '</span>' : '') + ' — ' + esc(r.n);
       ul.appendChild(li);
     });
-    $('macroAsOf').textContent = '주식 12/2 종가 · 금리·환율 12/2~3';
+    $('macroAsOf').textContent = '한국 12/4 장중 · 미국 12/3 종가';
   }
 
   /* ---------------- debate view ---------------- */
   function factsCells(c) {
-    var v = c.val || {}, t = c.tech || {}, fa = fairOf(c), g = gapOf(c);
-    var cells = [];
-    cells.push({ k: '현재가', v: priceStr(c, c.price), tone: chgCls(c.chg) });
-    cells.push({ k: fa ? fa.short : '적정가', v: fa ? priceStr(c, fa.v) : '—', tone: '' });
-    cells.push({ k: '괴리율', v: g == null ? '—' : pct(g, 1), tone: g != null && g >= 0 ? 'pos' : 'neg' });
-    cells.push({ k: 'PER', v: v.per || '—', tone: '' });
-    cells.push({ k: 'PBR', v: v.pbr || '—', tone: '' });
-    var p = pos52(c);
-    cells.push({ k: '52주 위치', v: p == null ? '—' : Math.round(p) + '%', tone: '' });
-    return cells;
+    if (c && c.custom) {
+      return [{ k: '데이터', v: '내장 실측 없음' }, { k: '티커', v: c.ticker }, { k: '시장', v: c.market === 'KR' ? 'KRX' : 'US' }];
+    }
+    var f = buildFacts(c);
+    // 상단 카드는 핵심 9개만
+    var pickKeys = ['현재가', '등락률', '시총', 'PER', 'PBR', 'ROE', 'MA200', 'RSI(14)', '괴리율'];
+    var out = [];
+    pickKeys.forEach(function (k) {
+      for (var i = 0; i < f.length; i++) if (f[i].k === k) { out.push(f[i]); break; }
+    });
+    if (c.market === 'KR') out.push({ k: '외인 소진율', v: (c.val && c.val.foreign != null) ? c.val.foreign.toFixed(2) + '%' : '—' });
+    out.push({ k: '52주 위치', v: pos52(c) == null ? '—' : Math.round(pos52(c)) + '%' });
+    out.push({ k: '1Y 수익률', v: pct((c.tech || {}).ret52, 0), tone: tone((c.tech || {}).ret52) });
+    return out;
+  }
+
+  function setDbNote(msg) {
+    var n = $('dbNote');
+    if (!n) return;
+    if (msg) { n.textContent = msg; n.hidden = false; } else { n.textContent = ''; n.hidden = true; }
   }
 
   function renderDebateHead(rep) {
@@ -256,14 +448,9 @@
     $('dbName').innerHTML = esc(rep.name) + '<span>' + esc(rep.ticker) + '</span>';
     $('dbMeta').textContent = rep.createdAtText + ' · ' + rep.model;
     var tags = $('dbTags'); tags.innerHTML = '';
-    (rep.tags || []).forEach(function (tg) { tags.appendChild(el('span', null, tg)); });
+    (rep.tags || []).forEach(function (tg) { if (tg) tags.appendChild(el('span', null, tg)); });
     var box = $('dbFacts'); box.innerHTML = '';
-    (rep.facts || []).forEach(function (f) {
-      var d = el('div');
-      d.appendChild(el('span', null, f.k));
-      d.appendChild(el('b', 'num ' + (f.tone || ''), f.v));
-      box.appendChild(d);
-    });
+    (rep.facts || []).forEach(function (f) { box.appendChild(factCell(f)); });
   }
 
   function md2html(t) {
@@ -295,14 +482,13 @@
     head.appendChild(nm);
     head.appendChild(el('span', 'st', '대기'));
     art.appendChild(head);
-    var body = el('div', 'abody');
-    art.appendChild(body);
+    art.appendChild(el('div', 'abody'));
     return art;
   }
 
   function renderAgents(rep, status) {
     var box = $('agentList'); box.innerHTML = '';
-    rep.agents.forEach(function (a, i) {
+    rep.agents.forEach(function (a) {
       var role = ROLES.filter(function (r) { return r.id === a.role; })[0] || { g: 'AI', name: a.role, sub: '' };
       var card = agentCard(role);
       var st = card.querySelector('.st');
@@ -363,7 +549,7 @@
     if (v === '관망') return '관점: 관망';
     return '관점: 회피';
   }
-  var DISCLAIMER = '본 리포트는 공부·리서치 참고용이며 투자 권유나 매수·매도 추천이 아닙니다. 수치는 2026-12-03 15:30 KST / 2026-12-02 16:00 ET 기준이며, S-RIM은 valuation.json(2026-12-03 06:02 생성)의 ROE·Ke·w 가정에 기댑니다. 가정이 바뀌면 결론도 바뀝니다.';
+  var DISCLAIMER = '본 리포트는 공부·리서치 참고용이며 투자 권유나 매수·매도 추천이 아닙니다. 수치는 한국 2026-12-04 장중(네이버 금융) / 미국 2026-12-03 16:00 ET 종가(Yahoo Finance) 기준이고, S-RIM은 valuation-lab 산식(ROE·Ke·w)에 기댑니다. 가정이 바뀌면 결론도 바뀝니다.';
 
   /* ---------------- Gemini ---------------- */
   function fetchOnce(model, key, prompt, cfg) {
@@ -386,9 +572,7 @@
           var cand = (j.candidates || [])[0];
           var parts = (cand && cand.content && cand.content.parts) || [];
           var out = parts.map(function (p) { return p.text || ''; }).join('').trim();
-          if (!out) {
-            var e2 = new Error('빈 응답'); e2.status = 200; throw e2;
-          }
+          if (!out) { var e2 = new Error('빈 응답'); e2.status = 200; throw e2; }
           return out;
         });
       })
@@ -400,9 +584,7 @@
     if (!key) return Promise.reject(Object.assign(new Error('NO_KEY'), { code: 'NO_KEY' }));
     var tried = [];
     function attempt(i) {
-      if (i >= MODELS.length) {
-        var e = new Error('ALL_FAILED'); e.tried = tried; return Promise.reject(e);
-      }
+      if (i >= MODELS.length) { var e = new Error('ALL_FAILED'); e.tried = tried; return Promise.reject(e); }
       var m = MODELS[i];
       return fetchOnce(m, key, prompt, cfg).then(function (text) {
         tried.push({ model: m, ok: true });
@@ -423,23 +605,41 @@
 
   /* ---------------- prompts ---------------- */
   function factsBlock(c) {
-    var v = c.val || {}, t = c.tech || {}, L = [];
-    L.push('종목: ' + c.name + ' (' + c.ticker + ', ' + (c.market === 'KR' ? '한국' : '미국') + ')');
-    if (c.price) L.push('현재가: ' + priceStr(c, c.price) + ' (' + pct(c.chg) + ')');
-    if (v.per) L.push('PER: ' + v.per + (v.cnsPer ? ' / 추정 ' + v.cnsPer : '') + (v.pbr ? ' · PBR ' + v.pbr : ''));
-    if (v.eps) L.push('EPS: ' + v.eps + (v.cnsEps ? ' / 추정 ' + v.cnsEps : ''));
-    if (v.mcap) L.push('시총: ' + v.mcap);
-    if (v.foreign) L.push('외인소진율: ' + v.foreign);
-    if (v.roe) L.push('ROE: ' + v.roe);
-    if (t.hi52 && t.lo52) L.push('52주 범위: ' + num(t.lo52) + ' ~ ' + num(t.hi52));
-    if (t.ma50) L.push('MA50: ' + num(Math.round(t.ma50)) + ' · MA200: ' + num(Math.round(t.ma200 || 0)));
-    if (t.rsi != null) L.push('RSI(14): ' + t.rsi);
-    if (t.ret1m != null) L.push('수익률: 1개월 ' + pct(t.ret1m, 1) + ' · 3개월 ' + pct(t.ret3m, 1) + ' · 52주 ' + pct(t.ret52, 0));
-    if (t.volToday && t.volAvg20) L.push('거래량: 당일 ' + num(t.volToday) + '주 / 20일 평균 ' + num(t.volAvg20) + '주 (' + (t.volToday / t.volAvg20).toFixed(2) + '배)');
-    if (c.srim) {
-      L.push('S-RIM: 적정주가 ' + priceStr(c, c.srim.fair) + ' (괴리율 ' + pct(gapOf(c), 1) + ') · 가정 ROE ' + c.srim.roe + '%, Ke ' + c.srim.ke + '%, w ' + c.srim.w + ' · 자본 기준 ' + c.srim.eqAsOf);
+    if (!c) return '';
+    if (c.custom) {
+      return [
+        '종목: ' + c.name + ' (' + c.ticker + ')',
+        '※ 이 종목은 앱의 내장 실측 데이터에 없습니다. 현재가·재무·기술지표가 제공되지 않습니다.',
+        '※ 수치를 지어내지 말고, 일반 지식이 불확실하면 "확인 필요"라고 명시하세요.'
+      ].join('\n');
     }
-    if (c.ms) {
+    var v = c.val || {}, t = c.tech || {}, L = [];
+    L.push('종목: ' + (c.ko || c.name) + ' (' + c.ticker + ', ' + (c.market === 'KR' ? '한국 KRX' : '미국') + ')' +
+      (c.rank ? ' · 시총 ' + c.rank + '위' : ''));
+    L.push('현재가: ' + priceStr(c, c.price) + ' (' + pct(c.chg) + ') · 시총 ' + (v.mcap || '—'));
+    L.push('PER: ' + (v.per ? v.per.toFixed(2) + '배' : (v.perNeg ? '적자(N/A)' : '—')) +
+      (v.cnsPer ? ' / 추정 ' + v.cnsPer.toFixed(2) + '배' : (v.fpe ? ' / 선행 ' + v.fpe.toFixed(2) + '배' : '')) +
+      ' · PBR ' + (v.pbr ? v.pbr.toFixed(2) + '배' : '—'));
+    L.push('EPS: ' + (v.eps != null ? priceStr(c, v.eps) : '—') +
+      (v.cnsEps != null ? ' / 추정 ' + priceStr(c, v.cnsEps) : (v.feps != null ? ' / 선행 ' + priceStr(c, v.feps) : '')) +
+      ' · ROE ' + (v.roe != null ? v.roe.toFixed(2) + '%' : (v.roeNA ? 'N/A(' + v.roeNA + ')' : '—')) + (v.roeLabel ? ' (' + v.roeLabel + ')' : ''));
+    if (v.div != null) L.push('배당수익률: ' + v.div.toFixed(2) + '%');
+    if (c.market === 'KR' && v.foreign != null) L.push('외국인 소진율: ' + v.foreign.toFixed(2) + '%');
+    if (v.target) L.push('목표주가 컨센서스: ' + priceStr(c, v.target) + ' (' + pct((v.target - c.price) / c.price * 100, 1) + ')' +
+      (v.analysts ? ' · 애널리스트 ' + v.analysts + '명' : '') + (v.rec ? ' · 의견 ' + v.rec : ''));
+    if (t.hi52 && t.lo52) L.push('52주 범위: ' + priceStr(c, t.lo52) + ' ~ ' + priceStr(c, t.hi52) +
+      ' (현재 위치 ' + Math.round(pos52(c)) + '%)');
+    if (t.ma50) L.push('MA50: ' + priceStr(c, t.ma50) + ' (현재가 ' + pct(vsMa(c, t.ma50), 1) + ')');
+    if (t.ma200) L.push('MA200: ' + priceStr(c, t.ma200) + ' (현재가 ' + pct(vsMa(c, t.ma200), 1) + ')');
+    if (t.rsi != null) L.push('RSI(14): ' + t.rsi.toFixed(1) + (t.bars ? ' · 일봉 ' + t.bars + '개 기준' : ''));
+    L.push('수익률: 1개월 ' + pct(t.ret1m, 1) + ' · 3개월 ' + pct(t.ret3m, 1) + ' · 1년 ' + pct(t.ret52, 1));
+    if (t.volToday && t.volAvg20) L.push('거래량: 당일 ' + num(t.volToday) + '주 / 20일 평균 ' + num(t.volAvg20) + '주 (' + (t.volToday / t.volAvg20).toFixed(2) + '배)');
+    if (c.srim && c.srim.fair) {
+      L.push('S-RIM: 적정주가 ' + priceStr(c, c.srim.fair) + ' (괴리율 ' + pct(gapOf(c), 1) + ') · 가정 ROE ' + c.srim.roe + '%, Ke ' + c.srim.ke + '%, w ' + c.srim.w + ' · 자본 기준 ' + c.srim.eqAsOf +
+        (c.srim.weak ? ' · [주의] 모형 신뢰 낮음(' + c.srim.weakWhy + ')' : ''));
+      L.push('S-RIM 출처: ' + c.srim.src);
+    }
+    if (c.ms && c.ms.fv) {
       L.push('모닝스타: 공정가치 ' + priceStr(c, c.ms.fv) + ' (괴리율 ' + pct((c.ms.fv - c.price) / c.price * 100, 1) + ') · ' + c.ms.stars + '★ · 해자 ' + c.ms.moat + ' · 불확실성 ' + c.ms.unc + ' · ' + c.ms.date);
     }
     return L.join('\n');
@@ -511,6 +711,9 @@
     return [
       baseRules(),
       '',
+      '[오늘의 시장]',
+      macroBlock(),
+      '',
       '[종목 데이터]',
       factsBlock(c),
       '',
@@ -573,18 +776,23 @@
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
-  function makeReport(c) {
+  function tagsFor(c) {
     var tags = [];
     if (c.theme) tags.push(c.theme);
-    if (c.srim) tags.push('S-RIM +' + pct(gapOf(c), 1));
+    if (c.srim && c.srim.fair) tags.push('S-RIM ' + pct(gapOf(c), 1));
     if (c.ms) tags.push('해자 ' + c.ms.moat);
+    if (c.rank) tags.push((c.market === 'KR' ? '한국 ' : '미국 ') + '시총 ' + c.rank + '위');
     tags.push(c.market === 'KR' ? 'KRX' : 'US');
+    return tags;
+  }
+
+  function makeReport(c) {
     return {
       id: 'rep-' + c.key + '-' + Date.now(),
-      key: c.key, name: c.name, ticker: c.ticker, market: c.market, cur: c.cur,
+      key: c.key, name: c.ko || c.name, ticker: c.ticker, market: c.market, cur: c.cur,
       price: c.price, chg: c.chg, cat: c.cat,
       createdAt: new Date().toISOString(), createdAtText: nowText(),
-      model: '모델 선택 중', tags: tags, facts: factsCells(c),
+      model: '모델 선택 중', tags: tagsFor(c), facts: factsCells(c),
       agents: ROLES.map(function (r) { return { role: r.id, name: r.name, text: '' }; }),
       final: null
     };
@@ -606,6 +814,7 @@
     $('dbErr').innerHTML = '';
     $('finalCard').classList.add('hidden');
     $('debateActs').classList.add('hidden');
+    setDbNote('');
     renderDebateHead(rep);
     renderAgents(rep);
     $('startBtn').disabled = true;
@@ -673,18 +882,15 @@
     var c = find(p.key);
     var rep = JSON.parse(JSON.stringify(p));
     rep.id = p.id;
-    rep.name = c ? c.name : p.key;
+    rep.name = c ? (c.ko || c.name) : p.key;
     rep.ticker = c ? c.ticker : p.key;
     rep.market = c ? c.market : 'KR';
     rep.cur = c ? c.cur : 'KRW';
     rep.price = c ? c.price : null;
     rep.chg = c ? c.chg : null;
-    rep.createdAtText = nowText() + ' 열람 · 기준 12/3 15:30';
-    rep.tags = [];
-    if (c && c.theme) rep.tags.push(c.theme);
-    if (c && c.srim) rep.tags.push('S-RIM +' + pct(gapOf(c), 1));
-    if (c && c.ms) rep.tags.push('해자 ' + c.ms.moat);
-    rep.tags.push(p.preset ? '사전 리포트' : '');
+    rep.createdAtText = nowText() + ' 열람 · 사전 리포트(2026-12-03 15:30 기준)';
+    rep.tags = c ? tagsFor(c) : [];
+    rep.tags.push('사전 리포트');
     rep.facts = c ? factsCells(c) : [];
     rep.agents = rep.agents.map(function (a) {
       var r = ROLES.filter(function (x) { return x.id === a.role; })[0];
@@ -697,6 +903,7 @@
     $('dbMain').classList.remove('hidden');
     $('dbErr').innerHTML = '';
     renderDebateHead(rep);
+    setDbNote('본문은 2026-12-03 15:30 KST 작성 시점의 서술입니다. 위 카드 수치는 2026-12-04 최신 실측값이라 본문과 숫자가 다를 수 있습니다.');
     renderAgents(rep);
     renderFinal(rep.final);
     $('debateActs').classList.remove('hidden');
@@ -710,7 +917,7 @@
     L.push('');
     L.push('- 관점: **' + (rep.final ? rep.final.verdict : '—') + '** (' + (rep.final ? rep.final.score : '—') + '/5)');
     L.push('- 생성: ' + rep.createdAtText + ' · 모델: ' + rep.model);
-    L.push('- 기준: 2026-12-03 15:30 KST(한국) / 2026-12-02 16:00 ET(미국)');
+    L.push('- 기준: 한국 2026-12-04 장중(네이버 금융) / 미국 2026-12-03 16:00 ET 종가(Yahoo Finance)');
     L.push('');
     if (rep.facts && rep.facts.length) {
       L.push('| 항목 | 값 |');
@@ -796,6 +1003,7 @@
     $('dbEmpty').classList.add('hidden');
     $('dbMain').classList.remove('hidden');
     $('dbErr').innerHTML = '';
+    setDbNote(r.preset ? '사전 리포트입니다. 본문은 작성 시점(2026-12-03) 서술이고, 위 카드는 현재 실측값입니다.' : '');
     renderDebateHead(r);
     renderAgents(r);
     renderFinal(r.final);
@@ -820,10 +1028,13 @@
     });
 
     var src = $('srcList'); src.innerHTML = '';
-    [['S-RIM 적정가', 'valuation-lab/data/valuation.json · ' + D.asOf.srim],
-     ['해자·공정가치', 'stock-lab Moat & Value · 2026-12-03 갱신'],
-     ['시세', '네이버 금융(한국 ' + D.asOf.kr + ') · Yahoo Finance(미국 ' + D.asOf.us + ')'],
-     ['거시 지표', 'stock-lab 매크로 테이블 · 12/2~3']
+    [['종목 수', (D.counts ? '한국 시총 50 · 미국 시총 100 · α ' + D.counts.extra + ' (' + D.counts.total + '종목)' : '—')],
+     ['한국 시세·지표', '네이버 금융 · ' + ((D.asOf && D.asOf.kr) || '—')],
+     ['미국 시세·재무', 'Yahoo Finance · ' + ((D.asOf && D.asOf.us) || '—')],
+     ['미국 시총 순위', '나스닥 스크리너 — 미국 기업 보통주만(ADR·ETF 제외)'],
+     ['S-RIM 적정가', 'valuation-lab 산식(Ke 한 ' + ((D.rates && D.rates.kr) || '—') + '% / 미 ' + ((D.rates && D.rates.us) || '—') + '%, w 0.8) · 2026-12-04 생성'],
+     ['해자·공정가치', 'stock-lab Moat & Value 6종목 (2026-12-04 갱신)'],
+     ['거시 지표', 'Macro Desk · 아침 브리핑 (12/3 종가 + 12/4 장중)']
     ].forEach(function (r) {
       var li = el('li'); li.innerHTML = '<b>' + esc(r[0]) + '</b> — ' + esc(r[1]); src.appendChild(li);
     });
@@ -833,55 +1044,73 @@
   function resolveQuery(q) {
     var raw = String(q || '').trim();
     if (!raw) return null;
-    var t = raw.replace(/\s+/g, '');
-    var lower = t.toLowerCase();
+    // 1) 내장 154종목 검색(티커·코드·한글명·영문명·초성)
+    var hit = matchQuery(raw);
+    if (hit && hit.length) return hit[0];
+    // 2) 별칭 테이블
     var u = D.universe || {};
-    if (u[lower]) { var f = find(u[lower]); if (f) return f; }
-    var exact = all().filter(function (c) { return c.ticker.toLowerCase() === lower || c.name.replace(/\s/g, '').toLowerCase() === lower; })[0];
-    if (exact) return exact;
-    var partial = all().filter(function (c) {
-      return c.name.replace(/\s/g, '').toLowerCase().indexOf(lower) >= 0 || c.ticker.toLowerCase().indexOf(lower) === 0;
-    })[0];
-    if (partial) return partial;
-    for (var k in u) { if (k.indexOf(lower) >= 0) { var f2 = find(u[k]); if (f2) return f2; } }
-    // 내장 후보에 없는 종목 — 그대로 분석 대상으로
+    var key = u[raw.toLowerCase().replace(/\s+/g, '')];
+    if (key && BYKEY[key]) return BYKEY[key];
+    // 3) 내장에 없는 종목 — 실측 데이터 없음으로 명시
     var code = raw.toUpperCase();
     var isKR = /^\d{6}$/.test(code);
     return {
-      key: code, market: isKR ? 'KR' : 'US', ticker: code, name: code, cur: isKR ? 'KRW' : 'USD',
-      price: null, chg: null, cat: 'custom', custom: true, val: {}, tech: {},
+      key: code, market: isKR ? 'KR' : 'US', ticker: code, name: code, ko: code,
+      cur: isKR ? 'KRW' : 'USD', price: null, chg: null, cat: ['custom'], custom: true,
+      val: {}, tech: {},
       brief: '내장 데이터 없음 — 모델의 일반 지식으로만 토론합니다.'
     };
   }
 
+  function selectStock(c) {
+    state.sel = c;
+    renderList(); renderPicked();
+  }
+
   /* ---------------- wiring ---------------- */
+  function setCat(id) {
+    state.cat = id;
+    state.shown = PAGE;
+    Array.prototype.forEach.call(document.querySelectorAll('.cat'), function (x) {
+      var on = x.dataset.cat === id;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderList();
+    lsSet(LS.cat, id);
+  }
+
+  function onQuery(v) {
+    state.q = v;
+    state.shown = PAGE;
+    $('qClear').hidden = !v;
+    renderList();
+  }
+
   function bind() {
     Array.prototype.forEach.call(document.querySelectorAll('.cat'), function (b) {
-      b.addEventListener('click', function () {
-        state.cat = b.dataset.cat;
-        Array.prototype.forEach.call(document.querySelectorAll('.cat'), function (x) {
-          var on = x === b;
-          x.classList.toggle('on', on);
-          x.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        renderPools();
-      });
+      b.addEventListener('click', function () { setCat(b.dataset.cat); });
+    });
+
+    var q = $('q');
+    q.addEventListener('input', function () { onQuery(q.value); });
+    q.addEventListener('search', function () { onQuery(q.value); });
+    $('qClear').addEventListener('click', function () {
+      q.value = ''; onQuery(''); q.focus();
+    });
+
+    $('listMore').addEventListener('click', function () {
+      state.shown += PAGE;
+      renderList();
     });
 
     $('directBtn').addEventListener('click', function () {
-      var q = $('directInput').value;
-      var c = resolveQuery(q);
+      var raw = $('directInput').value;
+      var c = resolveQuery(raw);
       if (!c) { toast('티커나 기업명을 입력해 주세요'); return; }
-      state.sel = c;
-      if (['srim', 'moat', 'growth'].indexOf(c.cat) >= 0) {
-        state.cat = c.cat;
-        Array.prototype.forEach.call(document.querySelectorAll('.cat'), function (x) {
-          var on = x.dataset.cat === c.cat; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-      }
-      renderPools(); renderPicked();
+      selectStock(c);
       $('directInput').value = '';
-      toast(c.name + ' 선택');
+      toast((c.ko || c.name) + ' 선택' + (c.custom ? ' · 내장 데이터 없음' : ''));
       $('picked').scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
     $('directInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('directBtn').click(); });
@@ -889,10 +1118,9 @@
     $('candList').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.cand') : null;
       if (!b) return;
-      var c = find(b.dataset.key);
+      var c = find(b.getAttribute('data-key'));
       if (!c) return;
-      state.sel = c;
-      renderPools(); renderPicked();
+      selectStock(c);
     });
 
     $('startBtn').addEventListener('click', function () {
@@ -924,7 +1152,7 @@
       toast('연결 테스트 중…');
       callModels('한국어로 "연결됨"이라고만 답하세요.', { maxOutputTokens: 24, temperature: 0 }).then(function (r) {
         renderSettings(); toast(r.model + ' 연결 성공');
-      }).catch(function (e) {
+      }).catch(function () {
         renderSettings(); toast('연결 실패 — 키/할당량을 확인하세요');
       });
     });
@@ -966,22 +1194,22 @@
   /* ---------------- init ---------------- */
   function init() {
     renderSnap();
-    renderPools();
     renderPresets();
     renderMacro();
     renderShelf();
+    var savedCat = lsGet(LS.cat, 'all');
+    var okCat = ['all', 'kr50', 'us100', 'srim', 'moat', 'growth'];
+    state.cat = okCat.indexOf(savedCat) >= 0 ? savedCat : 'all';
+    Array.prototype.forEach.call(document.querySelectorAll('.cat'), function (x) {
+      var on = x.dataset.cat === state.cat;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderList();
     bind();
 
-    var savedCat = lsGet(LS.cat, 'srim');
-    if (['srim', 'moat', 'growth'].indexOf(savedCat) >= 0) {
-      state.cat = savedCat;
-      Array.prototype.forEach.call(document.querySelectorAll('.cat'), function (x) {
-        var on = x.dataset.cat === savedCat; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      renderPools();
-    }
     var savedSel = lsGet(LS.sel, null);
-    if (savedSel) { var c = find(savedSel); if (c) { state.sel = c; renderPools(); renderPicked(); } }
+    if (savedSel) { var c = find(savedSel); if (c) { state.sel = c; renderPicked(); } }
     renderSettings();
     updateCta();
   }
