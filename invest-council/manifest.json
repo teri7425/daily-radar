@@ -1,0 +1,18 @@
+{
+  "name": "Invest Council — 투자의사결정 멀티에이전트팀",
+  "short_name": "Invest Council",
+  "description": "내 포트폴리오 비중과 시장 국면을 넣으면 거시·밸류·기술·리스크·ROI 다섯 전문가가 토론하고, CIO가 최종 권고안 1개와 대안 2개를 트리거 수치까지 붙여 냅니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070B09",
+  "theme_color": "#070B09",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
