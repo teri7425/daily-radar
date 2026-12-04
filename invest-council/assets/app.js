@@ -1699,9 +1699,10 @@
     L.push('');
     var others = [];
     if (rec.mgr) {
-      if (rec.pick !== 'rec') others.push('최종 권고안: ' + rec.mgr.rec.title);
-      others.push('대안 1: ' + rec.mgr.alts[0].title);
-      others.push('대안 2: ' + rec.mgr.alts[1].title);
+      var alts = rec.mgr.alts || [];
+      if (rec.pick !== 'rec' && rec.mgr.rec) others.push('최종 권고안: ' + rec.mgr.rec.title);
+      if (alts[0]) others.push('대안 1: ' + alts[0].title);
+      if (alts[1]) others.push('대안 2: ' + alts[1].title);
     }
     if (others.length) {
       L.push('- 함께 검토한 안');
