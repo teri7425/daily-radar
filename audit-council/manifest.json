@@ -1,0 +1,26 @@
+{
+  "name": "Audit Council · 내부감사 멀티에이전트팀",
+  "short_name": "Audit Council",
+  "description": "감사 주제와 자료를 넣으면 법규·현업·데이터·반론·손익 다섯 전문가가 검토하고, 감사팀장이 최종 권고안 1개와 대안 2개, 실무 산출물 5종을 내는 모바일 데스크. 기록은 이 브라우저에만 저장됩니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#070B09",
+  "background_color": "#070B09",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
