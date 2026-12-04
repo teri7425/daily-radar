@@ -49,6 +49,7 @@ python3 scripts/build_data.py
 | `../trading-agents/assets/data.js` (한국 시총 50 + 미국 100 + α = 154종목) | `assets/data.js` (`window.IC_DATA`) |
 | `../macro-desk/data/{macro,risk,us3}.json` | `assets/market.js` (`window.IC_MARKET`) |
 | `../valuation-lab/data/valuation.json` | 위 `market.js`의 Ke·지수 |
+| `../stock-lab/index.html`의 모닝스타 공정가치·해자 6종목 | TradingAgents가 이미 병합해 둔 `data.js`의 `ms` 필드로 함께 들어옵니다 |
 
 `assets/data.js`·`assets/market.js`는 생성 파일입니다. 직접 고치지 말고 스크립트를 고치세요.
 
