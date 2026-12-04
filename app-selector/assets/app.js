@@ -7,6 +7,14 @@
   var PRESETS = window.AC_PRESETS || [];
   var MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'];
   var K_KEY = 'appc.key.v1', K_LOG = 'appc.log.v1', K_SET = 'appc.set.v1';
+  /* 같은 오리진(teri7425.github.io)의 다른 앱이 Gemini 키를 저장하는 실제 위치.
+     ta.key.v1 = 평문, deeptutor_v1 = JSON.apiKey, native_note_ai_v1 = JSON.key(engine=gemini) */
+  var KEY_SOURCES = [
+    { id: 'ta', label: 'TradingAgents', store: 'ta.key.v1' },
+    { id: 'dt', label: 'DeepTutor English', store: 'deeptutor_v1', field: 'apiKey' },
+    { id: 'nn', label: 'NativeNote AI', store: 'native_note_ai_v1', field: 'key', geminiOnly: true }
+  ];
+  var KEY_RE = /AIza[0-9A-Za-z_\-]{30,}/;
 
   var AGENTS = [
     { id: 'life', name: '생활·업무 문제 분석가', sub: '반복 불편·시간 절감 진단', ico: '◎',
@@ -29,7 +37,7 @@
     '월말에 연차·예산·일정을 한 화면에서 점검하고 싶다'
   ];
 
-  var S = { key: '', deep: false, log: [], lastTest: {}, cur: null, running: false, abort: false, tab: 'brief' };
+  var S = { key: '', keyNote: '', links: [], deep: false, log: [], lastTest: {}, cur: null, running: false, abort: false, tab: 'brief' };
 
   /* ---------------- utils ---------------- */
   function $(id) { return document.getElementById(id); }
@@ -76,13 +84,52 @@
     return Promise.resolve(fallback());
   }
 
+  /* ---------------- 보유 앱 대조 ---------------- */
+  function normName(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[\s·._\-–—()\[\]{}'"“”‘’,]/g, '');
+  }
+  function findApp(name) {
+    var n = normName(name);
+    if (!n) return null;
+    var exact = null, part = [];
+    APPS.forEach(function (a) {
+      var an = normName(a.name);
+      if (an === n) exact = a;
+      else if (an && (an.indexOf(n) >= 0 || n.indexOf(an) >= 0)) part.push(a);
+    });
+    if (exact) return exact;
+    return part.length === 1 ? part[0] : null;
+  }
+  function appUrl(a) {
+    if (!a) return '';
+    return a.url || ('https://teri7425.github.io/daily-radar' + (a.path || '/'));
+  }
+  function appFeat(a) {
+    return (a && a.tags && a.tags.length) ? a.tags.join(' · ') : '';
+  }
+  function appLinkNode(name, prefix) {
+    var a = findApp(name);
+    if (!a) return null;
+    var link = el('a', 'applink');
+    link.href = appUrl(a);
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.appendChild(el('span', null, (prefix || '앱 열기') + ' · ' + a.name));
+    link.appendChild(el('em', null, '바로가기 ↗'));
+    return link;
+  }
+
   /* ---------------- storage ---------------- */
   function loadStore() {
     try {
       var k = localStorage.getItem(K_KEY);
       if (k) S.key = k;
-      var st = JSON.parse(localStorage.getItem(K_SET) || '{}');
+      var st = JSON.parse(localStorage.getItem(K_SET) || '{}') || {};
       S.deep = !!st.deep;
+      S.links = Array.isArray(st.links) ? st.links.filter(function (id) {
+        return KEY_SOURCES.some(function (s) { return s.id === id; });
+      }) : [];
+      S.keyNote = st.note ? String(st.note) : '';
       var lg = JSON.parse(localStorage.getItem(K_LOG) || '[]');
       S.log = Array.isArray(lg) ? lg : [];
     } catch (e) { S.log = []; }
@@ -91,10 +138,80 @@
     try { if (S.key) localStorage.setItem(K_KEY, S.key); else localStorage.removeItem(K_KEY); } catch (e) {}
   }
   function saveSet() {
-    try { localStorage.setItem(K_SET, JSON.stringify({ deep: S.deep })); } catch (e) {}
+    try { localStorage.setItem(K_SET, JSON.stringify({ deep: S.deep, links: S.links, note: S.keyNote || '' })); } catch (e) {}
   }
   function saveLog() {
     try { localStorage.setItem(K_LOG, JSON.stringify(S.log.slice(0, 60))); } catch (e) {}
+  }
+
+  /* ---------------- shared Gemini key ---------------- */
+  function readSourceKey(src) {
+    try {
+      var raw = localStorage.getItem(src.store);
+      if (!raw) return '';
+      if (!src.field) return String(raw).trim();
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return '';
+      if (src.geminiOnly && o.engine && o.engine !== 'gemini') return '';
+      var v = o[src.field];
+      return typeof v === 'string' ? v.trim() : '';
+    } catch (e) { return ''; }
+  }
+  function writeSourceKey(src, key) {
+    if (!src.field) { localStorage.setItem(src.store, key); return; }
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(src.store) || '{}') || {}; } catch (e) { o = {}; }
+    if (!o || typeof o !== 'object') o = {};
+    o[src.field] = key;
+    localStorage.setItem(src.store, JSON.stringify(o));
+  }
+  function findSharedKey() {
+    var i;
+    for (i = 0; i < KEY_SOURCES.length; i++) {
+      var v = readSourceKey(KEY_SOURCES[i]);
+      if (v.length >= 20) return { key: v, label: KEY_SOURCES[i].label, src: KEY_SOURCES[i] };
+    }
+    /* 알려진 앱 외에도 같은 오리진 저장값에서 Gemini 키 형식을 찾아본다 */
+    try {
+      for (i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k === K_KEY) continue;
+        var m = String(localStorage.getItem(k) || '').match(KEY_RE);
+        if (m) return { key: m[0], label: k, src: null };
+      }
+    } catch (e) {}
+    return null;
+  }
+  function adoptSharedKey() {
+    if (S.key) { linkSameKey(S.key); return ''; }
+    var f = findSharedKey();
+    if (!f) return '';
+    S.key = f.key;
+    S.keyNote = f.label;
+    if (f.src && S.links.indexOf(f.src.id) < 0) S.links.push(f.src.id);
+    saveKey(); saveSet();
+    return f.label;
+  }
+  /* 같은 키를 이미 쓰는 앱은 앞으로도 함께 갱신할 대상으로 묶는다 */
+  function linkSameKey(key) {
+    if (!key) return;
+    KEY_SOURCES.forEach(function (src) {
+      if (S.links.indexOf(src.id) < 0 && readSourceKey(src) === key) S.links.push(src.id);
+    });
+  }
+  function syncKey(key) {
+    var done = [];
+    KEY_SOURCES.forEach(function (src) {
+      if (S.links.indexOf(src.id) < 0) return;
+      try { writeSourceKey(src, key); done.push(src.label); } catch (e) {}
+    });
+    return done;
+  }
+  function shareStateText() {
+    if (!S.key) return '같은 도메인 앱에 저장된 키를 찾아 함께 씁니다.';
+    var names = KEY_SOURCES.filter(function (s) { return S.links.indexOf(s.id) >= 0; }).map(function (s) { return s.label; });
+    var base = S.keyNote ? '가져온 키 · ' + S.keyNote : '내 키';
+    return names.length ? base + ' · 함께 갱신: ' + names.join(', ') : base + ' · 공유 중인 앱 없음';
   }
 
   /* ---------------- tabs ---------------- */
@@ -207,6 +324,8 @@
         var t = el('p', 'hint', '대상 앱: ' + a.target);
         t.style.marginTop = '7px';
         card.appendChild(t);
+        var al = appLinkNode(a.target, '앱 열기');
+        if (al) card.appendChild(al);
       }
       if (a.score) {
         var sc = el('div', 'ascore');
@@ -222,7 +341,7 @@
     $('dbMain').classList.remove('hidden');
     $('dbTopic').textContent = S.cur ? S.cur.topic : '아직 회의가 없습니다';
     $('dbMeta').textContent = S.cur
-      ? (S.cur.at + ' · ' + (S.cur.deep ? '2라운드 심화' : '1라운드') + (S.cur.preset ? ' · 사전 회의' : ''))
+      ? (S.cur.at + ' · ' + (S.cur.deep ? '2라운드 심화' : '1라운드') + (S.cur.preset ? ' · 사전 회의' : '') + (S.cur.condition ? ' · 조건 재토론' : ''))
       : '';
   }
 
@@ -315,6 +434,7 @@
     return [
       '너는 한국어로 쓰는 앱 기획 위원회의 위원이다. 읽는 사람은 안드로이드 갤럭시 한 대로 생활·업무·투자·학습을 관리하는 개인이다.',
       '환경: 390px 세로 화면, 단일 HTML 정적 페이지 + localStorage, GitHub Pages 배포, 홈 화면 PWA 설치(앱 설치 또는 웹페이지 바로가기 선택). Gemini API 키는 브라우저에 저장해 직접 호출한다.',
+      '평가 가중치(모든 위원·관리자 공통, 반드시 지킨다): ① 실용성 — 하루·한 번에 실제로 줄어드는 시간이 얼마인가를 가장 먼저 본다. ② 트렌드·신기술 — 최근 AI·오픈소스·자동화 방식으로 더 적은 수고에 되는가. ③ 비용효율(ROI) — Gemini 호출 횟수·유지보수 시간 대비 체감 효용이 남는가. 세 가지를 함께 검토하되 ①이 약하면 ③이 좋아도 만들지 말라고 말한다. ①이 강하고 ②가 붙으면 적극 권고한다.',
       '원칙:',
       '1) 보유 앱과 기능이 겹치면 신규 구축이 아니라 기존 앱 수정으로 판정한다.',
       '2) 비용은 Gemini 호출 횟수·무료 한도와 사람이 직접 갱신해야 하는 데이터 양으로 따진다.',
@@ -323,23 +443,47 @@
       '5) 문장은 짧게. 형식은 지정된 JSON만 출력한다.'
     ].join('\n');
   }
-  function agentPrompt(agent, topic) {
+  function agentPrompt(agent, topic, ctx) {
     return [
       baseRules(),
       '',
       '[의뢰 주제]',
       topic,
       '',
+      priorBlock(ctx),
       '[보유 앱 ' + APPS.length + '종]',
       inventoryBlock(),
       '',
       '[너의 역할] ' + agent.name + ' — ' + agent.sub,
       agent.ask,
+      '판단할 때 ① 실용성(줄어드는 시간)을 먼저 재고, ② 트렌드·신기술 접목 가능성, ③ 비용효율(ROI) 순으로 근거에 드러낸다.',
       '',
       '[출력] 아래 JSON만. 다른 말은 쓰지 않는다.',
       '{"stance":"신규구축|기존수정|보류","target":"기존 앱 이름(기존수정일 때만, 아니면 빈 문자열)","headline":"30자 이내 한 줄 결론","points":["45자 이내 근거","45자 이내 근거","45자 이내 근거"],"score":1}',
       'score는 1~5 정수(5=효용이 가장 크고 근거가 분명함).'
     ].join('\n');
+  }
+  function priorBlock(ctx) {
+    if (!ctx) return '';
+    var L = [];
+    if (ctx.prior) {
+      L.push('[직전 토론 — 같은 주제로 이미 낸 판단]');
+      (ctx.prior.agents || []).forEach(function (a) {
+        L.push('- ' + a.name + ' [' + (a.stance || '') + (a.target ? ' · ' + a.target : '') + '] ' + (a.headline || '') +
+          ((a.points && a.points.length) ? ' / ' + a.points.join(' ') : ''));
+      });
+      if (ctx.prior.mgr) {
+        L.push('- 관리자 권고: ' + ctx.prior.mgr.rec.title + ' (' + ctx.prior.mgr.rec.kind + (ctx.prior.mgr.rec.target ? ' · ' + ctx.prior.mgr.rec.target : '') + ')');
+        if (ctx.prior.mgr.summary) L.push('  요지: ' + ctx.prior.mgr.summary);
+      }
+      L.push('');
+    }
+    if (ctx.condition) {
+      L.push('[추가 조건] ' + ctx.condition);
+      L.push('이 조건은 사용자가 새로 붙인 것으로 반드시 지킨다. 직전 판단을 출발점으로 삼되, 조건 때문에 성립하지 않는 부분은 분명히 지적하고 필요한 만큼 입장을 바꿘다.');
+      L.push('');
+    }
+    return L.join('\n');
   }
   var AGENT_SCHEMA = {
     type: 'object',
@@ -352,7 +496,7 @@
     },
     required: ['stance', 'target', 'headline', 'points', 'score']
   };
-  function rebutPrompt(agent, topic, agents) {
+  function rebutPrompt(agent, topic, agents, ctx) {
     var others = agents.filter(function (x) { return x.id !== agent.id; }).map(function (x) {
       return '- ' + x.name + ' [' + x.stance + (x.target ? ' · ' + x.target : '') + '] ' + x.headline + ' / ' + (x.points || []).join(' ');
     }).join('\n');
@@ -361,6 +505,7 @@
       '',
       '[의뢰 주제]', topic,
       '',
+      ctx && ctx.condition ? '[추가 조건] ' + ctx.condition + '\n' : '',
       '[1라운드 다른 위원들의 주장]', others,
       '',
       '[너의 1라운드 주장] ' + agent.stance + (agent.target ? ' · ' + agent.target : '') + ' — ' + agent.headline + ' / ' + (agent.points || []).join(' '),
@@ -382,7 +527,7 @@
     },
     required: ['position', 'stance', 'target', 'rebut']
   };
-  function managerPrompt(topic, agents, deep) {
+  function managerPrompt(topic, agents, deep, ctx) {
     var body = agents.map(function (a) {
       return '### ' + a.name + ' [' + a.stance + (a.target ? ' · ' + a.target : '') + '] 효용 ' + (a.score || 3) + '/5\n' +
         a.headline + '\n' + (a.points || []).map(function (p) { return '- ' + p; }).join('\n') +
@@ -393,11 +538,14 @@
       '',
       '[의뢰 주제]', topic,
       '',
+      priorBlock(ctx),
       '[보유 앱 ' + APPS.length + '종]', inventoryBlock(),
       '',
       '[위원회 토론 전문]', body,
       '',
       '[요구] 너는 프로덕트 총괄 관리자다. 위 토론을 종합해 결정한다.',
+      '평가 순서는 ① 실용성(줄어드는 시간) → ② 트렌드·신기술 접목 → ③ 비용효율(ROI)이다. 세 기준을 reasoning에 각각 드러내고, ①이 약한 안은 ③이 좋아도 권고하지 않는다.',
+      ctx && ctx.condition ? '[추가 조건] ' + ctx.condition + ' — 이 조건을 반드시 만족해야 한다. 조건을 만족하는 안이 없으면 kind="보류"로 결론내고 그 이유를 summary에 쓴다.' : '',
       '- summary: 3~4문장. 무엇으로 모였고 무엇이 쟁점이었는지.',
       '- reasoning: 결정 근거 3개(각 45자 이내).',
       '- recommendation: 최종 권고안 1개. title(25자 이내), kind(신규구축|기존수정|보류), target(수정이면 앱 이름), effect(기대 효과 1문장), scope(구현 범위 1문장, 화면·탭 수 포함), cost(비용·유지비 1문장).',
@@ -491,24 +639,28 @@
     runDebate(topic, S.deep, null);
   }
 
-  function runDebate(topic, deep, preset) {
+  function runDebate(topic, deep, preset, ctx) {
     if (S.running) { toast('이미 회의가 진행 중입니다'); return; }
     S.running = true; S.abort = false;
+    var cond = ctx && ctx.condition ? String(ctx.condition).trim() : '';
+    var priorConds = (ctx && ctx.prior && Array.isArray(ctx.prior.conds)) ? ctx.prior.conds.slice()
+      : (ctx && ctx.prior && ctx.prior.condition ? [ctx.prior.condition] : []);
     S.cur = {
       topic: topic, deep: !!deep, preset: !!preset, at: nowText(), model: '',
+      condition: cond, conds: priorConds.concat(cond ? [cond] : []),
       agents: AGENTS.map(function (a) {
         return { id: a.id, name: a.name, sub: a.sub, ico: a.ico, stance: '', target: '', headline: '', points: [], score: 0, rebut: '', changed: false, position: '' };
       }),
       mgr: null, decided: ''
     };
-    ['mgrCard', 'decBar', 'doneCard', 'debateActs', 'dbErr'].forEach(function (id) { $(id).classList.add('hidden'); });
+    ['mgrCard', 'decBar', 'condPanel', 'doneCard', 'debateActs', 'dbErr'].forEach(function (id) { $(id).classList.add('hidden'); });
     Array.prototype.forEach.call(document.querySelectorAll('#decBar .dec'), function (b) { b.classList.remove('picked'); });
     $('dbErr').innerHTML = '';
     showTab('debate');
     showDebateShell();
     renderAgents();
     $('mgrCard').classList.add('hidden');
-    $('dbMeta').textContent = S.cur.at + ' · ' + (deep ? '2라운드 심화' : '1라운드') + (preset ? ' · 사전 회의' : '');
+    $('dbMeta').textContent = S.cur.at + ' · ' + (deep ? '2라운드 심화' : '1라운드') + (preset ? ' · 사전 회의' : '') + (cond ? ' · 조건 재토론' : '');
     var total = 5 * (deep ? 2 : 1) + 1;
     var done = 0;
     function prog(msg, step) {
@@ -522,7 +674,7 @@
       seq = seq.then(function () {
         if (S.abort) throw new Error('ABORT');
         setProgress(0, '1라운드 · ' + def.name + ' 발언 중… (' + (idx + 1) + '/5)', Math.round(done / total * 100));
-        return askJson(agentPrompt(def, topic), AGENT_SCHEMA, { temperature: 0.45, maxOutputTokens: 700 })
+        return askJson(agentPrompt(def, topic, ctx), AGENT_SCHEMA, { temperature: 0.45, maxOutputTokens: 700 })
           .then(function (r) {
             var na = normAgent(r.json);
             Object.assign(S.cur.agents[idx], na, { st: 1 });
@@ -541,7 +693,7 @@
         seq = seq.then(function () {
           if (S.abort) throw new Error('ABORT');
           setProgress(1, '2라운드 · ' + def.name + ' 반박 준비… (' + (idx + 1) + '/5)', Math.round(done / total * 100));
-          return askJson(rebutPrompt(def, topic, S.cur.agents), REBUT_SCHEMA, { temperature: 0.5, maxOutputTokens: 420 })
+          return askJson(rebutPrompt(def, topic, S.cur.agents, ctx), REBUT_SCHEMA, { temperature: 0.5, maxOutputTokens: 420 })
             .then(function (r) {
               var a = S.cur.agents[idx];
               var j = r.json || {};
@@ -561,7 +713,7 @@
 
     seq = seq.then(function () {
       setProgress(2, '관리자 · 최종 권고안과 대안 2개를 정리합니다…', Math.round(done / total * 100));
-      return askJson(managerPrompt(topic, S.cur.agents, deep), MGR_SCHEMA, { temperature: 0.4, maxOutputTokens: 1800 });
+      return askJson(managerPrompt(topic, S.cur.agents, deep, ctx), MGR_SCHEMA, { temperature: 0.4, maxOutputTokens: 1800 });
     }).then(function (r) {
       if (r.model) S.cur.model = r.model;
       S.cur.mgr = normMgr(r.json);
@@ -628,6 +780,18 @@
     row('기대효과', o.effect);
     row('구현범위', o.scope);
     row('비용·유지', o.cost);
+    if (o.kind === '기존수정' && o.target) {
+      var apLink = appLinkNode(o.target, '대상 앱 열기');
+      if (apLink) {
+        var ap = findApp(o.target);
+        if (ap && appFeat(ap)) {
+          var fl = el('p', 'hint', '기존 기능: ' + appFeat(ap));
+          fl.style.marginTop = '7px';
+          card.appendChild(fl);
+        }
+        card.appendChild(apLink);
+      }
+    }
 
     var pick = el('button', 'opick', '이 안으로 결정');
     pick.type = 'button';
@@ -687,6 +851,7 @@
     var rec = {
       id: uid(), at: Date.now(), atText: nowText(), topic: S.cur.topic, debateAt: S.cur.at,
       deep: S.cur.deep, preset: S.cur.preset, model: S.cur.model,
+      condition: S.cur.condition || '', conds: S.cur.conds || [],
       pick: which, pickLabel: PICK_LABEL[which], choice: choice,
       mgr: S.cur.mgr,
       agents: S.cur.agents.map(function (a) {
@@ -711,6 +876,7 @@
       L.push('[보류 기록] ' + c.title);
       L.push('');
       L.push('- 주제: ' + rec.topic);
+      if (rec.condition) L.push('- 추가 조건: ' + rec.condition);
       L.push('- 판단: ' + (rec.mgr && rec.mgr.summary ? rec.mgr.summary : '지금은 만들지 않는다.'));
       if (rec.mgr && rec.mgr.next) L.push('- 재검토 조건: ' + rec.mgr.next);
       L.push('- 당시 검토한 대안: ' + ((rec.mgr && rec.mgr.alts) || []).map(function (a) { return a.title; }).join(' / '));
@@ -721,7 +887,16 @@
     L.push('[제작 요청] ' + c.title);
     L.push('');
     L.push('- 구분: ' + (c.kind === '기존수정' ? '기존 앱 수정' + (c.target ? ' (대상: ' + c.target + ')' : '') : '신규 구축'));
+    if (c.kind === '기존수정' && c.target) {
+      var ap = findApp(c.target);
+      if (ap) {
+        L.push('- 기존 앱 주소: ' + appUrl(ap));
+        if (appFeat(ap)) L.push('- 기존 기능: ' + appFeat(ap));
+        L.push('- 방식: 새로 만들지 말고 이 앱에 이어 붙인다. 기존 탭·저장 데이터는 그대로 두고 깨지지 않게 한다.');
+      }
+    }
     L.push('- 해결할 문제: ' + rec.topic);
+    if (rec.condition) L.push('- 추가 조건: ' + rec.condition);
     if (c.effect) L.push('- 기대 효과: ' + c.effect);
     if (c.scope) L.push('- 구현 범위: ' + c.scope);
     if (c.cost) L.push('- 비용·유지: ' + c.cost);
@@ -742,6 +917,12 @@
       ? '보류로 기록했습니다. 조건이 갖춰지면 보관함에서 꺼내 다시 토론할 수 있습니다.'
       : (rec.choice.kind === '기존수정' && rec.choice.target ? '대상: ' + rec.choice.target + ' · ' : '') + '요청문을 복사해 지아나에게 보내면 바로 제작을 시작할 수 있습니다.';
     $('doneSub').textContent = sub;
+    var dl = $('doneAppLink');
+    dl.innerHTML = '';
+    if (rec.choice.kind === '기존수정' && rec.choice.target) {
+      var node = appLinkNode(rec.choice.target, '대상 앱 열기');
+      if (node) dl.appendChild(node);
+    }
     $('reqText').value = requestText(rec);
     $('doneCard').setAttribute('data-rec', rec.id);
   }
@@ -810,8 +991,17 @@
     wrap.appendChild(h);
     wrap.appendChild(el('p', null, rec.topic));
     var meta = el('p', null, rec.atText + (rec.preset ? ' · 사전 회의' : (rec.model ? ' · ' + rec.model : '')) +
-      (rec.deep ? ' · 2라운드' : ' · 1라운드'));
+      (rec.deep ? ' · 2라운드' : ' · 1라운드') + (rec.condition ? ' · 조건 재토론' : ''));
     wrap.appendChild(meta);
+    if (rec.condition) {
+      var cq = el('p', 'hint', '추가 조건: ' + rec.condition);
+      cq.style.marginTop = '4px';
+      wrap.appendChild(cq);
+    }
+    if (rec.choice.kind === '기존수정' && rec.choice.target) {
+      var node = appLinkNode(rec.choice.target, '대상 앱 열기');
+      if (node) wrap.appendChild(node);
+    }
     var ta = el('textarea', 'reqbox');
     ta.readOnly = true;
     ta.value = requestText(rec);
@@ -836,10 +1026,112 @@
     d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
+  /* ---------------- 조건 추가 재토론 ---------------- */
+  function submitCondition() {
+    if (!S.cur || !S.cur.mgr) { toast('먼저 관리자 결정이 있어야 합니다'); return; }
+    if (S.running) { toast('이미 회의가 진행 중입니다'); return; }
+    var v = ($('condInput').value || '').trim();
+    if (v.length < 2) { toast('추가 조건을 한 줄 적어 주세요'); $('condInput').focus(); return; }
+    if (!S.key) { toast('Gemini API 키를 먼저 저장해 주세요'); showTab('set'); $('keyInput').focus(); return; }
+    var prior = {
+      topic: S.cur.topic,
+      agents: S.cur.agents,
+      mgr: S.cur.mgr,
+      condition: S.cur.condition || '',
+      conds: (S.cur.conds || []).slice()
+    };
+    $('condPanel').classList.add('hidden');
+    runDebate(S.cur.topic, false, null, { condition: v, prior: prior });
+  }
+
+  /* ---------------- 보관함 JSON 불러오기 ---------------- */
+  function safeMgr(m) {
+    if (!m || typeof m !== 'object') return null;
+    return {
+      summary: String(m.summary || ''),
+      reasoning: Array.isArray(m.reasoning) ? m.reasoning.map(function (r) { return String(r); }) : [],
+      rec: (m.rec && typeof m.rec === 'object') ? m.rec : { title: '', kind: '신규구축', target: '', effect: '', scope: '', cost: '' },
+      alts: Array.isArray(m.alts) ? m.alts : [],
+      confidence: parseInt(m.confidence, 10) || 3,
+      next: String(m.next || '')
+    };
+  }
+  function normalizeRecord(r) {
+    var c = (r && r.choice) || {};
+    var raw = String(c.kind || '');
+    var kind = raw.indexOf('수정') >= 0 ? '기존수정' : raw.indexOf('보류') >= 0 ? '보류' : '신규구축';
+    var pick = ['rec', 'alt1', 'alt2', 'hold'].indexOf(r.pick) >= 0 ? r.pick : 'rec';
+    var at = parseInt(r.at, 10);
+    if (!at || isNaN(at)) at = Date.now();
+    var cond = String(r.condition || '');
+    return {
+      id: String(r.id || uid()),
+      at: at,
+      atText: String(r.atText || ''),
+      topic: String(r.topic || ''),
+      debateAt: String(r.debateAt || ''),
+      deep: !!r.deep, preset: !!r.preset,
+      model: String(r.model || ''),
+      condition: cond,
+      conds: Array.isArray(r.conds) ? r.conds.map(function (x) { return String(x); }) : (cond ? [cond] : []),
+      pick: pick,
+      pickLabel: String(r.pickLabel || PICK_LABEL[pick] || '최종 권고안 채택'),
+      choice: {
+        which: pick,
+        title: String(c.title || '제목 없음'),
+        kind: kind,
+        target: String(c.target || ''),
+        effect: String(c.effect || ''),
+        scope: String(c.scope || ''),
+        cost: String(c.cost || '')
+      },
+      mgr: safeMgr(r.mgr),
+      agents: Array.isArray(r.agents) ? r.agents : []
+    };
+  }
+  function importLogFile(file) {
+    var fr = new FileReader();
+    fr.onerror = function () { toast('파일을 읽지 못했습니다'); };
+    fr.onload = function () {
+      var data;
+      try { data = JSON.parse(String(fr.result || '')); } catch (e) { toast('JSON 형식이 아닙니다'); return; }
+      var items = Array.isArray(data) ? data
+        : (data && Array.isArray(data.items)) ? data.items
+        : (data && Array.isArray(data.log)) ? data.log : null;
+      if (!items) { toast('App Council 백업 파일이 아닙니다'); return; }
+      var added = 0, skipped = 0;
+      items.forEach(function (r) {
+        if (!r || typeof r !== 'object' || !r.choice || !r.choice.title) { skipped++; return; }
+        var dup = S.log.some(function (x) {
+          return (r.id && x.id === r.id) || !!(r.debateAt && x.debateAt && x.debateAt === r.debateAt);
+        });
+        if (dup) { skipped++; return; }
+        S.log.push(normalizeRecord(r));
+        added++;
+      });
+      S.log.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+      var over = Math.max(0, S.log.length - 60);
+      if (over) S.log = S.log.slice(0, 60);
+      saveLog();
+      showTab('shelf');
+      renderShelf();
+      var msg = added ? added + '건을 복원했습니다' : '새로 복원할 결정이 없습니다';
+      if (skipped) msg += ' · 중복·형식 오류 ' + skipped + '건 건너뜀';
+      if (over) msg += ' · 저장 한도 60건 초과 ' + over + '건 제외';
+      toast(msg);
+    };
+    fr.readAsText(file, 'utf-8');
+  }
+
   /* ---------------- settings ---------------- */
   function renderSettings() {
-    $('keyInput').value = S.key;
-    $('keyState').textContent = S.key ? ('저장됨 · ' + S.key.slice(0, 6) + '…' + S.key.slice(-4)) : '저장된 키 없음';
+    $('keyInput').value = '';
+    $('keyInput').placeholder = S.key ? '새 키로 교체하려면 입력' : 'AIza...';
+    $('keyState').textContent = S.key
+      ? ((S.keyNote ? '가져온 키' : '저장됨') + ' · ' + S.key.slice(0, 6) + '…' + S.key.slice(-4))
+      : '저장된 키 없음';
+    var sh = $('keyShareState');
+    if (sh) sh.textContent = shareStateText();
     var chain = $('chainList');
     chain.innerHTML = '';
     MODELS.forEach(function (m, i) {
@@ -873,6 +1165,11 @@
         r1.appendChild(el('em', null, a.auto));
         row.appendChild(r1);
         row.appendChild(el('p', null, a.role));
+        var lk = el('a', 'appopen', '앱 열기 ↗');
+        lk.href = appUrl(a);
+        lk.target = '_blank';
+        lk.rel = 'noopener';
+        row.appendChild(lk);
         box.appendChild(row);
       });
     });
@@ -899,25 +1196,56 @@
     });
     $('btnCopyMgr').addEventListener('click', function () {
       if (!S.cur || !S.cur.mgr) return;
-      var rec = { topic: S.cur.topic, mgr: S.cur.mgr, choice: Object.assign({ which: 'rec' }, S.cur.mgr.rec), deep: S.cur.deep };
+      var rec = { topic: S.cur.topic, mgr: S.cur.mgr, choice: Object.assign({ which: 'rec' }, S.cur.mgr.rec), deep: S.cur.deep, condition: S.cur.condition || '' };
       copyText(requestText(rec)).then(function (ok) { toast(ok ? '최종 권고안 요청문을 복사했습니다' : '복사가 막혔습니다'); });
     });
-    Array.prototype.forEach.call(document.querySelectorAll('.decbar .dec'), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('#decBar .dec'), function (b) {
+      if (!b.getAttribute('data-pick')) return;
       b.addEventListener('click', function () { decide(b.getAttribute('data-pick')); });
+    });
+    $('btnCond').addEventListener('click', function () {
+      if (!S.cur || !S.cur.mgr) { toast('먼저 관리자 결정이 있어야 합니다'); return; }
+      var p = $('condPanel');
+      p.classList.toggle('hidden');
+      if (!p.classList.contains('hidden')) {
+        if (S.cur.condition) $('condInput').value = S.cur.condition;
+        setTimeout(function () {
+          try { p.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+          try { $('condInput').focus(); } catch (e) {}
+        }, 60);
+      }
+    });
+    $('condGo').addEventListener('click', submitCondition);
+    $('condInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); submitCondition(); }
     });
     $('btnRerun').addEventListener('click', function () {
       if (!S.cur) return;
       if (!S.key) { toast('Gemini API 키를 먼저 저장해 주세요'); showTab('set'); return; }
-      runDebate(S.cur.topic, S.deep, null);
+      runDebate(S.cur.topic, S.deep, null, null);
     });
 
     $('keySave').addEventListener('click', function () {
       var v = ($('keyInput').value || '').trim();
       if (v.length < 10) { toast('키가 너무 짧습니다'); return; }
-      S.key = v; saveKey(); renderSettings(); toast('키를 이 기기에 저장했습니다');
+      linkSameKey(S.key);
+      S.key = v; S.keyNote = '';
+      saveKey();
+      var synced = syncKey(v);
+      saveSet(); renderSettings();
+      toast(synced.length ? (synced.length + '개 앱에 같은 키를 함께 저장했습니다') : '키를 이 기기에 저장했습니다');
+    });
+    $('keyShare').addEventListener('click', function () {
+      var v = ($('keyInput').value || '').trim();
+      if (v.length >= 10) { S.key = v; S.keyNote = ''; saveKey(); }
+      if (!S.key) { toast('키를 먼저 입력해 주세요'); return; }
+      S.links = KEY_SOURCES.map(function (s) { return s.id; });
+      var done = syncKey(S.key);
+      saveSet(); renderSettings();
+      toast(done.length ? (done.join(' · ') + '에 키를 저장했습니다') : '공유할 앱을 찾지 못했습니다');
     });
     $('keyDel').addEventListener('click', function () {
-      S.key = ''; saveKey(); $('keyInput').value = ''; renderSettings(); toast('저장된 키를 삭제했습니다');
+      S.key = ''; S.keyNote = ''; S.links = []; saveKey(); saveSet(); $('keyInput').value = ''; renderSettings(); toast('저장된 키를 삭제했습니다');
     });
     $('keyTest').addEventListener('click', function () {
       var v = ($('keyInput').value || '').trim();
@@ -930,6 +1258,12 @@
           renderSettings();
           toast(err.message === 'ALL_FAILED' ? '모든 모델 호출 실패' : '연결 실패 · 키와 모델 권한을 확인해 주세요');
         });
+    });
+    $('btnImportAll').addEventListener('click', function () { $('fileImport').click(); });
+    $('fileImport').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) importLogFile(f);
+      e.target.value = '';
     });
     $('btnExportAll').addEventListener('click', function () {
       if (!S.log.length) { toast('내보낼 결정이 없습니다'); return; }
@@ -948,7 +1282,7 @@
     });
     $('btnReset').addEventListener('click', function () {
       if (!window.confirm('이 기기에 저장한 키·설정·보관함을 모두 지웁니다. 계속할까요?')) return;
-      S.key = ''; S.deep = false; S.log = []; S.lastTest = {};
+      S.key = ''; S.keyNote = ''; S.links = []; S.deep = false; S.log = []; S.lastTest = {};
       try { localStorage.removeItem(K_KEY); localStorage.removeItem(K_LOG); localStorage.removeItem(K_SET); } catch (e) {}
       renderSettings(); renderShelf(); toast('기기 저장 데이터를 초기화했습니다');
     });
@@ -960,6 +1294,7 @@
   /* ---------------- boot ---------------- */
   function boot() {
     loadStore();
+    adoptSharedKey();
     renderTopicChips();
     renderPresets();
     renderAppList();

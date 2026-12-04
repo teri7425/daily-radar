@@ -60,6 +60,8 @@ a{color:var(--green)}
 .kicker{font-size:12px; font-weight:800; letter-spacing:.14em; color:var(--green)}
 .hero h2{margin:7px 0 0; font-size:22px; line-height:1.34; font-weight:800; letter-spacing:-.03em; color:#F4FBF8}
 .hero p.lede{margin:8px 0 0; font-size:13.5px; line-height:1.62; color:var(--txt2)}
+.hero p.lede.rule{margin-top:6px; padding-top:8px; border-top:1px dashed #23362D; font-size:12.5px; color:var(--muted)}
+.hero p.lede.rule b{color:#D9F7EB}
 .hero b{color:#EAFFF6}
 .seat{display:flex; gap:6px; margin-top:13px; flex-wrap:wrap}
 .seat span{
@@ -231,6 +233,14 @@ a{color:var(--green)}
 .dec.pri{border-color:rgba(52,224,161,.6); background:rgba(52,224,161,.14); color:#EAFFF6}
 .dec.hold{color:var(--amber); border-color:rgba(243,201,123,.4); background:rgba(243,201,123,.08)}
 .dec.picked{outline:2px solid var(--green); outline-offset:1px}
+.dec.wide{grid-column:1 / -1}
+.dec.cond{border-color:rgba(52,224,161,.45); background:#0F1A15; color:var(--green); font-size:12.5px}
+.cond{
+  margin-top:10px; border:1px solid rgba(52,224,161,.4); border-radius:13px;
+  background:linear-gradient(180deg,#0D1A13,#0A110D); padding:11px 12px;
+}
+.cond .field{margin-top:8px}
+.cond .hint{margin-top:7px}
 
 /* ---------- decision result ---------- */
 .done{
@@ -272,6 +282,15 @@ a{color:var(--green)}
 }
 .empty b{color:#DFEEE6}
 .detail{margin-top:12px}
+.applink{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  margin-top:9px; border:1px solid rgba(52,224,161,.45); border-radius:10px;
+  background:rgba(52,224,161,.10); padding:9px 11px;
+  color:#EAFFF6; font-size:12.5px; font-weight:800; text-decoration:none; line-height:1.35;
+}
+.applink:active{background:rgba(52,224,161,.18)}
+.applink em{font-style:normal; font-size:12px; font-weight:700; color:var(--green); white-space:nowrap}
+.applinkbox{margin-top:2px}
 .dtl{
   border:1px solid var(--line2); border-radius:14px; background:#0C1511; padding:12px;
 }
@@ -345,3 +364,10 @@ a{color:var(--green)}
 }
 .err b{color:#FFEDEF}
 .hint{margin:8px 0 0; font-size:12px; line-height:1.55; color:var(--dim)}
+
+/* ---------- 앱 바로가기 ---------- */
+.appopen{
+  display:inline-block; margin-top:3px; font-size:12.5px; font-weight:800;
+  color:var(--green); text-decoration:none;
+}
+.appopen:active{color:var(--green2)}
