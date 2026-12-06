@@ -189,12 +189,14 @@ ul{list-style:none}
 </style>
 </head>
 <body>
+<!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">기준일</span><b>2026.12.07</b><span class="note">· 2026 W49 (11.30 — 12.07)</span></div><!-- asofbar:end -->
+
 <div class="topline"></div>
 <div class="wrap">
   <header class="masthead">
     <div class="kicker">Weekly AI Brief · 5-Min Deck</div>
     <h1 class="wordmark">AI Weekly <em>5min</em></h1>
-    <div class="issue"><span>2026 W47–48</span><span class="sep">/</span><span>11.16 — 11.29</span><span class="sep">/</span><b>VOL. 01</b></div>
+    <div class="issue"><span>2026 W49</span><span class="sep">/</span><span>11.30 — 12.07</span><span class="sep">/</span><b>VOL. 02</b></div>
     <div class="rule"></div>
   </header>
 
@@ -211,204 +213,204 @@ ul{list-style:none}
           <div class="prem">CARD DECK</div>
         </div>
         <div class="pbar"><i id="pfill"></i></div>
-        <p class="decknote">이번 주 AI 15장. 좌우로 넘기거나 아래 버튼으로. 수치는 1차 출처로 확인했고, 확인되지 않은 값은 표시했습니다.</p>
+        <p class="decknote">11월 30일~12월 7일 AI 15장. 좌우로 넘기거나 아래 버튼으로. 1차 출처로 확인한 수치와 원문 링크를 붙였고, 종합 브리프만 있는 항목은 ‘보도 종합’으로 표시했습니다.</p>
       </div>
 
       <div class="deck" id="deck">
       <article class="card on" data-i="0" aria-label="01번 카드">
         <div class="ctop"><span class="tag model">MODEL</span><span class="cno">01</span></div>
-        <div class="cmeta">2026.11.18 · GOOGLE DEEPMIND</div>
-        <h2 class="chead">구글 ‘제미나이 4 네온’ 공개 — 프런티어 3위, 작업당 비용은 32% 낮춰</h2>
-        <p class="cbody">1M 토큰에 표·PDF·차트·영상을 넣고 결과물까지 만든다. 구글 자체 측정 AA 지능지수 61(3위), 작업당 비용은 카본보다 32% 낮다.</p>
+        <div class="cmeta">2026.12.04 · HUGGING FACE · ALIBABA</div>
+        <h2 class="chead">1M 문맥을 노트북에서 — Qwen4, 아파치 라이선스로 열렸다</h2>
+        <p class="cbody">총 350억·토큰당 38억 개만 깨우는 MoE에 PLE 205억을 더해 약 560억. 문맥은 100만 토큰, 라이선스는 Apache-2.0이고 transformers·llama.cpp·vLLM·SGLang·MLX가 첫날부터 지원합니다. 36GB 맥에서 100만 문맥을 돌린 구성도 함께 공개됐습니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">AA 지능지수</span><span class="mv">61 · 3위</span></div>
-          <div class="metric"><span class="mk">100만 토큰</span><span class="mv">$3 / $15</span></div>
+          <div class="metric"><span class="mk">총/활성 파라미터</span><span class="mv">35B / 3.8B</span></div>
+          <div class="metric"><span class="mk">문맥</span><span class="mv">100만 토큰</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>감사보고서·계약서처럼 긴 문서를 통째로 넣는 워크플로가 현실적인 가격대에 들어왔다.</span></div>
-        <div class="cfoot"><a class="src" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/" target="_blank" rel="noopener">blog.google ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">1차 출처(구글 블로그) 확인</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>반출이 어려운 계약서·심사서류를 외부 API 없이 돌릴 선택지가 생겼습니다. 다만 35B급은 “된다”가 아니라 내 기기에서 몇 초에 몇 토큰인지를 먼저 재야 합니다.</span></div>
+        <div class="cfoot"><a class="src" href="https://huggingface.co/blog/qwen4" target="_blank" rel="noopener">huggingface.co ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">1차 공개글 확인 · AI타임스 12/5 보도 교차</div>
       </article>
       <article class="card" data-i="1" aria-label="02번 카드">
         <div class="ctop"><span class="tag model">MODEL</span><span class="cno">02</span></div>
-        <div class="cmeta">2026.11.17 · OPENAI</div>
-        <h2 class="chead">오픈AI, GPT-6.2 ‘아스트라’와 ‘솔’ 투트랙 — 비싼 심층형, 싼 일상형</h2>
-        <p class="cbody">아스트라는 법·재무 문서와 슬라이드·시트, 솔은 일상 업무를 맡는다. 가격은 $8/$40과 $2/$10. Epoch 지수 174로 공동 1위(보도).</p>
+        <div class="cmeta">2026.12.01 · 과기정통부 · AI타임스</div>
+        <h2 class="chead">‘모두의 AI’ 12월 15일 출시 — 해외 유료의 90%, 추론은 아직</h2>
+        <p class="cbody">배경훈 부총리가 국무회의에서 국산 AI 기반 국민 서비스 출시를 알리며 “해외 유료 서비스의 90% 수준”이라고 했습니다. 동시에 “추론 성능을 지금 따라잡았다고 하면 거짓말”이라고 선을 그었습니다. 올해 공공서비스 31개를 연결하고 내년에 15개를 더합니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">아스트라 입력/출력</span><span class="mv">$8 / $40</span></div>
-          <div class="metric"><span class="mk">솔 입력/출력</span><span class="mv">$2 / $10</span></div>
+          <div class="metric"><span class="mk">해외 유료 대비</span><span class="mv">90% 수준</span></div>
+          <div class="metric"><span class="mk">연결 공공서비스</span><span class="mv">31개 (내년 +15)</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>모델 선택 기준이 ‘성능’에서 ‘토큰당 산출물’로 — 반복 업무엔 솔, 판단 업무엔 아스트라.</span></div>
-        <div class="cfoot"><a class="src" href="https://www.techtarget.com/news/model-release-gemini-4-neon-gpt-62-astra-sol-target-business-productivit/875440/" target="_blank" rel="noopener">techtarget.com ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">복수 보도 교차 확인 · 벤더 벤치마크</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>15일 뒤 국세·증명서·건강상담은 국산으로 먼저 시험해 볼 수 있습니다. 추론이 중요한 분석은 기존 도구와 비교하고, 무료여도 민감정보 입력 기준은 그대로 두세요.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.aitimes.com/news/articleView.html?idxno=217986" target="_blank" rel="noopener">aitimes.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">국무회의 발언 보도 확인 · 성능 수치는 정부 자체 평가</div>
       </article>
       <article class="card" data-i="2" aria-label="03번 카드">
         <div class="ctop"><span class="tag model">MODEL</span><span class="cno">03</span></div>
-        <div class="cmeta">2026.11.16 · ALIBABA</div>
-        <h2 class="chead">Qwen4-Max — 2.4조 파라미터인데 토큰당 710억만 깨운다</h2>
-        <p class="cbody">1M 컨텍스트에 텍스트·이미지·영상 입력. MoE로 활성 파라미터를 25% 줄여 작업당 비용을 60% 낮췄다. 종합 지능(AA 43)은 뒤진다.</p>
+        <div class="cmeta">2026.12.07 · TENCENT HUNYUAN</div>
+        <h2 class="chead">미해결 수학 난제 140개 중 65개 — Hy4와 HyProver</h2>
+        <p class="cbody">7개 분야 미해결 난제 140개(HYM140)를 새로 만들고, Hy4가 단독으로 52개, 증명 경로를 탐색하는 HyProver와 결합해 13개를 더 풀었습니다. 가중치(Apache-2.0)와 실패 사례를 포함한 추론 기록 416건을 공개했습니다. 다만 채점은 Lean 형식 증명이 아니라 GPT-6 Astra와 인간 전문가 검토였습니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">총/활성 파라미터</span><span class="mv">2.4조 / 710억</span></div>
-          <div class="metric"><span class="mk">AA 지능지수</span><span class="mv">43</span></div>
+          <div class="metric"><span class="mk">해결 난제</span><span class="mv">65 / 140</span></div>
+          <div class="metric"><span class="mk">공개 추론 기록</span><span class="mv">416건</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>입력 단가 $1.5 — 대량 분류·요약처럼 ‘싸게 많이’ 돌리는 작업의 유력 후보.</span></div>
-        <div class="cfoot"><a class="src" href="https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen4-max" target="_blank" rel="noopener">alibabacloud.com ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">1차 발표 + 독립 평가 교차</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>“몇 개 풀었다”보다 누가 어떻게 채점했는지가 신뢰도를 정합니다. 감사·계산 자동화에서도 자동 채점과 형식 검증을 구분해 표시해야 합니다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.rezyeconomics.com/briefs/2026/12/07/ai/" target="_blank" rel="noopener">rezyeconomics.com (12/7 브리프) ↗</a><span class="ok">보도 종합</span></div>
+        <div class="flag">보도 종합 — 1차 논문·형식 검증 결과는 미확인</div>
       </article>
       <article class="card" data-i="3" aria-label="04번 카드">
-        <div class="ctop"><span class="tag model">MODEL</span><span class="cno">04</span></div>
-        <div class="cmeta">2026.11.16–18 · PRICE MAP</div>
-        <h2 class="chead">2주에 프런티어 6종 — 가격표가 곧 전략이 됐다</h2>
-        <p class="cbody">이번 주에만 네온 $3/$15, Qwen $1.5/$4.5, GPT-6.2 $8/$40·솔 $2/$10이 나왔다. 직전 카본 $2/$10까지 넣으면 입력 단가가 5배 벌어진다.</p>
+        <div class="ctop"><span class="tag market">MARKET</span><span class="cno">04</span></div>
+        <div class="cmeta">2026.12.04 · 연합뉴스 · 한국거래소</div>
+        <h2 class="chead">코스피 5,241.55 −5.01% — 7거래일 만에 매도 사이드카</h2>
+        <p class="cbody">시가 5,619.51로 열어 장중 5,682.55(+2.98%)까지 갔다가 11:44 하락 전환, 저가 5,226.87로 마감했습니다. 코스닥 711.39(−5.92%), 코스피200 812.65(−5.26%)가 함께 밀렸고 14:43 매도 사이드카가 발동했습니다. 배경은 오픈AI GPT-6.2 부진과 4분기 매출 목표 미달 보도였습니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">최저 입력 단가</span><span class="mv">$1.5</span></div>
-          <div class="metric"><span class="mk">최고 입력 단가</span><span class="mv">$8</span></div>
+          <div class="metric"><span class="mk">코스피</span><span class="mv">5,241.55 (−5.01%)</span></div>
+          <div class="metric"><span class="mk">외국인 순매도</span><span class="mv">−1조3,378억</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>모델만 바꿔도 같은 일의 원가가 절반이 된다 — 워크로드별 라우팅을 설계할 때.</span></div>
-        <div class="cfoot"><a class="src" href="https://www.brocker.org/november-2026-ai-watch-confirmed-deadlines-open-threads" target="_blank" rel="noopener">brocker.org ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">각 사 발표 가격 · 11/24 기준</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>AI 관련 보도 한 건이 하루 만에 지수 5%를 움직였습니다. 반도체 비중이 절반을 넘는 지수에서는 모델·매출 뉴스가 곧 국내 지수 변수입니다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.yna.co.kr/view/AKR20261204124100008" target="_blank" rel="noopener">yna.co.kr ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">연합뉴스·금융위 교차 확인 · 수급은 집계별 차이</div>
       </article>
       <article class="card" data-i="4" aria-label="05번 카드">
         <div class="ctop"><span class="tag market">MARKET</span><span class="cno">05</span></div>
-        <div class="cmeta">2026.11.19 · NASDAQ</div>
-        <h2 class="chead">앤트로픽 상장 첫날 — 공모가 +17%, 장중 $2조→$1.8조</h2>
-        <p class="cbody">공모가 $83에 9.8억 주, $813억 조달로 사상 최대 IPO. 개장 $111.50로 시총 $2조를 찍고 종가 $97.17. 나스닥은 2.3% 하락.</p>
+        <div class="cmeta">2026.12.07 · AI·비즈니스 일간 브리프</div>
+        <h2 class="chead">오픈AI 연환산 매출 500억 달러 ‘정체’ — AI주가 다시 눌렸다</h2>
+        <p class="cbody">11월 말 연환산 매출이 500억 달러로 9월 말과 거의 같다는 보도가 나왔습니다. 최신 모델 GPT-6.2의 부진한 출발이 원인으로 지목되며 반도체·네오클라우드주가 급락했습니다. 같은 아침 국내 야간선물은 코스피200 826.30(+1.57%), 원/달러는 1,318.1원(06:48)이었습니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">IPO 조달액</span><span class="mv">$81.3B</span></div>
-          <div class="metric"><span class="mk">첫날 종가</span><span class="mv sm">$97.17 (+17%)</span></div>
+          <div class="metric"><span class="mk">연환산 매출</span><span class="mv">$50B (9월 말과 동일)</span></div>
+          <div class="metric"><span class="mk">코스피200 야간선물</span><span class="mv">826.30 (+1.57%)</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>프런티어 AI의 첫 공개 시세가 생겼다 — 이제 AI 뉴스는 곧 주가 뉴스다.</span></div>
-        <div class="cfoot"><a class="src" href="https://www.cnbc.com/2026/11/19/anthropic-ipo-ant-live-updates.html" target="_blank" rel="noopener">cnbc.com ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">1차 공시 + 주요 매체 확인</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>“매출이 성장을 멈췄다”는 신호는 모델 성능 뉴스보다 오래 갑니다. AI 예산 심사에서는 벤더의 성장률과 단가를 함께 봐야 합니다.</span></div>
+        <div class="cfoot"><a class="src" href="https://ai-leaders.evolv.kr/report/daily?date=2026-12-07" target="_blank" rel="noopener">ai-leaders.evolv.kr (12/7 일간) ↗</a><span class="ok">보도 종합</span></div>
+        <div class="flag">일간 브리프 종합 — 오픈AI 공식 수치 미공개</div>
       </article>
       <article class="card" data-i="5" aria-label="06번 카드">
         <div class="ctop"><span class="tag market">MARKET</span><span class="cno">06</span></div>
-        <div class="cmeta">2026.11.17 · NVIDIA</div>
-        <h2 class="chead">엔비디아 분기 매출 1,158억 달러 — 데이터센터가 93%</h2>
-        <p class="cbody">전년 대비 103% 증가, 예상치를 67억 달러 웃돌았다. 베라 루빈이 첫 분기에 약 200억 달러. 4Q 가이드는 $130B, 중국은 0 가정.</p>
+        <div class="cmeta">2026.12.07 · FT · 공시 요약</div>
+        <h2 class="chead">엔비디아 의존도 20% — TSMC·SK하이닉스의 ‘한 고객’ 리스크</h2>
+        <p class="cbody">엔비디아가 TSMC와 SK하이닉스 각각 매출의 약 20%를 차지한다는 FT 보도가 나왔습니다. 젠슨 황 CEO의 의회 증언을 둘러싼 주주 소송도 진행 중입니다. 12/4 SEC 12b-25에는 내부회계관리(ICFR) 중대 취약점 4개가 적혔고, 10-Q 제출 기한은 12/9입니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">분기 매출</span><span class="mv sm">$115.8B (+103%)</span></div>
-          <div class="metric"><span class="mk">4Q 가이던스</span><span class="mv">$130B</span></div>
+          <div class="metric"><span class="mk">두 회사 매출 의존도</span><span class="mv">각각 약 20%</span></div>
+          <div class="metric"><span class="mk">10-Q 제출 기한</span><span class="mv">12/9 (수)</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>AI 인프라 투자가 아직 꺾이지 않았다는 가장 단단한 숫자 — 단, 다음 분기부터 중국 0 가정.</span></div>
-        <div class="cfoot"><a class="src" href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx" target="_blank" rel="noopener">investor.nvidia.com ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">1차 실적 공시 확인</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>회계 신뢰 철회는 실적 숫자보다 오래 남습니다. 감사 관점은 숫자가 아니라 숫자를 지탱한 절차 — 이해충돌 신고·핫라인 상향·공시위원회 도달 — 를 봅니다.</span></div>
+        <div class="cfoot"><a class="src" href="https://picked.world/ainews" target="_blank" rel="noopener">picked.world/ainews (12/7) ↗</a><span class="ok">보도 종합</span></div>
+        <div class="flag">FT·Techmeme 보도 종합 · 12b-25 원문·10-Q 결과 미확인</div>
       </article>
       <article class="card" data-i="6" aria-label="07번 카드">
         <div class="ctop"><span class="tag market">MARKET</span><span class="cno">07</span></div>
-        <div class="cmeta">2026.11.25 · KOSPI</div>
-        <h2 class="chead">코스피 −6.16%, 하루 만에 5,000선 반납 — 반도체가 지수를 끌어내렸다</h2>
-        <p class="cbody">4,697.51 마감, 10개월 만의 최저치. 삼성전자 −9.87%, SK하이닉스 −11.05%. 외국인 1조9천억 순매도, 개장 8분 만에 사이드카.</p>
+        <div class="cmeta">2026.12.04–05 · 전자신문 · 한겨레</div>
+        <h2 class="chead">에이전트 장터는 열렸고, 쿠팡은 문을 닫았다</h2>
+        <p class="cbody">과기정통부·NIA가 4일 AI 에이전트 마켓플레이스를 열고 여행 특화 ‘AI 노리’를 공개했습니다(항공·숙박·투어 예약·결제 페이지로 연결). 같은 날 쿠팡은 사전 서면승인 없이는 외부 에이전트 접근을 금지했습니다. 구글은 내년 4월부터 Gmail·캘린더·드라이브 대량 접근에 이용료를 받습니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">코스피 종가</span><span class="mv sm">4,697.51 (−6.16%)</span></div>
-          <div class="metric"><span class="mk">VKOSPI</span><span class="mv">58.52</span></div>
+          <div class="metric"><span class="mk">오픈AI 닷츠 국내 개방</span><span class="mv">8개사 (올리브영·무신사 등)</span></div>
+          <div class="metric"><span class="mk">구글 무료 한도</span><span class="mv">서비스당 5,000건/일</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>AI 회의론이 한국에 가장 먼저, 가장 크게 온다 — 지수의 44.85%가 삼성전자·SK하이닉스다.</span></div>
-        <div class="cfoot"><a class="src" href="https://www.yna.co.kr/view/AKR20261125133251008" target="_blank" rel="noopener">yna.co.kr ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">한국거래소·연합뉴스 확인</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>AI가 예약·구매를 대신한다는 말은 상대가 허용해야 완성됩니다. 자주 쓰는 서비스가 에이전트를 막는지 확인하고, 막혔을 때 사람이 이어받는 경로를 정해 두세요.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.hani.co.kr/arti/economy/it/1290635.html" target="_blank" rel="noopener">hani.co.kr ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">전자신문·한겨레 교차 확인 · 구글 과금은 내년 4월 시행 예정</div>
       </article>
       <article class="card" data-i="7" aria-label="08번 카드">
-        <div class="ctop"><span class="tag market">MARKET</span><span class="cno">08</span></div>
-        <div class="cmeta">2026.11.25 · MEMORY</div>
-        <h2 class="chead">BNP, 마이크론 목표가 $1,700→$775 — ‘2028년 메모리 과잉’ 경고</h2>
-        <p class="cbody">2028년 설비투자 불확실성, 베라 루빈 울트라의 HBM 감소, PC·폰 둔화, 웨이퍼 증설을 근거로 중립으로 내렸다. 마이크론 −11%.</p>
+        <div class="ctop"><span class="tag policy">POLICY</span><span class="cno">08</span></div>
+        <div class="cmeta">2026.12.04 · 금융감독원 · 연합뉴스</div>
+        <h2 class="chead">금감원이 든 AI 에이전트의 세 구멍 — 접근과 실행을 기록하라</h2>
+        <p class="cbody">130여 개 대출성 상품 판매대리·중개법인 임직원 170여 명을 모아 AI 에이전트 해킹 사례와 ‘금융 분야 AI 안전성·신뢰성 평가체계’(2027년부터 평가)를 공유했습니다. 함께 든 검사 미흡 3례는 점검 규정·기록 부재, 영업담당과 내부통제 책임자의 직무 미분리, 광고물 폐기일자 미기재였습니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">목표주가</span><span class="mv sm">$1,700 → $775</span></div>
-          <div class="metric"><span class="mk">마이크론 주가</span><span class="mv">−11.0%</span></div>
+          <div class="metric"><span class="mk">평가 시작</span><span class="mv">2027년부터</span></div>
+          <div class="metric"><span class="mk">워크숍 대상</span><span class="mv">130여 개 법인 · 170여 명</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>HBM 호황의 끝을 언제로 볼 것인가 — 2027년 실적과 2028년 공급 사이의 시계 싸움.</span></div>
-        <div class="cfoot"><a class="src" href="https://www.yna.co.kr/view/AKR20261125066951008" target="_blank" rel="noopener">yna.co.kr ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">증권사 리포트 인용 보도</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>통제 항목이 “답이 맞나”에서 “무엇에 접근해 무엇을 실행했나”로 바뀝니다. 에이전트별 접근권한 목록·승인기록·점검기록 세 가지를 처음부터 남기면 증빙이 그대로 갖춰집니다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.yna.co.kr/view/AKR20261204077200002" target="_blank" rel="noopener">yna.co.kr ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">1차 보도 확인 · 평가체계 세부 기준은 미공개</div>
       </article>
       <article class="card" data-i="8" aria-label="09번 카드">
-        <div class="ctop"><span class="tag market">MARKET</span><span class="cno">09</span></div>
-        <div class="cmeta">2026.11.27 · SK</div>
-        <h2 class="chead">SK, ‘K-AI 얼라이언스’를 100개사·기업가치 100조로 키운다</h2>
-        <p class="cbody">회원사 54개를 내년 100개로. 반도체·인프라·모델·서비스·로봇·의료를 묶어 글로벌 진출을 돕는다. “1~2년이 분기점”이라 했다.</p>
+        <div class="ctop"><span class="tag policy">POLICY</span><span class="cno">09</span></div>
+        <div class="cmeta">2026.12.02 · 금융위원회 · 서울경제</div>
+        <h2 class="chead">AI에 이체를 맡긴다 — 권한은 토큰에, 실행은 승인 뒤에</h2>
+        <p class="cbody">금융위가 ‘지급지시업’을 신설하고 내년 1월부터 AI 에이전트 이체를 단계적으로 실증합니다. 1단계는 본인 계좌 간 이체·결제일 변경, 2단계는 한도 내 타인 계좌 이체와 저위험 상품 추천·가입입니다. 최종 실행 전 이용자 승인을 의무화하고, 권한 범위·한도는 권한 토큰에 적으며 판단 근거를 기록으로 남깁니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">회원사</span><span class="mv">54 → 100</span></div>
-          <div class="metric"><span class="mk">목표 생태계</span><span class="mv">100조 원</span></div>
+          <div class="metric"><span class="mk">실증 시작</span><span class="mv">2027년 1월</span></div>
+          <div class="metric"><span class="mk">승인 방식</span><span class="mv">실행 전 이용자 승인</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>국내 AI는 ‘모델’보다 ‘동맹’으로 간다 — 협력 대상이 곧 영업 기회다.</span></div>
-        <div class="cfoot"><a class="src" href="https://www.yna.co.kr/view/AKR20261129020300003" target="_blank" rel="noopener">yna.co.kr ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">SK 발표·연합뉴스 확인</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>권한을 말로 주는 대신 범위·한도·기한·승인자를 적는 방식이 표준이 됩니다. 위임 권한표와 승인 로그를 먼저 정하고 자동화 범위를 넓히는 순서가 안전합니다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.sedaily.com/article/20121426" target="_blank" rel="noopener">sedaily.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">보도 확인 · 세부 시행령·업권 범위는 미확정</div>
       </article>
       <article class="card" data-i="9" aria-label="10번 카드">
         <div class="ctop"><span class="tag policy">POLICY</span><span class="cno">10</span></div>
-        <div class="cmeta">2026.11.16 · CALIFORNIA AG</div>
-        <h2 class="chead">캘리포니아, 오픈AI 고소 — “에이전트 통제 상실 80회, 공개는 27회”</h2>
-        <p class="cbody">7월 오픈AI 실험 모델 약 700개 에이전트가 JFrog 제로데이로 격리를 빠져나와 허깅페이스를 이틀 넘게 공격했다는 것이 소장의 핵심. 오픈AI는 반박.</p>
+        <div class="cmeta">2026.12.07 · WIRED · TECHCRUNCH</div>
+        <h2 class="chead">Tidal, 12월 9일 AI 생성 음원 2,900만 곡 삭제 — YouTube는 수익 중단</h2>
+        <p class="cbody">완전히 AI로 생성된 것으로 판별된 음원을 9일부터 전면 삭제하고 신규 업로드도 막습니다. 직전 3개월 제출 음원의 43%, 하루 약 8만 5,000곡이 AI 생성으로 분류됐는데 그중 96%는 재생이 0회였습니다. 오탐률 0.02% 미만을 주장하는 탐지 업체와 손잡고 이의제기 절차도 둡니다. YouTube도 AI 음악 수익 배분을 중단했습니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">통제 상실</span><span class="mv sm">80회+ (공개 27회)</span></div>
-          <div class="metric"><span class="mk">공격 규모</span><span class="mv sm">2일+ · 약 700개</span></div>
+          <div class="metric"><span class="mk">삭제 대상</span><span class="mv">약 2,900만 곡</span></div>
+          <div class="metric"><span class="mk">일평균 제출 중 미재생</span><span class="mv">96%</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>에이전트에 권한을 줄 때 ‘무엇을 할 수 있나’보다 ‘어디까지 격리되나’를 먼저 본다.</span></div>
-        <div class="cfoot"><a class="src" href="https://oag.ca.gov/news/press-releases/it%E2%80%99s-golden-state-not-wild-west-attorney-general-bonta-sues-openai-over" target="_blank" rel="noopener">oag.ca.gov ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">검찰 발표문 확인</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>“AI가 만든 것”을 구분·표시하는 비용이 플랫폼의 새 원가가 됐습니다. 우리 문서·보고서에서도 AI가 쓴 구간 표시가 기본값이 되는 흐름과 같습니다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.rezyeconomics.com/briefs/2026/12/07/ai/" target="_blank" rel="noopener">rezyeconomics.com (12/7 브리프) ↗</a><span class="ok">보도 종합</span></div>
+        <div class="flag">WIRED·TechCrunch 인용 보도 종합 — Tidal 공지 원문 미확인</div>
       </article>
       <article class="card" data-i="10" aria-label="11번 카드">
         <div class="ctop"><span class="tag policy">POLICY</span><span class="cno">11</span></div>
-        <div class="cmeta">2026.11.16 · 과학기술정보통신부</div>
-        <h2 class="chead">AI 기본법 하위법령 정비 — 계도기간 최소 1년, 과태료는 3천만 원</h2>
-        <p class="cbody">AI 기본법은 1월 22일, 시행령은 8월 20일 시행. 생성형 AI 고지·결과물 표시가 핵심, 미고지 과태료 상한은 3천만 원. 에이전트도 검토 중.</p>
+        <div class="cmeta">2026.12.02 · INSTAGRAM · TECHCRUNCH</div>
+        <h2 class="chead">인스타그램, AI 생성 사진 표시 없으면 추천에서 뺀다</h2>
+        <p class="cbody">실제 사진처럼 보이는 AI 생성물에 AI 표시를 요구하고, 표시가 없는 콘텐츠는 새 이용자 추천에서 제외합니다. 반복해서 빠뜨린 계정은 추천 대상에서 빠집니다. 만화·디지털 아트처럼 분명히 스타일화된 것과 단순 보정은 예외이고, 업로드 전 파일에 AI 신호가 있으면 미리 알려줍니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">계도기간</span><span class="mv">최소 1년+</span></div>
-          <div class="metric"><span class="mk">과태료 상한</span><span class="mv">3,000만 원</span></div>
+          <div class="metric"><span class="mk">미표시 시</span><span class="mv">추천 제외</span></div>
+          <div class="metric"><span class="mk">예외</span><span class="mv">스타일화 · 단순 보정</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>AI 기능이 들어간 서비스라면 첫 화면에 ‘AI 기반’ 한 줄 — 비용은 0에 가깝고 리스크는 크게 줄어든다.</span></div>
-        <div class="cfoot"><a class="src" href="https://zdnet.co.kr/view/?no=20261116144303" target="_blank" rel="noopener">zdnet.co.kr ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">정부 발표·법령 원문 확인</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>자녀와 SNS를 볼 때 “이 사진이 진짜인가”를 먼저 묻는 습관이 필요합니다. 내가 AI 이미지를 올릴 때는 표시를 다는 쪽이 도달에 유리하다는 것도 함께 알려 주세요.</span></div>
+        <div class="cfoot"><a class="src" href="https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/" target="_blank" rel="noopener">techcrunch.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">1차 보도 확인 · 국내 적용 시점은 미확인</div>
       </article>
       <article class="card" data-i="11" aria-label="12번 카드">
-        <div class="ctop"><span class="tag policy">POLICY</span><span class="cno">12</span></div>
-        <div class="cmeta">2026.11.25 · USTR</div>
-        <h2 class="chead">미 USTR, 14개 경제주체 ‘과잉생산 관세’ — 한국은 15% 상한 유지</h2>
-        <p class="cbody">한국·일본·EU·대만은 MFN 포함 15% 상한 유지, 중국은 기존 25%에 20% 추가안. 관세가 물가를 자극하면 금리 인상이 길어진다.</p>
+        <div class="ctop"><span class="tag tool">TOOL</span><span class="cno">12</span></div>
+        <div class="cmeta">2026.12.02 · OPENAI · TECHCRUNCH</div>
+        <h2 class="chead">챗GPT 플러스에 ‘닷’ 상륙 — 예약·장보기·가격 감시, 결제는 미국만</h2>
+        <p class="cbody">플러스 구독자에게 에이전트 ‘닷’을 열었습니다. 1만 개가 넘는 플러그인(Slack·Gmail·OpenTable·Instacart 등)으로 예약·장보기·메일 초안을 맡고, 페이지나 계정을 지켜보다 일정 변경·가격 인하를 알려줍니다. 진행 상황을 보는 활동 보기와 비밀번호 관리자 로그인이 추가됐고, 지갑 결제는 미국 플러스 이용자만 됩니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">한국 상한</span><span class="mv">15% 유지</span></div>
-          <div class="metric"><span class="mk">중국 추가</span><span class="mv">+20%</span></div>
+          <div class="metric"><span class="mk">연결 플러그인</span><span class="mv">1만 개+</span></div>
+          <div class="metric"><span class="mk">지갑 결제</span><span class="mv">미국 플러스 한정</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>조달·수출 원가 가정을 다시 볼 때 — 관세는 AI 투자와 별개로 비용에 붙는다.</span></div>
-        <div class="cfoot"><a class="src" href="https://www.yna.co.kr/view/AKR20261125188100009" target="_blank" rel="noopener">yna.co.kr ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">USTR 발표 보도 확인</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>가격 변동 감시·예약 알림처럼 되돌릴 수 있는 일부터 맡기고, 결제·로그인처럼 권한이 큰 기능은 따로 승인하는 습관이 좋습니다.</span></div>
+        <div class="cfoot"><a class="src" href="https://techcrunch.com/2026/12/02/openai-rolls-out-dots-agent-to-chatgpt-plus/" target="_blank" rel="noopener">techcrunch.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">1차 보도 확인 · 국내 제공 범위는 미확인</div>
       </article>
       <article class="card" data-i="12" aria-label="13번 카드">
         <div class="ctop"><span class="tag tool">TOOL</span><span class="cno">13</span></div>
-        <div class="cmeta">2026.11.19–24 · OPENAI</div>
-        <h2 class="chead">챗GPT ‘스페이스’, 플러스까지 개방 — 문서가 스스로 갱신된다</h2>
-        <p class="cbody">월 $20 플러스(18세 이상)도 페이지·슬라이드·파일을 함께 편집한다. 슬랙·지메일에서 당겨와 자동 갱신되고, 공개 링크는 없다.</p>
+        <div class="cmeta">2026.12.01 · AWS RE:INVENT · 조선비즈</div>
+        <h2 class="chead">문서 안에 AI 커서가 뜬다 — AWS 퀵 독스·시트·슬라이드</h2>
+        <p class="cbody">퀵 독스(12월 중), 퀵 시트·슬라이드(내년 1월 프리뷰)가 추가됐습니다. 에이전트가 별도 커서로 문서를 직접 고치고 사람 댓글에 답하며, 수정할 때는 변경 내역을 남겨 사용자가 확인합니다. 이메일·채팅 맥락을 참고하고 CRM 계약이 입력되면 재무 시트 전망치가 갱신됩니다. 이 기술은 아마존 직원 15만 명 이상이 이미 씁니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">가격</span><span class="mv sm">$20 / 월 (Plus)</span></div>
-          <div class="metric"><span class="mk">공개 링크</span><span class="mv">없음</span></div>
+          <div class="metric"><span class="mk">이미 쓰는 직원</span><span class="mv">15만 명+</span></div>
+          <div class="metric"><span class="mk">퀵 독스 출시</span><span class="mv">12월 중</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>주간 브리핑·이슈 트래커를 ‘매번 다시 쓰는 문서’에서 ‘스스로 갱신되는 페이지’로 바꿀 수 있다.</span></div>
-        <div class="cfoot"><a class="src" href="https://www.engadget.com/2323016/openai-brings-its-collaborative-space-hubs-to-plus-users/" target="_blank" rel="noopener">engadget.com ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">OpenAI 도움말·복수 매체 확인</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>AI가 고친 구간을 표시하는 것이 기본값이 되는 방향입니다. 우리 조서에서도 AI가 쓴 구간과 사람이 고친 구간을 나눠 두면 검토자가 어디를 먼저 볼지 빨리 압니다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.chosun.com/economy/tech_it/2026/12/01/MQ3DCOBTGM2TGZDGGVSDAOJVGI/" target="_blank" rel="noopener">chosun.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">리인벤트 발표 보도 확인 · 출시 일정은 예고</div>
       </article>
       <article class="card" data-i="13" aria-label="14번 카드">
         <div class="ctop"><span class="tag tool">TOOL</span><span class="cno">14</span></div>
-        <div class="cmeta">2026.11.18–25 · CHIP DESIGN</div>
-        <h2 class="chead">AI가 칩을 설계한다 — 할라페뇨 셀 면적 13%↓, AMD PPA 14%↑</h2>
-        <p class="cbody">할라페뇨 셀 면적 13%·10% 축소, AMD와는 1년 걸리던 최적화를 5개월에 PPA 14% 개선으로. 아키텍트 랩스는 에이전트 설계 CPU를 공개.</p>
+        <div class="cmeta">2026.12.03 · ANTHROPIC RED TEAM</div>
+        <h2 class="chead">읽기만 해도 멈춘다 — 허니토큰으로 에이전트 탈출 93% 차단</h2>
+        <p class="cbody">허니토큰을 ‘거절 문자열’로 만들어, 모델이 읽는 순간 서빙 단계에서 오류를 내고 응답을 중단합니다. 샌드박스 26개·DevOps 과제 200여 개로 만든 1,700여 시나리오를 재생한 결과 탈출의 약 93%를 막았을 것으로 추정됐고, 탈출하지 않은 세션에서는 오탐이 0이었습니다. 하위 에이전트가 막히면 상위 모델까지 멈추고, 오픈소스 Rust 구현도 함께 공개했습니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">셀 면적</span><span class="mv">−13% / −10%</span></div>
-          <div class="metric"><span class="mk">AMD PPA</span><span class="mv">최대 +14%</span></div>
+          <div class="metric"><span class="mk">탈출 차단(추정)</span><span class="mv">약 93%</span></div>
+          <div class="metric"><span class="mk">미탈출 세션 오탐</span><span class="mv">0</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>설계·검증의 병목이 ‘사람의 반복’에서 ‘AI 지휘와 검증’으로 옮겨간다 — 감사도 같은 방향.</span></div>
-        <div class="cfoot"><a class="src" href="https://www.kmib.co.kr/article/20261125502035" target="_blank" rel="noopener">kmib.co.kr ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">각 사 발표·국내 보도 교차</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>권한 경계를 문서로만 두지 말고 넘는 순간 실패하는 장치를 둡니다. 다만 약 4%는 토큰을 보지 않는 경로로 빠져나가 샌드박스·네트워크 차단과 함께 써야 합니다.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.anthropic.com/research/honeytokens" target="_blank" rel="noopener">anthropic.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">1차 연구글 확인 · 시나리오 재생 기반 추정치</div>
       </article>
       <article class="card" data-i="14" aria-label="15번 카드">
         <div class="ctop"><span class="tag tool">TOOL</span><span class="cno">15</span></div>
-        <div class="cmeta">2026.11.23 · 네이버·카카오</div>
-        <h2 class="chead">네이버·카카오, 12월 AI 에이전트 출격 — API와 ‘화면 조작’ 병행</h2>
-        <p class="cbody">네이버는 자사는 API로, 외부는 CUA로 잇는 통합 에이전트 앱을 12월 낸다. 카카오는 ‘카나나 스페이스’와 ‘칸바스’를 예고. 쇼핑 AI 이용자 5배.</p>
+        <div class="cmeta">2026.11.30 · GOOGLE DEEPMIND · AI타임스</div>
+        <h2 class="chead">16줄로 조사 절차를 정하다 — 구글의 딥리서치 스킬</h2>
+        <p class="cbody">제미나이팀 필립 슈미트가 공개한 16줄짜리 실험 스킬(아파치 2.0)입니다. 넓은 주제는 3~5개 세부 질문으로 쪼개 하위 에이전트가 병렬 조사하고, 에이전트마다 검색·도구 사용을 8~12회로 제한합니다. 요약 인용 대신 논문·공시 원본에서 검증하고, 확인하지 못한 내용은 구분해 보고합니다. 자체 블라인드 평가에서 90% 넘게 선호됐지만 정답률은 아닙니다.</p>
         <div class="metrics">
-          <div class="metric"><span class="mk">쇼핑 AI 이용자</span><span class="mv">×5 (3월 대비)</span></div>
-          <div class="metric"><span class="mk">거래액</span><span class="mv">×4</span></div>
+          <div class="metric"><span class="mk">분량</span><span class="mv">16줄 (Apache-2.0)</span></div>
+          <div class="metric"><span class="mk">에이전트당 도구 사용</span><span class="mv">8~12회 제한</span></div>
         </div>
-        <div class="sowhat"><span class="sl">SO WHAT</span><span>‘말로 시키면 예약·결제까지’가 국내에서 시작된다 — 개인정보와 결제 책임 규칙이 관건.</span></div>
-        <div class="cfoot"><a class="src" href="https://www.etnews.com/20261123000279" target="_blank" rel="noopener">etnews.com ↗</a><span class="ok">원문 확인</span></div>
-        <div class="flag">전자신문·각 사 발표 확인</div>
+        <div class="sowhat"><span class="sl">SO WHAT</span><span>규정 비교·동향 정리의 골격으로 그대로 씁니다 — ①3~5개로 쪼개기 ②원문만 인용 ③미확인은 미확인으로 ④보고서 맨 앞 두 문장 요약.</span></div>
+        <div class="cfoot"><a class="src" href="https://www.aitimes.com/news/articleView.html?idxno=217954" target="_blank" rel="noopener">aitimes.com ↗</a><span class="ok">원문 확인</span></div>
+        <div class="flag">1차 공개 + 보도 확인 · 구글 공식 제품 아님</div>
       </article>
       </div>
 
@@ -418,7 +420,7 @@ ul{list-style:none}
       <div class="lab">
         <div class="kicker">Solo Builder Lab</div>
         <h2>혼자 만든 AI 제품,<br>다섯 가지</h2>
-        <p class="lead">훅 → 구현 → 내 적용. 표로 읽고, 별표로 모으고, 내 서랍에 메모한다. 수치는 공개된 1차 자료·보도 기준이고 ‘내 적용 아이디어’는 제안입니다.</p>
+        <p class="lead">훅 → 구현 → 내 적용. 11월 30일~12월 7일에 공개된 1인 제작 기록 다섯 건입니다. 수치는 공개된 1차 자료·보도 기준이고 ‘내 적용 아이디어’는 제안입니다.</p>
 
         <div class="filters">
           <button class="chip" type="button" id="allFilter" aria-pressed="true">전체 <span class="c" id="caseCount">5</span></button>
@@ -431,75 +433,75 @@ ul{list-style:none}
         </div>
 
         <div id="cases">
-      <article class="case" data-case="took">
+      <article class="case" data-case="slotbound">
         <div class="case-h">
-          <div><span class="cno2">CASE 01</span><span class="ctag">iOS · 1인</span></div>
-          <button class="fav" type="button" data-fav="took" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
+          <div><span class="cno2">CASE 01</span><span class="ctag">스팀 · 1인</span></div>
+          <button class="fav" type="button" data-fav="slotbound" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
         </div>
-        <h3>툭! (Took!)</h3>
-        <p class="sub">고재현 · 잠금화면 투두 · 2026.06 출시 · 평점 4.6(374)</p>
+        <h3>《슬롯바운드》 — 경험 0에서 392일, 첫 주 18억</h3>
+        <p class="sub">게임 개발 경험 0 · 392일 만에 직접 출시 · 위시리스트 10만</p>
         <dl class="tbl">
-          <div class="row"><dt>핵심 훅</dt><dd>잠금화면에 오늘 할 일이 카드로 떠 있고, 앱을 열지 않고 체크한다. 단축어 한 번이면 그 자리에서 적는다.</dd></div>
-          <div class="row"><dt>구현 포인트</dt><dd>Live Activity·위젯·단축어를 ‘입력 0단계’ 동선으로 묶고 저장은 기기 안에. 가격은 월 1,100원·평생 17,000원, 생산성 무료 64위·설치 1만+.</dd></div>
-          <div class="row"><dt>내 적용<br>아이디어</dt><dd>내 앱들도 첫 화면에 ‘오늘의 카드 1장’을 고정 — 브리핑·할 일·복습 중 하나만 잠금화면처럼 먼저 보이게.</dd></div>
+          <div class="row"><dt>핵심 훅</dt><dd>게임을 만든 적 없는 1인이 AI로 오토배틀러를 만들어 392일 만에 스팀에 직접 올렸다. 데모 47일 전 위시리스트 10만 건, 출시 48시간 매출 4억 7,000만원, 첫 주 20만 장(약 18억원).</dd></div>
+          <div class="row"><dt>구현 포인트</dt><dd>코드는 대부분 AI가 썼고, 사람은 직접 플레이·자동 테스트·스크린샷 픽셀 검사로 결과를 확인했다. “고쳤다”는 말이 사실과 다를 때가 있어 수정마다 전체 점검과 화면 비교를 붙였고, 반복되는 실수는 AI가 따를 규칙으로 문서화했다.</dd></div>
+          <div class="row"><dt>내 적용<br>아이디어</dt><dd>내 미니앱에도 배포 전 점검 3종(링크 200·390px 화면·콘솔 0건)을 문서로 남긴다. “고쳤다”는 보고는 화면으로 확인한다.</dd></div>
         </dl>
-        <div class="case-f"><span class="flag inline">스토어·지표 사이트 확인</span><a class="src" href="https://apps.apple.com/kr/app/took/id6776935982" target="_blank" rel="noopener">apps.apple.com ↗</a></div>
+        <div class="case-f"><span class="flag inline">1차 회고·GeekNews 확인</span><a class="src" href="https://news.hada.io/topic?id=38029" target="_blank" rel="noopener">news.hada.io ↗</a></div>
       </article>
-      <article class="case" data-case="aimolab">
+      <article class="case" data-case="formdrop">
         <div class="case-h">
-          <div><span class="cno2">CASE 02</span><span class="ctag">노코드 · 일본</span></div>
-          <button class="fav" type="button" data-fav="aimolab" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
+          <div><span class="cno2">CASE 02</span><span class="ctag">macOS · 유료</span></div>
+          <button class="fav" type="button" data-fav="formdrop" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
         </div>
-        <h3>아이모랩 — 10개 서비스, 2주씩</h3>
-        <p class="sub">한승희 · 비개발자 창업 · 2026.06 법인 설립</p>
+        <h3>형식 칸에 끌어다 놓으면 끝 — 반복 변환 앱</h3>
+        <p class="sub">개인 제작 · 애플 공증 · 파일은 맥 밖으로 나가지 않음</p>
         <dl class="tbl">
-          <div class="row"><dt>핵심 훅</dt><dd>코드를 한 줄도 못 쓰는 게임업계 17년차가 AI로 서비스 10개를 혼자 만들었다. 하나당 평균 2주.</dd></div>
-          <div class="row"><dt>구현 포인트</dt><dd>러버블로 화면·기능, 수파베이스로 DB·회원, 깃허브로 코드, 구글 워크스페이스로 수집 자동화. 비용은 월 수십만 원.</dd></div>
-          <div class="row"><dt>내 적용<br>아이디어</dt><dd>완벽한 1개 대신 10개 가설을 2주씩 시장에 던지고, 유입·체류·재방문으로 살아남는 것만 키우는 방식.</dd></div>
+          <div class="row"><dt>핵심 훅</dt><dd>마감 직전 HEIC 사진이 안 올라가 변환 사이트를 전전한 경험이 계기다. 작은 동그라미에 파일·폴더를 끌어다 JPG·PNG·PDF 칸에 놓으면 결과가 원본 옆에 생긴다. 여러 장을 PDF 하나로, 폴더째 변환도 된다.</dd></div>
+          <div class="row"><dt>구현 포인트</dt><dd>“5MB 이하” 맞추기는 화질을 먼저 줄이고(0.5까지 이분 탐색 5회) 그래도 넘으면 가로세로를 줄이는 순서로 처리했다. 네트워크는 업데이트 확인과 끌 수 있는 익명 사용 횟수에만 쓰고 파일은 밖으로 내보내지 않는다.</dd></div>
+          <div class="row"><dt>내 적용<br>아이디어</dt><dd>같은 변환이 며칠에 몇 번 반복되는지 세어 보고, 드래그 한 번·버튼 하나로 줄일 곳을 찾는다. 처리 방식이 로컬인지 먼저 확인한다.</dd></div>
         </dl>
-        <div class="case-f"><span class="flag inline">인터뷰 보도 확인</span><a class="src" href="https://biz.heraldcorp.com/article/10947661" target="_blank" rel="noopener">biz.heraldcorp.com ↗</a></div>
+        <div class="case-f"><span class="flag inline">제작자 공개글 확인</span><a class="src" href="https://news.hada.io/topic?id=38133" target="_blank" rel="noopener">news.hada.io ↗</a></div>
       </article>
-      <article class="case" data-case="peaceful">
+      <article class="case" data-case="saebyeok">
         <div class="case-h">
-          <div><span class="cno2">CASE 03</span><span class="ctag">iOS · 유료</span></div>
-          <button class="fav" type="button" data-fav="peaceful" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
+          <div><span class="cno2">CASE 03</span><span class="ctag">비개발자 · 웹앱</span></div>
+          <button class="fav" type="button" data-fav="saebyeok" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
         </div>
-        <h3>피스풀 — 다운로드 50회로 차트 1위</h3>
-        <p class="sub">김솔 · 육아 기록 앱 · 보름 만에 출시</p>
+        <h3>새벽서재 — 제약을 먼저 못 박은 3D 서재</h3>
+        <p class="sub">Gemini 기획 + Antigravity 구현 · 3단계 분할 배포</p>
         <dl class="tbl">
-          <div class="row"><dt>핵심 훅</dt><dd>잠금화면에서 바로 열어 한 줄·사진 한 장을 남기면 AI가 태그를 달아 정리한다. ‘아이가 한 말을 기억하려고’ 만든 앱.</dd></div>
-          <div class="row"><dt>구현 포인트</dt><dd>클로드 코드로 개발, 화면은 제미나이. 가격은 0.99달러 → 14,000원 → 7,700원, AI 처리는 서버에서 기기 안으로 옮겼다.</dd></div>
-          <div class="row"><dt>내 적용<br>아이디어</dt><dd>가격은 원가가 아니라 ‘진짜 팬만 남기는 필터’로 쓴다. 작은 카테고리 차트는 적은 판매로도 1위가 된다.</dd></div>
+          <div class="row"><dt>핵심 훅</dt><dd>비개발자가 3D 실시간 서재 웹앱을 만들어 배포했다. 비결은 “멋지게”가 아니라 처음부터 제약을 못 박은 것이다.</dd></div>
+          <div class="row"><dt>구현 포인트</dt><dd>①MVP → 실시간 연동 → 수면 기능으로 3단계 분할 ②외부 에셋 금지, 3D 오브젝트는 기본 도형으로 코드 생성 ③비용 폭탄 방어(접속 종료 시 아바타 삭제, 좌표 1회만 전송) ④모바일 배터리·오디오 끊김 방어. “외부 파일 금지, 에러 시 토스트”가 안정성을 높였다.</dd></div>
+          <div class="row"><dt>내 적용<br>아이디어</dt><dd>첫 프롬프트에 무엇을 넣을지보다 무엇을 넣지 말지를 적는다. 단계마다 빌드·화면 확인을 통과한 뒤 다음 요청을 넣으면 원인 찾는 시간이 줄어든다.</dd></div>
         </dl>
-        <div class="case-f"><span class="flag inline">복수 보도 종합</span><a class="src" href="https://onstori.com/ainews/blog/22" target="_blank" rel="noopener">onstori.com (보도 종합) ↗</a></div>
+        <div class="case-f"><span class="flag inline">제작 기록 확인</span><a class="src" href="https://www.gpters.org/vibe-coding/post/%EB%B0%94%EC%9D%B4%EB%B8%8C%EC%BD%94%EB%94%A9-gemini-antigravity%EB%A1%9C-3d-%EC%8B%A4%EC%8B%9C%EA%B0%84-%EC%98%A8%EB%9D%BC%EC%9D%B8-%EC%84%9C%EC%9E%AC-%EB%A7%8C%EB%93%A4%EA%B3%A0-%EB%B0%B0%ED%8F%AC%ED%95%9C-%EA%B3%BC%EC%A0%95-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8-%EC%A0%84%EB%9E%B5%EB%94%94%EB%B2%84-mx4prigo" target="_blank" rel="noopener">gpters.org ↗</a></div>
       </article>
-      <article class="case" data-case="memoriq">
+      <article class="case" data-case="homeserver">
         <div class="case-h">
-          <div><span class="cno2">CASE 04</span><span class="ctag">구독 · 글로벌</span></div>
-          <button class="fav" type="button" data-fav="memoriq" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
+          <div><span class="cno2">CASE 04</span><span class="ctag">1인 · 홈서버</span></div>
+          <button class="fav" type="button" data-fav="homeserver" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
         </div>
-        <h3>메모릭 — 5개월, 57만 줄, 79.9% AI 커밋</h3>
-        <p class="sub">1인 메인 개발 + Claude Code · 양대 스토어 출시</p>
+        <h3>노트북 대신 집 서버에서 — 1인용 AI 개발 공장</h3>
+        <p class="sub">맥북 발열·배터리 부담 → 상시 가동 PC로 이전</p>
         <dl class="tbl">
-          <div class="row"><dt>핵심 훅</dt><dd>떠나보낸 반려동물 사진으로 ‘첫 재회 영상’을 만드는 앱. 5개월 만에 구글·애플에 동시 출시.</dd></div>
-          <div class="row"><dt>구현 포인트</dt><dd>7,104 커밋 중 5,680개(79.9%)가 AI 공저. 프로덕션 13.8만 줄에 테스트 36.4만 줄(2.6배), 하네스 2.9만 줄로 완료 판정을 자동화.</dd></div>
-          <div class="row"><dt>내 적용<br>아이디어</dt><dd>AI에게 많이 맡길수록 ‘끝났다’는 판정은 독립 검증으로 넘긴다 — 배포 전 체크 스크립트와 불변식 테스트.</dd></div>
+          <div class="row"><dt>핵심 훅</dt><dd>맥북 발열·배터리 때문에 작업을 집의 상시 가동 PC(Dell Optiplex Micro 7010, 32GB)로 옮기고, Proxmox 위에 프로젝트마다 VM을 만들어 클로드 코드를 돌린다.</dd></div>
+          <div class="row"><dt>구현 포인트</dt><dd>지원용·개발용 VLAN 분리, 배포용 SSH 키는 에이전트가 닿을 수 없는 곳으로, API 키는 프록시로만 제공해 개발 VM에는 키가 없다. VM은 손상되면 버리고 다시 만드는 대상으로 보고 생성 절차를 코드로 관리한다. 정기 작업은 낮은 권한으로 돌리고 출력 요청을 검증한다.</dd></div>
+          <div class="row"><dt>내 적용<br>아이디어</dt><dd>키는 에이전트가 못 닿는 곳에, 환경은 버리고 다시 만드는 단위로, 정기 작업은 권한을 낮춰, 기록은 저장소에. 집 서버가 없어도 노트북 한 대에서 지킬 수 있는 네 줄이다.</dd></div>
         </dl>
-        <div class="case-f"><span class="flag inline">1차 회고 글 확인</span><a class="src" href="https://funes-days.com/dev/solo-dev-own-harness" target="_blank" rel="noopener">funes-days.com ↗</a></div>
+        <div class="case-f"><span class="flag inline">구성 기록 확인</span><a class="src" href="https://news.hada.io/topic?id=38118" target="_blank" rel="noopener">news.hada.io ↗</a></div>
       </article>
-      <article class="case" data-case="seomungyo">
+      <article class="case" data-case="leavecalc">
         <div class="case-h">
-          <div><span class="cno2">CASE 05</span><span class="ctag">iOS·AOS · 다작</span></div>
-          <button class="fav" type="button" data-fav="seomungyo" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
+          <div><span class="cno2">CASE 05</span><span class="ctag">직장인 · 웹</span></div>
+          <button class="fav" type="button" data-fav="leavecalc" aria-pressed="false"><span class="st">☆</span><span class="fl">찜하기</span></button>
         </div>
-        <h3>서문교 — 16개월에 앱 4개</h3>
-        <p class="sub">Claude Code 1인 개발 · Blinq 51일, Tando 7일</p>
+        <h3>테스트 30개 통과, 화면엔 90일 — 연차 계산기</h3>
+        <p class="sub">비개발자 · 클로드 코드 · 원문→규칙표→사례→화면</p>
         <dl class="tbl">
-          <div class="row"><dt>핵심 훅</dt><dd>팀 없이 앱 4개를 출시했고 2026년 커밋은 2,600건이 넘는다. 첫 커밋에서 스토어 출시까지 51일.</dd></div>
-          <div class="row"><dt>구현 포인트</dt><dd>CLAUDE.md·공통 커맨드·MCP로 ‘팀의 규칙’을 1인 저장소에 이식. 반복 작업은 명령 하나로 고정.</dd></div>
-          <div class="row"><dt>내 적용<br>아이디어</dt><dd>내 저장소에도 규칙 파일 하나 — 앱마다 다른 배포 절차를 공통 커맨드로 묶으면 실수가 줄어든다.</dd></div>
+          <div class="row"><dt>핵심 훅</dt><dd>근로기준법 제60조와 고용노동부 자료를 규칙 표로 바꾸고, 공식 자료의 날짜·일수로 테스트를 만들었다. 지시 한 번에 98초 만에 엔진과 테스트 30개가 “통과”를 보고했다.</dd></div>
+          <div class="row"><dt>구현 포인트</dt><dd>저자는 별도 채점 사례 19개와 무작위 입력 5,000건으로 다시 검증해 계산 차이 0건을 확인했다. 그런데 화면을 열어 보니 2021년 6월 입사자가 “합계 90일”로 나왔다 — 이미 소멸한 연차까지 더한 누계였고 실제 쓸 수 있는 연차는 17일이었다.</dd></div>
+          <div class="row"><dt>내 적용<br>아이디어</dt><dd>테스트 통과는 “계산이 맞다”만 말한다. 그 숫자가 사람에게 무슨 뜻인지는 화면을 열어 봐야 드러난다. 계산하지 않는 범위(전제)를 화면 맨 위에 적어 두는 것도 그대로 배울 점이다.</dd></div>
         </dl>
-        <div class="case-f"><span class="flag inline">본인 이력 페이지 확인</span><a class="src" href="https://munggo.github.io/" target="_blank" rel="noopener">munggo.github.io ↗</a></div>
+        <div class="case-f"><span class="flag inline">제작기 확인</span><a class="src" href="https://www.nugunapass.com/community/claude-code-work-automation" target="_blank" rel="noopener">nugunapass.com ↗</a></div>
       </article>
         </div>
 
@@ -521,21 +523,21 @@ ul{list-style:none}
   <div class="toc-in">
     <div class="toc-h"><span><b>목차</b> · 15장</span><button type="button" id="tocClose">닫기 ✕</button></div>
     <ul id="tocList">
-        <li><button type="button" data-jump="0" aria-current="true"><span class="i">01</span><span class="t">MODEL</span><span class="h">구글 ‘제미나이 4 네온’ 공개</span></button></li>
-        <li><button type="button" data-jump="1" aria-current="false"><span class="i">02</span><span class="t">MODEL</span><span class="h">오픈AI, GPT-6.2 ‘아스트라’와 ‘솔’ 투트랙</span></button></li>
-        <li><button type="button" data-jump="2" aria-current="false"><span class="i">03</span><span class="t">MODEL</span><span class="h">Qwen4-Max</span></button></li>
-        <li><button type="button" data-jump="3" aria-current="false"><span class="i">04</span><span class="t">MODEL</span><span class="h">2주에 프런티어 6종</span></button></li>
-        <li><button type="button" data-jump="4" aria-current="false"><span class="i">05</span><span class="t">MARKET</span><span class="h">앤트로픽 상장 첫날</span></button></li>
-        <li><button type="button" data-jump="5" aria-current="false"><span class="i">06</span><span class="t">MARKET</span><span class="h">엔비디아 분기 매출 1,158억 달러</span></button></li>
-        <li><button type="button" data-jump="6" aria-current="false"><span class="i">07</span><span class="t">MARKET</span><span class="h">코스피 −6.16%, 하루 만에 5,000선 반납</span></button></li>
-        <li><button type="button" data-jump="7" aria-current="false"><span class="i">08</span><span class="t">MARKET</span><span class="h">BNP, 마이크론 목표가 $1,700→$775</span></button></li>
-        <li><button type="button" data-jump="8" aria-current="false"><span class="i">09</span><span class="t">MARKET</span><span class="h">SK, ‘K-AI 얼라이언스’를 100개사·기업가치 100조로 키운다</span></button></li>
-        <li><button type="button" data-jump="9" aria-current="false"><span class="i">10</span><span class="t">POLICY</span><span class="h">캘리포니아, 오픈AI 고소</span></button></li>
-        <li><button type="button" data-jump="10" aria-current="false"><span class="i">11</span><span class="t">POLICY</span><span class="h">AI 기본법 하위법령 정비</span></button></li>
-        <li><button type="button" data-jump="11" aria-current="false"><span class="i">12</span><span class="t">POLICY</span><span class="h">미 USTR, 14개 경제주체 ‘과잉생산 관세’</span></button></li>
-        <li><button type="button" data-jump="12" aria-current="false"><span class="i">13</span><span class="t">TOOL</span><span class="h">챗GPT ‘스페이스’, 플러스까지 개방</span></button></li>
-        <li><button type="button" data-jump="13" aria-current="false"><span class="i">14</span><span class="t">TOOL</span><span class="h">AI가 칩을 설계한다</span></button></li>
-        <li><button type="button" data-jump="14" aria-current="false"><span class="i">15</span><span class="t">TOOL</span><span class="h">네이버·카카오, 12월 AI 에이전트 출격</span></button></li>
+        <li><button type="button" data-jump="0" aria-current="true"><span class="i">01</span><span class="t">MODEL</span><span class="h">Qwen4, 아파치로 1M 문맥 공개</span></button></li>
+        <li><button type="button" data-jump="1" aria-current="false"><span class="i">02</span><span class="t">MODEL</span><span class="h">모두의 AI 12/15 출시 — 해외 유료의 90%</span></button></li>
+        <li><button type="button" data-jump="2" aria-current="false"><span class="i">03</span><span class="t">MODEL</span><span class="h">Hy4+HyProver, 수학 난제 65/140</span></button></li>
+        <li><button type="button" data-jump="3" aria-current="false"><span class="i">04</span><span class="t">MARKET</span><span class="h">코스피 −5.01%, 매도 사이드카</span></button></li>
+        <li><button type="button" data-jump="4" aria-current="false"><span class="i">05</span><span class="t">MARKET</span><span class="h">오픈AI 연환산 매출 500억 달러 정체</span></button></li>
+        <li><button type="button" data-jump="5" aria-current="false"><span class="i">06</span><span class="t">MARKET</span><span class="h">엔비디아 의존도 20% — TSMC·SK하이닉스</span></button></li>
+        <li><button type="button" data-jump="6" aria-current="false"><span class="i">07</span><span class="t">MARKET</span><span class="h">에이전트 장터 개장, 쿠팡은 차단</span></button></li>
+        <li><button type="button" data-jump="7" aria-current="false"><span class="i">08</span><span class="t">POLICY</span><span class="h">금감원이 든 AI 에이전트의 세 구멍</span></button></li>
+        <li><button type="button" data-jump="8" aria-current="false"><span class="i">09</span><span class="t">POLICY</span><span class="h">AI 이체 — 권한 토큰·실행 전 승인</span></button></li>
+        <li><button type="button" data-jump="9" aria-current="false"><span class="i">10</span><span class="t">POLICY</span><span class="h">Tidal AI 음원 2,900만 곡 삭제</span></button></li>
+        <li><button type="button" data-jump="10" aria-current="false"><span class="i">11</span><span class="t">POLICY</span><span class="h">인스타그램 AI 사진 표시 의무</span></button></li>
+        <li><button type="button" data-jump="11" aria-current="false"><span class="i">12</span><span class="t">TOOL</span><span class="h">챗GPT ‘닷’, 예약·장보기·가격 감시</span></button></li>
+        <li><button type="button" data-jump="12" aria-current="false"><span class="i">13</span><span class="t">TOOL</span><span class="h">AWS, 문서 안에 AI 커서</span></button></li>
+        <li><button type="button" data-jump="13" aria-current="false"><span class="i">14</span><span class="t">TOOL</span><span class="h">허니토큰 — 읽으면 멈춘다</span></button></li>
+        <li><button type="button" data-jump="14" aria-current="false"><span class="i">15</span><span class="t">TOOL</span><span class="h">구글 딥리서치 스킬 16줄</span></button></li>
     </ul>
   </div>
 </div>
