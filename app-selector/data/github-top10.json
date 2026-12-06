@@ -1,0 +1,117 @@
+{
+  "updatedAt": "2026-12-07 07:58 KST",
+  "basis": "GitHub Search API — ① 최근 3주 내 생성(created:>2026-11-16) 스타순 5개 ② 스타 1만+ · 최근 푸시(stars:>10000 pushed:>2026-11-16) 스타순 5개",
+  "note": "스타 수는 2026-12-07 07:58 KST 조회값입니다. 화면의 '↻ 실시간 재조회'를 누르면 api.github.com에서 지금 값을 다시 받아 순위를 매깁니다.",
+  "items": [
+    {
+      "rank": 1,
+      "kind": "급상승",
+      "repo": "wrong-nebula/forma",
+      "url": "https://github.com/wrong-nebula/forma",
+      "stars": 11148,
+      "lang": "Rust",
+      "created": "2026-12-02",
+      "summaryKo": "953MB 헤드리스 Blender를 1.7MB 순수 Rust로 다시 쓴 3D 형상 모델링 엔진. AI 에이전트가 CLI·WASM·MCP로 3D 형상을 만들고 GLB로 내보낸다.",
+      "appAngle": "폰에서 3D 모델링은 무겁다. 대신 'MCP로 도구를 잘게 나눠 노출'하는 방식을 참고해, 내 앱의 긴 Gemini 호출을 작은 도구 3~4개로 쪼개는 설계."
+    },
+    {
+      "rank": 2,
+      "kind": "급상승",
+      "repo": "alesha-pro/llm.asm",
+      "url": "https://github.com/alesha-pro/llm.asm",
+      "stars": 6372,
+      "lang": "Assembly",
+      "created": "2026-11-25",
+      "summaryKo": "리눅스·CUDA·엔비디아 드라이버 없이 UEFI에서 바로 부팅해, RTX 3090 한 장에서 Qwen4-35B(64K 문맥)를 돌리는 순수 x86-64 어셈블리 AI OS.",
+      "appAngle": "'작은 모델을 내 장비에서' 흐름의 극단. 브라우저 WebGPU로 오프라인 요약(예: 회의록 3줄 요약)을 붙일 수 있는지 검토할 근거로만 쓴다."
+    },
+    {
+      "rank": 3,
+      "kind": "급상승",
+      "repo": "nexu-io/opengame",
+      "url": "https://github.com/nexu-io/opengame",
+      "stars": 5811,
+      "lang": "TypeScript",
+      "created": "2026-11-25",
+      "summaryKo": "20여 개 코딩 에이전트로 3D·아니메·픽셀·9:16 미니게임을 만들어 TapTap·위챗·도우인·텔레그램·itch.io에 배포하는 게임 제작 에이전트.",
+      "appAngle": "아이와 주말에 할 세로형 미니게임 한 편을 '템플릿 고르고 규칙만 바꾸기'로 만드는 가족용 놀이 앱 — 결과물은 링크 하나."
+    },
+    {
+      "rank": 4,
+      "kind": "급상승",
+      "repo": "gary23w/f-ck_data_brokers",
+      "url": "https://github.com/gary23w/f-ck_data_brokers",
+      "stars": 4828,
+      "lang": "Python",
+      "created": "2026-11-26",
+      "summaryKo": "데이터 브로커(개인정보 판매업체)에 옵트아웃·삭제 요청을 대신 보내는 무료 파이썬 스크립트. CCPA·GDPR·LGPD 기준 목록을 내장했다.",
+      "appAngle": "국내 대상은 다르지만 '내 정보 삭제·동의 철회 요청을 목록화해 진행 상태를 추적하는 보드'로 옮길 수 있다 — 금융사 제휴·마케팅 동의 점검표."
+    },
+    {
+      "rank": 5,
+      "kind": "급상승",
+      "repo": "baidu/Unlimited-SVG",
+      "url": "https://github.com/baidu/Unlimited-SVG",
+      "stars": 3400,
+      "lang": "Python",
+      "created": "2026-11-25",
+      "summaryKo": "시각 자료를 SVG 벡터로 뽑아내는 바이두의 생성 모델(Trace On) — 이미지를 확대해도 깨지지 않는 도면·아이콘 형태로 만든다.",
+      "appAngle": "앱 아이콘·도표를 SVG로 뽑아 180/192/512 세트를 한 번에 만드는 작업 보조 — 지금 매번 손으로 만드는 아이콘 준비를 줄인다."
+    },
+    {
+      "rank": 6,
+      "kind": "인기",
+      "repo": "n8n-io/n8n",
+      "url": "https://github.com/n8n-io/n8n",
+      "stars": 213324,
+      "lang": "TypeScript",
+      "created": "2019-06-22",
+      "summaryKo": "400여 개 서비스 통합을 시각적 노드로 잇는 워크플로 자동화 플랫폼. AI 단계를 노드 하나로 붙이고 자체 서버에 설치할 수 있다.",
+      "appAngle": "내 반복 업무(출석체크·브리핑 확인·보고 초안)를 '노드 카드'로 그려 순서대로 체크하는 런북 화면 — 서버 없이 체크리스트와 타이머로 흉내 낸다."
+    },
+    {
+      "rank": 7,
+      "kind": "인기",
+      "repo": "microsoft/markitdown",
+      "url": "https://github.com/microsoft/markitdown",
+      "stars": 200103,
+      "lang": "Python",
+      "created": "2024-11-13",
+      "summaryKo": "PDF·워드·엑셀·파워포인트 같은 문서를 AI가 읽는 마크다운으로 바꿔 주는 마이크로소프트 도구.",
+      "appAngle": "계약서·약관 두 판본을 브라우저에서 텍스트로 풀어 조항 단위로 비교하는 앱 — 서버 없이 붙여넣기와 정규식만으로 시작할 수 있다."
+    },
+    {
+      "rank": 8,
+      "kind": "인기",
+      "repo": "Panniantong/Agent-Reach",
+      "url": "https://github.com/Panniantong/Agent-Reach",
+      "stars": 117641,
+      "lang": "Python",
+      "created": "2026-02-24",
+      "summaryKo": "X·레딧·유튜브·깃허브·빌리빌리·샤오홍슈를 API 비용 없이 읽고 검색하게 해 주는 에이전트용 CLI. AI에게 '인터넷을 보는 눈'을 붙인다.",
+      "appAngle": "공개 검색만으로 '오늘 뜨는 것'의 근거를 늘리는 쪽 — 이미 08시에 도는 실시간 트렌드 브리핑의 출처를 보강한다."
+    },
+    {
+      "rank": 9,
+      "kind": "인기",
+      "repo": "hugohe3/ppt-master",
+      "url": "https://github.com/hugohe3/ppt-master",
+      "stars": 82763,
+      "lang": "Python",
+      "created": "2025-12-10",
+      "summaryKo": "문서나 주제를 네이티브 도형·전환·애니메이션·차트가 살아 있는 진짜 PPTX로 만들어 주는 AI. 발표자 노트로 음성 해설도 붙이고 내 템플릿을 쓸 수 있다.",
+      "appAngle": "감사 결과·위원회 보고를 '편집 가능한 PPTX'로 뽑는 마지막 단계 — 지금은 HTML 대시보드에서 끝나는데 보고용 파일이 필요하다."
+    },
+    {
+      "rank": 10,
+      "kind": "인기",
+      "repo": "ZhuLinsen/daily_stock_analysis",
+      "url": "https://github.com/ZhuLinsen/daily_stock_analysis",
+      "stars": 76404,
+      "lang": "Python",
+      "created": "2026-01-10",
+      "summaryKo": "LLM으로 여러 시장의 주가·실시간 뉴스를 분석해 결정 대시보드와 자동 알림까지 무료 스케줄로 돌리는 주식 분석 시스템.",
+      "appAngle": "Invest Council의 스팟 보고 규칙(거시 국면 변화·±5%만 알림)을 좁히는 근거. '무엇을 알릴지'를 저장소가 아니라 내 기준으로 정하는 구조."
+    }
+  ]
+}

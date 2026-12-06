@@ -241,13 +241,12 @@
     var m = $('ideaMeta');
     if (!m) return;
     if (!IDEAS) { m.hidden = true; m.textContent = ''; return; }
-    var parts = [];
-    if (IDEAS.updatedAt) parts.push('기준일 ' + IDEAS.updatedAt);
-    if (IDEAS.sourceNote) parts.push(IDEAS.sourceNote);
-    if (!parts.length) { m.hidden = true; m.textContent = ''; return; }
-    m.innerHTML = parts.map(function (p, i) {
-      return i === 0 ? '<b>' + esc(p) + '</b>' : esc(p);
-    }).join(' · ');
+    var html = [];
+    if (IDEAS.updatedAt) html.push('<b>' + esc('기준 ' + IDEAS.updatedAt) + '</b>');
+    if (IDEAS.sourceNote) html.push(esc(IDEAS.sourceNote));
+    if (IDEAS.keyHint) html.push('<span class="keyhint">' + esc(IDEAS.keyHint) + '</span>');
+    if (!html.length) { m.hidden = true; m.textContent = ''; return; }
+    m.innerHTML = html.join(' · ');
     m.hidden = false;
   }
   function showIdeaWhy(item) {
@@ -256,6 +255,13 @@
     if (!item || !item.why) { w.hidden = true; w.innerHTML = ''; return; }
     w.innerHTML = '<b>WHY NOW</b>' +
       (item.tag ? '<span class="tag">' + esc(item.tag) + '</span>' : '') + esc(item.why);
+    if (item.refRepo) {
+      var a = el('a', 'whylink', '↗ GitHub · ' + item.refRepo);
+      a.href = 'https://github.com/' + item.refRepo;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      w.appendChild(a);
+    }
     w.hidden = false;
   }
   function renderTopicChips() {
@@ -306,7 +312,8 @@
             label: String(x.title || x.topic).trim(),
             topic: String(x.topic).trim(),
             tag: String(x.tag || '').trim(),
-            why: String(x.why || '').trim()
+            why: String(x.why || '').trim(),
+            refRepo: String(x.refRepo || '').trim()
           };
         });
         if (!list.length) throw new Error('EMPTY');
@@ -330,6 +337,414 @@
       b.addEventListener('click', function () { openPreset(p); });
       box.appendChild(b);
     });
+  }
+
+  /* ================= GitHub 인기순위 · TOP 10 =================
+     흐름: api.github.com 실시간 검색 → 실패하면 ./data/github-top10.json
+     새 아이디어: 키가 있으면 Gemini가 5개 생성, 없으면 저장소+주제 조합으로 즉시 5개 */
+  var GH = { items: [], updatedAt: '', basis: '', live: false, loading: false, lastAt: 0 };
+
+  function formatStars(n) {
+    n = Number(n) || 0;
+    return n.toLocaleString('en-US');
+  }
+  function dayStamp() {
+    var d = new Date();
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+  function byStar(a, b) { return (b.stars || 0) - (a.stars || 0); }
+  function normTitle(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, '');
+  }
+  function normGhItem(x) {
+    return {
+      rank: parseInt(x.rank, 10) || 0,
+      kind: String(x.kind || '인기').trim(),
+      repo: String(x.repo || '').trim(),
+      url: String(x.url || ('https://github.com/' + String(x.repo || ''))).trim(),
+      stars: Number(x.stars) || 0,
+      lang: String(x.lang || '').trim(),
+      created: String(x.created || '').trim(),
+      summaryKo: String(x.summaryKo || '').trim(),
+      appAngle: String(x.appAngle || '').trim(),
+      auto: false
+    };
+  }
+  /* 오늘 기준 저장본 — 네트워크가 막혀도 화면이 비지 않는다 */
+  function loadGhTop() {
+    if (GH.loading) return GH.pending || Promise.resolve(GH.items);
+    GH.loading = true;
+    GH.pending = fetch('./data/github-top10.json?t=' + dayStamp(), { cache: 'no-cache' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (j) {
+        var items = (j && Array.isArray(j.items)) ? j.items : [];
+        items = items.filter(function (x) { return x && x.repo; }).map(normGhItem).sort(function (a, b) {
+          return (a.rank || 999) - (b.rank || 999);
+        });
+        if (!items.length) throw new Error('EMPTY');
+        GH.items = items;
+        GH.updatedAt = String((j && j.updatedAt) || '');
+        GH.basis = String((j && j.basis) || '');
+        GH.live = false;
+        return items;
+      })
+      .catch(function () { return GH.items; })
+      .then(function (items) { GH.loading = false; return items; });
+    return GH.pending;
+  }
+  function ghSearchUrl(q) {
+    return 'https://api.github.com/search/repositories?q=' + q + '&sort=stars&order=desc&per_page=15';
+  }
+  function ghFetchQ(q) {
+    return fetch(ghSearchUrl(q), { headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (j) { return (j && Array.isArray(j.items)) ? j.items : []; });
+  }
+  /* 실시간 재조회: 급상승(최근 3주 생성) 5 + 인기(주제별 스타 상위) 5 */
+  function liveGhTop() {
+    /* 검색 API는 비로그인 기준 분당 10회 — 연달아 눌러도 한도에 걸리지 않게 20초 안 재조회는 건너뛴다 */
+    if (GH.lastAt && Date.now() - GH.lastAt < 45000) return Promise.resolve(GH.items);
+    var d = new Date(Date.now() - 21 * 86400000);
+    var since = d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate());
+    var riseQ = 'created:%3E' + since;
+    var popQs = ['topic:ai-agent', 'topic:document', 'topic:productivity', 'topic:automation', 'topic:finance'];
+    var qs = [riseQ].concat(popQs.map(function (t) { return t + '+stars:%3E2000'; }));
+    function safe(q) { return ghFetchQ(q).catch(function () { return null; }); }
+    return Promise.all(qs.map(safe)).then(function (lists) {
+      var stored = {};
+      GH.items.forEach(function (x) { stored[String(x.repo).toLowerCase()] = x; });
+      function make(r, kind) {
+        var old = stored[String(r.full_name).toLowerCase()];
+        return {
+          repo: String(r.full_name),
+          url: String(r.html_url || ('https://github.com/' + r.full_name)),
+          stars: Number(r.stargazers_count) || 0,
+          lang: String(r.language || ''),
+          created: String(r.created_at || '').slice(0, 10),
+          kind: kind,
+          summaryKo: old ? old.summaryKo : String(r.description || '설명이 없습니다 — 저장소 README에서 확인해 주세요.').trim(),
+          desc: String(r.description || '').trim(),
+          appAngle: old ? old.appAngle : '',
+          auto: !old
+        };
+      }
+      var seen = {};
+      var rise = (lists[0] || []).filter(function (r) { return r && r.full_name; })
+        .map(function (r) { return make(r, '급상승'); }).sort(byStar).slice(0, 5);
+      rise.forEach(function (x) { seen[x.repo.toLowerCase()] = 1; });
+      /* 인기 5개는 주제마다 1개씩 고른다 — 스타만으로 뽑으면 대형 저장소가 독차지해 분야가 사라진다 */
+      var byTopic = lists.slice(1).map(function (l) {
+        return (l || []).filter(function (r) { return r && r.full_name; })
+          .map(function (r) { return make(r, '인기'); }).sort(byStar);
+      });
+      var pop = [], chosen = {}, pool = [];
+      byTopic.forEach(function (list) {
+        var first = null;
+        list.forEach(function (x) {
+          var k = x.repo.toLowerCase();
+          if (seen[k] || chosen[k]) return;
+          pool.push(x);
+          if (!first) first = x;
+        });
+        if (first) { pop.push(first); chosen[first.repo.toLowerCase()] = 1; }
+      });
+      pool.sort(byStar).forEach(function (x) {
+        if (pop.length >= 5) return;
+        var k = x.repo.toLowerCase();
+        if (chosen[k]) return;
+        chosen[k] = 1;
+        pop.push(x);
+      });
+      var items = rise.concat(pop);
+      if (!items.length) throw new Error('NO_LIVE');
+      GH.items = items;
+      GH.updatedAt = nowText();
+      GH.live = true;
+      GH.lastAt = Date.now();
+      return items;
+    });
+  }
+  function renderGhList() {
+    var box = $('ghList');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!GH.items.length) {
+      box.appendChild(el('li', 'hint', '순위를 불러오지 못했습니다. 잠시 뒤 ↻ 실시간 재조회를 눌러 주세요.'));
+      return;
+    }
+    GH.items.forEach(function (it, i) {
+      var li = el('li', 'ghitem');
+      var r1 = el('div', 'ghr1');
+      r1.appendChild(el('span', 'ghrank', String(i + 1)));
+      var a = el('a', 'ghrepo', it.repo);
+      a.href = it.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      r1.appendChild(a);
+      r1.appendChild(el('span', 'ghstar', formatStars(it.stars) + '★'));
+      li.appendChild(r1);
+
+      var r2 = el('div', 'ghr2');
+      if (it.lang) r2.appendChild(el('span', 'ghpill', it.lang));
+      r2.appendChild(el('span', 'ghpill ' + (it.kind === '급상승' ? 'rise' : 'pop'), it.kind));
+      if (it.created) r2.appendChild(el('span', 'ghpill', '생성 ' + it.created));
+      if (it.auto) r2.appendChild(el('span', 'ghpill', '영문 요약'));
+      li.appendChild(r2);
+
+      li.appendChild(el('p', 'ghsum', it.summaryKo));
+      if (it.appAngle) {
+        var ang = el('p', 'ghangle');
+        ang.appendChild(el('b', null, '앱 각도'));
+        ang.appendChild(document.createTextNode(it.appAngle));
+        li.appendChild(ang);
+      }
+      var b = el('button', 'ghdev', '이걸로 위원회 토론하기');
+      b.type = 'button';
+      b.setAttribute('data-repo', it.repo);
+      b.addEventListener('click', function () { useGhItem(it); });
+      li.appendChild(b);
+      box.appendChild(li);
+    });
+    var meta = $('ghMeta');
+    if (meta) {
+      var riseN = GH.items.filter(function (x) { return x.kind === '급상승'; }).length;
+      var popN = GH.items.length - riseN;
+      meta.textContent = (GH.live ? '실시간 조회 ' : '저장된 목록 ') + (GH.updatedAt ? GH.updatedAt + ' · ' : '') +
+        '급상승 ' + riseN + ' · 인기 ' + popN + '. 스타 수는 조회 시점 값입니다.';
+    }
+  }
+  function openGh() {
+    $('ghModal').classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    $('ghLiveState').hidden = true;
+    if (!GH.items.length) {
+      $('ghList').innerHTML = '';
+      $('ghList').appendChild(el('li', 'hint', '목록을 불러오는 중…'));
+      loadGhTop().then(function () { renderGhList(); });
+    } else {
+      renderGhList();
+    }
+  }
+  function closeGh() {
+    $('ghModal').classList.add('hidden');
+    document.body.classList.remove('modal-open');
+  }
+  function ghPrompt(it) {
+    var s = '「' + it.repo + '」(GitHub ★' + formatStars(it.stars) + (it.lang ? ' · ' + it.lang : '') + ')에서 착안해, 내 폰(390px)에서 쓸 수 있는 앱을 기획해줘. ';
+    if (it.summaryKo) s += '저장소가 하는 일: ' + it.summaryKo + ' ';
+    if (it.appAngle) s += '내 앱에 붙일 각도: ' + it.appAngle;
+    return s.slice(0, 390);
+  }
+  function useGhItem(it) {
+    $('topic').value = ghPrompt(it);
+    updateTopicCount();
+    closeGh();
+    showTab('brief');
+    showIdeaWhy({
+      why: '의뢰 칸에 채운 주제 · GitHub ' + it.repo + ' · ' + it.kind + ' · ★' + formatStars(it.stars) +
+        ' — 아래 의뢰 칸에서 고치거나 그대로 소집하면 됩니다.',
+      tag: it.lang || 'GitHub',
+      refRepo: it.repo
+    });
+    toast('의뢰 칸을 채웠습니다 · 5인 위원회 소집을 눌러 주세요');
+    setTimeout(function () {
+      var ta = $('topic');
+      try { ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      try { ta.focus(); } catch (e) {}
+    }, 120);
+  }
+  function ghLiveClick() {
+    var b = $('btnGhLive'), st = $('ghLiveState');
+    if (b.disabled) return;
+    if (GH.lastAt && Date.now() - GH.lastAt < 45000) {
+      renderGhList();
+      st.hidden = false;
+      st.textContent = '방금 조회한 값을 그대로 씁니다 — 검색 API 호출 한도 보호를 위해 45초 안 재조회는 건너뜁니다.';
+      return;
+    }
+    b.disabled = true;
+    var old = b.textContent;
+    b.textContent = '↻ 조회 중…';
+    st.hidden = false;
+    st.textContent = 'api.github.com에서 지금 값을 받아오는 중입니다.';
+    liveGhTop().then(function () {
+      renderGhList();
+      st.textContent = '실시간 조회 완료 · ' + GH.updatedAt;
+      toast('깃허브 순위를 새로 고쳤습니다');
+    }, function () {
+      renderGhList();
+      st.textContent = '실시간 조회가 막혔습니다(네트워크·호출 한도). 저장된 12/07 목록을 그대로 보여 줍니다.';
+      toast('실시간 조회 실패 · 저장된 목록으로 표시');
+    }).then(function () {
+      b.disabled = false;
+      b.textContent = old;
+    });
+  }
+
+  /* -------- 새 아이디어 5개: 저장소×주제 조합(키 없을 때) -------- */
+  var ANGLE_TPL = [
+    { tag: '자동화·업무', title: '반복 업무 런북', keys: ['workflow', 'automation', 'n8n', 'cron', 'workflow-automation'],
+      topic: '매일 같은 순서로 반복하는 내 업무(출석체크, 브리핑 확인, 보고서 초안)를 버튼 하나로 순서대로 안내하고, 빠뜨린 것만 표시해 주는 런북을 만들고 싶다',
+      why: '자동화·에이전트 도구가 상위에 몰린다 — 서버 없이 체크 카드 5개만 그려도 빠뜨림이 줄어든다.' },
+    { tag: '업무·문서', title: '문서·계약서 비교', keys: ['document', 'pdf', 'markdown', 'docling', 'ocr', 'office', 'convert', 'docx', 'pandoc'],
+      topic: '계약서나 약관의 개정 전·후 두 판본을 붙여넣으면 조항 단위로 달라진 곳만 짚고, 내게 불리해진 방향을 표시해 주는 앱이 필요하다',
+      why: '문서를 AI가 읽는 텍스트로 바꾸는 도구가 인기 상위다 — 붙여넣기만으로 조항 비교가 되면 검토 시간이 크게 준다.' },
+    { tag: '협업·회의', title: '회의 메모 → 액션', keys: ['meeting', 'call', 'transcri', 'note'],
+      topic: '회의 메모나 통화 녹취를 붙여넣으면 결정·담당·기한을 세 열로 뽑아 주고, 다음 회의 전에 미완료만 보여 주는 보드를 만들고 싶다',
+      why: '회의를 에이전트 루프로 바꾸는 흐름이 뜬다 — 회의록이 쌓이기만 하던 것을 할 일로 남긴다.' },
+    { tag: '생활·소비', title: '구독·고정비 누수', keys: ['finance', 'budget', 'money', 'account', 'quant', 'stock'],
+      topic: '카드 결제 내역을 붙여넣으면 매달 같은 금액이 빠져나가는 구독만 골라 월 고정비 표로 보여 주고, 3개월 넘게 안 쓴 것에 표시를 해 주면 좋겠다',
+      why: '개인 재무·분석 도구가 꾸준히 상위다 — 예산 계획과 별개로 이미 새는 돈만 따로 보여 줄 수 있다.' },
+    { tag: '기록·검색', title: '멀티모달 메모', keys: ['note', 'knowledge', 'wiki', 'memory', 'graph', 'canvas'],
+      topic: '회의 중 찍은 사진, 30초 녹음, 링크를 한 장에 붙이면 자동으로 태그와 한 줄 요약이 붙어 나중에 검색되는 메모를 만들고 싶다',
+      why: '지식·메모 도구가 상위에 오른다 — 폰에서는 붙이면 한 줄 요약만 남겨도 검색이 살아난다.' }
+  ];
+  function repoHay(r) {
+    /* 저장소 이름은 owner를 뺀 부분만 본다 — 'NousResearch'의 'search' 같은 오탐을 막는다 */
+    var short = String(r.repo || '').split('/').pop();
+    return (short + ' ' + (r.summaryKo || '') + ' ' + (r.desc || '') + ' ' + (r.lang || '')).toLowerCase();
+  }
+  function localIdeas(repos, base) {
+    var used = {};
+    (base || []).forEach(function (x) { used[normTitle(x.title)] = 1; });
+    var out = [];
+    ANGLE_TPL.forEach(function (t) {
+      var hit = null;
+      for (var i = 0; i < repos.length; i++) {
+        var h = repoHay(repos[i]);
+        if (t.keys.some(function (k) { return h.indexOf(k) >= 0; })) { hit = repos[i]; break; }
+      }
+      var title = t.title;
+      if (hit) title += ' · ' + String(hit.repo).split('/').pop().slice(0, 18);
+      if (used[normTitle(title)]) title = t.title + ' v2';
+      used[normTitle(title)] = 1;
+      out.push({
+        label: title,
+        topic: t.topic,
+        tag: t.tag,
+        why: (hit ? 'GitHub ' + hit.repo + ' ★' + formatStars(hit.stars) + ' · ' : '') + t.why,
+        refRepo: hit ? hit.repo : ''
+      });
+    });
+    return out;
+  }
+  /* -------- 새 아이디어 5개: Gemini 맞춤(키가 있을 때) -------- */
+  function buildAiIdeas(repos, base) {
+    var repoLines = repos.slice(0, 12).map(function (r, i) {
+      return (i + 1) + '. ' + r.repo + ' (★' + formatStars(r.stars) + (r.lang ? ' · ' + r.lang : '') + ') — ' +
+        String(r.summaryKo || '').slice(0, 140);
+    }).join('\n');
+    var prompt = [
+      '너는 한국어로 쓰는 앱 기획자다. 읽는 사람은 안드로이드 갤럭시 한 대로 생활·업무·투자·학습을 관리하는 개인이다.',
+      '환경: 390px 세로 화면, 단일 HTML 정적 페이지 + localStorage, GitHub Pages 배포, Gemini API 키를 브라우저에서 직접 호출.',
+      '',
+      '[지금 GitHub에서 뜨는 저장소]',
+      repoLines,
+      '',
+      '[이미 가진 앱 — 기능·화면이 겹치면 안 된다]',
+      APPS.map(function (a) { return a.name + '(' + a.role.slice(0, 40) + ')'; }).join(', '),
+      '',
+      '[이미 추천한 아이디어 — 같은 것은 내지 않는다]',
+      (base || []).map(function (x) { return x.title; }).join(', '),
+      '',
+      '[요구]',
+      '- 위 저장소들의 방식에서 착안해, 내가 폰에서 바로 쓸 수 있는 새 앱 아이디어 5개를 만든다.',
+      '- 분야를 섞는다: 업무 자동화 / 문서·계약 / 회의·협업 / 생활·소비 / 기록·검색 중 최소 4개 분야.',
+      '- 보유 앱과 화면·기능이 겹치지 않아야 한다. 겹치면 다른 각도로 바꾼다.',
+      '- topic은 사용자가 그대로 의뢰 칸에 넣을 한 문장(90자 이내, "~하고 싶다" 말투).',
+      '- title은 14자 이내, tag는 8자 이내, why는 60자 이내로 근거(저장소 이름이나 방식)를 밝힌다.',
+      '- refRepo는 참고한 저장소의 owner/name. 없으면 빈 문자열.',
+      '- 개인 식별정보(실명·연락처·회사명)는 쓰지 않는다.',
+      '',
+      '[출력] JSON만.',
+      '{"ideas":[{"title":"","topic":"","tag":"","why":"","refRepo":""}]}'
+    ].join('\n');
+    var schema = {
+      type: 'object',
+      properties: {
+        ideas: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              title: { type: 'string' }, topic: { type: 'string' }, tag: { type: 'string' },
+              why: { type: 'string' }, refRepo: { type: 'string' }
+            },
+            required: ['title', 'topic', 'tag', 'why', 'refRepo']
+          }
+        }
+      },
+      required: ['ideas']
+    };
+    return askJson(prompt, schema, { temperature: 0.6, maxOutputTokens: 900 }).then(function (r) {
+      var arr = (r.json && Array.isArray(r.json.ideas)) ? r.json.ideas : [];
+      return arr.filter(function (x) { return x && x.title && x.topic; }).slice(0, 5).map(function (x) {
+        return {
+          label: String(x.title).trim().slice(0, 40),
+          topic: String(x.topic).trim(),
+          tag: String(x.tag || '').trim(),
+          why: String(x.why || '').trim(),
+          refRepo: String(x.refRepo || '').trim()
+        };
+      });
+    });
+  }
+  function applyFreshIdeas(list, base, ai, live, stale) {
+    if (!list || !list.length) return false;
+    var seen = {};
+    list.forEach(function (x) { seen[normTitle(x.label)] = 1; });
+    var keep = (base || []).filter(function (x) { return !seen[normTitle(x.label)]; });
+    IDEAS = {
+      updatedAt: (ai ? 'AI 재추천 · ' : 'GitHub 재추천 · ') + dayStamp(),
+      sourceNote: stale ? '실시간 조회가 막혀 보관한 순위로 추천'
+        : live ? '깃허브 실시간 조회 반영' : '저장된 12/07 순위 기준',
+      keyHint: ai ? '' : '설정에서 Gemini 키를 넣으면 AI 맞춤 재추천까지 됩니다.',
+      ideas: list.concat(keep).slice(0, 10)
+    };
+    renderTopicChips();
+    showIdeaWhy(IDEAS.ideas[0]);
+    toast(ai ? 'AI가 새 아이디어 5개를 만들었습니다' : '깃허브 인기순위로 새 아이디어 5개를 만들었습니다');
+    return true;
+  }
+  function refreshIdeas() {
+    var btn = $('btnGhRefresh');
+    if (S.running) { toast('회의가 진행 중입니다'); return; }
+    if (btn.disabled) return;
+    btn.disabled = true;
+    var oldLabel = btn.textContent;
+    btn.textContent = '↻ 깃허브 인기순위 조회 중…';
+    var base = (IDEAS && IDEAS.ideas) ? IDEAS.ideas.slice() : [];
+    var work = liveGhTop()
+      .then(function () {
+        var repos = GH.items.slice();
+        if (!repos.length) throw new Error('NO_REPOS');
+        if (!S.key) return { ideas: localIdeas(repos, base), ai: false };
+        return buildAiIdeas(repos, base).then(function (list) {
+          if (!list.length) throw new Error('EMPTY_AI');
+          return { ideas: list, ai: true };
+        }, function () {
+          return { ideas: localIdeas(repos, base), ai: false };
+        });
+      })
+      .then(function (r) {
+        if (!applyFreshIdeas(r.ideas, base, r.ai, GH.live)) throw new Error('NO_IDEAS');
+      })
+      .catch(function () {
+        var repos = GH.items.slice();
+        if (repos.length) applyFreshIdeas(localIdeas(repos, base), base, false, GH.live, true);
+        else toast('깃허브 인기순위를 불러오지 못했습니다 · 잠시 뒤 다시 시도해 주세요');
+      });
+    function finish() {
+      btn.disabled = false;
+      btn.textContent = oldLabel;
+    }
+    work.then(finish, finish);
   }
 
   /* ---------------- debate ---------------- */
@@ -1259,6 +1674,14 @@
     $('btnTopSet').addEventListener('click', function () { showTab('set'); });
     $('btnBack').addEventListener('click', function () { showTab('brief'); });
     $('btnGoShelf').addEventListener('click', function () { showTab('shelf'); });
+    $('btnGhRefresh').addEventListener('click', refreshIdeas);
+    $('btnGhTop').addEventListener('click', openGh);
+    $('btnGhClose').addEventListener('click', closeGh);
+    $('btnGhLive').addEventListener('click', ghLiveClick);
+    $('ghModal').addEventListener('click', function (e) { if (e.target === this) closeGh(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !$('ghModal').classList.contains('hidden')) closeGh();
+    });
 
     $('btnCopyReq').addEventListener('click', function () {
       var t = $('reqText').value;
@@ -1372,6 +1795,7 @@
     renderAgents();
     bind();
     renderSettings();
+    loadGhTop();   // TOP 10 저장본을 미리 읽어 둔다(버튼 누르면 바로 열린다)
     if (S.log.length) $('shelfCount').textContent = S.log.length + '건';
     loadIdeas().then(function (ok) { if (ok) renderTopicChips(); });  // 오늘자 아이디어로 교체
   }

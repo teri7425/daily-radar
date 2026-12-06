@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="App Council">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="./assets/app.css?v=3">
+<link rel="stylesheet" href="./assets/app.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -41,6 +41,10 @@
     </div>
 
     <label class="label" for="topic">해결하고 싶은 문제·아이디어·트렌드</label>
+    <div class="ghbar">
+      <button class="ghbtn pri" id="btnGhRefresh" type="button">↻ 깃허브 인기순위로 새 아이디어 추천</button>
+      <button class="ghbtn star" id="btnGhTop" type="button">★ 깃허브 TOP 10</button>
+    </div>
     <div class="chips" id="topicChips" aria-label="추천 주제"></div>
     <p class="ideameta" id="ideaMeta" hidden></p>
     <div class="ideawhy" id="ideaWhy" hidden></div>
@@ -224,8 +228,26 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./assets/apps.js?v=3"></script>
-<script src="./assets/presets.js?v=3"></script>
-<script src="./assets/app.js?v=3"></script>
+<!-- ================= 깃허브 TOP 10 ================= -->
+<div class="ghmodal hidden" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghTitle">
+  <div class="ghsheet">
+    <div class="ghhead">
+      <div class="ghwho">
+        <h3 id="ghTitle">★ 깃허브 TOP 10</h3>
+        <p id="ghMeta">오늘 기준 급상승·인기 저장소입니다.</p>
+      </div>
+      <button class="iconbtn" id="btnGhClose" type="button" aria-label="깃허브 TOP 10 닫기">✕</button>
+    </div>
+    <div class="ghlive">
+      <button class="ghbtn" id="btnGhLive" type="button">↻ 실시간 재조회 (api.github.com)</button>
+      <p class="hint" id="ghLiveState" hidden></p>
+    </div>
+    <ul class="ghtop" id="ghList" aria-label="깃허브 TOP 10 순위"></ul>
+  </div>
+</div>
+
+<script src="./assets/apps.js?v=4"></script>
+<script src="./assets/presets.js?v=4"></script>
+<script src="./assets/app.js?v=4"></script>
 </body>
 </html>
