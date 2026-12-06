@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="App Council">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="./assets/app.css?v=2">
+<link rel="stylesheet" href="./assets/app.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -42,6 +42,8 @@
 
     <label class="label" for="topic">해결하고 싶은 문제·아이디어·트렌드</label>
     <div class="chips" id="topicChips" aria-label="추천 주제"></div>
+    <p class="ideameta" id="ideaMeta" hidden></p>
+    <div class="ideawhy" id="ideaWhy" hidden></div>
     <textarea id="topic" class="topicbox" rows="3" maxlength="400"
       placeholder="예: 카드 결제 문자를 붙여넣으면 가계부가 자동으로 분류되면 좋겠다"></textarea>
     <div class="cnt"><span id="topicHint">짧아도 됩니다. 조건이 있으면 함께 적어 주세요.</span><span id="topicCnt" class="num">0/400</span></div>
@@ -61,10 +63,10 @@
     <div class="sech"><h3>API 키 없이 바로 보기</h3><small>사전 회의 2건</small></div>
     <ul class="presets" id="presetList"></ul>
 
-    <div class="sech"><h3>위원이 참고하는 보유 앱</h3><small id="appCount">25종</small></div>
+    <div class="sech"><h3>위원이 참고하는 보유 앱</h3><small id="appCount"></small></div>
     <div class="card" style="margin-top:0">
       <p class="desc" id="appSummary">이미 배포한 앱의 역할과 특징을 위원이 모두 알고 토론합니다. 새 앱을 만들기 전에 <b>기존 앱을 고치면 되는지</b>를 먼저 판정합니다.</p>
-      <button class="btn" id="btnSeeApps" style="margin-top:9px">보유 앱 25종 보기</button>
+      <button class="btn" id="btnSeeApps" style="margin-top:9px">보유 앱 보기</button>
     </div>
   </section>
 
@@ -197,7 +199,7 @@
     </div>
 
     <div class="card">
-      <h4>보유 앱 <span id="appCount2">25</span>종</h4>
+      <h4>보유 앱 <span id="appCount2"></span>종</h4>
       <p class="desc">위원들이 중복 판정에 쓰는 목록입니다. 회의를 열 때마다 프롬프트에 함께 들어갑니다.</p>
       <div id="appList"></div>
     </div>
@@ -222,8 +224,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./assets/apps.js?v=2"></script>
-<script src="./assets/presets.js?v=2"></script>
-<script src="./assets/app.js?v=2"></script>
+<script src="./assets/apps.js?v=3"></script>
+<script src="./assets/presets.js?v=3"></script>
+<script src="./assets/app.js?v=3"></script>
 </body>
 </html>

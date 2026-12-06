@@ -23,12 +23,13 @@
       ask: '최근 AI 앱·오픈소스에서 같은 문제를 푸는 방식을 떠올려 이 환경에 맞게 접목한다. 유행하지만 이 사람의 폰·데이터 조건에서 안 되는 것은 안 된다고 말한다.' },
     { id: 'ux', name: '모바일 UX·구현 설계자', sub: '390px·PWA 구조 설계', ico: '▤',
       ask: '390px 한 손 조작 기준으로 화면 몇 개, 탭 몇 개, 입력 몇 단계면 되는지 구체적으로 설계한다. 기존 앱에 얹을 때와 새 앱일 때의 화면 복잡도를 비교한다.' },
-    { id: 'overlap', name: '중복·실효성 검증자', sub: '보유 25종 대조 · 신규 vs 수정', ico: '⇄',
+    { id: 'overlap', name: '중복·실효성 검증자', sub: '보유 앱 대조 · 신규 vs 수정', ico: '⇄',
       ask: '보유 앱 목록과 기능을 하나씩 대조해 가장 가까운 앱을 지목하고, 신규 구축인지 기존 앱 수정인지 판정한다. 겹치는 화면·탭 이름을 구체적으로 댄다. 중복이면 반드시 기존 앱 이름을 target에 쓴다.' },
     { id: 'roi', name: '수익성·비용효율 판단자', sub: 'API 비용·유지비 대비 체감 효용', ico: '₩',
       ask: 'Gemini 호출 횟수와 무료 한도, 사람이 직접 갱신해야 하는 데이터, 월 유지보수 시간을 따져 1~5점으로 매긴다. 비용·유지 부담이 효용을 넘으면 보류를 말한다.' }
   ];
 
+  /* data/ideas.json 을 못 불러올 때만 쓰는 폴백 주제 */
   var TOPICS = [
     '카드 결제 문자를 붙여넣으면 가계부가 자동으로 분류되면 좋겠다',
     '팀 회식 장소를 고르는 데 30분씩 쓰는 게 싫다',
@@ -36,6 +37,8 @@
     '영어 단어를 잊지 않게 매일 10개씩 굴려주는 앱',
     '월말에 연차·예산·일정을 한 화면에서 점검하고 싶다'
   ];
+  /* 트렌드 조회 → 아이디어 공급: ./data/ideas.json (없으면 TOPICS) */
+  var IDEAS = null; // { updatedAt, sourceNote, ideas:[{label, topic, tag, why}] }
 
   var S = { key: '', keyNote: '', links: [], deep: false, log: [], lastTest: {}, cur: null, running: false, abort: false, tab: 'brief' };
 
@@ -101,7 +104,7 @@
     return part.length === 1 ? part[0] : null;
   }
   function appUrl(a) {
-    if (!a) return '';
+    if (!a || a.private) return '';
     return a.url || ('https://teri7425.github.io/daily-radar' + (a.path || '/'));
   }
   function appFeat(a) {
@@ -109,7 +112,7 @@
   }
   function appLinkNode(name, prefix) {
     var a = findApp(name);
-    if (!a) return null;
+    if (!a || a.private) return null;
     var link = el('a', 'applink');
     link.href = appUrl(a);
     link.target = '_blank';
@@ -230,27 +233,87 @@
   }
 
   /* ---------------- brief screen ---------------- */
+  function chipList() {
+    if (IDEAS && IDEAS.ideas.length) return IDEAS.ideas;
+    return TOPICS.map(function (t) { return { label: t, topic: t, tag: '', why: '' }; });
+  }
+  function renderIdeaMeta() {
+    var m = $('ideaMeta');
+    if (!m) return;
+    if (!IDEAS) { m.hidden = true; m.textContent = ''; return; }
+    var parts = [];
+    if (IDEAS.updatedAt) parts.push('기준일 ' + IDEAS.updatedAt);
+    if (IDEAS.sourceNote) parts.push(IDEAS.sourceNote);
+    if (!parts.length) { m.hidden = true; m.textContent = ''; return; }
+    m.innerHTML = parts.map(function (p, i) {
+      return i === 0 ? '<b>' + esc(p) + '</b>' : esc(p);
+    }).join(' · ');
+    m.hidden = false;
+  }
+  function showIdeaWhy(item) {
+    var w = $('ideaWhy');
+    if (!w) return;
+    if (!item || !item.why) { w.hidden = true; w.innerHTML = ''; return; }
+    w.innerHTML = '<b>WHY NOW</b>' +
+      (item.tag ? '<span class="tag">' + esc(item.tag) + '</span>' : '') + esc(item.why);
+    w.hidden = false;
+  }
   function renderTopicChips() {
     var box = $('topicChips');
     box.innerHTML = '';
-    TOPICS.forEach(function (t) {
-      var b = el('button', 'chip', t);
+    var cur = ($('topic').value || '').trim();
+    chipList().forEach(function (t) {
+      var b = el('button', 'chip', t.label);
       b.type = 'button';
+      b.setAttribute('data-topic', t.topic);
+      if (t.why) b.title = t.why;
+      if (cur && t.topic === cur) b.classList.add('on');
       b.addEventListener('click', function () {
-        $('topic').value = t;
+        $('topic').value = t.topic;
         Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('on'); });
         b.classList.add('on');
+        showIdeaWhy(t);
         updateTopicCount();
       });
       box.appendChild(b);
     });
+    renderIdeaMeta();
+    if (cur) {
+      var hit = chipList().filter(function (t) { return t.topic === cur; })[0];
+      if (hit) showIdeaWhy(hit);
+    }
   }
   function updateTopicCount() {
     var v = $('topic').value || '';
     $('topicCnt').textContent = v.length + '/400';
     Array.prototype.forEach.call($('topicChips').children, function (c) {
-      c.classList.toggle('on', c.textContent === v);
+      c.classList.toggle('on', (c.getAttribute('data-topic') || c.textContent) === v);
     });
+  }
+  /* 트렌드 조회 → 아이디어 공급. 실패하면 TOPICS 폴백을 그대로 쓴다. */
+  function loadIdeas() {
+    var d = new Date();
+    var day = '' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
+    return fetch('./data/ideas.json?t=' + day, { cache: 'no-cache' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (j) {
+        if (!j || !Array.isArray(j.ideas) || !j.ideas.length) throw new Error('EMPTY');
+        var list = j.ideas.filter(function (x) { return x && x.topic; }).map(function (x) {
+          return {
+            label: String(x.title || x.topic).trim(),
+            topic: String(x.topic).trim(),
+            tag: String(x.tag || '').trim(),
+            why: String(x.why || '').trim()
+          };
+        });
+        if (!list.length) throw new Error('EMPTY');
+        IDEAS = { updatedAt: String(j.updatedAt || ''), sourceNote: String(j.sourceNote || ''), ideas: list };
+        return true;
+      })
+      .catch(function () { IDEAS = null; return false; });
   }
   function renderPresets() {
     var box = $('presetList');
@@ -1165,16 +1228,23 @@
         r1.appendChild(el('em', null, a.auto));
         row.appendChild(r1);
         row.appendChild(el('p', null, a.role));
-        var lk = el('a', 'appopen', '앱 열기 ↗');
-        lk.href = appUrl(a);
-        lk.target = '_blank';
-        lk.rel = 'noopener';
-        row.appendChild(lk);
+        if (a.private) {
+          row.appendChild(el('span', 'appopen', '비공개 미니앱'));
+        } else {
+          var lk = el('a', 'appopen', '앱 열기 ↗');
+          lk.href = appUrl(a);
+          lk.target = '_blank';
+          lk.rel = 'noopener';
+          row.appendChild(lk);
+        }
         box.appendChild(row);
       });
     });
-    $('appCount').textContent = APPS.length + '종';
-    $('appCount2').textContent = APPS.length;
+    var cnt = APPS.length;
+    var c1 = $('appCount'), c2 = $('appCount2'), b1 = $('btnSeeApps');
+    if (c1) c1.textContent = cnt + '종';
+    if (c2) c2.textContent = String(cnt);
+    if (b1) b1.textContent = '보유 앱 ' + cnt + '종 보기';
   }
 
   /* ---------------- wiring ---------------- */
@@ -1295,7 +1365,7 @@
   function boot() {
     loadStore();
     adoptSharedKey();
-    renderTopicChips();
+    renderTopicChips();   // 우선 TOPICS 폴백으로 채우고
     renderPresets();
     renderAppList();
     updateTopicCount();
@@ -1303,6 +1373,7 @@
     bind();
     renderSettings();
     if (S.log.length) $('shelfCount').textContent = S.log.length + '건';
+    loadIdeas().then(function (ok) { if (ok) renderTopicChips(); });  // 오늘자 아이디어로 교체
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
