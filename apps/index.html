@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<script src="../lock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0D0E">
+<meta name="description" content="Daily Radar Hub — daily-radar의 모든 앱 29개를 투자·거시·감사 / 브리핑·트렌드 / 영어 학습 / 생활·가족·관리 4개 카테고리로. 검색과 필터로 바로 열기.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Radar Hub">
+<title>Daily Radar Hub · 앱 런처</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<style>
+  :root{
+    --bg:#0B0D0E;
+    --panel:#111416;
+    --panel2:#151A1B;
+    --line:rgba(242,240,233,.10);
+    --line2:rgba(242,240,233,.055);
+    --text:#F2F0E9;
+    --text2:#DCD8CE;
+    --muted:#A3A8A7;
+    --dim:#858B8B;
+    --green:#10B981;
+    --green-txt:#34E0A1;
+    --green-soft:rgba(16,185,129,.13);
+    --green-line:rgba(16,185,129,.34);
+    --amber:#E0B055;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",Roboto,"Helvetica Neue",Arial,"Liberation Sans",sans-serif;
+    --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 42% at 92% -8%,rgba(16,185,129,.11),transparent 62%),
+      radial-gradient(80% 30% at -10% 10%,rgba(242,240,233,.03),transparent 70%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.45;
+    letter-spacing:-.01em;
+    overflow-x:hidden;
+    padding-bottom:calc(30px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  input{font:inherit;color:inherit}
+  h1,h2,h3,h4,p{margin:0}
+  :focus-visible{outline:2px solid var(--green-txt);outline-offset:2px;border-radius:10px}
+  .wrap{width:100%;max-width:430px;margin:0 auto;padding:0 16px}
+
+  /* ---------- masthead ---------- */
+  header.top{padding:calc(22px + env(safe-area-inset-top)) 0 13px}
+  .kicker{
+    display:flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--green-txt);font-weight:600;
+  }
+  .kicker .dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex:0 0 auto}
+  h1.wordmark{
+    font-family:var(--serif);font-weight:400;
+    font-size:35px;line-height:1.04;letter-spacing:-.025em;
+    margin:8px 0 0;word-break:keep-all;
+  }
+  h1.wordmark em{font-style:normal;color:var(--green-txt)}
+  .lede{margin-top:7px;font-size:12.5px;color:var(--muted);line-height:1.5;word-break:keep-all}
+  .lede b{color:var(--text2);font-weight:700}
+  .asof{
+    margin-top:9px;display:flex;flex-wrap:wrap;gap:4px 12px;
+    font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.01em;word-break:keep-all;
+  }
+  .asof span{display:inline-flex;align-items:center;gap:5px}
+  .asof i{width:4px;height:4px;border-radius:50%;background:var(--green);opacity:.75}
+
+  /* ---------- hero : today's dashboard ---------- */
+  .hero{
+    position:relative;display:block;margin-top:12px;
+    border:1px solid var(--green-line);border-radius:15px;
+    background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(16,185,129,.03) 62%,rgba(242,240,233,.02));
+    padding:12px 13px 11px;overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;right:-44px;top:-58px;width:130px;height:130px;border-radius:50%;
+    background:radial-gradient(circle,rgba(52,224,161,.18),transparent 68%);pointer-events:none;
+  }
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .hero-tag{
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--green-txt);font-weight:600;
+  }
+  .hero-date{font-family:var(--mono);font-size:12px;color:var(--text2);letter-spacing:.02em}
+  .hero h2{
+    margin-top:6px;font-size:17px;font-weight:800;letter-spacing:-.02em;color:#fff;
+    display:flex;align-items:center;gap:6px;word-break:keep-all;
+  }
+  .hero h2 .arw{color:var(--green-txt);font-weight:400;font-size:15px}
+  .hero p{margin-top:2px;font-size:12px;color:#CBD0CB;line-height:1.45;word-break:keep-all}
+
+  /* ---------- sticky controls ---------- */
+  .controls{
+    position:sticky;top:0;z-index:20;
+    margin:0 -16px;padding:9px 16px 8px;
+    background:linear-gradient(180deg,rgba(11,13,14,.975) 70%,rgba(11,13,14,.90));
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line2);
+  }
+  .search{
+    display:flex;align-items:center;gap:9px;
+    height:43px;padding:0 12px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    transition:border-color .15s,background .15s;
+  }
+  .search:focus-within{border-color:var(--green-line);background:var(--panel2)}
+  .search svg{width:16px;height:16px;flex:0 0 16px;stroke:var(--dim)}
+  .search input{
+    flex:1;min-width:0;border:0;background:none;outline:none;
+    font-size:14.5px;letter-spacing:-.01em;
+  }
+  .search input::placeholder{color:var(--dim)}
+  .clr{
+    flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+    display:grid;place-items:center;background:rgba(242,240,233,.08);
+    font-size:12px;color:var(--text2);line-height:1;
+  }
+  .clr[hidden]{display:none}
+  .chipwrap{position:relative;margin-top:8px}
+  .chipwrap::after{
+    content:"";position:absolute;right:0;top:0;bottom:2px;width:30px;pointer-events:none;
+    background:linear-gradient(90deg,rgba(11,13,14,0),rgba(11,13,14,.98));
+  }
+  .chips{
+    display:flex;gap:6px;padding:0 22px 2px 0;
+    overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    padding:7px 11px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--line);
+    font-size:12.5px;font-weight:700;color:var(--text2);
+    letter-spacing:-.01em;white-space:nowrap;transition:.15s;
+  }
+  .chip .n{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--dim)}
+  .chip[aria-pressed="true"]{
+    background:var(--green-soft);border-color:var(--green-line);color:var(--green-txt);
+  }
+  .chip[aria-pressed="true"] .n{color:var(--green-txt)}
+
+  /* ---------- sections / rows ---------- */
+  main{padding-top:15px}
+  .sec{margin-bottom:19px}
+  .sec-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    padding:0 2px 8px;border-bottom:1px solid var(--line2);margin-bottom:9px;
+  }
+  .sec-head h3{font-size:13.5px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+  .sec-head h3 span{color:var(--green-txt)}
+  .sec-head .cnt{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .rows{display:flex;flex-direction:column;gap:7px}
+
+  .row{
+    position:relative;display:flex;align-items:center;gap:11px;
+    min-width:0;min-height:66px;padding:10px 11px;
+    background:linear-gradient(168deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:13px;
+    transition:border-color .16s,background .16s,transform .16s;
+  }
+  .row:hover{border-color:rgba(16,185,129,.30)}
+  .row:has(.row-link:active){transform:scale(.99)}
+  .row-link{position:absolute;inset:0;z-index:1;border-radius:13px}
+  .glyph{
+    flex:0 0 auto;width:36px;height:36px;border-radius:10px;
+    display:grid;place-items:center;
+    background:var(--green-soft);border:1px solid rgba(16,185,129,.22);
+    font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.01em;
+    color:var(--green-txt);
+  }
+  .row-body{flex:1;min-width:0}
+  .row h4{
+    font-size:14.5px;font-weight:800;line-height:1.3;letter-spacing:-.015em;color:var(--text);
+    word-break:keep-all;overflow-wrap:break-word;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .row p{
+    margin-top:3px;font-size:12px;line-height:1.4;color:var(--muted);
+    word-break:keep-all;overflow-wrap:break-word;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .row .note{
+    margin-top:4px;font-family:var(--mono);font-size:11px;letter-spacing:.01em;
+    color:var(--green-txt);opacity:.85;word-break:keep-all;
+  }
+  .row-side{
+    flex:0 0 auto;display:flex;align-items:center;gap:6px;padding-left:2px;
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+    font-family:var(--mono);font-size:12px;letter-spacing:.01em;color:var(--dim);
+    white-space:nowrap;
+  }
+  .badge i{width:4px;height:4px;border-radius:50%;background:currentColor;flex:0 0 4px;opacity:.9}
+  .badge.badge-auto{color:var(--green-txt)}
+  .badge.badge-ai{color:var(--amber)}
+  .badge.badge-old{color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .chev{font-size:15px;line-height:1;color:var(--green-txt);font-weight:400;flex:0 0 auto}
+
+  /* ---------- empty ---------- */
+  .empty{
+    display:none;text-align:center;padding:36px 14px 42px;
+    border:1px dashed var(--line);border-radius:15px;background:rgba(242,240,233,.015);
+  }
+  .empty.on{display:block}
+  .empty .big{font-size:15px;font-weight:800;color:var(--text2)}
+  .empty .sub{margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.5;word-break:keep-all}
+  .empty button{
+    margin-top:14px;padding:9px 15px;border-radius:999px;
+    background:var(--green-soft);border:1px solid var(--green-line);
+    font-size:12.5px;font-weight:800;color:var(--green-txt);
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top:4px;padding:15px 2px 6px;border-top:1px solid var(--line2);
+    font-size:12px;color:var(--dim);line-height:1.55;word-break:keep-all;
+  }
+  footer b{color:var(--text2);font-weight:700}
+  footer .meta{margin-top:7px;font-family:var(--mono);font-size:12px;letter-spacing:.01em}
+  footer a{color:var(--green-txt);font-weight:700}
+  .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  @media (max-width:360px){
+    h1.wordmark{font-size:31px}
+    .glyph{width:33px;height:33px;border-radius:9px}
+    .row{gap:9px;padding:10px}
+    .row h4{font-size:14px}
+    .badge{font-size:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker"><span class="dot" aria-hidden="true"></span>Daily Radar</div>
+    <h1 class="wordmark">Daily Radar <em>Hub</em></h1>
+    <p class="lede">매일 쓰는 앱 <b>29개</b>를 네 갈래로 묶었습니다. 검색하거나 카테고리를 눌러 바로 엽니다.</p>
+    <div class="asof">
+      <span><i aria-hidden="true"></i>앱 29 · 카테고리 4</span>
+      <span><i aria-hidden="true"></i>GitHub Pages · 배포</span>
+    </div>
+
+    <a class="hero" href="../">
+      <div class="hero-top">
+        <span class="hero-tag">Today</span>
+        <span class="hero-date" id="heroDate">2026.12.06</span>
+      </div>
+      <h2>오늘의 투자 레이더 <span class="arw" aria-hidden="true">→</span></h2>
+      <p>브리핑 기반 7탭 — 시장 · 빅테크 · 감사 리스크 · 절세</p>
+    </a>
+  </header>
+
+  <div class="controls">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.6 15.6 20 20"></path></svg>
+      <label class="sr" for="q">앱 이름·기능 검색</label>
+      <input id="q" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="앱 이름·기능 검색  (연차, S-RIM)">
+      <button class="clr" id="clr" type="button" hidden aria-label="검색어 지우기">✕</button>
+    </div>
+    <div class="chipwrap">
+      <div class="chips" id="chips" role="group" aria-label="카테고리 필터"></div>
+    </div>
+  </div>
+
+  <main id="main"></main>
+  <p class="sr" id="status" aria-live="polite"></p>
+
+  <div class="empty" id="empty">
+    <p class="big">그 앱은 없습니다</p>
+    <p class="sub" id="emptySub">다른 말로 찾아보시거나, 전체 목록으로 돌아가 보세요.</p>
+    <button type="button" id="reset">전체 앱 보기</button>
+  </div>
+
+  <footer>
+    <p><b>새 앱이 생기면</b> 지안이에게 말씀해 주세요. 이 허브에 카테고리를 골라 한 줄 추가합니다.</p>
+    <p class="meta">Daily Radar Hub · v1.0 · 2026.12.06 · <a href="../">브리핑 대시보드</a></p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CATS = [
+    { id:"invest",  label:"투자·거시·감사" },
+    { id:"brief",   label:"브리핑·트렌드" },
+    { id:"english", label:"영어 학습" },
+    { id:"life",    label:"생활·가족·관리" }
+  ];
+
+  // badge: "auto" = 자동 갱신, "ai" = AI 키 필요, "old" = 구버전, "" = 직접 입력/내장
+  var APPS = [
+    // ---- 투자·거시·감사 ----
+    { g:"MD", name:"Macro Desk", href:"../macro-desk/", cat:"invest", badge:"auto", b:"매일 06:20",
+      desc:"미국 3대 지수·공포탐욕·VIX·선행지표와 코스피 상관",
+      tags:"거시 심리지표 코스피 vix 공포탐욕 금리 하이일드 cds 선행지수 대시보드" },
+    { g:"SR", name:"S-RIM Valuation Lab", href:"../valuation-lab/", cat:"invest", badge:"auto", b:"매일 06:10",
+      desc:"적정주가·Gap% — 한·미 시총 30+30 종목 S-RIM 계산",
+      tags:"적정주가 밸류에이션 가치평가 srim 사경인 스크리닝 종목" },
+    { g:"MV", name:"Moat & Value Desk", href:"../stock-lab/", cat:"invest", badge:"", b:"직접 갱신",
+      desc:"주식 기초·재무제표·PER 계산기·기술적 분석 종목 데스크",
+      tags:"주식 기초 해자 밸류에이션 기술적분석 rsi macd 볼린저 재무제표 스코어카드" },
+    { g:"TA", name:"TradingAgents", href:"../trading-agents/", cat:"invest", badge:"ai", b:"Gemini 키",
+      desc:"기업·거시·퀀트·리스크 4인 AI 애널리스트 토론 리포트",
+      tags:"멀티에이전트 토론 리서치 리포트 애널리스트 종목분석 gemini" },
+    { g:"IC", name:"Invest Council", href:"../invest-council/", cat:"invest", badge:"ai", b:"Gemini 키",
+      desc:"거시·밸류·기술·리스크·ROI 5인 토론, CIO 최종 권고안",
+      tags:"투자위원회 토론 비중조절 손절 진입 포트폴리오 cio 의사결정" },
+    { g:"AC", name:"Audit Council", href:"../audit-council/", cat:"invest", badge:"ai", b:"Gemini 키",
+      desc:"감사 주제 5인 검토 → 팀장 권고안·실무 산출물 5종",
+      tags:"내부감사 감사보고서 법규 현업 데이터 반론 손익 위원회" },
+
+    // ---- 브리핑·트렌드 ----
+    { g:"TD", name:"데일리 트렌드 브리핑", href:"../trend-desk/", cat:"brief", badge:"auto", b:"매일 07:30",
+      desc:"출처 배지와 함께 14개 섹션 트렌드 스캔",
+      tags:"트렌드 브리핑 뉴스 섹션 비트코인 코스피 시장동향" },
+    { g:"HT", name:"실시간 트렌드·핫이슈", href:"../hot-trends/", cat:"brief", badge:"auto", b:"매일 08:00",
+      desc:"소비·유행템·라이프스타일·아이디어 3탭 레이더",
+      tags:"소비 트렌드 유행 할인 행동 라이프스타일 아이디어 주간결산" },
+    { g:"AM", name:"AI 매거진 데스크", href:"../ai-magazine/", cat:"brief", badge:"auto", b:"매일 09:00",
+      desc:"AI 활용 사례 아카이브 · 전체 검색 · 영구 찜",
+      tags:"ai 사례 매거진 아카이브 검색 인스타 적용포인트 주간결산" },
+    { g:"W5", name:"AI Weekly 5min", href:"../ai-weekly/", cat:"brief", badge:"", b:"수동 갱신",
+      desc:"이번 주 AI를 15장 카드로 5분에 — 원문 링크 포함",
+      tags:"ai 주간 뉴스 카드컷 제품화 5분 요약" },
+    { g:"YT", name:"유튜브 데스크", href:"../youtube-desk/", cat:"brief", badge:"auto", b:"매일 06:00",
+      desc:"구독 915·재생목록 164를 13개 그룹·5가지 정렬로",
+      tags:"유튜브 구독 재생목록 영상 추천 채널 정렬" },
+
+    // ---- 영어 학습 ----
+    { g:"FE", name:"유창한 영어회화 1", href:"../fluent-english/", cat:"english", badge:"", b:"내장",
+      desc:"교재 6 PART·107장·1,107문장 목차 훈련 · 4개국 억양",
+      tags:"교재 문장훈련 억양 유창한 영어회화 강성구 공식 대입" },
+    { g:"CM", name:"Chunk Map Studio", href:"../english-map/", cat:"english", badge:"", b:"내장",
+      desc:"문장 뼈대 마인드맵 + 주어·시제·목적어 청크 조립 드릴",
+      tags:"청크 마인드맵 조립 드릴 의문문 문장구조 a1 b1" },
+    { g:"ER", name:"Echo & Recall Studio", href:"../echo-recall/", cat:"english", badge:"", b:"내장",
+      desc:"일상·여행·비즈니스 3트랙 능동 회상·5회 청취·SRS",
+      tags:"회상 청취 srs 간격반복 롤플레이 변형드릴 트랙" },
+    { g:"ET", name:"케인리 어학튜터", href:"../english-tutor/", cat:"english", badge:"", b:"내장",
+      desc:"미국식 구어체 3문장 × 3회 반복 + 롤플레이·표현장",
+      tags:"구어체 반복 롤플레이 표현장 어학튜터 미국식" },
+    { g:"DT", name:"DeepTutor English", href:"../deep-tutor/", cat:"english", badge:"ai", b:"Gemini 키",
+      desc:"내 영어 자료로 1:1 AI 과외 + 실전 퀴즈·약점 복습",
+      tags:"ai 과외 퀴즈 복습노트 레슨 개인교사" },
+    { g:"S1", name:"소리튠 해외여행 영어", href:"../soritune-travel/", cat:"english", badge:"", b:"내장",
+      desc:"여행영어 402문장 완전정복 · 반복 재생 · 4개국 억양",
+      tags:"여행영어 402문장 반복 억양 소리튠 회화" },
+    { g:"S2", name:"소리튠 해외여행 영어 (영상)", href:"../soritune-video/", cat:"english", badge:"", b:"내장",
+      desc:"여행영어 6편·255문장을 영상으로 5회 반복",
+      tags:"여행영어 영상 반복 5회 소리튠 구간" },
+    { g:"AK", name:"아메리코리아노 5회", href:"../amekorean/", cat:"english", badge:"", b:"내장",
+      desc:"유튜브 147편 중 9편·172문장, 설명 구간 5회 반복",
+      tags:"아메리코리아노 유튜브 카탈로그 반복 학습 문장" },
+    { g:"SL", name:"SceneLoop", href:"../scene-loop/", cat:"english", badge:"", b:"내장",
+      desc:"미드·영드 클립 8개·143문장 구간 반복 쉐도잉",
+      tags:"쉐도잉 드라마 클립 프렌즈 모던패밀리 구간반복" },
+    { g:"NN", name:"NativeNote AI", href:"../native-note/", cat:"english", badge:"ai", b:"Gemini 키",
+      desc:"원어민 표현 수첩 · 대화·표 자동 추출 · 4개국 억양",
+      tags:"표현 수첩 파서 쉐도잉 백업 csv 표 대화 원어민" },
+    { g:"nw", name:"NativeNote (웹 v1)", href:"../native-note-web/", cat:"english", badge:"old", b:"구버전",
+      desc:"표현 수첩의 이전 웹 빌드 — 지금은 위 카드를 쓰세요",
+      tags:"표현 수첩 구버전 이전 빌드 레거시" },
+
+    // ---- 생활·가족·관리 ----
+    { g:"FD", name:"Family Desk", href:"https://teri7425.github.io/family/family-desk/", cat:"life", badge:"", b:"직접 입력",
+      desc:"가족 공유 일정표 · Firebase 실시간 동기화 · 공휴일",
+      note:"가족 (외부 저장소) · teri7425.github.io/family",
+      tags:"가족 일정 공유 캘린더 공휴일 아빠 엄마 딸 firebase 외부저장소 family" },
+    { g:"BD", name:"Budget Desk", href:"../budget-desk/", cat:"life", badge:"", b:"직접 입력",
+      desc:"월별 예산·전월 이월·약속(예약중) 정산 한 화면",
+      tags:"예산 이월 약속 정산 지출 달력 금액" },
+    { g:"LD", name:"Leave Desk", href:"../leave-desk/", cat:"life", badge:"", b:"직접 입력",
+      desc:"입사일 기준 법정 연차·정기휴가 발생·사용·잔여",
+      tags:"연차 휴가 잔여 정기휴가 달력 입사일" },
+    { g:"QT", name:"3초 퀵 투두", href:"../quick-todo/", cat:"life", badge:"", b:"직접 입력",
+      desc:"P1~P3 우선순위·순서 이동·인라인 수정 초경량 투두",
+      tags:"할일 투두 우선순위 미니앱 체크" },
+    { g:"SB", name:"Spot Brief.", href:"../spot-brief/", cat:"life", badge:"", b:"수동 갱신",
+      desc:"서초·강남·서울역·용산·인천 5개 권역 맛집 25곳",
+      tags:"맛집 카페 모임장소 필터 웨이팅 주차 권역" },
+    { g:"TR", name:"Travel Desk", href:"../travel-desk/", cat:"life", badge:"", b:"수동 갱신",
+      desc:"스페인 마드리드 일정·Day 동선·예산·교통패스·체크리스트",
+      tags:"여행 일정 마드리드 스페인 항공 예산 교통패스" },
+    { g:"AP", name:"App Council", href:"../app-selector/", cat:"life", badge:"ai", b:"Gemini 키",
+      desc:"만들 앱을 5인 위원이 토론해 판정 — 권고안 1 + 대안 2",
+      tags:"앱 기획 선정 위원회 토론 신규구축 수정 판정" }
+  ];
+
+  var LABEL = {};
+  CATS.forEach(function(c){ LABEL[c.id] = c.label; });
+
+  var $main = document.getElementById("main");
+  var $chips = document.getElementById("chips");
+  var $q = document.getElementById("q");
+  var $clr = document.getElementById("clr");
+  var $empty = document.getElementById("empty");
+  var $emptySub = document.getElementById("emptySub");
+  var $reset = document.getElementById("reset");
+
+  var state = { cat:"all", q:"" };
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function norm(s){ return String(s || "").toLowerCase().replace(/\s+/g," "); }
+
+  // 오늘 날짜 갱신
+  (function(){
+    var d = new Date();
+    var y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,"0"), dd = String(d.getDate()).padStart(2,"0");
+    var el = document.getElementById("heroDate");
+    if(el) el.textContent = y + "." + m + "." + dd;
+  })();
+
+  function matches(app){
+    if(!state.q) return true;
+    var hay = norm([app.name, app.desc, app.tags, LABEL[app.cat], app.g, app.b].join(" "));
+    return norm(state.q).split(" ").filter(Boolean).every(function(t){
+      return hay.indexOf(t) !== -1;
+    });
+  }
+
+  function rowHTML(app){
+    var badgeCls = app.badge ? " badge-" + app.badge : "";
+    return '' +
+      '<article class="row">' +
+        '<a class="row-link" href="' + esc(app.href) + '" aria-label="' + esc(app.name) + ' 열기"></a>' +
+        '<span class="glyph" aria-hidden="true">' + esc(app.g) + '</span>' +
+        '<div class="row-body">' +
+          '<h4>' + esc(app.name) + '</h4>' +
+          '<p>' + esc(app.desc) + '</p>' +
+          (app.note ? '<p class="note">' + esc(app.note) + '</p>' : '') +
+        '</div>' +
+        '<div class="row-side">' +
+          (app.badge ? '<span class="badge' + badgeCls + '" title="' + esc(app.b) + '"><i aria-hidden="true"></i>' + esc(app.b) + '</span>' : '') +
+          '<span class="chev" aria-hidden="true">›</span>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function sectionHTML(title, count, list){
+    if(!list.length) return "";
+    return '' +
+      '<section class="sec">' +
+        '<div class="sec-head"><h3>' + title + '</h3><span class="cnt">' + count + '개</span></div>' +
+        '<div class="rows">' + list.map(rowHTML).join("") + '</div>' +
+      '</section>';
+  }
+
+  function renderChips(){
+    var counts = {};
+    CATS.forEach(function(c){ counts[c.id] = APPS.filter(function(a){ return a.cat === c.id; }).length; });
+    var html = '<button class="chip" type="button" data-cat="all" aria-pressed="' +
+      (state.cat === "all") + '">전체 <span class="n">' + APPS.length + '</span></button>';
+    CATS.forEach(function(c){
+      html += '<button class="chip" type="button" data-cat="' + c.id + '" aria-pressed="' +
+        (state.cat === c.id) + '">' + esc(c.label) + ' <span class="n">' + counts[c.id] + '</span></button>';
+    });
+    $chips.innerHTML = html;
+  }
+
+  function catTitle(label){
+    return esc(label).replace("·", ' <span>·</span> ');
+  }
+
+  function render(){
+    var list = APPS.filter(matches);
+    var byCat = {};
+    list.forEach(function(a){ (byCat[a.cat] = byCat[a.cat] || []).push(a); });
+    var html = "";
+
+    if(state.q){
+      html += sectionHTML("검색 결과", list.length, list);
+      $emptySub.textContent = "‘" + state.q + "’와 맞는 앱이 없습니다. 다른 말로 찾아보시거나 전체 목록으로 돌아가 보세요.";
+    } else {
+      CATS.forEach(function(c){
+        if(state.cat !== "all" && state.cat !== c.id) return;
+        var arr = byCat[c.id] || [];
+        html += sectionHTML(catTitle(c.label), arr.length, arr);
+      });
+      $emptySub.textContent = "다른 카테고리를 눌러 보시거나 검색어를 지워 보세요.";
+    }
+
+    $main.innerHTML = html;
+    $empty.classList.toggle("on", list.length === 0);
+    $clr.hidden = !state.q;
+    var st = document.getElementById("status");
+    if(st) st.textContent = (state.q ? "검색 결과 " : "") + list.length + "개 표시 중";
+  }
+
+  $chips.addEventListener("click", function(e){
+    var b = e.target.closest(".chip");
+    if(!b) return;
+    state.cat = b.getAttribute("data-cat");
+    renderChips();
+    render();
+    var target = $chips.querySelector('.chip[data-cat="' + state.cat + '"]');
+    if(target){
+      $chips.scrollLeft = Math.max(0, target.offsetLeft - ($chips.clientWidth - target.offsetWidth) / 2);
+    }
+  });
+
+  var t = null;
+  $q.addEventListener("input", function(){
+    clearTimeout(t);
+    var v = $q.value;
+    t = setTimeout(function(){ state.q = v.trim(); render(); }, 60);
+  });
+  $q.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ $q.value = ""; state.q = ""; render(); }
+  });
+  $clr.addEventListener("click", function(){
+    $q.value = ""; state.q = ""; render(); $q.focus();
+  });
+  $reset.addEventListener("click", function(){
+    $q.value = ""; state.q = ""; state.cat = "all"; renderChips(); render();
+  });
+
+  renderChips();
+  render();
+})();
+</script>
+</body>
+</html>

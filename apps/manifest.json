@@ -1,0 +1,17 @@
+{
+  "name": "Daily Radar Hub · 앱 런처",
+  "short_name": "Radar Hub",
+  "description": "daily-radar의 모든 앱을 투자·거시·감사 / 브리핑·트렌드 / 영어 학습 / 생활·가족·관리 4개 카테고리로 모은 런처. 검색·필터로 바로 열기.",
+  "lang": "ko-KR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0D0E",
+  "theme_color": "#0B0D0E",
+  "icons": [
+    { "src": "./icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
