@@ -1,0 +1,28 @@
+{
+  "name": "Family Desk — 우리 가족 일정",
+  "short_name": "Family Desk",
+  "description": "아빠·엄마·딸이 함께 쓰는 가족 공유 일정표. Firebase에 연결하면 폰마다 실시간으로 함께 입력되고, 연결 전에는 이 브라우저에만 저장됩니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#FAF8F3",
+  "background_color": "#FAF8F3",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
