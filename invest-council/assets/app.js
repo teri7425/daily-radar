@@ -137,7 +137,10 @@
     var n = Number(v), dd = (d == null ? 1 : d);
     return (n > 0 ? '+' : '') + n.toFixed(dd) + '%';
   }
-  function clsChg(v) { var n = Number(v); return !isFinite(n) || n === 0 ? '' : (n > 0 ? 'up' : 'down'); }
+  function clsChg(v) {
+    var n = (typeof v === 'string') ? Number(v.replace(/[^0-9.\-]/g, '')) : Number(v);
+    return !isFinite(n) || n === 0 ? '' : (n > 0 ? 'up' : 'down');
+  }
   function priceStr(o, v) {
     if (v == null || !isFinite(Number(v))) return '—';
     if ((o && o.cur === 'USD') || (o && o.market === 'US')) {
@@ -190,6 +193,32 @@
     return null;
   }
   function rLatest(k) { return ((M.risk || {}).latest || {})[k] || {}; }
+  function usIdx(key) {
+    var arr = ((M.us3 || {}).indices) || [];
+    for (var i = 0; i < arr.length; i++) { if (arr[i].key === key) return arr[i]; }
+    return null;
+  }
+  function mdOf(iso) {
+    var m = String(iso == null ? '' : iso).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    return m ? (Number(m[2]) + '/' + Number(m[3])) : String(iso == null ? '' : iso);
+  }
+  function idxNote(idx) { return (idx && idx.date) ? mdOf(idx.date) + ' 종가' : ''; }
+  /* CNN 공포탐욕 구간 — 25 이하 극단적 공포 · 26~44 공포 · 45~55 중립 · 56~74 탐욕 · 75 이상 극단적 탐욕 */
+  function fgBand(v) {
+    var n = Number(v);
+    if (v == null || v === '' || !isFinite(n)) return { label: '—', judge: '—', delta: 0 };
+    if (n <= 25) return { label: '극단적 공포', judge: '극단적 공포 — 역발상 구간', delta: 1 };
+    if (n <= 44) return { label: '공포', judge: '공포 — 역발상 구간', delta: 0 };
+    if (n <= 55) return { label: '중립', judge: '중립', delta: 0 };
+    if (n <= 74) return { label: '탐욕', judge: '탐욕 — 추격 주의', delta: 1 };
+    return { label: '극단적 탐욕', judge: '극단적 탐욕 — 추격 주의', delta: 1 };
+  }
+  /* NSI 월 상태 — 데이터 note에 적힌 확정/잠정을 그대로 따른다 */
+  function nsiNote() {
+    var n = M.nsi || {}, t = String(n.note || '');
+    var st = /확정/.test(t) ? ' 확정' : (/잠정/.test(t) ? ' 잠정' : '');
+    return (n.month || '') + st;
+  }
   function kospiNow() {
     var r = macroRow('코스피');
     if (r) return { v: r.v, c: r.c, n: r.n };
@@ -337,28 +366,38 @@
     var b1 = $('snap1'), b2 = $('snap2');
     b1.innerHTML = ''; b2.innerHTML = '';
     var k = kospiNow();
-    var spx = macroRow('S&P 500');
-    var vix = macroRow('VIX');
-    var fg = macroRow('CNN F&G');
-    snapCell(b1, '코스피', k.v, (k.n || '').split(' · ')[0] || '—', clsChg(String(k.c || '')));
-    if (spx) snapCell(b1, 'S&P 500', spx.v, spx.c + ' · 12/3 종가');
-    if (vix) snapCell(b1, 'VIX', vix.v, (vix.c || '') + ' · 30일 기대변동성', clsChg(String(vix.c || '')));
-    if (fg) snapCell(b1, 'CNN 공포탐욕', fg.v, fg.c + ' · 1개월 전 24');
-
-    snapCell(b2, '코스피', k.v, (k.c || '') + ' · 12/4 장중', clsChg(String(k.c || '')));
     var kq = macroRow('코스닥');
-    if (kq) snapCell(b2, '코스닥', kq.v, (kq.c || '') + ' · 12/4 장중', clsChg(String(kq.c || '')));
-    if (spx) snapCell(b2, 'S&P 500', spx.v, spx.c + ' · 12/3 종가');
+    var spx = usIdx('spx'), ixic = usIdx('ixic'), dji = usIdx('dji');
+    var cnn = rLatest('cnnFg'), vix = rLatest('vix'), vk = rLatest('vkospi');
+    var band = (cnn.value != null) ? fgBand(cnn.value) : null;
+    var cnnNote = function () {
+      return (cnn.date ? mdOf(cnn.date) + ' · ' : '') + band.label + ' · 0=공포 100=탐욕';
+    };
+
+    /* 탭1 — 오늘 시장 한눈에: 코스피 + 미국 3대 지수 + 미국 공포탐욕 */
+    snapCell(b1, '코스피', k.v, (k.n || '').split(' · ')[0] || '—', clsChg(String(k.c || '')));
+    if (spx) snapCell(b1, 'S&P 500', num(spx.value), fmtPct(spx.chgPct, 2) + ' · ' + idxNote(spx), clsChg(spx.chgPct));
+    if (ixic) snapCell(b1, '나스닥 종합', num(ixic.value), fmtPct(ixic.chgPct, 2) + ' · ' + idxNote(ixic), clsChg(ixic.chgPct));
+    if (dji) snapCell(b1, '다우존스', num(dji.value), fmtPct(dji.chgPct, 2) + ' · ' + idxNote(dji), clsChg(dji.chgPct));
+    if (band) snapCell(b1, '미국 공포탐욕(CNN)', String(Math.round(Number(cnn.value))), cnnNote());
+    if (vix.value != null) snapCell(b1, 'VIX', val(vix.value, 2), (vix.date ? mdOf(vix.date) + ' · ' : '') + '30일 기대변동성');
+
+    /* 탭2 — 거시 스냅샷: 한국 + 미국 지수·공포탐욕 + 신용·금리 */
+    snapCell(b2, '코스피', k.v, (k.c || '') + (k.n ? ' · ' + k.n : ''), clsChg(String(k.c || '')));
+    if (kq) snapCell(b2, '코스닥', kq.v, (kq.c || '') + (kq.n ? ' · ' + kq.n : ''), clsChg(String(kq.c || '')));
+    if (spx) snapCell(b2, 'S&P 500', num(spx.value), fmtPct(spx.chgPct, 2) + ' · ' + idxNote(spx), clsChg(spx.chgPct));
+    if (ixic) snapCell(b2, '나스닥 종합', num(ixic.value), fmtPct(ixic.chgPct, 2) + ' · ' + idxNote(ixic), clsChg(ixic.chgPct));
+    if (dji) snapCell(b2, '다우존스', num(dji.value), fmtPct(dji.chgPct, 2) + ' · ' + idxNote(dji), clsChg(dji.chgPct));
+    if (band) snapCell(b2, '미국 공포탐욕(CNN)', String(Math.round(Number(cnn.value))), cnnNote());
     var krfg = rLatest('krFg');
-    if (krfg.value != null) snapCell(b2, '한국 공포탐욕', String(krfg.value), krfg.date + ' · 0=공포 100=탐욕');
+    if (krfg.value != null) snapCell(b2, '한국 공포탐욕', String(krfg.value), (krfg.date ? mdOf(krfg.date) + ' · ' : '') + '0=공포 100=탐욕');
+    if (vix.value != null || vk.value != null) snapCell(b2, 'VIX', val(vix.value, 2), 'VKOSPI ' + val(vk.value, 2) + (vk.date ? ' · ' + mdOf(vk.date) : ''));
     var cds = rLatest('cds');
-    if (cds.value != null) snapCell(b2, '한국 5년 CDS', cds.value + 'bp', cds.date + ' · 30bp 이상 경계');
+    if (cds.value != null) snapCell(b2, '한국 5년 CDS', cds.value + 'bp', (cds.date ? mdOf(cds.date) + ' · ' : '') + '30bp 이상 경계');
     var br = (M.baseRate || {});
     if (br.value != null) snapCell(b2, '한국 기준금리', br.value.toFixed(2) + '%', (br.effective || '') + ' 인상 · 미 3.75~4.00%');
     var nsi = (M.nsi || {});
-    if (nsi.value != null) snapCell(b2, '뉴스심리지수(NSI)', String(nsi.value), (nsi.month || '') + ' 잠정 · 100=중립');
-    var vix2 = macroRow('VIX');
-    if (vix2) snapCell(b2, 'VIX', vix2.v, 'VKOSPI ' + (rLatest('vkospi').value || '—'));
+    if (nsi.value != null) snapCell(b2, '뉴스심리지수(NSI)', String(nsi.value), nsiNote() + ' · 100=중립');
   }
 
   /* ---------------- regime (계산) ---------------- */
@@ -367,10 +406,8 @@
     function add(label, val, judge, delta) { rows.push({ label: label, val: val, judge: judge }); score += delta; }
     var fg = rLatest('cnnFg');
     if (fg.value != null) {
-      var v = fg.value;
-      if (v >= 60) add('CNN F&G', String(v), '탐욕 — 추격 주의', 1);
-      else if (v <= 25) add('CNN F&G', String(v), '공포 — 역발상 구간', 1);
-      else add('CNN F&G', String(v), '중립', 0);
+      var fgb = fgBand(fg.value);
+      add('CNN F&G', String(fg.value), fgb.judge, fgb.delta);
     }
     var vix = rLatest('vix');
     if (vix.value != null) {
@@ -830,7 +867,10 @@
     var br = M.baseRate || {};
     if (br.history) L.push('기준금리 이력: ' + br.history.map(function (h) { return h.date + ' ' + h.value + '%'; }).join(' → '));
     var nsi = M.nsi || {}, cli = M.cli || {}, ex = M.exports || {};
-    if (nsi.value != null) L.push('뉴스심리지수(NSI): ' + nsi.value + ' (' + nsi.month + ' 잠정' + (nsi.prev != null ? ' · 전월 ' + nsi.prev : '') + ')');
+    if (nsi.value != null) L.push('뉴스심리지수(NSI): ' + nsi.value + ' (' + nsiNote() + (nsi.prev != null ? ' · 전월 ' + nsi.prev : '') + ')');
+    var cnnFg = rLatest('cnnFg'), vixM = rLatest('vix');
+    if (cnnFg.value != null) L.push('미국 CNN 공포탐욕: ' + cnnFg.value + ' — ' + fgBand(cnnFg.value).label + ' (구간: 25 이하 극단적 공포 · 26~44 공포 · 45~55 중립 · 56~74 탐욕 · 75 이상 극단적 탐욕) · ' + (cnnFg.date || ''));
+    if (vixM.value != null) L.push('VIX: ' + vixM.value + ' (' + (vixM.date || '') + ')');
     if (cli.value != null) L.push('경기선행지수 순환변동치: ' + cli.value + ' (' + cli.month + (cli.prev != null ? ' · 전월 ' + cli.prev : '') + ')');
     if (ex.avg != null) L.push('일평균 수출: ' + ex.avg + '억 달러 (' + ex.month + ')');
     if (M.gdpForecastNote) L.push(M.gdpForecastNote);
@@ -1992,11 +2032,11 @@
 
     var fg = rLatest('cnnFg'), krfg = rLatest('krFg'), vix = rLatest('vix'), vk = rLatest('vkospi');
     box.appendChild(mcard('심리 · 변동성', [
-      ['CNN F&G', val(fg.value, 0), fg.date + ' · 0=공포 100=탐욕'],
+      ['CNN F&G', val(fg.value, 0), (fg.date ? mdOf(fg.date) + ' · ' : '') + fgBand(fg.value).label + ' · 0=공포 100=탐욕'],
       ['한국 F&G', val(krfg.value, 0), krfg.date || ''],
       ['VIX', val(vix.value, 2), vix.date + ' · 미 S&P 옵션'],
       ['VKOSPI', val(vk.value, 2), vk.date + ' · 코스피200 옵션'],
-      ['NSI', (M.nsi && M.nsi.value != null ? String(M.nsi.value) : '—'), (M.nsi && M.nsi.month ? M.nsi.month + ' 잠정' : '')]
+      ['NSI', (M.nsi && M.nsi.value != null ? String(M.nsi.value) : '—'), (M.nsi && M.nsi.value != null ? nsiNote() : '')]
     ]));
 
     var cds = rLatest('cds'), hy = rLatest('hyOas');
@@ -2009,7 +2049,7 @@
     ]));
 
     var idx = (M.us3 || {}).indices || [];
-    box.appendChild(mcard('미국 3대 지수 · 12/3 종가', idx.map(function (i) {
+    box.appendChild(mcard('미국 3대 지수 · ' + (idx.length && idx[0].date ? idxNote(idx[0]) : '—'), idx.map(function (i) {
       return [i.name, num(i.value), fmtPct(i.chgPct, 2) + ' · 연초 ' + fmtPct(i.ytdPct, 2)];
     })));
 
