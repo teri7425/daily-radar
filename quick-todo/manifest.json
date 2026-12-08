@@ -1,0 +1,28 @@
+{
+  "name": "3초 퀵 투두 — 할일 + 루틴 순서",
+  "short_name": "퀵 투두",
+  "description": "할일(우선순위·순서·수정)과 매일·매주 루틴 순서 가이드를 한 화면에서. 버튼 한 번에 다음 단계로 넘어가고, 데이터는 이 브라우저에만 저장됩니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0B0D0E",
+  "background_color": "#0B0D0E",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
