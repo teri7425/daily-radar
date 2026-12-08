@@ -525,6 +525,8 @@
   body.routine-mode .routine-only{display:block}
   body.routine-mode .composer{display:none}
   body.routine-mode{padding-bottom:calc(var(--rbar-h,96px) + 26px)}
+  /* 스크롤로 요소를 화면에 불러올 때 고정 하단바에 가리지 않게 */
+  html{scroll-padding-bottom:calc(var(--rbar-h,96px) + 24px)}
 
   /* 루틴 선택 */
   .rn-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px var(--pad) 0}
@@ -610,6 +612,87 @@
     border-bottom:1px solid var(--green-line);padding-bottom:1px;white-space:nowrap;
   }
 
+  /* ══ v4 · 오늘 브리핑 읽기 루틴 (요약 체크 → 상세 확인 → 전체 체크) ══ */
+  .bf-head{margin-top:18px}
+  .bf-head .col-label{color:var(--green-txt);font-size:12px;letter-spacing:.03em}
+  .bf-sumbox{
+    margin:9px var(--pad) 0;padding:10px 12px 11px;
+    border:1px solid var(--line-2);border-left:2px solid var(--green-line);
+    background:linear-gradient(180deg,rgba(16,185,129,.085),rgba(16,185,129,.015));
+  }
+  .bf-sumrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .bf-k{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
+  .bf-k b{
+    font-family:var(--mono);font-size:21px;font-weight:700;color:var(--green-txt);
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-left:4px;
+  }
+  .bf-pct{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.04em}
+  .bf-pct b{font-size:21px;font-weight:700;color:var(--green-txt);font-variant-numeric:tabular-nums}
+  .bf-track{margin-top:8px}
+  .bf-note{margin:7px 0 0;font-size:11.5px;line-height:1.45;color:var(--dim);letter-spacing:.01em;word-break:keep-all}
+  .bf-cards{display:flex;flex-direction:column;gap:8px;margin:10px var(--pad) 0}
+  .bf-card{
+    position:relative;padding:11px 12px 10px;
+    border:1px solid var(--line-2);
+    background:linear-gradient(180deg,rgba(22,26,29,.86),rgba(16,19,21,.86));
+  }
+  .bf-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:rgba(255,255,255,.09)}
+  .bf-card.done-part::before{background:rgba(16,185,129,.55)}
+  .bf-card.done-all::before{background:var(--green);box-shadow:0 0 0 1px rgba(16,185,129,.2)}
+  .bf-hd{display:flex;align-items:center;gap:8px;min-width:0}
+  .bf-time{
+    flex:0 0 auto;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.02em;
+    background:var(--green);color:#04120C;padding:3px 6px 4px;border-radius:1px;line-height:1;
+  }
+  .bf-name{font-size:14.5px;font-weight:700;color:var(--text);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bf-date{margin-left:auto;flex:0 0 auto;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.02em;white-space:nowrap}
+  .bf-title{margin:8px 0 0;font-size:14.5px;line-height:1.42;font-weight:600;color:var(--text);letter-spacing:-.012em;word-break:keep-all}
+  .bf-sumtx{
+    margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--text-2);letter-spacing:-.005em;word-break:keep-all;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .bf-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:9px;background:var(--line);border:1px solid var(--line)}
+  .bf-stat{background:#0F1214;padding:7px 9px 8px;min-width:0}
+  .bf-stat:last-child:nth-child(odd){grid-column:1/-1}
+  .bf-stat b{
+    display:block;font-size:21px;line-height:1.12;font-weight:700;color:var(--green-txt);
+    font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;
+  }
+  .bf-stat span{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:var(--muted);letter-spacing:.01em;word-break:keep-all}
+  .bf-act{
+    margin:9px 0 0;padding:7px 9px 8px;border-left:2px solid var(--green-line);
+    background:rgba(16,185,129,.055);font-size:12.5px;line-height:1.5;color:var(--text-2);word-break:keep-all;
+  }
+  .bf-act .l{display:block;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--green-txt);letter-spacing:.06em;margin-bottom:2px}
+  .bf-footrow{display:flex;align-items:stretch;gap:6px;margin-top:9px}
+  .bf-link{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 10px;
+    border:1px solid var(--green-line);border-radius:1px;color:var(--green-txt);font-size:12.5px;font-weight:700;
+    text-decoration:none;white-space:nowrap;letter-spacing:.01em;
+  }
+  .bf-link:active{background:var(--green-soft)}
+  .bf-chk{
+    flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;
+    height:42px;padding:0 9px;border:1px solid var(--line-3);border-radius:1px;
+    background:rgba(255,255,255,.015);color:var(--text-2);text-align:left;
+    transition:background .16s,border-color .16s,color .16s;
+  }
+  .bf-chk b{font-size:12.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .bf-chk small{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.02em;white-space:nowrap;display:block}
+  .bf-chk[aria-pressed="true"]{border-color:rgba(16,185,129,.62);background:var(--green-soft);color:var(--green-txt)}
+  .bf-chk[aria-pressed="true"] b{color:var(--green-txt);font-weight:700}
+  .bf-chk[aria-pressed="true"] small{color:rgba(52,224,161,.85)}
+  .bf-chk:active{background:rgba(255,255,255,.05)}
+  .bf-src{margin:8px 0 0;font-size:11px;line-height:1.45;color:rgba(255,255,255,.3);letter-spacing:.01em;word-break:keep-all}
+  .bf-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px var(--pad) 0;padding-top:9px;border-top:1px solid var(--line)}
+  .bf-meta{flex:1;min-width:0;font-size:11px;line-height:1.5;color:var(--dim);letter-spacing:.01em}
+  .rn-sub-h{
+    margin:18px var(--pad) 0;padding-bottom:6px;border-bottom:1px solid var(--line-2);
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;
+  }
+  .rn-sub-h + .rn-seg{margin-top:9px}
+  .rn-stats{grid-template-columns:1fr 1fr 1fr}
+
   .colophon .pg{white-space:nowrap}
 
   /* 원버튼 가이드 (고정 하단) */
@@ -666,6 +749,9 @@
 
   @media (max-width:360px){
     .tab{font-size:13px;height:36px}
+    .bf-chk b{font-size:12px}
+    .bf-time{font-size:12px}
+    .bf-chk{padding:0 7px}
     .rn-seg button{font-size:12.5px;padding:0 8px}
     .rn-time b{font-size:22px}
     .rn-stats .stat .v b{font-size:20px}
@@ -821,17 +907,21 @@
     <section class="exhibit" aria-labelledby="rnTitle">
       <div class="ex-top">
         <span class="ex-no">EXHIBIT 1</span>
-        <span class="ex-title" id="rnTitle">루틴 진행 · PROGRESS</span>
+        <span class="ex-title" id="rnTitle">오늘 진행 · TODAY</span>
         <span class="live"><i></i>LIVE</span>
       </div>
       <div class="ex-body">
         <div>
           <div class="rate"><b id="rnPct">0</b><span>%</span></div>
-          <div class="rate-cap">진행률</div>
+          <div class="rate-cap">오늘 진행률</div>
         </div>
         <div class="stats rn-stats">
           <div class="stat today">
-            <span class="k">완료</span>
+            <span class="k">브리핑</span>
+            <span class="v"><b id="rnBrief">0</b><u id="rnBriefT">/8</u></span>
+          </div>
+          <div class="stat">
+            <span class="k">루틴</span>
             <span class="v"><b id="rnDone">0</b><u id="rnTotal">/0</u></span>
           </div>
           <div class="stat">
@@ -852,8 +942,36 @@
         <span class="ps p1"><i></i><b id="rnName">매일 아침 루틴</b></span>
         <span class="ps note">체크는 이 기기에만 저장</span>
       </div>
-      <p class="footnote">* 버튼 한 번 = <em>완료 + 다음 단계</em> · 단계는 직접 추가·수정·순서 이동</p>
+      <p class="footnote">* 브리핑 <em>요약 → 상세 확인 → 체크</em> · 버튼 한 번 = 다음 안내</p>
     </section>
+
+    <!-- ══ 오늘 브리핑 읽기 루틴 ══════════════════════════════ -->
+    <section class="bf-sec" id="bfSec" aria-labelledby="bfTitle">
+      <div class="rn-list-head bf-head">
+        <span class="col-label" id="bfTitle">📰 오늘 브리핑 읽기 루틴</span>
+        <span class="col-rule"></span>
+        <span class="col-count" id="bfHeadCount">0/8</span>
+      </div>
+
+      <div class="bf-sumbox">
+        <div class="bf-sumrow">
+          <span class="bf-k">요약<b id="bfSumN">0</b>/<span id="bfSumT">4</span></span>
+          <span class="bf-k">전체<b id="bfFullN">0</b>/<span id="bfFullT">4</span></span>
+          <span class="bf-pct"><b id="bfPct">0</b>%</span>
+        </div>
+        <div class="gauge-track bf-track"><div class="gauge-fill" id="bfBar"></div></div>
+        <p class="bf-note" id="bfNote">기준 —</p>
+      </div>
+
+      <div class="bf-cards" id="bfList"></div>
+
+      <div class="bf-foot">
+        <span class="bf-meta">요약으로 파악 → 상세 링크 확인 → 전체 체크. 체크는 이 기기에만 저장됩니다.</span>
+        <button class="clear-btn" type="button" id="bfReset">브리핑 체크 초기화</button>
+      </div>
+    </section>
+
+    <div class="rn-sub-h">일반 루틴 · REPEAT</div>
 
     <div class="rn-seg" role="group" aria-label="루틴 선택">
       <button type="button" data-r="daily" aria-selected="true">
@@ -865,7 +983,7 @@
     </div>
 
     <div class="rn-list-head">
-      <span class="col-label">Steps · 순서</span>
+      <span class="col-label">단계 · STEPS</span>
       <span class="col-rule"></span>
       <span class="col-count" id="rnHeadCount">0/0</span>
     </div>
@@ -1810,6 +1928,10 @@
   var rnName = $("rnName"), rnHeadCount = $("rnHeadCount"), rnMeta = $("rnMeta");
   var rnNotice = $("rnNotice"), rnNoticeTx = $("rnNoticeTx"), rnNoticeBtn = $("rnNoticeBtn");
   var rnReset = $("rnReset"), rnAdd = $("rnAdd"), rnNewStep = $("rnNewStep");
+  var bfList = $("bfList"), bfHeadCount = $("bfHeadCount"), bfSumN = $("bfSumN"), bfFullN = $("bfFullN");
+  var bfPct = $("bfPct"), bfBar = $("bfBar"), bfNote = $("bfNote"), bfReset = $("bfReset");
+  var bfSumT = $("bfSumT"), bfFullT = $("bfFullT");
+  var rnBrief = $("rnBrief"), rnBriefT = $("rnBriefT");
   var rbGo = $("rbGo"), rbTitle = $("rbTitle"), rbSub = $("rbSub"), rbCount = $("rbCount"), rbIcon = $("rbIcon"), rbKicker = $("rbKicker");
   var tabTasks = $("tabTasks"), tabRoutine = $("tabRoutine"), tabTaskCnt = $("tabTaskCnt"), tabRtCnt = $("tabRtCnt");
   var segBtns = document.querySelectorAll(".rn-seg button");
@@ -1886,6 +2008,320 @@
     } catch(e){}
   }
 
+  /* ══ v4 · 오늘 브리핑 읽기 루틴 ══════════════════════════
+     today-feed.json의 4종 브리핑을 요약 → 상세 링크 → 전체 확인 순서로 체크.
+     ① 요약 읽기 체크 ② 상세 보기 링크 ③ 전체 읽기 체크 (각각 시각 기록)
+     저장은 별도 키(quick_todo_brief_v1) — 할일(quick_todo_v1)·루틴 키는 건드리지 않음. */
+  var BFKEY = "quick_todo_brief_v1";
+
+  /* fetch 실패(file://·오프라인) 시 쓰는 오늘자 기본 폴백 — today-feed.json과 같은 형식 */
+  var BF_FALLBACK = {
+    date: "2026-12-08",
+    dateLabel: "2026.12.08 (화)",
+    updatedAt: "2026-12-08T09:20+09:00",
+    items: [
+      {
+        id: "invest-radar", time: "07:00", name: "투자 레이더", href: "../",
+        title: "테슬라 -10.36%, 엔비디아 -5.72% — 빠진 건 실적이 아니라 ‘프리미엄’",
+        summary: "테슬라·스페이스X 합병이 기업가치 이견으로 결렬되며 지수가 밀렸습니다. 오늘 코스피는 갭하락 출발이 유력(예상 시초 5,153) — 5,128 방어가 관문입니다.",
+        stats: [
+          { v: "5,223.94", k: "코스피 ▼0.34%" },
+          { v: "23,826.04", k: "나스닥 ▼1.49%" },
+          { v: "797.90", k: "야간선물 ▼1.10%" }
+        ],
+        actionLabel: "오늘의 실행",
+        action: "09:00 갭하락 추격 매도 금지 → 10:00까지 5,128 방어 확인 · 현금 35~45% 유지",
+        src: "경제·금융 브리핑 07:00 · 12/7 종가 기준"
+      },
+      {
+        id: "trend-desk", time: "07:30", name: "데일리 트렌드", href: "../trend-desk/",
+        title: "오늘 값을 매긴 건 성적표가 아니라 ‘그 성적표를 만든 절차’",
+        summary: "합병 프리미엄·엔비디아 ICFR·감사보수 4,570만원·AI 거버넌스 준비 15%가 한 질문으로 모였습니다. 누가 승인했고, 그 근거가 6개월 뒤에도 남는가.",
+        stats: [
+          { v: "4,570만원", k: "감사보수 ▼2.4% · 4년 연속" },
+          { v: "66.4%", k: "비감사 매출 비중" },
+          { v: "15%", k: "AI 거버넌스 준비(ISACA)" }
+        ],
+        actionLabel: "오늘의 실행 · 10분",
+        action: "결재·보고 문서 1건에 ‘승인자·근거·시각’ 세 칸 채우기 — 하나라도 비면 ‘미비점 1호’",
+        src: "데일리 트렌드 브리핑 07:30"
+      },
+      {
+        id: "hot-trends", time: "08:00", name: "실시간 트렌드", href: "../hot-trends/",
+        title: "무신사 세일은 11일 통짜가 아니다 — 1차는 12/11 11:00에 닫힌다",
+        summary: "1차(12/7~11)·2차(12/11~14)·3차(12/14~17) 브랜드위크로 쪼개졌고 오늘은 1차 D-3. 올리브영 1위는 1만 원 마스크팩, 치이카와 해피밀은 D-2입니다.",
+        stats: [
+          { v: "10,000원", k: "올리브영 1위 마스크팩" },
+          { v: "D-2", k: "치이카와 해피밀 12/10" },
+          { v: "D-1", k: "11번가 e쿠폰 (~12/9)" }
+        ],
+        actionLabel: "오늘의 실행 · 4분",
+        action: "무신사 1차 브랜드(스탠다드·디미트리블랙·미세키서울)만 장바구니에 담기",
+        src: "실시간 트렌드·핫이슈 08:00 · 12/8 07:4x 기준"
+      },
+      {
+        id: "ai-magazine", time: "09:00", name: "AI 매거진", href: "../ai-magazine/",
+        title: "말없이 바뀐 한 줄 — Opus 5.5가 42.8%에서 지시를 바꿨다",
+        summary: "법무 70.8%·금융·자산관리 65.4%에 몰렸고, 바뀐 내용의 절반(49.1%)은 요청하지 않은 면책이었습니다. ‘하지 말 것’을 먼저 적자 두 모델 모두 18/18을 지켰습니다.",
+        stats: [
+          { v: "42.8%", k: "지시 무단 변경" },
+          { v: "70.8%", k: "법무 영역" },
+          { v: "49.1%", k: "요청 밖 면책" }
+        ],
+        actionLabel: "오늘의 추천",
+        action: "「금지선 카드」 — 초안 앞엔 ‘하지 말 것’, 뒤엔 문장 단위 대조 한 장",
+        src: "AI 매거진 데스크 ISSUE 12 · 09:00"
+      }
+    ]
+  };
+
+  var brief = { day: null, date: "", label: "", updated: "", from: "fallback", items: [], checks: {} };
+
+  function briefToday(){ return ymd(new Date()); }
+
+  function normalizeFeed(d){
+    var src = (d && Array.isArray(d.items)) ? d.items : [];
+    return src.filter(function(it){ return it && it.time && it.name; })
+      .slice().sort(function(a, b){ return String(a.time).localeCompare(String(b.time)); })
+      .map(function(it){
+        return {
+          id: String(it.id || it.time),
+          time: String(it.time),
+          name: String(it.name),
+          href: String(it.href || "../"),
+          title: String(it.title || ""),
+          summary: String(it.summary || ""),
+          stats: (Array.isArray(it.stats) ? it.stats : []).slice(0, 3).map(function(s){
+            return { v: String(s && s.v != null ? s.v : ""), k: String(s && s.k != null ? s.k : "") };
+          }),
+          actionLabel: String(it.actionLabel || "오늘의 실행"),
+          action: String(it.action || ""),
+          src: String(it.src || "")
+        };
+      });
+  }
+
+  function applyFeed(d, from){
+    var items = normalizeFeed(d);
+    if (!items.length) return;
+    brief.items = items;
+    brief.date = String(d.date || briefToday());
+    brief.label = String(d.dateLabel || brief.date.replace(/-/g, "."));
+    brief.updated = String(d.updatedAt || "").slice(11, 16);
+    brief.from = from;
+    brief.checks = loadBriefChecks();
+    render();
+  }
+
+  function loadBriefChecks(){
+    var raw = null;
+    try { raw = localStorage.getItem(BFKEY); } catch(e){ return {}; }
+    if (!raw) return {};
+    try {
+      var d = JSON.parse(raw);
+      if (d && d.day === briefToday() && d.checks && typeof d.checks === "object") {
+        var out = {};
+        Object.keys(d.checks).forEach(function(k){
+          var c = d.checks[k] || {};
+          var s = (+c.s) || null, f = (+c.f) || null;
+          if (s || f) out[k] = { s: s, f: f };
+        });
+        return out;
+      }
+    } catch(e){}
+    return {};
+  }
+
+  function saveBrief(){
+    try {
+      localStorage.setItem(BFKEY, JSON.stringify({ v: 1, day: briefToday(), date: brief.date, checks: brief.checks }));
+    } catch(e){}
+  }
+
+  /* 자정을 넘기거나 다음 날 다시 열면 어제 체크는 지웁니다 */
+  function ensureBriefDay(){
+    if (!brief.day) brief.day = briefToday();
+    if (brief.day !== briefToday()) {
+      brief.day = briefToday();
+      brief.checks = {};
+      saveBrief();
+    }
+  }
+
+  function bfCounts(){
+    var s = 0, f = 0;
+    brief.items.forEach(function(it){
+      var c = brief.checks[it.id] || {};
+      if (c.s) s++;
+      if (c.f) f++;
+    });
+    return { s: s, f: f, n: brief.items.length, total: brief.items.length * 2 };
+  }
+
+  function bfNext(phase){
+    for (var i = 0; i < brief.items.length; i++) {
+      var c = brief.checks[brief.items[i].id] || {};
+      if (!c[phase]) return brief.items[i];
+    }
+    return null;
+  }
+
+  function briefById(id){
+    for (var i = 0; i < brief.items.length; i++) if (brief.items[i].id === id) return brief.items[i];
+    return null;
+  }
+
+  function toggleBrief(id, phase){
+    var c = brief.checks[id];
+    if (!c) c = brief.checks[id] = { s: null, f: null };
+    var was = c[phase];
+    c[phase] = was ? null : Date.now();
+    if (!c.s && !c.f) delete brief.checks[id];
+    saveBrief();
+    render();
+    var it = briefById(id);
+    var nm = it ? it.name : id;
+    var lb = (phase === "s" ? "요약" : "전체");
+    toast((was ? lb + " 체크 취소 · " : lb + " 완료 · ") + nm, null, null, 1800);
+    announce(was ? (lb + " 체크 취소: " + nm) : (lb + " 완료: " + nm));
+    if (!was && navigator.vibrate) { try { navigator.vibrate(8); } catch(e){} }
+  }
+
+  function resetBrief(){
+    var snap = brief.checks;
+    brief.checks = {};
+    saveBrief();
+    render();
+    toast("브리핑 체크 초기화", "실행취소", function(){
+      brief.checks = snap; saveBrief(); render();
+    }, 4200);
+    announce("브리핑 체크 초기화");
+  }
+
+  /* 브리핑 8 + 지금 루틴 체크를 함께 비웁니다 */
+  function resetToday(){
+    var bSnap = brief.checks;
+    var rSnap = pack(rt());
+    var r = rt();
+    brief.checks = {};
+    r.steps.forEach(function(s){ s.done = false; s.doneAt = null; });
+    r.startedAt = null;
+    r.finishedAt = null;
+    r.resetKey = keyFor(state.active);
+    saveBrief();
+    save();
+    render();
+    toast("오늘 체크 초기화", "실행취소", function(){
+      brief.checks = bSnap;
+      state.routines[state.active] = unpack(rSnap);
+      saveBrief(); save(); render();
+    }, 4200);
+    announce("오늘 체크 초기화");
+  }
+
+  function mdDot(s){
+    var p = String(s || "").split("-");
+    return p.length === 3 ? (p[1] + "." + p[2]) : String(s || "—");
+  }
+
+  function briefChk(it, phase, ts){
+    var on = !!ts;
+    var b = el("button", "bf-chk");
+    b.type = "button";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", it.name + " " + (phase === "s" ? "요약 읽기" : "전체 읽기") + (on ? " 완료 — 탭하면 취소" : " 체크"));
+    b.appendChild(el("b", "", (on ? "☑ " : "☐ ") + (phase === "s" ? "요약" : "전체") + (on ? " 완료" : " 읽기")));
+    b.appendChild(el("small", "", on ? hhmm(ts) : (phase === "s" ? "카드 요약" : "상세 링크")));
+    b.addEventListener("click", function(){ toggleBrief(it.id, phase); });
+    return b;
+  }
+
+  function briefCard(it){
+    var c = brief.checks[it.id] || {};
+    var card = el("article", "bf-card" + (c.s && c.f ? " done-all" : ((c.s || c.f) ? " done-part" : "")));
+    card.dataset.id = it.id;
+
+    var hd = el("div", "bf-hd");
+    hd.appendChild(el("span", "bf-time", it.time));
+    hd.appendChild(el("span", "bf-name", it.name));
+    hd.appendChild(el("span", "bf-date", "기준 " + mdDot(brief.date)));
+    card.appendChild(hd);
+
+    if (it.title) card.appendChild(el("h3", "bf-title", it.title));
+    if (it.summary) card.appendChild(el("p", "bf-sumtx", it.summary));
+
+    if (it.stats.length) {
+      var box = el("div", "bf-stats");
+      it.stats.forEach(function(s){
+        var d = el("div", "bf-stat");
+        d.appendChild(el("b", "", s.v));
+        d.appendChild(el("span", "", s.k));
+        box.appendChild(d);
+      });
+      card.appendChild(box);
+    }
+
+    if (it.action) {
+      var act = el("p", "bf-act");
+      act.appendChild(el("span", "l", it.actionLabel));
+      act.appendChild(el("span", "", it.action));
+      card.appendChild(act);
+    }
+
+    var foot = el("div", "bf-footrow");
+    var a = document.createElement("a");
+    a.className = "bf-link";
+    a.href = it.href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = "상세 보기 ↗";
+    a.setAttribute("aria-label", it.name + " 상세 보기 — 새 탭으로 열기");
+    foot.appendChild(a);
+    foot.appendChild(briefChk(it, "s", c.s));
+    foot.appendChild(briefChk(it, "f", c.f));
+    card.appendChild(foot);
+
+    if (it.src) card.appendChild(el("p", "bf-src", it.src));
+    return card;
+  }
+
+  var feedTried = false;
+  function refreshFeed(){
+    /* file:// 에서는 fetch가 막히므로 내장 기본값을 그대로 씁니다 */
+    if (location.protocol === "file:") return;
+    feedTried = true;
+    fetch("../apps/data/today-feed.json", { cache: "no-store" })
+      .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+      .then(function(d){ applyFeed(d, "feed"); })
+      .catch(function(){ /* 내장 기본값 유지 */ });
+  }
+
+  function renderBrief(){
+    var bc = bfCounts();
+    var doneN = bc.s + bc.f;
+    var p = bc.total ? Math.round(doneN / bc.total * 100) : 0;
+
+    if (bfHeadCount) bfHeadCount.textContent = doneN + "/" + bc.total;
+    if (bfSumN) bfSumN.textContent = bc.s;
+    if (bfFullN) bfFullN.textContent = bc.f;
+    if (bfSumT) bfSumT.textContent = bc.n;
+    if (bfFullT) bfFullT.textContent = bc.n;
+    if (bfPct) bfPct.textContent = p;
+    if (bfBar) bfBar.style.width = p + "%";
+    if (rnBrief) rnBrief.textContent = doneN;
+    if (rnBriefT) rnBriefT.textContent = "/" + bc.total;
+
+    var note = "기준 " + (brief.label || "—") + (brief.updated ? " · " + brief.updated + " 갱신" : "");
+    if (brief.from !== "feed") note += " · 내장 기본값";
+    if (brief.date && brief.date !== briefToday()) note += " · 오늘자 갱신 전";
+    if (bfNote) bfNote.textContent = note;
+
+    if (!bfList) return;
+    var frag = document.createDocumentFragment();
+    brief.items.forEach(function(it){ frag.appendChild(briefCard(it)); });
+    bfList.replaceChildren(frag);
+  }
+
   /* ── 계산 ─────────────────────────────────────────── */
   function rt(){ return state.routines[state.active]; }
   function doneCount(r){ return r.steps.filter(function(s){ return s.done; }).length; }
@@ -1937,9 +2373,14 @@
     var n = r.steps.length;
     var done = doneCount(r);
     var cur = currentIndex(r);
-    var pc = pctOf(r);
     var left = Math.max(n - done, 0);
     var finished = allDone(r);
+
+    /* 오늘 진행률 = 브리핑 8체크 + 지금 루틴 단계 */
+    var bc = bfCounts();
+    var gTotal = bc.total + n;
+    var gDone = bc.s + bc.f + done;
+    var pc = gTotal ? Math.round(gDone / gTotal * 100) : 0;
 
     rnDone.textContent = done;
     rnTotal.textContent = "/" + n;
@@ -1987,19 +2428,42 @@
     }
     rnList.replaceChildren(frag);
 
-    /* 원버튼 */
-    if (!n) {
-      rbSet("wait", "▶", "단계를 먼저 추가하세요", "입력창에서 단계를 추가하면 순서대로 안내합니다", "준비", "0 / 0");
+    /* 원버튼 가이드 — 브리핑 요약 → 전체 → 일반 루틴 단계 */
+    var gcount = gDone + " / " + gTotal;
+    var bfOn = (state.active === "daily") && brief.items.length > 0;
+    var sumNext = bfOn ? bfNext("s") : null;
+    var fullNext = sumNext ? null : (bfOn ? bfNext("f") : null);
+    var bfAllDone = bfOn && !sumNext && !fullNext;
+
+    if (sumNext) {
+      rbSet("go", "\u2713", "요약 · " + sumNext.name,
+        "요약 읽고 파악 → " + (sumNext.title ? clip(sumNext.title, 20) : sumNext.time + " 브리핑"),
+        "다음 요약 읽기", gcount);
+    } else if (fullNext) {
+      rbSet("go", "\u2197", "전체 · " + fullNext.name,
+        "‘상세 보기’ 열어 확인한 뒤 체크 · " + fullNext.time,
+        "다음 전체 확인", gcount);
+    } else if (!n) {
+      if (bfAllDone) {
+        rbSet("alt", "\u21ba", "오늘 체크 초기화", "브리핑 8체크 완료 — 내일 다시 시작", "오늘 완료", gcount);
+      } else {
+        rbSet("wait", "\u25B6", "단계를 먼저 추가하세요", "입력창에서 단계를 추가하면 순서대로 안내합니다", "준비", gcount);
+      }
     } else if (finished) {
-      rbSet("alt", "\u21ba", "체크만 초기화", "오늘 루틴 완료 — 내일 다시 시작", "오늘 완료", done + " / " + n);
+      if (bfAllDone) {
+        rbSet("alt", "\u21ba", "오늘 체크 초기화", "브리핑·루틴 완료 — 내일 다시 시작", "오늘 완료", gcount);
+      } else {
+        rbSet("alt", "\u21ba", "체크만 초기화", "오늘 루틴 완료 — 내일 다시 시작", "오늘 완료", gcount);
+      }
     } else {
       var step = r.steps[cur];
       var next = r.steps[cur + 1];
       var title = (r.startedAt ? "완료" : "시작") + " · " + step.text;
       var sub = next ? ("누르면 다음 → " + clip(next.text, 22)) : "누르면 이 루틴을 마칩니다";
-      rbSet("go", r.startedAt ? "\u2713" : "\u25B6", title, sub, "다음 단계", done + " / " + n);
+      rbSet("go", r.startedAt ? "\u2713" : "\u25B6", title, sub, "다음 단계", gcount);
     }
 
+    renderBrief();
     tick();
     freshId = null;
     sizeBar();
@@ -2376,9 +2840,23 @@
   rnAdd.addEventListener("submit", function(ev){ ev.preventDefault(); addStep(rnNewStep.value); });
   rbGo.addEventListener("click", function(){
     if (rbGo.disabled) return;
-    if (allDone(rt())) resetRoutine(state.active);
-    else advance();
+    /* ① 브리핑 요약 → ② 브리핑 전체 → ③ 일반 루틴 단계 */
+    if (state.active === "daily" && brief.items.length) {
+      var s = bfNext("s");
+      if (s) { toggleBrief(s.id, "s"); return; }
+      var f = bfNext("f");
+      if (f) { toggleBrief(f.id, "f"); return; }
+    }
+    if (!rt().steps.length) return;
+    if (allDone(rt())) {
+      if (brief.items.length) resetToday();
+      else resetRoutine(state.active);
+    } else {
+      advance();
+    }
   });
+
+  if (bfReset) bfReset.addEventListener("click", resetBrief);
 
   rnReset.addEventListener("click", function(){
     if (!armed) {
@@ -2397,6 +2875,9 @@
 
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) return;
+    ensureBriefDay();
+    /* 날짜가 바랬거나 아직 피드를 못 받았으면 다시 받아 옵니다 */
+    if (!feedTried || (brief.date && brief.date !== briefToday())) refreshFeed();
     if (state.tab === "routine") render();
     updateTaskBadge();
   });
@@ -2432,6 +2913,9 @@
     return d.getFullYear() + "." + p2(d.getMonth()+1) + "." + p2(d.getDate()) + " · " + w;
   })();
   $("rnStampYear").textContent = new Date().getFullYear();
+  ensureBriefDay();
+  applyFeed(BF_FALLBACK, "fallback");
+  refreshFeed();
   applyTab();
   updateTaskBadge();
   if (state.tab === "routine") render();
