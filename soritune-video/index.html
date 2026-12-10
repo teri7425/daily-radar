@@ -273,7 +273,7 @@
 
 <div id="catalog-view">
   <div class="catalog-note">
-    <b style="color:#e2e8f0">@soritunenglish 여행영어 영상 34편 전체 목록</b><br />
+    <b style="color:#e2e8f0">@soritunenglish 여행영어 영상 <span id="cat-total">34</span>편 전체 목록</b><br />
     ✅ 표시된 영상은 자막에서 문장·타임스탬프를 이미 추출해 바로 학습할 수 있어요. 나머지는 목록에서 원본을 열어 보거나, <b style="color:#e2e8f0">Jian에게 “다음 영상 자막 추출해줘”</b>라고 하면 이어서 채워집니다.
   </div>
   <div class="search-box">
@@ -421,6 +421,8 @@ async function loadData() {
       const pn = pl.videos ? pl.videos.length : 0;
       bEl.textContent = '기준일 ' + (base.builtAt || '-') + (pn ? ' · ' + pl.title + ' 플레이리스트 ' + pn + '편' : '');
     }
+    const ct = document.getElementById('cat-total');
+    if (ct && base.allVideos) ct.textContent = String(base.allVideos.length);
   } catch (e) {}
   if (Array.isArray(base.categories) && base.categories.length) state.cats = base.categories;
   state.videos = {};
