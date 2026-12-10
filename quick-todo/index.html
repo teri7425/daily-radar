@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0D0E">
-<meta name="description" content="3초 퀵 투두 v4 — 할일(그룹·우선순위·순서 이동·내용 수정)과 매일·매주 루틴 순서 가이드를 한 화면에서. 버튼 한 번에 다음 단계로 넘어갑니다. 데이터는 이 브라우저에만 저장됩니다.">
+<meta name="description" content="3초 퀵 투두 v5 — 할일(그룹·우선순위·순서 이동·내용 수정·구글 캘린더 보내기)과 매일·매주 루틴 순서(규제동향·오늘의 영어회화 3문장 연습)를 한 화면에서. 버튼 한 번에 다음 단계로 넘어갑니다. 데이터는 이 브라우저에만 저장됩니다.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵 투두">
-<title>3초 퀵 투두 v4 · Quick Todo + 루틴 순서</title>
+<title>3초 퀵 투두 v5 · Quick Todo + 루틴 순서 (규제동향·영어 3문장)</title>
 <!-- app-home-icon:start -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCI+CjxkZWZzPgo8cmFkaWFsR3JhZGllbnQgaWQ9ImdsIiBjeD0iMC43OCIgY3k9IjAuMTIiIHI9IjAuNjIiPgo8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMEI5ODEiIHN0b3Atb3BhY2l0eT0iMC4yOCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMEI5ODEiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiByeD0iNDAiIGZpbGw9IiMwQjBEMEUiLz4KPHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxODAiIHJ4PSI0MCIgZmlsbD0idXJsKCNnbCkiLz4KPHJlY3QgeD0iOSIgeT0iOSIgd2lkdGg9IjE2MiIgaGVpZ2h0PSIxNjIiIHJ4PSIzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTBCOTgxIiBzdHJva2Utb3BhY2l0eT0iMC4zNSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KPHBhdGggZD0iTTQ0IDk0IEw3NCAxMjYgTDEzNyA1NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTBCOTgxIiBzdHJva2Utd2lkdGg9IjE1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTEyMSAyMCBMMTAzIDU1IEwxMTYgNTUgTDEwOSA3OCBMMTMwIDQzIEwxMTcgNDMgWiIgZmlsbD0iI0YyRjBFOSIvPgo8L3N2Zz4=">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
@@ -746,6 +746,90 @@
   .bf-src{margin:8px 0 0;font-size:11px;line-height:1.45;color:rgba(255,255,255,.3);letter-spacing:.01em;word-break:keep-all}
   .bf-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px var(--pad) 0;padding-top:9px;border-top:1px solid var(--line)}
   .bf-meta{flex:1;min-width:0;font-size:11px;line-height:1.5;color:var(--dim);letter-spacing:.01em}
+
+  /* ══ v5 · 오늘의 영어회화 3문장 (듣기·말하기·체크) ══════════ */
+  .en-head{margin-top:18px}
+  .en-head .col-label{color:var(--green-txt);font-size:12px;letter-spacing:.03em}
+  .en-top{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    margin:9px var(--pad) 0;padding:9px 11px 10px;
+    border:1px solid var(--line-2);border-left:2px solid var(--green-line);
+    background:linear-gradient(180deg,rgba(16,185,129,.085),rgba(16,185,129,.015));
+  }
+  .en-date{flex:0 0 auto;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--green-txt);letter-spacing:.02em}
+  .en-note{flex:1;min-width:0;font-size:11.5px;line-height:1.45;color:var(--muted);letter-spacing:.01em;word-break:keep-all;text-align:right}
+  .en-cards{display:flex;flex-direction:column;gap:8px;margin:10px var(--pad) 0}
+  .en-card{
+    position:relative;padding:11px 12px 10px;
+    border:1px solid var(--line-2);
+    background:linear-gradient(180deg,rgba(22,26,29,.86),rgba(16,19,21,.86));
+  }
+  .en-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:rgba(255,255,255,.09)}
+  .en-card.is-done::before{background:var(--green);box-shadow:0 0 0 1px rgba(16,185,129,.2)}
+  .en-hd{display:flex;align-items:center;gap:8px;min-width:0}
+  .en-no{
+    flex:0 0 auto;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.02em;
+    background:var(--green);color:#04120C;padding:3px 6px 4px;border-radius:1px;line-height:1;
+  }
+  .en-card.is-done .en-no{background:rgba(16,185,129,.28);color:var(--green-txt)}
+  .en-tag{margin-left:auto;flex:0 0 auto;font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.04em;white-space:nowrap}
+  .en-en{margin:8px 0 0;font-size:15.5px;line-height:1.4;font-weight:700;color:var(--text);letter-spacing:-.012em;word-break:keep-all}
+  .en-ko{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--text-2);letter-spacing:-.005em;word-break:keep-all}
+  .en-btns{display:flex;align-items:stretch;gap:6px;margin-top:9px}
+  .en-btn{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:3px;
+    height:40px;padding:0 9px;border:1px solid var(--green-line);border-radius:1px;
+    color:var(--green-txt);font-size:12.5px;font-weight:700;white-space:nowrap;letter-spacing:.01em;
+    transition:background .16s,border-color .16s,color .16s,transform .1s;
+  }
+  .en-btn:active{transform:scale(.97);background:var(--green-soft)}
+  .en-btn.on{background:var(--green);border-color:var(--green);color:#04120C}
+  .en-btn small{font-family:var(--mono);font-size:10px;font-weight:700;opacity:.9}
+  .en-word{
+    flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;
+    height:40px;padding:0 8px;border:1px solid var(--line-3);border-radius:1px;
+    background:rgba(255,255,255,.015);color:var(--text-2);font-size:12.5px;font-weight:600;
+    letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:background .16s,border-color .16s,color .16s;
+  }
+  .en-word[aria-pressed="true"]{border-color:rgba(16,185,129,.62);background:var(--green-soft);color:var(--green-txt);font-weight:700}
+  .en-word:active{background:rgba(255,255,255,.05)}
+  .en-say{margin:7px 0 0;font-size:11.5px;line-height:1.5;color:var(--dim);letter-spacing:.01em;word-break:keep-all}
+  .en-say[hidden]{display:none}
+  .en-say b{font-family:var(--mono);font-weight:700}
+  .en-say .hit{color:var(--green-txt)}
+  .en-say .mid{color:var(--amber)}
+  .en-apps{display:flex;flex-wrap:wrap;gap:6px;margin:11px var(--pad) 0}
+  .en-app{
+    display:inline-flex;align-items:center;height:32px;padding:0 9px;
+    border:1px solid var(--line-2);border-radius:1px;color:var(--muted);
+    font-size:11.5px;text-decoration:none;white-space:nowrap;letter-spacing:.01em;
+  }
+  .en-app:active{background:rgba(255,255,255,.05);color:var(--text)}
+  .en-app b{font-weight:700;color:var(--text-2);margin-right:4px}
+  .en-app.go{border-color:var(--green-line);color:var(--green-txt)}
+  .en-foot{margin:9px var(--pad) 0;font-size:11px;line-height:1.5;color:var(--dim);letter-spacing:.01em;word-break:keep-all}
+
+  /* 단계 행의 빠른 열기 링크 (규제동향 · 영어 3문장) */
+  .step-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:1px}
+  .step-links a,.step-links button{
+    display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 9px;
+    border:1px solid var(--green-line);border-radius:1px;color:var(--green-txt);
+    font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.02em;
+    text-decoration:none;white-space:nowrap;background:rgba(16,185,129,.05);
+  }
+  .step-links a:active,.step-links button:active{background:var(--green-soft)}
+  .step-links .sl-dim{border-color:var(--line-2);color:var(--muted);background:none;font-weight:400}
+
+  /* 할일 행 — 구글 캘린더 보내기 */
+  .tag-cal{
+    display:inline-flex;align-items:center;height:28px;padding:0 9px;
+    border-color:var(--green-line);color:var(--green-txt);background:rgba(16,185,129,.06);
+    font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.02em;
+    text-decoration:none;white-space:nowrap;
+  }
+  .tag-cal:active{background:var(--green-soft)}
+
   .rn-sub-h{
     margin:18px var(--pad) 0;padding-bottom:6px;border-bottom:1px solid var(--line-2);
     font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;
@@ -1040,6 +1124,22 @@
       </div>
     </section>
 
+    <!-- ══ v5 · 오늘의 영어회화 3문장 ══════════════════════ -->
+    <section class="en-sec" id="enSec" aria-labelledby="enTitle">
+      <div class="rn-list-head en-head">
+        <span class="col-label" id="enTitle">🗣️ 오늘의 영어회화 3문장</span>
+        <span class="col-rule"></span>
+        <span class="col-count" id="enHeadCount">0/3</span>
+      </div>
+      <div class="en-top">
+        <span class="en-date" id="enDate">—</span>
+        <span class="en-note">듣기 → 따라 말하기 → 체크<br>3문장 다 체크하면 루틴 단계도 자동 완료</span>
+      </div>
+      <div class="en-cards" id="enList"></div>
+      <div class="en-apps" id="enApps"></div>
+      <p class="en-foot" id="enFoot">문장은 오늘 날짜로 고정됩니다 — 매일 0시에 새 3문장. 듣기·말하기는 이 기기 브라우저 기능을 씁니다.</p>
+    </section>
+
     <div class="rn-sub-h">일반 루틴 · REPEAT</div>
 
     <div class="rn-seg" role="group" aria-label="루틴 선택">
@@ -1080,7 +1180,7 @@
   </div>
 
   <footer class="colophon">
-    <span>Quick Todo · V4 DRAFT · Local Storage</span>
+    <span>Quick Todo · V5 DRAFT · Local Storage</span>
     <span class="pg">— 02 —</span>
   </footer>
 </div>
@@ -1201,6 +1301,22 @@
     var d = new Date();
     var w = ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getDay()];
     todayLabel.textContent = d.getFullYear() + "." + String(d.getMonth()+1).padStart(2,"0") + "." + String(d.getDate()).padStart(2,"0") + " · " + w;
+  }
+
+  /* 오늘 날짜(종일) 구글 캘린더 일정 템플릿 링크 */
+  function calUrl(item){
+    var s = ymd(new Date()).replace(/-/g, "");
+    var t = new Date();
+    t.setDate(t.getDate() + 1);
+    var e = ymd(t).replace(/-/g, "");
+    var detail = "3초 퀵 투두에서 보냄";
+    if (item.due) detail += " · 마감 " + item.due;
+    else if (item.tag === "today") detail += " · 오늘 할일";
+    else if (item.tag === "week") detail += " · 이번주 할일";
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE"
+      + "&text=" + encodeURIComponent(item.text)
+      + "&dates=" + s + "/" + e
+      + "&details=" + encodeURIComponent(detail);
   }
 
   /* ── storage ───────────────────────────────────────── */
@@ -1436,6 +1552,19 @@
       var d = ddayInfo(item.due);
       tags.appendChild(el("span", "tag tag-due " + d.cls, d.label));
       tags.appendChild(el("span", "due-date", md(item.due)));
+    }
+
+    if (!isDone) {
+      var cal = document.createElement("a");
+      cal.className = "tag tag-cal";
+      cal.href = calUrl(item);
+      cal.target = "_blank";
+      cal.rel = "noopener noreferrer";
+      cal.textContent = "📅 일정";
+      cal.title = "구글 캘린더에 오늘 종일 일정으로 추가";
+      cal.setAttribute("aria-label", item.text + " — 오늘 날짜로 구글 캘린더에 보내기 (새 탭)");
+      cal.addEventListener("click", function(ev){ ev.stopPropagation(); });
+      tags.appendChild(cal);
     }
     body.appendChild(tags);
 
@@ -2114,6 +2243,8 @@
     daily: { label: "매일 아침 루틴", steps: [
       "출석체크·포인트 확인",
       "07~09시 브리핑 핵심 훑기",
+      "규제동향 확인",
+      "오늘의 영어회화 3문장",
       "오늘 우선순위 P1 3개 정리",
       "보고·결재 초안 점검"
     ]},
@@ -2219,6 +2350,42 @@
     rt.resetKey = (src && typeof src.resetKey === "string") ? src.resetKey : null;
     return rt;
   }
+  /* ══ v5 · 기존 저장분 일회성 마이그레이션 ═══════════════
+     이미 quick_todo_routine_v1 이 있는 사용자의 daily.steps 에
+     ‘규제동향 확인’과 ‘오늘의 영어회화 3문장’만 끼워 넣습니다.
+     체크(done·doneAt)·직접 추가한 단계·순서는 건드리지 않습니다(이미 있으면 아무 것도 안 함). */
+  var STEP_REG = "규제동향 확인";
+  var STEP_EN = "오늘의 영어회화 3문장";
+  function migrateSteps(r){
+    if (!r || !Array.isArray(r.steps)) return false;
+    var steps = r.steps, changed = false;
+    function has(t){
+      for (var i = 0; i < steps.length; i++) if (steps[i].text === t) return true;
+      return false;
+    }
+    function findNear(keys){
+      for (var k = 0; k < keys.length; k++) {
+        for (var i = 0; i < steps.length; i++) {
+          if (steps[i].text.indexOf(keys[k]) >= 0) return i;
+        }
+      }
+      return -1;
+    }
+    function put(after, text){
+      steps.splice(after + 1, 0, { id: uid(), text: text, done: false, doneAt: null });
+      changed = true;
+      return after + 1;
+    }
+    if (!has(STEP_REG)) {
+      var anchor = findNear(["브리핑 핵심", "브리핑"]);
+      put(anchor, STEP_REG);
+    }
+    if (!has(STEP_EN)) {
+      var anchor2 = findNear([STEP_REG, "규제동향", "브리핑 핵심"]);
+      put(anchor2, STEP_EN);
+    }
+    return changed;
+  }
   function load(){
     var raw = null;
     try { raw = localStorage.getItem(RKEY); } catch(e){}
@@ -2230,6 +2397,7 @@
           state.active = (d.active === "weekly") ? "weekly" : "daily";
           state.routines = { daily: unpack(d.routines.daily), weekly: unpack(d.routines.weekly) };
           loaded = true;
+          if (migrateSteps(state.routines.daily)) save();
           return;
         }
       } catch(e){}
@@ -2439,22 +2607,25 @@
     announce("브리핑 체크 초기화");
   }
 
-  /* 브리핑 8 + 지금 루틴 체크를 함께 비웁니다 */
+  /* 브리핑 8 + 지금 루틴 체크 + 영어 3문장 체크를 함께 비웁니다 */
   function resetToday(){
     var bSnap = brief.checks;
     var rSnap = pack(rt());
     var r = rt();
+    var enSnap = (state.active === "daily") ? JSON.parse(JSON.stringify(enSt)) : null;
     brief.checks = {};
     r.steps.forEach(function(s){ s.done = false; s.doneAt = null; });
     r.startedAt = null;
     r.finishedAt = null;
     r.resetKey = keyFor(state.active);
+    if (enSnap) { enSt.done = {}; enSave(); }
     saveBrief();
     save();
     render();
     toast("오늘 체크 초기화", "실행취소", function(){
       brief.checks = bSnap;
       state.routines[state.active] = unpack(rSnap);
+      if (enSnap) { enSt = enSnap; enSave(); }
       saveBrief(); save(); render();
     }, 4200);
     announce("오늘 체크 초기화");
@@ -2561,6 +2732,417 @@
     var frag = document.createDocumentFragment();
     brief.items.forEach(function(it){ frag.appendChild(briefCard(it)); });
     bfList.replaceChildren(frag);
+  }
+
+  /* ══ v5 · 오늘의 영어회화 3문장 ═══════════════════════════
+     날짜 시드로 매일 3문장 고정 · 듣기(3회) · 말하기(인식 일치율) · 체크
+     저장은 별도 키(quick_todo_en_v1) — 할일·루틴 키는 건드리지 않음. */
+  var ENKEY = "quick_todo_en_v1";
+  var EN_POOL = [
+    { e: "Could I get a coffee, please?", k: "커피 좀 주세요." },
+    { e: "Can I get a menu, please?", k: "메뉴 좀 주시겠어요?" },
+    { e: "Could I have some water, please?", k: "물 좀 주세요." },
+    { e: "Could I get the receipt, please?", k: "영수증 좀 주세요." },
+    { e: "How much is this?", k: "이거 얼마예요?" },
+    { e: "Can I get a discount?", k: "할인 좀 받을 수 있을까요?" },
+    { e: "Do you have this in a larger size?", k: "이거 더 큰 사이즈 있어요?" },
+    { e: "Do you have this in a smaller size?", k: "이거 더 작은 사이즈 있어요?" },
+    { e: "How do I get to the subway station?", k: "지하철역으로 어떻게 가나요?" },
+    { e: "Where is the nearest cafe?", k: "가장 가까운 카페가 어디예요?" },
+    { e: "Can you tell me how I get to Grand Central?", k: "그랜드 센트럴 가는 방법을 알려주실 수 있나요?" },
+    { e: "Is there a restroom?", k: "화장실 있어요?" },
+    { e: "Is there a Wi-Fi connection?", k: "와이파이 연결되나요?" },
+    { e: "Is there a place to store my luggage?", k: "짐을 맡겨둘 곳이 있나요?" },
+    { e: "What time does the restaurant open?", k: "이 레스토랑 몇 시에 여나요?" },
+    { e: "What time does our flight leave?", k: "우리 비행기 몇 시에 출발하나요?" },
+    { e: "Can you recommend a good restaurant nearby?", k: "이 근처 좋은 레스토랑 추천해 주시겠어요?" },
+    { e: "What's the best way to get to the airport?", k: "공항까지 가는 가장 좋은 방법이 뭐예요?" },
+    { e: "Is it safe to walk around this neighborhood at night?", k: "밤에 이 동네 걸어 다녀도 안전한가요?" },
+    { e: "Is this seat taken?", k: "이 자리 비었나요?" },
+    { e: "How far is it to the airport from this hotel?", k: "이 호텔에서 공항까지 얼마나 먼가요?" },
+    { e: "Is it possible to cancel my flight?", k: "항공편 취소가 가능한가요?" },
+    { e: "Can you please help me with my luggage?", k: "제 짐 좀 도와주실 수 있나요?" },
+    { e: "Could I get the Wi-Fi password?", k: "와이파이 비밀번호 좀 알 수 있을까요?" },
+    { e: "What kind of dishes do you have?", k: "어떤 종류의 요리들이 있나요?" },
+    { e: "Could I get a refund?", k: "환불 좀 받을 수 있을까요?" },
+    { e: "I'd like to order room service.", k: "룸서비스를 주문하고 싶어요." },
+    { e: "Do you know where the grocery store is?", k: "식료품점이 어디 있는지 아세요?" },
+    { e: "Excuse me, how much is this book?", k: "실례합니다, 이 책 얼마예요?" },
+    { e: "Could we have three coffees, please?", k: "우리 커피 세 잔 주세요." },
+    { e: "What's the best way to see the city in a day?", k: "하루 만에 도시를 다 둘러보는 가장 좋은 방법이 뭐예요?" },
+    { e: "Is it possible to take pictures?", k: "사진 찍어도 괜찮나요?" },
+    { e: "Can you recommend a good local dish?", k: "맛있는 현지 요리 추천해 주시겠어요?" },
+    { e: "Could I get a latte, please?", k: "라떼 한 잔 주실 수 있을까요?" },
+    { e: "What time does the bus leave?", k: "버스 몇 시에 떠나나요?" },
+    { e: "Could you please recommend any fun activities to do around here?", k: "이 근처에서 할 만한 재미있는 활동 추천해 주시겠어요?" }
+  ];
+  EN_POOL.forEach(function(s, i){ s.id = i; });
+
+  var EN_APPS = [
+    ["소리튠 402", "../soritune-travel/", true],
+    ["소리튠 영상", "../soritune-video/", false],
+    ["유창한 영어회화 1", "../fluent-english/", false],
+    ["Echo & Recall", "../echo-recall/", false],
+    ["DeepTutor", "../deep-tutor/", false]
+  ];
+
+  var enSt = { day: null, done: {} };
+  var enPicks = null;
+  var enSaid = {};        /* id → { t, score } | { listening:true } | { fallback:1 } */
+  var enListening = {};
+  var enPlaying = {};
+  var enRepeat = {};      /* id → 3회 반복 토글 (세션) */
+  var enRec = null;
+  var enVoice = null;
+
+  function enToday(){ return ymd(new Date()); }
+
+  function enLoad(){
+    enSt = { day: enToday(), done: {} };
+    var raw = null;
+    try { raw = localStorage.getItem(ENKEY); } catch(e){}
+    if (raw) {
+      try {
+        var d = JSON.parse(raw);
+        if (d && d.day === enToday() && d.done && typeof d.done === "object") {
+          Object.keys(d.done).forEach(function(k){
+            var ts = +d.done[k];
+            if (ts) enSt.done[k] = ts;
+          });
+        }
+      } catch(e){}
+    }
+    enPicks = enPickToday();
+    enSave();
+  }
+  function enSave(){
+    try { localStorage.setItem(ENKEY, JSON.stringify({ v: 1, day: enSt.day, done: enSt.done })); } catch(e){}
+  }
+  function enById(id){
+    for (var i = 0; i < EN_POOL.length; i++) if (EN_POOL[i].id === id) return EN_POOL[i];
+    return null;
+  }
+  function enRng(seed){
+    var s = (seed % 2147483647) || 1;
+    return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+  function enPickToday(){
+    var d = new Date();
+    var seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    var rng = enRng(seed), pool = EN_POOL.slice(), out = [];
+    while (out.length < 3 && pool.length) {
+      out.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+    }
+    return out;
+  }
+  function enDoneCount(){
+    if (!enPicks) return 0;
+    var n = 0;
+    enPicks.forEach(function(s){ if (enSt.done[String(s.id)]) n++; });
+    return n;
+  }
+
+  function enPickVoice(){
+    if (!window.speechSynthesis) return null;
+    if (enVoice) return enVoice;
+    var vs = [];
+    try { vs = window.speechSynthesis.getVoices() || []; } catch(e){ return null; }
+    var i;
+    for (i = 0; i < vs.length; i++) {
+      if (/^en[-_]US/i.test(vs[i].lang || "") && /Google|Samantha|Natural|Ava|Allison/i.test(vs[i].name || "")) { enVoice = vs[i]; return enVoice; }
+    }
+    for (i = 0; i < vs.length; i++) {
+      if (/^en[-_]US/i.test(vs[i].lang || "")) { enVoice = vs[i]; return enVoice; }
+    }
+    return null;
+  }
+  if (window.speechSynthesis) {
+    try { window.speechSynthesis.addEventListener("voiceschanged", function(){ enVoice = null; enPickVoice(); }); } catch(e){}
+  }
+
+  function enSpeak(s, btn, times){
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") {
+      toast("이 브라우저는 듣기를 지원하지 않아요", null, null, 2600);
+      return;
+    }
+    try { window.speechSynthesis.cancel(); } catch(e){}
+    if (enRec) { try { enRec.abort(); } catch(e){} enListening[s.id] = false; }
+    enPlaying[s.id] = true;
+    var label = btn.textContent;
+    btn.classList.add("on");
+    btn.setAttribute("aria-pressed", "true");
+    btn.textContent = times > 1 ? "🔊 " + times + "회 중" : "🔊 재생 중";
+    var total = Math.max(1, times | 0), i = 0, closed = false;
+    var done = function(){
+      if (closed) return;
+      closed = true;
+      enPlaying[s.id] = false;
+      btn.classList.remove("on");
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = label;
+    };
+    setTimeout(done, 7000 * total);
+    var next = function(){
+      if (i >= total) { done(); return; }
+      i++;
+      var u = new window.SpeechSynthesisUtterance(s.e);
+      u.lang = "en-US";
+      u.rate = 0.9;
+      u.pitch = 1;
+      var v = enPickVoice();
+      if (v) u.voice = v;
+      u.onend = function(){ setTimeout(next, 260); };
+      u.onerror = function(){ done(); };
+      try { window.speechSynthesis.speak(u); } catch(e){ done(); }
+    };
+    next();
+  }
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function enNorm(t){
+    return String(t || "").toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function enScore(said, target){
+    var a = enNorm(said).split(" ").filter(Boolean);
+    var b = enNorm(target).split(" ").filter(Boolean);
+    if (!b.length) return 0;
+    var pool = a.slice(), hit = 0;
+    for (var i = 0; i < b.length; i++) {
+      var k = pool.indexOf(b[i]);
+      if (k >= 0) { hit++; pool.splice(k, 1); }
+    }
+    return Math.round(hit / b.length * 100);
+  }
+
+  function enSayText(id){
+    var info = enSaid[id];
+    if (!info) return null;
+    if (info.fallback) return "🎤 마이크 인식 대신 — 소리 내어 읽고 직접 체크하세요";
+    if (info.listening) return "🎤 듣는 중… 또박또박 말해 보세요";
+    return "인식: " + (info.t || "—") + " · 일치 " + info.score + "%";
+  }
+  function enPatch(id){
+    var box = $("enList");
+    var hc = $("enHeadCount");
+    if (hc) hc.textContent = enDoneCount() + "/3";
+    if (!box) return;
+    var card = box.querySelector('.en-card[data-id="' + id + '"]');
+    if (!card) return;
+    var info = enSaid[id];
+    var say = card.querySelector(".en-say");
+    if (say) {
+      var tx = enSayText(id);
+      if (tx == null) { say.hidden = true; say.replaceChildren(); }
+      else {
+        say.hidden = false;
+        say.replaceChildren();
+        if (info && !info.fallback && !info.listening) {
+          say.appendChild(document.createTextNode("인식: " + (info.t || "—") + " · "));
+          say.appendChild(el("b", info.score >= 80 ? "hit" : "mid", "일치 " + info.score + "%"));
+        } else {
+          say.textContent = tx;
+        }
+      }
+    }
+    var mic = card.querySelector(".en-mic");
+    if (mic) {
+      var on = !!enListening[id];
+      mic.classList.toggle("on", on);
+      mic.setAttribute("aria-pressed", on ? "true" : "false");
+      mic.textContent = on ? "🎤 듣는 중" : "🎤 말하기";
+    }
+  }
+
+  function enListen(s){
+    if (!SR) {
+      enSaid[s.id] = { fallback: 1 };
+      enPatch(s.id);
+      toast("이 브라우저는 마이크 인식을 지원하지 않아요 — 소리 내어 읽고 체크하세요", null, null, 3400);
+      return;
+    }
+    try { if (enRec) enRec.abort(); } catch(e){}
+    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e){}
+    var rec = new SR();
+    enRec = rec;
+    rec.lang = "en-US";
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.continuous = false;
+    enListening[s.id] = true;
+    enSaid[s.id] = { listening: true };
+    enPatch(s.id);
+    var guard = setTimeout(function(){
+      if (!enListening[s.id]) return;
+      enListening[s.id] = false;
+      if (!enSaid[s.id] || enSaid[s.id].listening) enSaid[s.id] = { fallback: 1 };
+      enPatch(s.id);
+      try { rec.abort(); } catch(e){}
+    }, 10000);
+    rec.onresult = function(ev){
+      clearTimeout(guard);
+      var t = "";
+      for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + " ";
+      t = t.trim();
+      enSaid[s.id] = { t: t, score: enScore(t, s.e) };
+      enListening[s.id] = false;
+      enPatch(s.id);
+    };
+    rec.onerror = function(ev2){
+      clearTimeout(guard);
+      enListening[s.id] = false;
+      if (!enSaid[s.id] || enSaid[s.id].listening) enSaid[s.id] = { fallback: 1 };
+      enPatch(s.id);
+      if (ev2 && (ev2.error === "not-allowed" || ev2.error === "service-not-allowed")) {
+        toast("마이크 권한이 필요해요 — 소리 내어 읽고 직접 체크하세요", null, null, 3400);
+      }
+    };
+    rec.onend = function(){
+      clearTimeout(guard);
+      enListening[s.id] = false;
+      if (!enSaid[s.id] || enSaid[s.id].listening) enSaid[s.id] = { fallback: 1 };
+      enPatch(s.id);
+    };
+    try { rec.start(); }
+    catch(e2){
+      clearTimeout(guard);
+      enListening[s.id] = false;
+      enSaid[s.id] = { fallback: 1 };
+      enPatch(s.id);
+    }
+  }
+
+  function enToggle(id){
+    var k = String(id);
+    var was = !!enSt.done[k];
+    if (was) delete enSt.done[k]; else enSt.done[k] = Date.now();
+    enSave();
+    renderEn();
+    var s = enById(id);
+    toast((was ? "체크 취소 · " : "체크 · ") + clip(s ? s.e : "", 26), null, null, 1700);
+    announce(was ? "영어 문장 체크 취소" : "영어 문장 체크 완료");
+    if (!was) {
+      if (navigator.vibrate) { try { navigator.vibrate(8); } catch(e){} }
+      enSyncStep();
+    }
+  }
+
+  /* 3문장 모두 체크 → 루틴 단계 ‘오늘의 영어회화 3문장’ 자동 완료 (되돌림은 사용자가 직접) */
+  function enSyncStep(){
+    if (enDoneCount() < 3) return;
+    var r = state.routines.daily;
+    if (!r || !Array.isArray(r.steps)) return;
+    var s = null;
+    for (var i = 0; i < r.steps.length; i++) {
+      if (r.steps[i].text === STEP_EN) { s = r.steps[i]; break; }
+    }
+    if (!s || s.done) return;
+    var now = Date.now();
+    s.done = true;
+    s.doneAt = now;
+    if (!r.startedAt) r.startedAt = now;
+    r.resetKey = keyFor("daily");
+    if (allDone(r)) r.finishedAt = now;
+    save();
+    render();
+    toast("3문장 완료 — 루틴 단계도 체크했습니다", null, null, 2800);
+    announce("오늘의 영어회화 3문장 완료 — 루틴 단계 체크");
+  }
+
+  function enCard(s, i){
+    var on = !!enSt.done[String(s.id)];
+    var card = el("article", "en-card" + (on ? " is-done" : ""));
+    card.dataset.id = s.id;
+
+    var hd = el("div", "en-hd");
+    hd.appendChild(el("span", "en-no", p2(i + 1)));
+    hd.appendChild(el("span", "en-tag", on ? "✓ DONE" : "TODAY " + mdDot(enToday())));
+    card.appendChild(hd);
+
+    card.appendChild(el("p", "en-en", s.e));
+    card.appendChild(el("p", "en-ko", s.k));
+
+    var btns = el("div", "en-btns");
+
+    var sp = el("button", "en-btn" + (enPlaying[s.id] ? " on" : ""), "🔊 듣기");
+    sp.type = "button";
+    sp.setAttribute("aria-pressed", enPlaying[s.id] ? "true" : "false");
+    sp.setAttribute("aria-label", "듣기 — " + s.e);
+    sp.addEventListener("click", function(){ enSpeak(s, sp, enRepeat[s.id] ? 3 : 1); });
+    btns.appendChild(sp);
+
+    var rp = el("button", "en-btn" + (enRepeat[s.id] ? " on" : ""), "3회");
+    rp.type = "button";
+    rp.setAttribute("aria-pressed", enRepeat[s.id] ? "true" : "false");
+    rp.setAttribute("aria-label", "3회 반복 듣기 " + (enRepeat[s.id] ? "켜짐" : "꺼짐"));
+    rp.addEventListener("click", function(){
+      enRepeat[s.id] = !enRepeat[s.id];
+      rp.classList.toggle("on", !!enRepeat[s.id]);
+      rp.setAttribute("aria-pressed", enRepeat[s.id] ? "true" : "false");
+      announce("3회 반복 " + (enRepeat[s.id] ? "켜짐" : "꺼짐"));
+    });
+    btns.appendChild(rp);
+
+    var mic = el("button", "en-btn en-mic" + (enListening[s.id] ? " on" : ""), enListening[s.id] ? "🎤 듣는 중" : "🎤 말하기");
+    mic.type = "button";
+    mic.setAttribute("aria-pressed", enListening[s.id] ? "true" : "false");
+    mic.setAttribute("aria-label", "말하기 연습 — 마이크로 따라 읽고 일치율 확인");
+    mic.addEventListener("click", function(){ enListen(s); });
+    btns.appendChild(mic);
+
+    var chk = el("button", "en-word", on ? "✓ 완료" : "체크 완료");
+    chk.type = "button";
+    chk.setAttribute("aria-pressed", on ? "true" : "false");
+    chk.setAttribute("aria-label", s.e + (on ? " — 체크 취소" : " — 체크 완료"));
+    chk.addEventListener("click", function(){ enToggle(s.id); });
+    btns.appendChild(chk);
+
+    card.appendChild(btns);
+
+    var say = el("p", "en-say");
+    say.hidden = !enSaid[s.id];
+    card.appendChild(say);
+    if (enSaid[s.id]) {
+      var info = enSaid[s.id];
+      if (info.fallback || info.listening) say.textContent = enSayText(s.id);
+      else {
+        say.appendChild(document.createTextNode("인식: " + (info.t || "—") + " · "));
+        say.appendChild(el("b", info.score >= 80 ? "hit" : "mid", "일치 " + info.score + "%"));
+      }
+    }
+    return card;
+  }
+
+  function renderEnApps(){
+    var box = $("enApps");
+    if (!box) return;
+    var frag = document.createDocumentFragment();
+    EN_APPS.forEach(function(a, i){
+      var l = document.createElement("a");
+      l.className = "en-app" + (i === 0 ? " go" : "");
+      l.href = a[1];
+      l.target = "_blank";
+      l.rel = "noopener noreferrer";
+      l.textContent = a[0];
+      l.setAttribute("aria-label", a[0] + " — 새 탭으로 열기");
+      frag.appendChild(l);
+    });
+    box.replaceChildren(frag);
+  }
+
+  function renderEn(){
+    if (!enPicks || enSt.day !== enToday()) {
+      if (enSt.day !== enToday()) { enLoad(); } else { enPicks = enPickToday(); }
+    }
+    var de = $("enDate");
+    if (de) de.textContent = mdDot(enToday()) + " · 3문장";
+    var hc = $("enHeadCount");
+    if (hc) hc.textContent = enDoneCount() + "/3";
+    var box = $("enList");
+    if (!box) return;
+    var frag = document.createDocumentFragment();
+    enPicks.forEach(function(s, i){ frag.appendChild(enCard(s, i)); });
+    box.replaceChildren(frag);
+    renderEnApps();
   }
 
   /* ── 계산 ─────────────────────────────────────────── */
@@ -2705,6 +3287,7 @@
     }
 
     renderBrief();
+    renderEn();
     tick();
     freshId = null;
     sizeBar();
@@ -2725,6 +3308,39 @@
     rbSub.textContent = sub;
     rbKicker.textContent = kicker;
     rbCount.textContent = count;
+  }
+
+  /* 단계 이름에 따라 붙는 빠른 열기 링크 */
+  function stepLinks(s){
+    var t = String(s.text || "");
+    var wrap = null;
+    function lnk(href, label, title){
+      var a = document.createElement("a");
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = label;
+      if (title) a.title = title;
+      return a;
+    }
+    if (t.indexOf("규제동향") >= 0) {
+      wrap = el("div", "step-links");
+      wrap.appendChild(lnk("../audit-council/", "↗ Audit Council", "Audit Council — 감사·규제 동향 새 탭으로 열기"));
+      wrap.appendChild(lnk("../trend-desk/", "↗ 데일리 트렌드", "데일리 트렌드 — 오늘 금융·규제 동향 새 탭으로 열기"));
+    } else if (t.indexOf("영어회화") >= 0) {
+      wrap = el("div", "step-links");
+      var go = el("button", "", "🗣️ 연습 카드 ↓");
+      go.type = "button";
+      go.setAttribute("aria-label", "오늘의 영어회화 3문장 연습 카드로 이동");
+      go.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var sec = $("enSec");
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: "start", behavior: "smooth" });
+        announce("오늘의 영어회화 3문장 연습 카드");
+      });
+      wrap.appendChild(go);
+    }
+    return wrap;
   }
 
   function stepRow(r, s, i, total, cur){
@@ -2756,6 +3372,9 @@
     if (isCur) tags.appendChild(el("span", "tag tag-now", "진행 중"));
     if (s.done && s.doneAt) tags.appendChild(el("span", "tag tag-time", "✓ " + hhmm(s.doneAt)));
     if (tags.children.length) body.appendChild(tags);
+
+    var sl = stepLinks(s);
+    if (sl) body.appendChild(sl);
 
     row.appendChild(check);
     row.appendChild(body);
@@ -2983,14 +3602,17 @@
     var key = which || state.active;
     var r = state.routines[key];
     var snap = pack(r);
+    var enSnap = (key === "daily") ? JSON.parse(JSON.stringify(enSt)) : null;
     r.steps.forEach(function(s){ s.done = false; s.doneAt = null; });
     r.startedAt = null;
     r.finishedAt = null;
     r.resetKey = keyFor(key);
+    if (enSnap) { enSt.done = {}; enSave(); }
     save();
     render();
     toast("체크만 초기화했습니다", "실행취소", function(){
       state.routines[key] = unpack(snap);
+      if (enSnap) { enSt = enSnap; enSave(); }
       save();
       render();
     }, 4200);
@@ -3155,6 +3777,7 @@
   })();
   $("rnStampYear").textContent = new Date().getFullYear();
   ensureBriefDay();
+  enLoad();
   applyFeed(BF_FALLBACK, "fallback");
   refreshFeed();
   applyTab();
