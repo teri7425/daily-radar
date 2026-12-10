@@ -182,6 +182,7 @@
     <span class="badge" id="progress-badge">불러오는 중…</span>
   </div>
   <div class="tabs" id="tabs"></div>
+  <div class="built-line" id="built-line" style="padding:0 14px 7px;font-size:11px;color:var(--muted)"></div>
 </header>
 
 <div id="learn-view">
@@ -413,6 +414,14 @@ async function loadData() {
   if (!base) base = { videos: {}, allVideos: [], categories: CATS };
 
   state.data = base;
+  try {
+    const bEl = document.getElementById('built-line');
+    if (bEl) {
+      const pl = base.playlist || {};
+      const pn = pl.videos ? pl.videos.length : 0;
+      bEl.textContent = '기준일 ' + (base.builtAt || '-') + (pn ? ' · ' + pl.title + ' 플레이리스트 ' + pn + '편' : '');
+    }
+  } catch (e) {}
   if (Array.isArray(base.categories) && base.categories.length) state.cats = base.categories;
   state.videos = {};
   Object.keys(base.videos || {}).forEach(id => {
