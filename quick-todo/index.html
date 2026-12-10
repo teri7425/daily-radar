@@ -1415,6 +1415,11 @@
       state.gopen = {};
     }
     var changed = migrate();
+    /* 기한이 지난 미완료 항목은 '이월'로 표시 — 📅 이월·일정반영 배지와 함께 동기화 */
+    var todayY = ymd(new Date());
+    state.items.forEach(function(it){
+      if (!it.done && it.due && it.due < todayY && !it.carriedOver) { it.carriedOver = true; changed = true; }
+    });
     if (seeded || changed || groupFilled) save();
   }
 
@@ -1813,7 +1818,8 @@
       tags.appendChild(el("span", "due-date", md(item.due)));
     }
 
-    if (item.carriedOver) tags.appendChild(el("span", "tag tag-sync", "📅 이월·일정반영"));
+    if (item.carriedOver && item.calSyncedDate) tags.appendChild(el("span", "tag tag-sync", "📅 이월·일정반영"));
+    else if (item.carriedOver) tags.appendChild(el("span", "tag tag-sync", "📅 이월"));
     else if (item.calSyncedDate) tags.appendChild(el("span", "tag tag-sync on", "📅 일정반영"));
 
     if (!isDone) {
