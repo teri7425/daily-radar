@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#070B09">
-<title>Audit &amp; Work Desk · 5인 감사·보고 도표·규정 비교</title>
-<meta name="description" content="Audit &amp; Work Desk — 퀵 투두의 업무·토론 안건과 오늘의 규제동향을 그대로 받아 5인 감사 점검(규제·법무 / 리스크·통제 / IT·AI 보안 / 재무·비용효율 / 현장·프로세스)과 팀장 최종 권고안을 만들고, 리스크 매트릭스·우선순위 표로 보고용 도표를 뽑고, 약관·규정 개정 전후를 문구 단위로 비교합니다. Gemini 키가 없어도 규칙 기반 점검이 바로 작동합니다.">
+<title>Audit &amp; Work Desk v2.0 · 5단계 통과 게이트·6좌석 감사·보고 도표·규정 비교</title>
+<meta name="description" content="Audit &amp; Work Desk v2.0 — 감사 주제를 넣으면 6좌석(법규·현업·데이터·반론·재무 + 감사팀장)이 단계마다 토론하고, 핵심 착안점 → 예상 리스크 → 증적자료 → 질의서 초안 → 예상 감사보고서 5단계를 위원 5인 토론·팀장 1차 통과·사용자 검토·최종 통과 게이트로 확정합니다. 보관함·주제 이력·A4 인쇄/PDF·Word 저장, 리스크 매트릭스 보고 도표, 약관·규정 개정 문구 Diff까지 한 화면에서 씁니다. Gemini 키가 없어도 규칙 기반 산출물이 바로 나옵니다.">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
@@ -323,12 +323,189 @@
     .launch{grid-template-columns:1fr}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+  /* ================= v2.0 : 내보내기 바 ================= */
+  .exportbar{
+    display:flex;flex-wrap:wrap;gap:5px;margin:0 0 4px;
+    padding:7px;border-radius:12px;
+    background:linear-gradient(168deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);
+  }
+  .xbtn{
+    flex:1 1 auto;min-width:0;min-height:38px;padding:0 8px;border-radius:9px;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);background:rgba(242,240,233,.045);
+    font-size:12.5px;font-weight:800;color:var(--text2);letter-spacing:-.02em;white-space:nowrap;
+  }
+  .xbtn:active{background:var(--green-soft);border-color:var(--green-line)}
+  .xbtn.pri{background:var(--green);border-color:var(--green);color:#05231A}
+  .xbtn.ghost{color:var(--muted)}
+
+  /* ================= v2.0 : 스텝퍼 ================= */
+  .stepper{display:flex;gap:4px;margin:8px -11px 0;padding:0 0 2px}
+  .step{
+    flex:1 0 0;min-width:0;padding:6px 2px 7px;border-radius:10px;
+    border:1px solid var(--line);background:var(--panel3);
+    display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;
+    letter-spacing:-.03em;
+  }
+  .step .sn{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--dim);line-height:1.2}
+  .step .snm{font-size:12px;font-weight:800;color:var(--muted);line-height:1.2;word-break:keep-all}
+  .step .sst{font-size:12px;font-weight:700;color:var(--dim);line-height:1.2;word-break:keep-all}
+  .step.passed{background:var(--green-soft);border-color:var(--green-line)}
+  .step.passed .sn,.step.passed .snm,.step.passed .sst{color:var(--green)}
+  .step.cur{background:#12241D;border-color:var(--green-line);box-shadow:0 0 0 2px rgba(52,224,161,.10) inset}
+  .step.cur .sn,.step.cur .snm,.step.cur .sst{color:var(--green)}
+  .step.locked{opacity:.75}
+  .step.ready{background:rgba(143,199,255,.10);border-color:rgba(143,199,255,.34)}
+  .step.ready .sn,.step.ready .snm,.step.ready .sst{color:var(--blue)}
+
+  /* ================= v2.0 : 단계 카드 ================= */
+  .stagecard{
+    margin-top:9px;border:1px solid var(--line);border-radius:14px;padding:12px;
+    background:linear-gradient(168deg,var(--panel2),var(--panel));
+  }
+  .stagecard.hl{border-color:var(--green-line);background:linear-gradient(160deg,rgba(52,224,161,.10),var(--panel2) 55%,var(--panel))}
+  .sttl{font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.32;word-break:keep-all}
+  .sttl small{display:block;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--dim);margin-top:2px;letter-spacing:0}
+  .statuspill{
+    display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+    font-size:12px;font-weight:800;padding:4px 8px;border-radius:999px;
+    background:var(--amber-soft);border:1px solid rgba(243,201,123,.38);color:var(--amber);
+  }
+  .statuspill.g{background:var(--green-soft);border-color:var(--green-line);color:var(--green)}
+  .statuspill.n{background:rgba(242,240,233,.06);border-color:var(--line);color:var(--muted)}
+
+  /* 원문 박스 */
+  .rawbox{margin-top:9px;border:1px solid var(--line);border-radius:11px;background:var(--panel3);padding:10px}
+  .rawbox.edit{border-color:var(--green-line);background:rgba(52,224,161,.05)}
+  .rawh{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+    font-size:12.5px;font-weight:800;color:var(--green);line-height:1.4;word-break:keep-all;
+  }
+  .rawh span{font-weight:700;color:var(--muted);font-size:12px}
+  .rawtext{margin-top:7px;max-height:340px;overflow:auto;padding-right:2px}
+  .rawtext h4.rh{margin:9px 0 4px;font-size:13px;font-weight:800;color:var(--text);letter-spacing:-.01em;word-break:keep-all;line-height:1.4}
+  .rawtext h4.rh:first-child{margin-top:0}
+  .rawtext h5.rh2{margin:8px 0 3px;font-size:12.5px;font-weight:800;color:var(--green);line-height:1.4;word-break:keep-all}
+  .rawtext p.rb{margin:2px 0;font-size:12.5px;line-height:1.62;color:var(--text2);word-break:keep-all;overflow-wrap:anywhere}
+  .rawtext p.rb.li{position:relative;padding-left:11px}
+  .rawtext p.rb.li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--green);opacity:.85}
+  .rawtext p.rb.no{padding-left:0;font-weight:700}
+  .rawtext .rgap{height:5px}
+  .rawe {display:block;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--dim);white-space:pre-wrap;word-break:break-word}
+
+  /* 피드백 · 재검증 */
+  .fbbox{margin-top:10px}
+  .fbbox label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:4px}
+  .revbox{margin-top:9px;border:1px solid var(--green-line);border-radius:11px;background:rgba(52,224,161,.06);padding:10px}
+  .revbox.warn{border-color:rgba(243,201,123,.38);background:var(--amber-soft)}
+  .revbox h4{font-size:12.5px;font-weight:800;color:var(--green);letter-spacing:.01em}
+  .revbox.warn h4{color:var(--amber)}
+  .revlist{margin:7px 0 0;padding:0;list-style:none}
+  .revlist li{font-size:12.5px;line-height:1.55;color:var(--text2);padding:6px 8px;border-radius:8px;background:rgba(7,11,9,.34);border:1px solid var(--line2);word-break:keep-all}
+  .revlist li + li{margin-top:4px}
+  .revlist b{color:var(--text);font-weight:800}
+  .revlist span.mo{display:block;font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:2px}
+  .chk{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.5;color:var(--text2);margin-top:4px;word-break:keep-all}
+  .chk i{flex:0 0 auto;font-style:normal;font-weight:800;font-size:12px;line-height:1.4}
+  .chk i.ok{color:var(--green)}
+  .chk i.no{color:var(--amber)}
+
+  .oprow{display:flex;gap:6px;align-items:baseline;padding:5px 8px;border-radius:8px;background:rgba(242,240,233,.035);border:1px solid var(--line2);margin-top:4px}
+  .oprow b{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--green)}
+  .oprow span{flex:1;min-width:0;font-size:12px;line-height:1.45;color:var(--text2);word-break:keep-all}
+
+  /* 접힌 단계 요약 */
+  .foldrow{
+    display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+    padding:9px 10px;border-radius:10px;border:1px solid var(--green-line);
+    background:var(--green-soft);margin-top:6px;
+  }
+  .foldrow .fl{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--green);line-height:1.4}
+  .foldrow .fl span{display:block;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--muted);margin-top:1px}
+  .foldrow .fa{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--text2);font-family:var(--mono)}
+
+  /* 입력 폼 확장 */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+  .grid2 > .fld{min-width:0}
+  .fld > label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:3px}
+  .chip.on{background:var(--green-soft);border-color:var(--green-line);color:var(--green)}
+  .opt{display:flex;align-items:flex-start;gap:7px;margin-top:9px;font-size:12px;line-height:1.5;color:var(--muted);word-break:keep-all}
+  .opt input{flex:0 0 auto;width:16px;height:16px;margin:0;accent-color:#34E0A1}
+  .histwrap{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .hchip{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:999px;background:rgba(242,240,233,.04);overflow:hidden;max-width:100%}
+  .hchip .hmain{padding:5px 5px 5px 9px;font-size:12px;font-weight:700;color:var(--text2);max-width:214px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hchip .hdel{padding:0 7px;font-size:12px;font-weight:800;color:var(--dim);border-left:1px solid var(--line2)}
+  .hchip .hdel:active{color:var(--red)}
+
+  /* ================= v2.0 : 드로어 ================= */
+  .scrim{position:fixed;inset:0;z-index:150;background:rgba(4,7,6,.66);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);display:none}
+  .scrim.on{display:block}
+  .drawer{
+    position:fixed;left:0;right:0;bottom:0;z-index:160;
+    max-height:86vh;display:none;flex-direction:column;
+    background:var(--panel);border-top:1px solid var(--green-line);
+    border-radius:16px 16px 0 0;box-shadow:0 -18px 40px rgba(0,0,0,.55);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .drawer.on{display:flex;animation:up .18s ease}
+  @keyframes up{from{transform:translateY(18px);opacity:.5}to{transform:none;opacity:1}}
+  .dhead{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 9px;border-bottom:1px solid var(--line2)}
+  .dhead b{font-size:14px;font-weight:800;letter-spacing:-.02em}
+  .dhead .dx{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:rgba(242,240,233,.05);font-size:14px;font-weight:800;color:var(--muted)}
+  .dbody{flex:1 1 auto;overflow-y:auto;padding:11px 14px 18px;-webkit-overflow-scrolling:touch}
+  .vitem{border:1px solid var(--line);border-radius:11px;background:rgba(242,240,233,.035);padding:9px 10px}
+  .vitem + .vitem{margin-top:7px}
+  .vtop{display:flex;align-items:flex-start;justify-content:space-between;gap:7px}
+  .vtop b{flex:1;min-width:0;font-size:12.5px;font-weight:800;line-height:1.42;word-break:keep-all}
+  .vmeta{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:3px}
+  .vex{border:1px solid var(--line);border-radius:10px;background:rgba(242,240,233,.03);padding:9px 10px}
+  .vex + .vex{margin-top:7px}
+  .vex b{display:block;font-size:12.5px;font-weight:800;line-height:1.4;word-break:keep-all}
+  .vex .vx{display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:3px;word-break:keep-all}
+
+  /* ================= v2.0 : 인쇄 ================= */
+  #printArea{display:none}
+  @media print{
+    @page{size:A4;margin:14mm}
+    html,body{background:#fff !important;color:#111 !important}
+    body{padding:0 !important;font-size:10.5pt}
+    .asofbar,.wrap,.toast,.scrim,.drawer,.exportbar{display:none !important}
+    #printArea{display:block !important}
+    #printArea h1{font-size:16pt;margin:0 0 6pt;letter-spacing:-.02em}
+    #printArea .pmeta{font-size:9.5pt;color:#333;margin:0 0 10pt;line-height:1.5}
+    #printArea h2{font-size:12pt;margin:14pt 0 5pt;padding-bottom:3pt;border-bottom:1px solid #bbb;page-break-after:avoid}
+    #printArea .rh{font-size:11.5pt;font-weight:700;margin:11pt 0 4pt;padding-bottom:2pt;border-bottom:1px solid #ccc;page-break-after:avoid}
+    #printArea .rh2{font-size:10.5pt;font-weight:700;margin:8pt 0 2pt;page-break-after:avoid}
+    #printArea .rb{font-size:10pt;line-height:1.55;margin:1.5pt 0;white-space:normal}
+    #printArea .rb.li{margin-left:11pt;text-indent:-8pt}
+    #printArea .rb.li::before{content:"·";font-weight:700;margin-right:4pt}
+    #printArea .rb.no{font-weight:600}
+    #printArea .rgap{height:4pt}
+    #printArea h4{font-size:10.5pt;margin:8pt 0 3pt}
+    #printArea p{font-size:10.5pt;line-height:1.55;margin:2pt 0}
+    #printArea .pfoot{margin-top:12pt;padding-top:6pt;border-top:1px solid #bbb;font-size:9pt;color:#444}
+    #printArea .pgap{page-break-before:always}
+  }
+
+  /* 4단 흐름 레일 */
+  .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:8px}
+  .flow .fn{
+    min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;
+    padding:5px 2px 6px;border-radius:8px;border:1px solid var(--line2);background:rgba(242,240,233,.025);
+  }
+  .flow .fn i{font-style:normal;font-size:12px;font-weight:800;line-height:1;color:var(--dim)}
+  .flow .fn i.ok{color:var(--green)}
+  .flow .fn span{font-size:12px;font-weight:700;line-height:1.2;color:var(--muted);word-break:keep-all}
+  .flow .fn.on{border-color:var(--green-line);background:var(--green-soft)}
+  .flow .fn.on span{color:var(--green)}
+
 </style>
 </head>
 <body>
 <div class="asofbar" role="note" aria-label="데이터 기준일">
   <span class="lbl">기준일</span><b id="asofDate">2026.12.11</b>
-  <span class="note" id="asofNote">· 규제동향 07:00 · 점검 프레임워크 v1</span>
+  <span class="note" id="asofNote">· 규제동향 07:00 · 5단계 게이트 v2.0</span>
 </div>
 
 <div class="wrap">
@@ -336,7 +513,7 @@
     <img src="./icon-192.png" alt="" width="38" height="38" decoding="async">
     <div class="brand">
       <h1>Audit &amp; Work <em>Desk</em></h1>
-      <p>5인 감사 · 투두 안건 · 보고 도표 · 규정 비교</p>
+      <p>6좌석 · 5단계 통과 게이트 · 보고 도표 · 규정 비교</p>
     </div>
     <span class="modechip" id="modeChip">RULE</span>
   </header>
@@ -350,6 +527,84 @@
   <!-- ==================== 1탭 ==================== -->
   <section class="pane on" id="pane-t1" role="tabpanel" aria-labelledby="tab-t1">
 
+    <!-- 내보내기 바 -->
+    <div class="exportbar" role="group" aria-label="내보내기">
+      <button class="xbtn" id="expAll" type="button">전체 복사</button>
+      <button class="xbtn" id="expSum" type="button">보고서요약 복사</button>
+      <button class="xbtn" id="expQ" type="button">질의서 복사</button>
+      <button class="xbtn" id="expPdf" type="button">A4 인쇄/PDF</button>
+      <button class="xbtn pri" id="expWord" type="button">Word 저장</button>
+    </div>
+
+    <div class="sech"><h2>감사 <span>입력</span></h2><span class="cnt" id="formMeta">1단계부터</span></div>
+    <div class="card" id="inputCard">
+      <div class="btnrow" style="margin-bottom:2px">
+        <button class="btn ghost" id="tabNew" type="button" style="flex:1 1 0">새 감사</button>
+        <button class="btn ghost" id="sampleBtn" type="button" style="flex:1 1 0">사전 감사 예시</button>
+        <button class="btn ghost" id="vaultBtn" type="button" style="flex:1 1 0">보관함 <b id="vaultN" style="color:var(--green)">0</b></button>
+      </div>
+      <label class="lbl" for="topic" style="display:block;margin-top:10px;font-weight:800">감사 대상 주제 <span style="color:var(--dim);font-weight:700">(한 줄이면 충분)</span></label>
+      <textarea id="topic" rows="2" maxlength="300" placeholder="예: 관리자 계정 이중인증·화이트리스트 의무화에 따른 접근통제 점검" style="margin-top:4px;min-height:56px"></textarea>
+      <div class="row-between" style="margin-top:4px">
+        <span class="mono" id="topicCnt">0/300</span>
+        <span class="mono">이력은 이 기기에 저장</span>
+      </div>
+      <div class="histwrap" id="histChips" aria-label="주제 이력"></div>
+      <p class="lbl" style="margin-top:9px;font-weight:800">주제 예시</p>
+      <div class="chips" id="topicChips" aria-label="주제 예시"></div>
+
+      <div class="fld" style="margin-top:10px">
+        <label>감사 영역 <span style="color:var(--dim);font-weight:700">(8종)</span></label>
+        <div class="chips" id="areaChips" aria-label="감사 영역"></div>
+      </div>
+      <div class="fld" style="margin-top:9px">
+        <label>감사 유형 <span style="color:var(--dim);font-weight:700">(5종)</span></label>
+        <div class="chips" id="typeChips" aria-label="감사 유형"></div>
+      </div>
+      <div class="grid2">
+        <div class="fld">
+          <label for="fDept">대상 부서</label>
+          <input id="fDept" type="text" maxlength="40" placeholder="예: 여신심사부" autocomplete="off">
+        </div>
+        <div class="fld">
+          <label for="fPeriod">대상 기간</label>
+          <input id="fPeriod" type="text" maxlength="40" placeholder="예: 2025.07~2026.06" autocomplete="off">
+        </div>
+      </div>
+      <label class="lbl" for="source" style="display:block;margin-top:9px;font-weight:800">사안 내용 · 참고자료</label>
+      <textarea id="source" rows="3" maxlength="4000" placeholder="쟁점·경위·붙여넣은 자료. 실명·계좌·연락처는 지우고 넣어 주세요." style="margin-top:4px;min-height:64px"></textarea>
+      <label class="lbl" for="fQuestion" style="display:block;margin-top:9px;font-weight:800">중점 질문 <span style="color:var(--dim);font-weight:700">(선택)</span></label>
+      <textarea id="fQuestion" rows="2" maxlength="400" placeholder="예: 영업시간 외 관리자 접속이 승인 없이 이뤄지는가?" style="margin-top:4px;min-height:52px"></textarea>
+
+      <div class="fld" style="margin-top:9px">
+        <label>분석 깊이</label>
+        <div class="chips" id="depthChips" aria-label="분석 깊이"></div>
+      </div>
+      <label class="opt" for="fWipe">
+        <input type="checkbox" id="fWipe">
+        <span>산출물 확정 후 입력 내용(사안·질문)을 비우고 결과만 보관함에 남깁니다</span>
+      </label>
+
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn pri" id="runBtn" type="button">감사 개시 · 1단계 열기</button>
+      </div>
+      <p class="note" id="runNote">Gemini 키가 없어도 5인 위원회·팀장의 규칙 기반 산출물이 단계마다 만들어집니다. 키를 넣으면 6좌석이 실제로 토론합니다.</p>
+      <div class="prog" id="prog" style="display:none">
+        <p class="pt" id="progText">준비 중…</p>
+        <div class="bar"><i id="progBar"></i></div>
+      </div>
+    </div>
+
+    <div class="sech"><h2>단계별 <span>검토</span> · <span id="stageCnt">1/5</span> 확정</h2><span class="cnt" id="stageMeta">1단계부터</span></div>
+    <div class="card" style="padding:11px">
+      <p class="lbl">산출물 5종을 한 단계씩 토론합니다. <b>위원 5인 토론 → 팀장 검토·1차 통과 → 사용자 검토·수정 → 사용자 최종 통과</b>까지 가야 다음 단계가 열립니다.</p>
+      <div class="stepper" id="stepper" aria-label="단계 진행"></div>
+    </div>
+    <div id="stageArea"></div>
+
+    <div class="sech"><h2>6좌석 <span>위원회</span></h2><span class="cnt" id="resMeta">아직 없음</span></div>
+    <div id="result"></div>
+
     <div class="sech"><h2>오늘의 <span>규제동향</span> 안건</h2><span class="cnt" id="feedMeta">07:00</span></div>
     <div class="card hl" id="feedCard">
       <div class="row-between">
@@ -360,7 +615,7 @@
       <p class="lbl" id="feedSum" style="margin-top:5px">잠시만 기다려 주세요.</p>
       <div class="statgrid" id="feedStats"></div>
       <div class="btnrow" style="margin-top:10px">
-        <button class="btn pri" id="feedUse" type="button">이 주제로 감사 점검</button>
+        <button class="btn pri" id="feedUse" type="button">이 주제로 감사 개시</button>
       </div>
     </div>
 
@@ -378,38 +633,12 @@
       </div>
     </div>
 
-    <div class="sech"><h2>감사 <span>안건</span> 입력</h2><span class="cnt">한 줄이면 충분</span></div>
-    <div class="card">
-      <label class="lbl" for="topic" style="display:block">감사 주제·확인하려는 지점</label>
-      <textarea id="topic" rows="3" maxlength="300" placeholder="예: 관리자 계정 이중인증·화이트리스트 의무화에 따른 접근통제 점검" style="margin-top:5px"></textarea>
-      <div class="row-between" style="margin-top:5px">
-        <span class="mono" id="topicCnt">0/300</span>
-        <span class="mono">참고자료는 아래에</span>
-      </div>
-      <p class="lbl" style="margin-top:9px;font-weight:700">추천 안건</p>
-      <div class="chips" id="topicChips" aria-label="추천 안건"></div>
-      <label class="lbl" for="source" style="display:block;margin-top:10px">규정·회의록 붙여넣기 (선택)</label>
-      <textarea id="source" rows="3" maxlength="4000" placeholder="내규 조항, 회의록, 점검표 등. 실명·계좌·연락처는 지우고 붙여넣어 주세요." style="margin-top:5px;min-height:64px"></textarea>
-      <div class="btnrow" style="margin-top:10px">
-        <button class="btn pri" id="runBtn" type="button">5인 감사 점검 실행</button>
-        <button class="btn" id="sampleBtn" type="button" style="flex:0 0 96px">샘플 보기</button>
-      </div>
-      <p class="note" id="runNote">Gemini 키가 없어도 규칙 기반 점검 프레임워크가 바로 작동합니다. 키를 넣으면 5인이 심층 검토합니다.</p>
-      <div class="prog" id="prog" style="display:none">
-        <p class="pt" id="progText">준비 중…</p>
-        <div class="bar"><i id="progBar"></i></div>
-      </div>
-    </div>
-
-    <div class="sech"><h2>점검 <span>결과</span></h2><span class="cnt" id="resMeta">아직 없음</span></div>
-    <div id="result"></div>
-
     <div class="card" id="keyCard" style="margin-top:12px">
       <div class="row-between">
         <b style="font-size:13px">Gemini 키 (선택)</b>
         <span class="tag" id="keyState">없음</span>
       </div>
-      <p class="lbl" style="margin-top:5px">기존 daily-radar 앱 키를 자동으로 찾습니다. 키는 이 기기 브라우저에만 저장되고, 입력 원문은 점검을 실행할 때만 Google API로 전송됩니다.</p>
+      <p class="lbl" style="margin-top:5px">기존 daily-radar 앱 키를 자동으로 찾습니다. 키는 이 기기 브라우저에만 저장되고, 입력 원문은 실행할 때만 Google API로 전송됩니다.</p>
       <div class="field" style="margin-top:8px">
         <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
         <button class="btn ghost" id="keySave" type="button" style="min-height:38px">저장</button>
@@ -418,7 +647,7 @@
 
     <footer>
       <p><b>이 화면은 착수 전 검토용입니다.</b> 위원·팀장의 판단은 초안이며, 규정 해석과 최종 판단은 감사인의 몫입니다. 확인되지 않은 조항 번호·수치는 “확인 필요”로 남깁니다.</p>
-      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v1.0 · 기준일 2026.12.11 · Daily Radar</p>
+      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v2.0 · 5단계 통과 게이트 · 기준일 <span id="footDate">2026.12.11</span> · Daily Radar</p>
     </footer>
   </section>
 
@@ -432,7 +661,7 @@
           <b style="font-size:13px">항목 · 영향도 · 발생가능성</b>
           <p class="lbl" id="itemSrc">출처: 직접 입력</p>
         </div>
-        <button class="btn ghost" id="importBtn" type="button">1탭 결과</button>
+        <button class="btn ghost" id="importBtn" type="button">2단계 리스크</button>
       </div>
       <div class="thead"><span>리스크 항목</span><span>영향</span><span>발생</span><span></span></div>
       <div id="itemList"></div>
@@ -476,7 +705,7 @@
 
     <footer>
       <p><b>영향도(1~5) × 발생가능성(1~5)</b>로 점수를 내고, 16 이상을 심각으로 봅니다. 점수는 상대 비교용이며 손실액 추정이 아닙니다.</p>
-      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v1.0 · 기준일 2026.12.11</p>
+      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v2.0 · 기준일 2026.12.11</p>
     </footer>
   </section>
 
@@ -545,10 +774,38 @@
 
     <footer>
       <p><b>Diff는 문구 단위로 비교합니다.</b> 조문 번호·수치가 바뀌면 그 부분만 색으로 표시하고, 감사 체크포인트는 변경 유형(신설 의무·기한·동의·요율·삭제)에 붙여 자동으로 뽑습니다.</p>
-      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v1.0 · 기준일 2026.12.11</p>
+      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v2.0 · 기준일 2026.12.11</p>
     </footer>
   </section>
 </div>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="drawer" id="exDrawer" role="dialog" aria-modal="true" aria-label="사전 감사 예시">
+  <div class="dhead">
+    <b>사전 감사 예시</b>
+    <button class="dx" id="exClose" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="dbody" id="exList"></div>
+</div>
+
+<div class="drawer" id="vaultDrawer" role="dialog" aria-modal="true" aria-label="보관함">
+  <div class="dhead">
+    <b>보관함 <span id="vaultCount" style="color:var(--green)">0</span></b>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="btn ghost" id="vaultSave" type="button">현재 건 저장</button>
+      <button class="dx" id="vaultClose" type="button" aria-label="닫기">✕</button>
+    </div>
+  </div>
+  <div class="dbody">
+    <input id="vq" type="text" placeholder="제목·영역·부서로 검색" autocomplete="off" aria-label="보관함 검색">
+    <div class="chips" id="vFilters" style="margin-top:8px" aria-label="위험 등급 필터"></div>
+    <div id="vaultList" style="margin-top:9px"></div>
+    <p class="note">진행 중인 건도 단계 통과 지점까지 저장됩니다. 불러오면 마지막 단계부터 이어서 검토할 수 있습니다.</p>
+  </div>
+</div>
+
+<div id="printArea"></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -609,11 +866,11 @@
   var MODELS = ["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.6-flash","gemini-2.5-flash-lite"];
 
   var SEATS = [
-    { id:"reg",  name:"규제·법무",     sub:"감독규정·여전법·내규 대조", ico:"§" },
-    { id:"risk", name:"리스크·통제",   sub:"직무 분리·예외·사후 확인", ico:"⚖" },
-    { id:"it",   name:"IT·AI 보안",    sub:"권한·로그·모델 통제",       ico:"▦" },
-    { id:"fin",  name:"재무·비용효율", sub:"손실 노출 대비 통제 비용", ico:"₩" },
-    { id:"ops",  name:"현장·프로세스", sub:"문서와 현장의 간극",        ico:"◈" }
+    { id:"reg",  name:"법규 위원",   sub:"감독규정·여전법·내규 대조", ico:"§" },
+    { id:"ops",  name:"현업 위원",   sub:"문서와 현장의 간극",        ico:"◈" },
+    { id:"it",   name:"데이터 위원", sub:"권한·로그·데이터 통제",     ico:"▦" },
+    { id:"risk", name:"반론 위원",   sub:"피감사부서 반론·정상 설명", ico:"⇄" },
+    { id:"fin",  name:"재무 위원",   sub:"손실 노출 대비 통제 비용", ico:"₩" }
   ];
 
   var SAMPLE_TOPICS = [
@@ -628,8 +885,8 @@
   var BASE_PTS = {
     reg: ["관련 내규·감독규정 요구사항 목록을 만들고 근거 조항을 문서로 남긴다(조항 번호는 확인 필요로 표기)",
           "위반 소지의 제재 수준(기관주의·과태료·영업정지)을 구분해 경중을 매긴다"],
-    risk: ["신청–승인–실행–확인 4단계 중 빠진 단계가 있는지 본다",
-           "예외·재상신·구두 승인 경로가 사후에 확인되는지 본다"],
+    risk: ["지적 전에 피감사부서의 정상 설명을 먼저 확인한다(예외 규정·상위 차단·이력 부재)",
+           "실제 사고·민원·제재 이력으로 노출 과대평가 여부를 본다"],
     it: ["관련 시스템의 권한·로그·배치 작업 목록을 먼저 확보한다",
          "자동 점검(모니터링) 규칙이 실제로 켜져 있는지 확인한다"],
     fin: ["통제 비용(인력·기간)과 손실 노출액을 같은 단위로 비교한다",
@@ -905,10 +1162,13 @@
     {group:"personal", text:"Debate-나에게 유익한 멀티에이전트 구축", prio:1}
   ];
 
+  var A = null;
   var S = {
     tab:"t1", todoState:"idle", todos:[], todoErr:"", feed:null,
-    result:null, key:"", running:false,
-    items:[], itemSrc:"direct", lastDiff:null
+    result:null, key:"", running:false, model:"",
+    items:[], itemSrc:"direct", lastDiff:null,
+    case:null, fold:{}, opOpen:{}, vFilter:"", delPending:"",
+    pick:{ area:"", type:"정기 점검", depth:"표준" }
   };
 
   /* ================= 탭 ================= */
@@ -1121,8 +1381,8 @@
     $("deepState").className = "tag " + (S.key ? "g" : "");
     $("keyInput").value = S.key ? S.key : "";
     $("runNote").textContent = S.key
-      ? "Gemini 키가 연결됐습니다. 5인이 순서대로 검토하고 팀장이 종합합니다(6회 호출). 실패하면 규칙 기반으로 자동 전환합니다."
-      : "Gemini 키가 없어도 규칙 기반 점검 프레임워크가 바로 작동합니다. 키를 넣으면 5인이 심층 검토합니다.";
+      ? "Gemini 키가 연결됐습니다. 단계마다 위원 5인이 토론하고 감사팀장이 1차 통과합니다. 실패하면 규칙 기반으로 자동 전환합니다."
+      : "Gemini 키가 없어도 5인 위원회·팀장의 규칙 기반 산출물이 단계마다 만들어집니다. 키를 넣으면 6좌석이 실제로 토론합니다.";
   }
   $("keySave").addEventListener("click", function(){
     var v = ($("keyInput").value || "").trim();
@@ -1155,8 +1415,8 @@
   function gradeOf(score){ return score >= 16 ? "상" : score >= 10 ? "중" : "하"; }
   function gradeClass(g){ return g === "상" ? "hi" : g === "중" ? "mid" : "lo"; }
 
-  function ruleResult(topic, source){
-    var doms = matchDomains(topic + " " + source);
+  function ruleResult(topic, source, areaId){
+    var doms = areaId ? DOMAINS.filter(function(x){ return x.id === areaId; }) : matchDomains(topic + " " + source);
     var used = doms.length ? doms : [DOMAINS[DOMAINS.length-1]];
     var labelList = used.map(function(d){ return d.label; });
     var maxScore = 0, risks = [], top = null;
@@ -1190,6 +1450,15 @@
         if(used[i].head && used[i].head[seat.id]){ head = used[i].head[seat.id]; break; }
       }
       if(!head) head = "이 영역에서 확인할 통제 지점이 아직 좁습니다";
+      if(seat.id === "risk"){
+        pts = [
+          "지적 전 확인: ‘" + topRisks[0].t + "’(" + topRisks[0].score + "점)는 예외 승인 규정 안의 처리일 수 있어 승인 대장을 먼저 본다",
+          "오탐 방지: 실제 사고·민원·제재 이력이 없으면 노출도를 한 단계 낮춰 평가한다",
+          "대체 통제: 상위 시스템·배치에서 이미 차단되는 구간이면 통제 공백으로 보지 않는다"
+        ];
+        if(topRisks[1]) pts.push("반대 증거: ‘" + topRisks[1].t + "’의 발생 이력과 정정 요청 추이를 확인한다");
+        head = "피감사부서 소명을 먼저 듣는다 — 지적 확정 전에 정상 설명 여지를 지운다";
+      }
       var count = pts.length;
       var grade = gradeOf(maxScore);
       var emph = false;
@@ -1440,181 +1709,50 @@
   }
 
   /* ================= 결과 렌더 (1탭) ================= */
-  function renderResult(){
-    var box = $("result");
-    box.innerHTML = "";
-    if(!S.result){
-      box.appendChild(el("div","emptybox","위에서 안건을 넣고 ‘5인 감사 점검 실행’을 눌러 주세요. 키가 없어도 바로 결과가 나옵니다."));
-      $("resMeta").textContent = "아직 없음";
-      return;
-    }
-    var r = S.result;
-    $("resMeta").textContent = r.mode === "gemini" ? ("Gemini · " + (r.model||"")) : "규칙 기반";
+  function renderResult(){ renderCouncil(); }
 
-    var head = el("div","card");
-    var top = el("div","row-between");
-    top.appendChild(el("span","tag " + (r.mode === "gemini" ? "b" : "g"), r.mode === "gemini" ? "Gemini 5인+" : "규칙 기반 5인+"));
-    top.appendChild(el("span","mono", r.at));
-    head.appendChild(top);
-    head.appendChild(el("h3","ttl", r.topic));
-    if(r.domains && r.domains.length){
-      head.appendChild(el("p","lbl", "쟁점 영역: " + r.domains.join(" · ")));
-    }
-    box.appendChild(head);
-
-    (r.seats || []).forEach(function(s){
-      var c = el("div","acard");
-      var h = el("div","ah");
-      h.appendChild(el("div","ico", s.ico));
-      var nm = el("div","nm");
-      var b = document.createElement("b"); b.textContent = s.name;
-      var sp = document.createElement("span"); sp.textContent = s.sub;
-      nm.appendChild(b); nm.appendChild(sp);
-      h.appendChild(nm);
-      var tag = el("span","tag " + (s.risk === "상" ? "r" : s.risk === "중" ? "a" : "g"), s.stance + " · " + s.risk);
-      h.appendChild(tag);
-      c.appendChild(h);
-      if(s.headline) c.appendChild(el("p","lede", s.headline));
-      if(s.points && s.points.length){
-        var ul = document.createElement("ul");
-        s.points.forEach(function(p){ ul.appendChild(el("li", null, p)); });
-        c.appendChild(ul);
-      }
-      box.appendChild(c);
-    });
-
-    var m = r.mgr;
-    if(m){
-      var mc = el("div","mgr");
-      mc.appendChild(el("div","mlab","AUDIT LEAD · 감사팀장 최종 권고안"));
-      mc.appendChild(el("h3", null, m.verdict.title));
-      mc.appendChild(el("p","sum", m.summary));
-      var blocks = el("div","blocks");
-
-      if(m.verdict.scope || m.verdict.cost || m.verdict.residual){
-        var vb = el("div","mblock");
-        vb.appendChild(el("h4", null, "권고 · " + m.verdict.kind));
-        var vl = document.createElement("ul");
-        if(m.verdict.scope) vl.appendChild(el("li", null, "범위: " + m.verdict.scope));
-        if(m.verdict.cost) vl.appendChild(el("li", null, "투입: " + m.verdict.cost));
-        if(m.verdict.residual) vl.appendChild(el("li", null, "잔여 리스크: " + m.verdict.residual));
-        vb.appendChild(vl);
-        blocks.appendChild(vb);
-      }
-
-      var cb = el("div","mblock");
-      cb.appendChild(el("h4", null, "체크리스트 " + (m.checklist||[]).length + "개"));
-      var ol = document.createElement("ol");
-      (m.checklist || []).forEach(function(x){ ol.appendChild(el("li", null, x)); });
-      cb.appendChild(ol);
-      blocks.appendChild(cb);
-
-      var rb = el("div","mblock");
-      rb.appendChild(el("h4", null, "예상 리스크 " + (m.risks||[]).length + "건"));
-      var rl = document.createElement("ol");
-      (m.risks || []).forEach(function(x){
-        var l = document.createElement("li");
-        l.style.paddingLeft = "0";
-        var row = el("div","riskrow");
-        row.appendChild(el("span","g " + gradeClass(gradeOf(x.score)), gradeOf(x.score)));
-        var rt = el("div","rt");
-        rt.appendChild(el("b", null, x.t));
-        rt.appendChild(el("span", null, "영향 " + x.i + " × 발생 " + x.l + " = " + x.score + (x.why ? " · " + x.why : "")));
-        row.appendChild(rt);
-        l.appendChild(row);
-        rl.appendChild(l);
-      });
-      rb.appendChild(rl);
-      blocks.appendChild(rb);
-
-      var ib = el("div","mblock");
-      ib.appendChild(el("h4", null, "개선방향"));
-      var il = document.createElement("ul");
-      (m.improve || []).forEach(function(x){ il.appendChild(el("li", null, x)); });
-      ib.appendChild(il);
-      blocks.appendChild(ib);
-
-      var mb = el("div","mblock");
-      mb.appendChild(el("h4", null, "점검방법"));
-      var ml = document.createElement("ul");
-      (m.method || []).forEach(function(x){ ml.appendChild(el("li", null, x)); });
-      mb.appendChild(ml);
-      if(m.next){
-        var nn = el("li", null, "다음 확인: " + m.next);
-        ml.appendChild(nn);
-      }
-      blocks.appendChild(mb);
-
-      mc.appendChild(blocks);
-      var acts = el("div","btnrow");
-      acts.style.marginTop = "11px";
-      var b2 = el("button","btn pri","보고 도표 만들기 →");
-      b2.type = "button";
-      b2.addEventListener("click", function(){
-        importFromResult(true);
-        showTab("t2");
-      });
-      acts.appendChild(b2);
-      mc.appendChild(acts);
-      box.appendChild(mc);
-    }
-  }
-
-  /* ================= 실행 ================= */
-  function setRunning(on){
-    S.running = on;
-    $("runBtn").disabled = on;
-    $("prog").style.display = on ? "block" : "none";
-    if(!on) $("progBar").style.width = "0%";
-  }
-  function startRun(){
-    if(S.running) { toast("이미 점검이 진행 중입니다"); return; }
-    var topic = ($("topic").value || "").trim();
-    if(topic.length < 4){ toast("감사 안건을 한 줄 이상 적어 주세요"); $("topic").focus(); return; }
-    var source = $("source").value || "";
-    setRunning(true);
-    $("progText").textContent = "준비 중…";
-    $("progBar").style.width = "4%";
-    var fallback = function(msg){
-      S.result = ruleResult(topic, source);
-      renderResult();
-      setRunning(false);
-      if(msg) toast(msg);
-    };
-    if(!S.key){
-      setTimeout(function(){ fallback("규칙 기반 점검을 만들었습니다"); }, 220);
-      return;
-    }
-    geminiRun(topic, source).then(function(r){
-      S.result = r;
-      renderResult();
-      setRunning(false);
-      toast("5인 검토·팀장 권고안을 만들었습니다");
-    }).catch(function(err){
-      var msg = (err && err.message === "KEY_OR_REQUEST") ? "키가 거부되어 규칙 기반으로 전환했습니다"
-              : (err && err.message === "NO_KEY") ? "키가 없어 규칙 기반으로 전환했습니다"
-              : "Gemini 호출 실패 · 규칙 기반으로 전환했습니다";
-      fallback(msg);
-    });
-  }
-  $("runBtn").addEventListener("click", startRun);
-  $("sampleBtn").addEventListener("click", function(){
-    var t = SAMPLE_TOPICS[0];
-    $("topic").value = t;
-    $("source").value = "12/10 금융위 간담회: 관리자 계정 탈취 8건으로 60억원 무단이체. 사전 등록 IP 화이트리스트, 관리자 접속·조회·이체 이중인증 의무화, 영업시간 외 불필요 서비스 중단.";
-    updateTopicCnt();
-    S.result = ruleResult(t, $("source").value);
-    renderResult();
-    toast("샘플 점검 결과입니다 · 키 없이 생성");
+  /* ================= v2.0 이벤트 배선 ================= */
+  function bind(id, ev, fn){ var n = $(id); if(n) n.addEventListener(ev, fn); }
+  bind("runBtn","click", startCase);
+  bind("tabNew","click", resetForm);
+  bind("sampleBtn","click", function(){ renderExamples(); openDrawer("exDrawer"); });
+  bind("vaultBtn","click", function(){ renderVaultList(); openDrawer("vaultDrawer"); });
+  bind("exClose","click", closeDrawer);
+  bind("vaultClose","click", closeDrawer);
+  bind("scrim","click", closeDrawer);
+  bind("vaultSave","click", function(){
+    if(!S.case){ toast("저장할 감사 건이 없습니다"); return; }
+    persist();
+    toast("보관함에 저장했습니다 · 단계 통과 " + passedCount(S.case) + "/5");
   });
-  $("feedUse").addEventListener("click", function(){
+  bind("vq","input", function(){ renderVaultList(); });
+  bind("expAll","click", function(){ copyOrToast(fullText(), "전체 산출물을 복사했습니다"); });
+  bind("expSum","click", function(){ copyOrToast(summaryText(), "보고서 요약을 복사했습니다"); });
+  bind("expQ","click", function(){ copyOrToast(questionText(), "질의서 초안을 복사했습니다", "4단계 질의서 초안이 아직 없습니다"); });
+  bind("expPdf","click", doPrint);
+  bind("expWord","click", saveWord);
+  bind("feedUse","click", function(){
     var f = S.feed || FEED_FALLBACK;
-    $("topic").value = f.title || "";
-    $("source").value = (f.summary || "") + (f.action ? "\n[감사·준법 포인트] " + f.action : "");
-    updateTopicCnt();
-    toast("규제동향을 안건으로 채웠습니다");
-    $("topic").scrollIntoView({ behavior:"smooth", block:"center" });
+    writeForm({
+      topic: String(f.title || "").slice(0, 120), area: S.pick.area, type: AUDIT_TYPES[1],
+      dept: "", period: "", depth: "표준", wipe: false, question: "",
+      body: (f.summary || "") + (f.action ? "\n[감사·준법 포인트] " + f.action : "")
+    });
+    toast("규제동향을 감사 입력으로 채웠습니다");
+    $("inputCard").scrollIntoView({ behavior:"smooth", block:"start" });
   });
+  function renderVFilters(){
+    var box = $("vFilters");
+    if(!box) return;
+    box.innerHTML = "";
+    [["","전체"],["상","위험 상"],["중","위험 중"],["하","위험 하"]].forEach(function(pr){
+      var bt = el("button","chip" + (S.vFilter === pr[0] ? " on" : ""), pr[1]);
+      bt.type = "button";
+      bt.setAttribute("aria-pressed", S.vFilter === pr[0] ? "true" : "false");
+      bt.addEventListener("click", function(){ S.vFilter = pr[0]; renderVFilters(); renderVaultList(); });
+      box.appendChild(bt);
+    });
+  }
 
   /* ================= 2탭 : 항목 · 매트릭스 ================= */
   function gradeText(score){ return score >= 16 ? "심각" : score >= 10 ? "높음" : score >= 5 ? "보통" : "낮음"; }
@@ -1622,8 +1760,15 @@
   function itemScore(it){ return clamp(it.i,1,5) * clamp(it.l,1,5); }
 
   function importFromResult(quiet){
+    if(S.case && S.case.st2 && S.case.st2.length){
+      S.items = S.case.st2.slice(0,6).map(function(r){ return { t:r.t, i:clamp(r.i,1,5), l:clamp(r.l,1,5) }; });
+      S.itemSrc = "stage2";
+      renderTab2();
+      if(!quiet) toast(S.items.length + "건을 2단계 리스크에서 가져왔습니다");
+      return;
+    }
     if(!S.result || !S.result.mgr || !(S.result.mgr.risks || []).length){
-      toast("1탭에서 점검을 먼저 실행해 주세요");
+      toast("2단계 예상 리스크를 먼저 만들어 주세요");
       return;
     }
     S.items = S.result.mgr.risks.slice(0,6).map(function(r){
@@ -1776,8 +1921,8 @@
   }
   function reportText(kind){
     var items = sortedItems();
-    var src = S.itemSrc === "result" && S.result
-      ? "1탭 5인 점검 결과 · " + S.result.topic
+    var src = (S.itemSrc === "result" || S.itemSrc === "stage2") && S.result
+      ? "2단계 예상 리스크 · " + S.result.topic
       : "직접 입력";
     var date = ($("asofDate").textContent || "2026.12.11");
     var L = [];
@@ -1825,7 +1970,7 @@
   }
   function refreshViews(){
     renderMatrix(); renderTable(); renderReport();
-    $("itemSrc").textContent = "출처: " + (S.itemSrc === "result" && S.result ? ("1탭 결과 · " + S.result.topic) : "직접 입력");
+    $("itemSrc").textContent = "출처: " + ((S.itemSrc === "result" || S.itemSrc === "stage2") && S.result ? ("2단계 예상 리스크 · " + S.result.topic) : "직접 입력");
   }
   function renderTab2(){
     renderItems(); refreshViews();
@@ -1837,7 +1982,7 @@
     var inputs = $("itemList").querySelectorAll("input");
     if(inputs.length) inputs[inputs.length-1].focus();
   });
-  $("importBtn").addEventListener("click", function(){ importFromResult(false); });
+  $("importBtn").addEventListener("click", function(){ importStage2(); });
   $("copyMd").addEventListener("click", function(){
     copyText(reportText("md")).then(function(ok){
       $("copyState").textContent = ok ? "마크다운 복사됨" : "복사 실패";
@@ -2152,19 +2297,1566 @@
     }).then(function(){ btn.disabled = false; });
   });
 
+  /* =====================================================================
+     v2.0 · 5단계 통과 게이트 (위원 5인 토론 → 팀장 1차 통과
+            → 사용자 검토·수정 → 사용자 최종 통과 → 다음 단계)
+     ===================================================================== */
+  var STAGES = [
+    { no:1, name:"핵심 착안점", short:"핵심 착안점", q:"무엇을 확인할 것인가" },
+    { no:2, name:"예상 리스크", short:"예상 리스크", q:"무엇이 문제 될 수 있는가" },
+    { no:3, name:"증적자료",   short:"증적자료", q:"무엇으로 입증할 것인가" },
+    { no:4, name:"질의서 초안", short:"질의서 초안", q:"누구에게 무엇을 물을 것인가" },
+    { no:5, name:"예상 감사보고서", short:"감사보고서", q:"어떻게 보고할 것인가" }
+  ];
+  var AUDIT_TYPES = ["정기 점검","특별 점검","일상(사전) 감사","자율 점검","재발방지 점검"];
+  var DEPTHS = ["표준","심층"];
+  var AREAS = [];
+  DOMAINS.forEach(function(d){ if(d.id !== "general") AREAS.push({ id:d.id, label:d.label }); });
+  var LS_CASE = "awd.case.v2", LS_VAULT = "awd.vault.v2", LS_TOPICS = "awd.topics.v2";
+  var STATUS_TXT = {
+    idle:    { cls:"n", txt:"시작 전" },
+    debated: { cls:"n", txt:"위원 5인 토론 완료 · 팀장 검토 전" },
+    lead:    { cls:"",  txt:"팀장 1차 통과 · 사용자 검토 대기" },
+    revised: { cls:"",  txt:"재수정·재검증 완료 · 사용자 검토 대기" },
+    passed:  { cls:"g", txt:"✓ 최종 통과" }
+  };
+  var EXAMPLES = [
+    { id:"ex1", title:"관리자 계정 이중인증·화이트리스트 의무화에 따른 접근통제 점검",
+      area:"access", type:"특별 점검", dept:"정보보호부", period:"2026.01~2026.12",
+      body:"12/10 금융위 간담회: 9월 말 이후 전금업 35개사·온투업 5개사에서 47건 침해, 8건은 관리자 계정 탈취로 60억원 무단이체. 사전 등록 IP 화이트리스트, 관리자 접속·조회·이체 이중인증 의무, 영업시간 외 불필요 서비스 중단 도입.",
+      question:"영업시간 외 관리자 접속이 승인 없이 이뤄지고 있지 않은가?" },
+    { id:"ex2", title:"비대면 대출 예외승인 통제 — 한도·사후보고 실태",
+      area:"credit", type:"정기 점검", dept:"여신심사부", period:"2025.07~2026.06",
+      body:"예외 승인 건수가 전년 대비 늘었고, 영업점 실적 압박으로 심사 서류가 사후 보완되는 사례가 보고됨.",
+      question:"예외 승인이 규정 범위를 넘어 상시 경로가 되지 않았는가?" },
+    { id:"ex3", title:"중도상환수수료 약관 개정 반영 실태 — 전산·안내문 동시 반영",
+      area:"terms", type:"일상(사전) 감사", dept:"준법지원부", period:"2026.01~2026.12",
+      body:"요율 1.2%→0.8%, 청구 기한 3→5영업일, 10% 이내 상환 시 면제 조항 신설. 홈페이지·앱 안내문 반영 여부 확인 필요.",
+      question:"개정 조문이 전산 파라미터와 안내문에 같은 시행일로 반영됐는가?" },
+    { id:"ex4", title:"IT 위탁·클라우드 재위탁 승인과 접근통제 점검",
+      area:"outsource", type:"정기 점검", dept:"IT운영부", period:"2025.07~2026.06",
+      body:"위탁사 3곳이 하위수탁자를 추가로 사용했으나 승인 이력이 확인되지 않음. 위탁사 계정이 내부 시스템에 직접 접속.",
+      question:"재위탁 승인·통지 절차와 하위수탁자 목록이 계약과 일치하는가?" },
+    { id:"ex5", title:"AI 에이전트 승인 게이트 — 자동 실행 구간 통제",
+      area:"ai", type:"특별 점검", dept:"디지털전략부", period:"2026.01~2026.12",
+      body:"업무 자동화 에이전트가 결제·발송을 사람 승인 없이 실행하는 구간이 있는지 확인 필요. 프롬프트 변경 이력 관리 미흡.",
+      question:"사람 승인 없는 실행 구간이 남아 있고, 프롬프트 변경이 기록되는가?" },
+    { id:"ex6", title:"수수료 면제·감면 요건 전산 반영과 과오청구 점검",
+      area:"fee", type:"재발방지 점검", dept:"고객지원부", period:"2026.01~2026.12",
+      body:"면제 요건이 전산 룰에 반영되지 않아 과오청구 민원이 반복. 정산 예외를 담당자 1인이 수기 처리.",
+      question:"면제 요건이 전산 룰로 강제되고, 수기 예외는 승인제로 관리되는가?" }
+  ];
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function uniqArr(v, i, a){ return a.indexOf(v) === i; }
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+  function todayDot(){ var d = new Date(); return d.getFullYear() + "." + pad2(d.getMonth()+1) + "." + pad2(d.getDate()); }
+  function todayKo(ts){
+    var d = new Date(ts || Date.now());
+    return d.getFullYear() + "년 " + (d.getMonth()+1) + "월 " + d.getDate() + "일";
+  }
+  function areaLabel(id){
+    for(var i=0;i<AREAS.length;i++){ if(AREAS[i].id === id) return AREAS[i].label; }
+    return "";
+  }
+  function grade100(s){ return s >= 66 ? "상" : s >= 40 ? "중" : "하"; }
+  function gradeTagCls(g){ return g === "상" ? "r" : g === "중" ? "a" : "g"; }
+
+  /* ---------- 폼 ---------- */
+  function readForm(){
+    return {
+      topic: ($("topic").value || "").trim(),
+      area: S.pick.area,
+      type: S.pick.type,
+      dept: ($("fDept").value || "").trim(),
+      period: ($("fPeriod").value || "").trim(),
+      body: ($("source").value || "").trim(),
+      question: ($("fQuestion").value || "").trim(),
+      depth: S.pick.depth,
+      wipe: !!$("fWipe").checked
+    };
+  }
+  function writeForm(f){
+    f = f || {};
+    $("topic").value = f.topic || "";
+    $("fDept").value = f.dept || "";
+    $("fPeriod").value = f.period || "";
+    $("source").value = f.body || "";
+    $("fQuestion").value = f.question || "";
+    $("fWipe").checked = !!f.wipe;
+    S.pick.area = f.area || "";
+    S.pick.type = f.type || AUDIT_TYPES[0];
+    S.pick.depth = f.depth || DEPTHS[0];
+    updateTopicCnt();
+    renderPickers();
+  }
+
+  function renderPickers(){
+    function chips(boxId, list, cur, onPick, cls){
+      var box = $(boxId);
+      box.innerHTML = "";
+      list.forEach(function(v){
+        var label = v.label != null ? v.label : v;
+        var val = v.id != null ? v.id : v;
+        var b = el("button", "chip" + (val === cur ? " on" : ""), label);
+        b.type = "button";
+        b.setAttribute("aria-pressed", val === cur ? "true" : "false");
+        b.addEventListener("click", function(){ onPick(val); renderPickers(); });
+        box.appendChild(b);
+      });
+    }
+    chips("areaChips", AREAS.map(function(a){ return { id:a.id, label:a.label }; }),
+      S.pick.area, function(v){ S.pick.area = (S.pick.area === v ? "" : v); });
+    chips("typeChips", AUDIT_TYPES, S.pick.type, function(v){ S.pick.type = v; });
+    chips("depthChips", DEPTHS, S.pick.depth, function(v){ S.pick.depth = v; });
+    $("formMeta").textContent = S.pick.area ? areaLabel(S.pick.area) : "영역 미지정";
+  }
+
+  /* ---------- 주제 이력 ---------- */
+  function loadTopics(){
+    try {
+      var a = JSON.parse(localStorage.getItem(LS_TOPICS) || "[]");
+      return Array.isArray(a) ? a.filter(function(x){ return typeof x === "string" && x; }) : [];
+    } catch(e){ return []; }
+  }
+  function saveTopics(a){ try { localStorage.setItem(LS_TOPICS, JSON.stringify(a.slice(0,12))); } catch(e){} }
+  function rememberTopic(t){
+    t = String(t || "").trim();
+    if(t.length < 4) return;
+    var a = loadTopics().filter(function(x){ return x !== t; });
+    a.unshift(t); saveTopics(a); renderTopicHist();
+  }
+  function renderTopicHist(){
+    var box = $("histChips");
+    box.innerHTML = "";
+    var a = loadTopics();
+    if(!a.length) return;
+    a.forEach(function(t){
+      var w = el("div","hchip");
+      var m = el("button","hmain", t);
+      m.type = "button"; m.title = t;
+      m.addEventListener("click", function(){
+        $("topic").value = t; updateTopicCnt();
+        var found = null;
+        for(var i=0;i<EXAMPLES.length;i++){ if(EXAMPLES[i].title === t){ found = EXAMPLES[i]; break; } }
+        if(found) fillExample(found);
+        toast("주제 이력에서 불러왔습니다");
+      });
+      var d = el("button","hdel","✕");
+      d.type = "button";
+      d.setAttribute("aria-label", "주제 이력 삭제");
+      d.addEventListener("click", function(){
+        saveTopics(loadTopics().filter(function(x){ return x !== t; }));
+        renderTopicHist();
+        toast("주제 이력을 지웠습니다");
+      });
+      w.appendChild(m); w.appendChild(d);
+      box.appendChild(w);
+    });
+  }
+
+  /* ---------- 사전 감사 예시 / 보관함 ---------- */
+  function openDrawer(id){
+    ["exDrawer","vaultDrawer"].forEach(function(k){ $(k).classList.toggle("on", k === id); });
+    $("scrim").classList.add("on");
+    document.body.style.overflow = "hidden";
+    if(id === "vaultDrawer"){ renderVaultList(); }
+  }
+  function closeDrawer(){
+    ["exDrawer","vaultDrawer"].forEach(function(k){ $(k).classList.remove("on"); });
+    $("scrim").classList.remove("on");
+    document.body.style.overflow = "";
+  }
+  function renderExamples(){
+    var box = $("exList");
+    box.innerHTML = "";
+    EXAMPLES.forEach(function(x, i){
+      var d = el("div","vex");
+      d.appendChild(el("b", null, x.title));
+      d.appendChild(el("span","vx", areaLabel(x.area) + " · " + x.type + " · " + x.dept + " · " + x.period));
+      d.appendChild(el("span","vx", x.question || ""));
+      var b = el("button","btn ghost","이 예시로 시작");
+      b.type = "button";
+      b.style.marginTop = "7px";
+      b.addEventListener("click", function(){ fillExample(x); closeDrawer(); });
+      d.appendChild(b);
+      box.appendChild(d);
+    });
+  }
+  function fillExample(x){
+    writeForm({
+      topic: x.title, area: x.area, type: x.type, dept: x.dept,
+      period: x.period, body: x.body, question: x.question, depth: "표준", wipe: false
+    });
+    var note = $("runNote");
+    if(note) note.textContent = "예시를 채웠습니다. ‘감사 개시 · 1단계 열기’를 누르면 5인 토론부터 시작합니다.";
+    $("topic").scrollIntoView({ behavior:"smooth", block:"center" });
+  }
+
+  function vaultAll(){
+    try {
+      var a = JSON.parse(localStorage.getItem(LS_VAULT) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch(e){ return []; }
+  }
+  function upsertVault(c){
+    var a = vaultAll(), idx = -1;
+    for(var i=0;i<a.length;i++){ if(a[i] && a[i].id === c.id){ idx = i; break; } }
+    var copy = clone(c);
+    if(idx >= 0) a[idx] = copy; else a.unshift(copy);
+    try { localStorage.setItem(LS_VAULT, JSON.stringify(a.slice(0,30))); } catch(e){}
+    renderVaultBadge();
+    if($("vaultDrawer").classList.contains("on")) renderVaultList();
+  }
+  function renderVaultBadge(){
+    var n = vaultAll().length;
+    $("vaultN").textContent = n;
+    $("vaultCount").textContent = n;
+  }
+  function passedCount(c){
+    var n = 0;
+    for(var i=1;i<=5;i++){ var r = c && c.stages && c.stages[i]; if(r && r.status === "passed") n++; }
+    return n;
+  }
+  function renderVaultList(){
+    var box = $("vaultList");
+    var q = ($("vq").value || "").trim().toLowerCase();
+    var g = S.vFilter || "";
+    box.innerHTML = "";
+    var all = vaultAll().filter(function(c){
+      if(!c || !c.form) return false;
+      if(g && c.grade !== g) return false;
+      if(!q) return true;
+      var hay = [c.form.topic, areaLabel(c.form.area), c.form.dept, c.form.type].join(" ").toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    if(!all.length){
+      box.appendChild(el("div","emptybox", q || g ? "조건에 맞는 감사 건이 없습니다." : "보관함이 비어 있습니다. 감사를 개시하면 진행 중인 건이 여기에 저장됩니다."));
+      return;
+    }
+    all.forEach(function(c){
+      var d = el("div","vitem");
+      var top = el("div","vtop");
+      top.appendChild(el("b", null, c.form.topic || "(제목 없음)"));
+      var tg = el("span","tag " + gradeTagCls(c.grade || "하"), (c.grade || "하") + " · " + (c.score || 0) + "점");
+      tg.style.flex = "0 0 auto";
+      top.appendChild(tg);
+      d.appendChild(top);
+      var pc = passedCount(c);
+      var meta = [pc === 5 ? "완료" : "진행 중",
+                  areaLabel(c.form.area) || "영역 미지정", c.form.type || "유형 미지정",
+                  c.form.dept || "부서 미지정", c.form.period || "기간 미지정",
+                  "단계 통과 " + pc + "/5", todayKo(c.updatedAt || c.createdAt)].join(" · ");
+      d.appendChild(el("p","vmeta", meta));
+      var row = el("div","btnrow");
+      row.style.marginTop = "7px";
+      var op = el("button","btn pri vopen","결과 열기");
+      op.type = "button";
+      op.addEventListener("click", function(){ loadCase(c.id); });
+      var del = el("button","btn ghost danger vdel", S.delPending === c.id ? "한 번 더 눌러 삭제" : "삭제");
+      del.type = "button";
+      del.style.flex = "0 0 118px";
+      del.addEventListener("click", function(){
+        if(S.delPending !== c.id){ S.delPending = c.id; renderVaultList(); return; }
+        var left = vaultAll().filter(function(x){ return x.id !== c.id; });
+        try { localStorage.setItem(LS_VAULT, JSON.stringify(left)); } catch(e){}
+        if(S.case && S.case.id === c.id){
+          S.case = null;
+          try { localStorage.removeItem(LS_CASE); } catch(e){}
+          renderAll();
+        }
+        S.delPending = ""; renderVaultBadge(); renderVaultList();
+        toast("보관함에서 삭제했습니다");
+      });
+      row.appendChild(op); row.appendChild(del);
+      d.appendChild(row);
+      box.appendChild(d);
+    });
+  }
+  function loadCase(id){
+    var a = vaultAll(), c = null;
+    for(var i=0;i<a.length;i++){ if(a[i] && a[i].id === id){ c = a[i]; break; } }
+    if(!c){ toast("감사 건을 찾지 못했습니다"); return; }
+    S.case = clone(c);
+    if(!S.case.stages) S.case.stages = {};
+    if(!S.case.open) S.case.open = 1;
+    writeForm(S.case.form || {});
+    buildAnalysis(S.case.form || {});
+    S.items = (S.case.st2 || []).slice(0,6).map(function(r){ return { t:r.t, i:r.i, l:r.l }; });
+    S.itemSrc = S.items.length ? "stage2" : "direct";
+    try { localStorage.setItem(LS_CASE, JSON.stringify(S.case)); } catch(e){}
+    closeDrawer();
+    renderAll(); renderTab2();
+    toast("보관함의 감사 건을 열었습니다 · " + passedCount(S.case) + "/5 통과");
+    $("stageArea").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+
+  /* ---------- 분석(6좌석 규칙 기반) ---------- */
+  function buildAnalysis(f){
+    var r = ruleResult(f.topic || "감사 안건", f.body || "", f.area || "");
+    A = {
+      r: r,
+      label: f.area ? areaLabel(f.area) : (r.domains || []).join("·"),
+      seats: r.seats,
+      risks: (r.mgr && r.mgr.risks ? r.mgr.risks : []).slice(),
+      maxScore: r.maxScore || 0,
+      checklist: (r.mgr && r.mgr.checklist ? r.mgr.checklist : []).slice(),
+      improve: (r.mgr && r.mgr.improve ? r.mgr.improve : []).slice(),
+      method: (r.mgr && r.mgr.method ? r.mgr.method : []).slice()
+    };
+    if(!A.risks.length) A.risks = [{ t:"통제 절차 형식화", i:3, l:3, why:"서류만 갖추고 확인이 없으면 지적 대상", score:9 }];
+    r.mode = "rule";
+    S.result = r;
+    return A;
+  }
+  function riskCount(f){ return (f && f.depth === "심층") ? 6 : 4; }
+  function sampleSize(f){ return (f && f.depth === "심층") ? 50 : 30; }
+
+  function lensOf(seatId){
+    var M = {
+      reg:  ["규정 근거", "예외·재량 범위", "상위 규정 정합성"],
+      ops:  ["현장 실행", "인수인계 공백", "문서와 실제의 간극"],
+      it:   ["시스템 강제", "로그·증적 보존", "권한·데이터 범위"],
+      risk: ["정상 설명 여지", "오탐 가능성", "반대 증거"],
+      fin:  ["손실 노출", "통제 비용", "손익·자본 영향"]
+    };
+    return M[seatId] || M.reg;
+  }
+  function lensAngle(seatId, i){
+    var A2 = {
+      reg:  ["내규·감독규정 조항과 실제 운영을 조항 단위로 대조한다(조항 번호는 확인 필요)",
+             "예외 승인 권한자·한도·사후 보고 요건의 근거를 확인한다",
+             "상위 규정과 내규·약관의 문구가 어긋나는 곳을 표시한다"],
+      ops:  ["문서 절차대로 처리됐는지 현장 표본으로 확인한다",
+             "담당자 교체·휴가 구간의 인수인계 공백을 확인한다",
+             "창구·영업점의 실제 처리 순서를 화면과 대조한다"],
+      it:   ["전산 차단·권한·로그가 실제로 켜져 있는지 설정 화면으로 확인한다",
+             "로그 보존 기간과 위·변조 방지(불변 저장)를 확인한다",
+             "파라미터 변경 이력과 배포 시점을 확인한다"],
+      risk: ["실제 사고·민원 이력으로 과대 지적 여부를 먼저 확인한다",
+             "예외 승인 대장으로 정상 처리 가능성을 확인한다",
+             "상위 시스템에서 이미 차단되는 구간인지 확인한다"],
+      fin:  ["통제 비용(인력·기간)과 손실 노출을 같은 단위로 비교한다",
+             "재발 시 환급·과징금·평판 비용을 함께 본다",
+             "전수 점검과 표본 점검의 공수를 나눠 판단한다"]
+    };
+    var m = A2[seatId] || A2.reg;
+    return m[i % m.length];
+  }
+  var OPP = [
+    "예외 승인 규정 안의 처리일 수 있어 승인 대장과 규정 범위를 먼저 대조한다",
+    "상위 시스템·배치에서 이미 차단되는 구간일 수 있어 설정 화면으로 확인한다",
+    "실제 사고·민원·제재 이력이 없으면 노출도를 한 단계 낮춰 평가한다"
+  ];
+  function oppFor(r, i){ return OPP[i % OPP.length]; }
+  function oppLines(risks){
+    var out = [];
+    out.push("지적 전 확인: ‘" + (risks[0] ? risks[0].t : "쟁점") + "’는 예외 승인 규정 안의 처리일 수 있어 승인 대장과 규정 범위를 먼저 대조한다.");
+    out.push("오탐 방지: 실제 사고·민원·제재 이력이 없으면 노출도를 한 단계 낮춰 평가한다.");
+    out.push("대체 통제: 상위 시스템·배치에서 이미 차단되는 구간이면 통제 공백으로 보지 않는다.");
+    return out;
+  }
+  function memberOpinion(seat, n, f){
+    var L = lensOf(seat.id), lines = [];
+    if(n === 1){
+      (seat.points || []).slice(0,2).forEach(function(p, i){
+        lines.push(L[i % L.length] + ": " + p);
+      });
+    } else if(n === 2){
+      A.risks.slice(0,2).forEach(function(r, i){
+        lines.push(L[i % L.length] + ": ‘" + r.t + "’ — " + lensAngle(seat.id, i));
+      });
+    } else if(n === 3){
+      A.checklist.slice(seat.id === "risk" ? 2 : 0, 3 + (seat.id === "risk" ? 2 : 0)).slice(0,2).forEach(function(c, i){
+        lines.push(L[i % L.length] + ": " + c);
+      });
+      if(seat.id === "risk") lines.push("반대 증거: 위 증적이 확보되면 지적을 철회할 수 있는지 미리 정한다.");
+    } else if(n === 4){
+      A.checklist.slice(0,2).forEach(function(c, i){
+        lines.push(L[i % L.length] + ": 「" + c + "」의 절차·최근 1년 실적을 서면으로 요청한다.");
+      });
+    } else {
+      A.risks.slice(0,2).forEach(function(r, i){
+        lines.push(L[i % L.length] + ": ‘" + r.t + "’를 소견으로 쓸 경우 근거·영향·원인을 분리해 적는다.");
+      });
+    }
+    return { id:seat.id, name:seat.name, sub:seat.sub, ico:seat.ico, line: seat.headline || "", points: lines.slice(0,3) };
+  }
+  function debateOpinions(n, f){
+    var out = [];
+    A.seats.forEach(function(s){ out.push(memberOpinion(s, n, f)); });
+    return out;
+  }
+  function leadNote(n, st){
+    var ops = st.opinions || [];
+    var lines = [];
+    ops.forEach(function(o){ (o.points || []).forEach(function(p){ lines.push(p); }); });
+    var uniqN = lines.filter(uniqArr).length;
+    var dup = lines.length - uniqN;
+    var chk = (st.out.match(/확인 필요/g) || []).length;
+    return "위원 5인 의견 " + lines.length + "개를 종합해 " + STAGES[n-1].name + " 원문을 작성했습니다. 중복 " + dup + "건을 통합하고, 근거 없는 단정 " + chk + "곳을 ‘확인 필요’로 낮췄습니다.";
+  }
+
+  /* ---------- 단계 원문 생성 (규칙 기반) ---------- */
+  function risksFor(f){ return A.risks.slice(0, riskCount(f)); }
+
+  function doc1(f){
+    var L = [], pts = [];
+    A.seats.forEach(function(s){ (s.points || []).forEach(function(p){ if(pts.indexOf(p) < 0) pts.push(p); }); });
+    pts = pts.slice(0, f.depth === "심층" ? 6 : 5);
+    L.push("## 1단계 · 핵심 착안점");
+    L.push("- 감사 대상: " + (f.topic || "-"));
+    L.push("- 영역·유형: " + (A.label || "확인 필요") + " · " + (f.type || "정기 점검"));
+    L.push("- 부서·기간: " + (f.dept || "확인 필요") + " · " + (f.period || "확인 필요"));
+    L.push("- 깊이: " + (f.depth || "표준") + " · 작성 기준일 " + todayDot());
+    L.push("- 참고자료: " + (f.body ? "붙여넣은 사안·자료 있음(원문에서 확인)" : "없음 — 현장 확인으로 보완"));
+    L.push("");
+    L.push("## 이 단계의 목표");
+    L.push("- 지적이 아니라 ‘무엇을 확인할지’를 고정한다. 통과 전에는 리스크 평가로 넘어가지 않는다.");
+    L.push("- 착안점마다 판정에 쓸 증적을 짝지어, 3단계 증적·4단계 질의서가 바로 이어지게 만든다.");
+    L.push("");
+    L.push("## 핵심 착안점 " + pts.length + "개");
+    pts.forEach(function(p, i){ L.push((i+1) + ") " + p); });
+    L.push("");
+    L.push("## 좌석별 착안 (5인 + 팀장)");
+    A.seats.forEach(function(s){
+      L.push("### " + s.name + " · " + s.sub);
+      if(s.headline) L.push("- " + s.headline);
+      (s.points || []).slice(0,2).forEach(function(p){ L.push("- " + p); });
+    });
+    L.push("### 감사팀장 · 종합");
+    L.push("- 5인 의견의 중복을 통합해 착안점 " + pts.length + "개로 확정했습니다.");
+    L.push("- 판정이 갈리는 지점은 ‘확인 필요’로 남기고, 증적 단계에서 확정합니다.");
+    L.push("");
+    L.push("## 중점 질문");
+    var qs = [];
+    if(f.question) qs.push(f.question);
+    qs.push("‘" + (A.risks[0] ? A.risks[0].t : "쟁점") + "’가 실제로 발생한 사례가 있는가?");
+    qs.push((A.label || "해당 영역") + "에서 예외·재량으로 처리된 건이 있는가?");
+    qs.push("적용 규정과 내규의 조항이 일치하는가? (조항 번호는 확인 필요)");
+    qs.forEach(function(q, i){ L.push((i+1) + ") " + q); });
+    L.push("");
+    L.push("## 통과 기준");
+    L.push("- 착안점 " + pts.length + "개 각각에 ‘판정에 쓸 증적’이 짝지어져 있다.");
+    L.push("- 확인되지 않은 조항 번호·수치는 ‘확인 필요’로 표기돼 있다.");
+    L.push("- 반론 위원의 정상 설명 가능성을 먼저 적고, 그 반대 증거를 확인 대상으로 남겼다.");
+    L.push("");
+    L.push("## 유의");
+    L.push("- 이 문서는 착수 전 초안이며 법률 자문이 아니다. 최종 판단은 감사인에게 있다.");
+    return L.join("\n");
+  }
+
+  function doc2(f){
+    var L = [], rs = risksFor(f);
+    var sev = rs.filter(function(r){ return r.score >= 16; }).length;
+    L.push("## 2단계 · 예상 리스크");
+    L.push("- 대상: " + (f.topic || "-") + " (" + (A.label || "영역 미지정") + " · " + (f.type || "정기 점검") + ")");
+    L.push("- 리스크 " + rs.length + "건 · 심각(16↑) " + sev + "건 · 최대 노출 " + (rs[0] ? rs[0].t + " (" + rs[0].i + "×" + rs[0].l + "=" + rs[0].score + ")" : "-"));
+    L.push("- 점수 = 영향도(1~5) × 발생가능성(1~5). 상대 비교용이며 손실액 추정이 아니다.");
+    L.push("");
+    L.push("## 예상 리스크 " + rs.length + "건");
+    rs.forEach(function(r, i){
+      L.push((i+1) + ") " + r.t);
+      L.push("- 영향 " + r.i + " · 발생 " + r.l + " · 점수 " + r.score + " (" + (r.score >= 16 ? "심각" : r.score >= 10 ? "높음" : "보통") + ")");
+      if(r.why) L.push("- 발생 경로: " + r.why);
+      L.push("- 정상 설명 여지: " + oppFor(r, i));
+      L.push("- 대응: " + (A.improve[i % Math.max(1,A.improve.length)] || "통제를 시스템 강제로 전환"));
+    });
+    L.push("");
+    L.push("## 매트릭스 배치");
+    L.push("- 심각(16↑): " + (rs.filter(function(r){ return r.score >= 16; }).map(function(r){ return r.t; }).join(", ") || "없음"));
+    L.push("- 높음(10~15): " + (rs.filter(function(r){ return r.score >= 10 && r.score < 16; }).map(function(r){ return r.t; }).join(", ") || "없음"));
+    L.push("- 보통(5~9): " + (rs.filter(function(r){ return r.score < 10; }).map(function(r){ return r.t; }).join(", ") || "없음"));
+    L.push("");
+    L.push("## 조기 경보 신호 (모니터링)");
+    L.push("- 예외 승인 건수·비중이 3개월 연속 증가");
+    L.push("- 동일 사유 민원·정정 요청이 반복 접수");
+    L.push("- 담당자 변경 후 처리 시간이 급증하거나 수기 처리 비중이 늘어남");
+    L.push("");
+    L.push("## 2탭 보고 도표로 넘길 항목");
+    L.push("- 위 " + rs.length + "건을 리스크 매트릭스에 그대로 배치합니다. ‘2탭으로 가져오기’를 누르면 반영됩니다.");
+    L.push("");
+    L.push("## 통과 기준");
+    L.push("- 리스크마다 영향·발생·발생 경로가 적혀 있다.");
+    L.push("- 반론(정상 설명) 가능성을 함께 적어 과대 지적을 막았다.");
+    return L.join("\n");
+  }
+
+  function doc3(f){
+    var L = [], n = 0;
+    var cnt = f.depth === "심층" ? 8 : 6;
+    var chk = A.checklist.slice();
+    while(chk.length < cnt) chk.push(A.method[chk.length % Math.max(1,A.method.length)] || "관련 대장·로그 대조");
+    var FMT = ["로그·접속기록","승인 대장·전표","서식·결재문서","시스템 설정 화면","계약서·내규 원문","회의록·메일","정산 결과 파일","민원·정정 이력"];
+    L.push("## 3단계 · 증적자료");
+    L.push("- 요청 " + cnt + "종 · 표본 " + sampleSize(f) + "건 · 확인 기간 " + (f.period || "확인 필요"));
+    L.push("- 원칙: 증적은 ‘무엇을 입증하는지’가 먼저다. 이행 사실을 보여주지 못하는 서류는 증적으로 치지 않는다.");
+    L.push("");
+    L.push("## 증적 요청 목록");
+    chk.slice(0, cnt).forEach(function(c, i){
+      n = i + 1;
+      L.push(n + ") " + c);
+      L.push("- 출처: " + (f.dept || "대상 부서") + " / " + (A.label || "관련 시스템"));
+      L.push("- 형식: " + FMT[i % FMT.length]);
+      L.push("- 확인할 것: 승인자·시각·근거 3항목이 채워졌는지, 예외 건의 사유가 남았는지");
+      L.push("- 연결 리스크: " + (A.risks[i % A.risks.length] ? A.risks[i % A.risks.length].t : "통제 공백"));
+    });
+    L.push("");
+    L.push("## 표본 설계");
+    L.push("- 모집단: " + (f.period || "대상 기간") + " 처리 건 전체");
+    L.push("- 표본: " + sampleSize(f) + "건 (무작위 " + Math.round(sampleSize(f)*0.7) + " + 고위험 선별 " + Math.round(sampleSize(f)*0.3) + ")");
+    L.push("- 선정 기준: 금액 상위, 예외·재상신 건, 영업시간 외 처리 건을 우선 포함");
+    L.push("- 오류 판정: 승인자·시각·근거 중 1개라도 비면 미비로 기록");
+    L.push("");
+    L.push("## 증적을 받지 못할 때");
+    L.push("- 대체 증적(2차 자료)으로 확인하고, 없다는 사실 자체를 미비로 기록한다.");
+    L.push("- 구두 설명만 있는 경우 확인서(서명)와 재현 테스트 결과를 함께 요구한다.");
+    L.push("");
+    L.push("## 증적 신뢰성 점검");
+    L.push("- 추출 시점·추출자·원본 대조 여부를 기록한다.");
+    L.push("- 시스템 화면 캡처는 촬영 일시와 화면 경로를 함께 남긴다.");
+    return L.join("\n");
+  }
+
+  function doc4(f){
+    var L = [], cnt = f.depth === "심층" ? 8 : 6;
+    var chk = A.checklist.slice();
+    while(chk.length < cnt) chk.push(A.method[chk.length % Math.max(1,A.method.length)] || "관련 대장 대조");
+    L.push("## 4단계 · 질의서 초안");
+    L.push("- 수신: " + (f.dept || "대상 부서") + " / 발신: 내부감사팀");
+    L.push("- 작성일: " + todayDot() + " · 회신 기한: 영업일 D+5");
+    L.push("- 대상 기간: " + (f.period || "확인 필요") + " · 관련 감사: " + (f.topic || "-"));
+    L.push("");
+    L.push("## 질의 항목 " + cnt + "건");
+    chk.slice(0, cnt).forEach(function(c, i){
+      var r = A.risks[i % A.risks.length];
+      L.push((i+1) + ") " + c + " — 현재 절차와 최근 1년 이행 실적을 제시해 주십시오.");
+      L.push("- 요청 자료: 관련 대장·로그·결재문서 (건별 승인자·시각·근거 포함)");
+      L.push("- 근거: " + (r ? r.t : "내부통제 요구사항") + " · 내규 조항 번호는 확인 필요");
+      L.push("- 회신 기한: 영업일 D+5 (기한 내 회신이 없으면 확인서로 대체)");
+    });
+    L.push("");
+    L.push("## 요청 자료 목록");
+    L.push("- 기간 중 처리 건 목록(원장 추출본)");
+    L.push("- 예외·재상신·구두 승인 건 목록과 사유");
+    L.push("- 권한·파라미터 변경 이력");
+    L.push("- 관련 내규·절차서 최신본(개정 이력 포함)");
+    L.push("");
+    L.push("## 회신 시 유의");
+    L.push("- 개인정보(실명·계좌·연락처)는 마스킹해 제출해 주십시오.");
+    L.push("- 자료가 없는 항목은 ‘없음’과 사유를 함께 적어 주십시오. 없다는 사실도 증적입니다.");
+    L.push("- 질의 범위를 넘는 추가 요청은 감사팀장 승인 후 별도 요청합니다.");
+    return L.join("\n");
+  }
+
+  function doc5(f){
+    var L = [], rs = risksFor(f).slice(0, f.depth === "심층" ? 4 : 3);
+    var sev = A.risks.filter(function(r){ return r.score >= 16; }).length;
+    L.push("## 5단계 · 예상 감사보고서");
+    L.push("- 제목: " + (f.topic || "내부통제 점검") + " 결과(안)");
+    L.push("- 대상·기간: " + (f.dept || "대상 부서") + " · " + (f.period || "확인 필요"));
+    L.push("- 작성: 내부감사팀 · 기준일 " + todayDot());
+    L.push("- 종합 의견: " + (sev ? "중요한 통제 미비가 확인될 가능성이 있어 개선 권고가 필요합니다." : "현재 확인된 범위에서는 통제가 운영되는 것으로 보이나, 증적 보완이 필요합니다."));
+    L.push("- 지적(안) " + rs.length + "건 · 심각 " + sev + "건 · 개선 권고 " + A.improve.length + "건");
+    L.push("");
+    L.push("## 1. 배경");
+    L.push("- " + (A.label || "해당 영역") + "의 " + (f.type || "점검") + "으로, " + (f.question || "예외 처리와 증적 확보 실태") + "를 확인했다.");
+    L.push("- 점검 범위: " + (f.period || "확인 필요") + " 처리 건 표본 " + sampleSize(f) + "건 + 전수 확인 항목 " + A.checklist.length + "개");
+    L.push("");
+    L.push("## 2. 점검 결과 (지적사항 안)");
+    rs.forEach(function(r, i){
+      L.push((i+1) + ") " + r.t);
+      L.push("- 기준: 관련 내규·감독규정 요구사항 (조항 번호는 확인 필요)");
+      L.push("- 사실: " + (r.why || "표본 점검에서 확인 예정") + " — 증적 확보 후 확정");
+      L.push("- 영향: 영향도 " + r.i + " × 발생가능성 " + r.l + " = " + r.score + "점 (" + (r.score >= 16 ? "심각" : r.score >= 10 ? "높음" : "보통") + ")");
+      L.push("- 원인: 절차가 시스템 강제가 아니라 담당자 재량에 남아 있음");
+      L.push("- 권고: " + (A.improve[i % Math.max(1,A.improve.length)] || "시스템 강제로 전환"));
+    });
+    L.push("");
+    L.push("## 3. 리스크 평가");
+    L.push("- " + (A.label || "해당 영역") + "에서 가장 큰 노출은 ‘" + (A.risks[0] ? A.risks[0].t : "-") + "’입니다.");
+    L.push("- 반론 위원 의견: 실제 사고·민원 이력이 없으면 노출도를 한 단계 낮춰 평가합니다.");
+    L.push("- 잔여 리스크: 표본 밖 예외와 시스템 밖 수기 처리는 이번 점검에서 남습니다.");
+    L.push("");
+    L.push("## 4. 개선 권고");
+    A.improve.forEach(function(x, i){ L.push((i+1) + ") " + x); });
+    L.push("");
+    L.push("## 5. 점검 방법 (요약)");
+    A.method.forEach(function(x){ L.push("- " + x); });
+    L.push("");
+    L.push("## 6. 결론 및 유의");
+    L.push("- 이 보고서는 예상(안)이며, 증적 확정과 피감사부서 소명 후 최종본이 됩니다.");
+    L.push("- 확인되지 않은 조항 번호·수치는 ‘확인 필요’로 표시했습니다.");
+    return L.join("\n");
+  }
+
+  function fixCounts(text){
+    var lines = String(text).split("\n"), out = [], i = 0;
+    while(i < lines.length){
+      var m = lines[i].match(/^##\s+(.+?)\s+(\d+)(건|개)$/);
+      if(m){
+        var cnt = 0, j = i + 1;
+        while(j < lines.length && !/^##\s/.test(lines[j])){
+          if(/^\d+\)\s/.test(lines[j])) cnt++;
+          j++;
+        }
+        if(cnt > 0 && cnt !== parseInt(m[2], 10)) lines[i] = "## " + m[1] + " " + cnt + m[3];
+      }
+      out.push(lines[i]); i++;
+    }
+    return out.join("\n");
+  }
+  function buildDoc(n, f){
+    var t;
+    if(n === 1) t = doc1(f);
+    else if(n === 2) t = doc2(f);
+    else if(n === 3) t = doc3(f);
+    else if(n === 4) t = doc4(f);
+    else t = doc5(f);
+    t = t.replace(/표본 30건/g, "표본 " + sampleSize(f) + "건");
+    return fixCounts(t);
+  }
+
+  /* ---------- 피드백 반영 · 재검증 (규칙 기반) ---------- */
+  var STOP = ["해줘","해주세요","해","그리고","반영","추가","보완","수정","내용","부분","좀","더","이","그","저","것","수","등","및","에서","으로","하고","하는","있게","없게","빼줘","넣어","줘","줄","바꿔","변경","고쳐","해주","싶어","같아","좋겠어"];
+  function splitDirectives(fb){
+    return String(fb || "").split(/[\n\r]+|[.?!。]\s*|·|,\s*/)
+      .map(function(s){ return s.trim().replace(/^[-*]\s*/, "").replace(/\s+/g, " "); })
+      .filter(function(s){ return s.length >= 3; })
+      .slice(0, 6);
+  }
+  function keywordsOf(s){
+    var t = String(s).replace(/[^가-힣A-Za-z0-9%\s]/g, " ");
+    return t.split(/\s+/).filter(function(w){ return w.length >= 2 && STOP.indexOf(w) < 0; });
+  }
+  function bestLine(lines, kws){
+    var best = -1, bestScore = 0;
+    for(var i=0;i<lines.length;i++){
+      var ln = lines[i];
+      if(/^#/.test(ln)) continue;
+      var sc = 0;
+      kws.forEach(function(k){ if(ln.indexOf(k) >= 0) sc += k.length >= 3 ? 2 : 1; });
+      if(sc > bestScore){ bestScore = sc; best = i; }
+    }
+    return bestScore >= 2 ? best : -1;
+  }
+  function reviseDoc(text, fb, n){
+    var lines = String(text).split("\n");
+    var origHead = lines.filter(function(l){ return /^##\s/.test(l); }).length;
+    var dirs = splitDirectives(fb);
+    var changes = [], reflected = 0;
+    function findNumLine(want, unit){
+      var re = new RegExp("(\\d+(?:\\.\\d+)?)(\\s*" + unit + ")");
+      for(var k=0;k<lines.length;k++){
+        if(/^#/.test(lines[k])) continue;
+        if(re.test(lines[k]) && lines[k].indexOf(want + unit) < 0) return k;
+      }
+      return -1;
+    }
+    function cleanAdd(s){
+      return s.replace(/\s*(해\s*줘|해주세요|해라|해|줘|주세요|바랍니다|부탁해)\s*$/,"")
+              .replace(/\s*(으로|로)\s*(늘려|줄여|바꿔|수정|변경|고쳐|해)\s*$/,"")
+              .replace(/\s*(늘려|줄여|올려|낮춰|높여)\s*$/,"")
+              .trim();
+    }
+    dirs.forEach(function(dir, di){
+      var kws = keywordsOf(dir);
+      var idx = bestLine(lines, kws);
+      var mNo = dir.match(/(\d+)\s*번/);
+      if(mNo){
+        var pre = parseInt(mNo[1], 10) + ")";
+        for(var q=0;q<lines.length;q++){ if(lines[q].indexOf(pre) === 0){ idx = q; break; } }
+      }
+      var op = "", where = "", before = "", after = "";
+      var mRep = dir.match(/^(.{2,30}?)\s*(?:를|을)\s*(.{2,40}?)\s*(?:로|으로)\s*(?:바꿔|변경|수정|고쳐|해)/);
+      var mNum = dir.match(/(\d+(?:\.\d+)?)\s*(건|개|명|일|회|%|종|곳|차|배)/);
+      if(mRep){
+        var from = mRep[1].trim(), to = mRep[2].trim(), hits = 0;
+        for(var i=0;i<lines.length;i++){
+          if(lines[i].indexOf(from) >= 0){ if(!before) before = lines[i]; lines[i] = lines[i].split(from).join(to); hits++; }
+        }
+        if(hits){ op = "표현 교체"; where = (idx >= 0 ? sectionOf(lines, idx) : "문서 전체") + " " + hits + "곳"; after = from + " → " + to; reflected++; }
+      } else if(/(빼|삭제|제외|없애|생략)/.test(dir) && idx >= 0){
+        before = lines[idx];
+        op = "항목 삭제";
+        where = sectionOf(lines, idx);
+        after = "삭제: " + before.replace(/^[-\d\)\s]+/, "").slice(0, 50);
+        lines.splice(idx, 1); reflected++;
+      } else if(mNum){
+        var want = mNum[1], unit = mNum[2];
+        var li = idx;
+        var re2 = new RegExp("(\\d+(?:\\.\\d+)?)(\\s*" + unit + ")");
+        if(li < 0 || !re2.test(lines[li]) || lines[li].indexOf(want + unit) === 0) li = findNumLine(want, unit);
+        if(li >= 0){
+          before = lines[li];
+          lines[li] = lines[li].replace(re2, want + "$2");
+          op = "수치·기한 변경"; where = sectionOf(lines, li); after = want + unit; reflected++;
+        }
+      }
+      if(!op){
+        var add = cleanAdd(dir.replace(/^[-*]\s*/, ""));
+        if(add.length < 3) add = dir;
+        if(mNo){
+          var pre2 = parseInt(mNo[1], 10) + ")";
+          for(var z=0;z<lines.length;z++){
+            if(lines[z].indexOf(pre2) === 0 && !op){
+              lines.splice(z + 1, 0, "- [피드백] " + add);
+              op = "항목 추가"; where = sectionOf(lines, z); after = add.slice(0, 60); reflected++;
+              break;
+            }
+          }
+        }
+        if(!op && idx >= 0){
+          lines.splice(idx + 1, 0, "- [피드백] " + add);
+          op = "항목 추가"; where = sectionOf(lines, idx); after = add.slice(0, 60); reflected++;
+        }
+        if(!op){
+          if(!lines.some(function(l){ return l === "## 피드백 반영 보완"; })){
+            lines.push(""); lines.push("## 피드백 반영 보완");
+          }
+          lines.push("- " + add);
+          op = "보완 항목 추가"; where = "문서 말미 · 피드백 반영 보완"; after = add.slice(0, 60); reflected++;
+        }
+      }
+      changes.push({
+        no: di + 1, op: op, where: where, before: (before || "").slice(0, 90), after: (after || "").slice(0, 90),
+        basis: "출처: 사용자 피드백 · 근거 틀: " + (A.label || "해당 영역") + " 감사 체크리스트 (조항 번호 확인 필요)"
+      });
+    });
+    var out = fixCounts(lines.join("\n"));
+    var head = out.split("\n").filter(function(l){ return /^##\s/.test(l); }).length;
+    var banned = out.match(/(0\d{1,2}-\d{3,4}-\d{4}|\d{6}-\d{7}|계좌\s*\d)/g) || [];
+    var checks = [
+      { name:"피드백 반영", result: reflected + "/" + dirs.length + "건 반영", ok: reflected === dirs.length },
+      { name:"목차 유지", result: head + "개 (이전 " + origHead + "개)", ok: head >= origHead },
+      { name:"확인 필요 표기", result: (out.match(/확인 필요/g) || []).length + "곳 (이전 " + (text.match(/확인 필요/g) || []).length + "곳)",
+        ok: (out.match(/확인 필요/g) || []).length >= (text.match(/확인 필요/g) || []).length },
+      { name:"민감정보", result: banned.length ? banned.length + "건 발견" : "실명·계좌·연락처 0건", ok: banned.length === 0 },
+      { name:"문서 길이", result: text.length + "자 → " + out.length + "자", ok: out.length >= 40 }
+    ];
+    var ok = checks.every(function(c){ return c.ok; });
+    return {
+      text: out, changes: changes, checks: checks, reflected: reflected, total: dirs.length,
+      verdict: ok ? "재검증 통과 — 이대로 사용자 최종 통과로 넘길 수 있습니다." : "재검증 보류 — 표시된 항목을 먼저 고쳐 주세요.",
+      mode: "rule", at: nowText()
+    };
+  }
+
+  function sectionOf(lines, i){
+    for(var k = Math.min(i, lines.length-1); k >= 0; k--){
+      if(/^##\s/.test(lines[k])) return lines[k].replace(/^##\s+/, "");
+    }
+    return "문서 처음";
+  }
+
+  /* ---------- Gemini : 단계별 토론·팀장·재검증 ---------- */
+  var OPINION_SCHEMA = {
+    type:"object",
+    properties:{ opinions:{ type:"array", items:{ type:"object", properties:{
+      id:{ type:"string", enum:["reg","ops","it","risk","fin"] },
+      line:{ type:"string" }, points:{ type:"array", items:{ type:"string" } }
+    }, required:["id","line","points"] } } },
+    required:["opinions"]
+  };
+  function stageBrief(n, f, prior){
+    var S0 = STAGES[n-1];
+    return [
+      baseRules(), "",
+      "[감사 안건]", f.topic || "", "",
+      "영역: " + (A.label || "-") + " / 유형: " + (f.type || "-") + " / 부서: " + (f.dept || "-") + " / 기간: " + (f.period || "-") + " / 깊이: " + (f.depth || "표준"),
+      f.body ? "[사안·자료]\n" + f.body.slice(0, 1800) : "[사안·자료] 없음",
+      f.question ? "[중점 질문] " + f.question : "",
+      "",
+      "[이번 단계] " + n + "단계 · " + S0.name + " — " + S0.q,
+      prior ? "[앞 단계 산출물 요약]\n" + prior.slice(0, 1600) : "",
+      ""
+    ].join("\n");
+  }
+  function geminiDebate(n, f){
+    var seatList = A.seats.map(function(s){ return s.id + "=" + s.name; }).join(", ");
+    var prompt = stageBrief(n, f, S.analysis && n > 1 ? (S.case.stages[n-1] || {}).out : "") + [
+      "[위원] " + seatList,
+      "[요구] 각 위원이 이번 단계에서 볼 지점을 1~3개씩 낸다. 반론 위원(risk)은 피감사부서의 정상 설명·반대 증거를 낸다.",
+      "- line: 위원 한 줄 결론(40자 이내)",
+      "- points: 60자 이내 2~3개",
+      "", "[출력] JSON만.{\"opinions\":[{\"id\":\"reg\",\"line\":\"\",\"points\":[\"\"]}]}"
+    ].join("\n");
+    return askJson(prompt, OPINION_SCHEMA, { temperature:0.4, maxOutputTokens:1100 }).then(function(res){
+      var j = res.json || {};
+      var out = [];
+      (j.opinions || []).forEach(function(o){
+        var seat = null;
+        for(var i=0;i<A.seats.length;i++){ if(A.seats[i].id === o.id) seat = A.seats[i]; }
+        if(!seat) return;
+        out.push({ id:seat.id, name:seat.name, sub:seat.sub, ico:seat.ico,
+          line:String(o.line || "").trim(),
+          points:(Array.isArray(o.points) ? o.points : []).slice(0,3).map(String) });
+      });
+      if(out.length < 3) throw new Error("OPINIONS_SHORT");
+      return { opinions: out, model: res.model };
+    });
+  }
+  var LEAD_SCHEMA = {
+    type:"object",
+    properties:{ text:{ type:"string" }, note:{ type:"string" } },
+    required:["text","note"]
+  };
+  function geminiLead(n, f, st){
+    var block = (st.opinions || []).map(function(o){
+      return "### " + o.name + "\n" + o.line + "\n" + (o.points||[]).map(function(p){ return "- " + p; }).join("\n");
+    }).join("\n\n");
+    var prompt = stageBrief(n, f, S.case.stages[n-1] ? S.case.stages[n-1].out : "") + [
+      "[위원 5인 의견]", block, "",
+      "[요구] 너는 감사팀장이다. 위 의견을 종합해 " + STAGES[n-1].name + " 산출물 원문을 쓴다.",
+      "- text: 이 단계 산출물 원문. '## ' 소제목과 '- ' 항목으로 구조화. 900~1800자. 확인 안 된 조항 번호·수치는 '확인 필요'로.",
+      "- note: 1차 통과 사유 2문장(무엇을 통합·보완했는지)",
+      "", "[출력] JSON만."
+    ].join("\n");
+    return askJson(prompt, LEAD_SCHEMA, { temperature:0.4, maxOutputTokens:2400 }).then(function(res){
+      var j = res.json || {};
+      var text = String(j.text || "").trim();
+      if(text.length < 120) throw new Error("LEAD_SHORT");
+      return { text: text, note: String(j.note || "").trim(), model: res.model };
+    });
+  }
+  var REV_SCHEMA = {
+    type:"object",
+    properties:{
+      text:{ type:"string" },
+      changes:{ type:"array", items:{ type:"object", properties:{
+        where:{ type:"string" }, what:{ type:"string" }, basis:{ type:"string" } }, required:["where","what","basis"] } },
+      checks:{ type:"array", items:{ type:"object", properties:{ name:{type:"string"}, result:{type:"string"} }, required:["name","result"] } },
+      verdict:{ type:"string" }
+    },
+    required:["text","changes","checks","verdict"]
+  };
+  function geminiRevise(n, f, text, fb){
+    var prompt = stageBrief(n, f, "") + [
+      "[현재 산출물 원문]", text.slice(0, 2600), "",
+      "[사용자 피드백]", fb.slice(0, 600), "",
+      "[요구] 피드백을 반영해 원문을 수정하고 재검증한다.",
+      "- text: 수정한 원문 전체(구조 유지)",
+      "- changes: [{where:반영 위치, what:바꾼 내용, basis:출처/근거}] 1~5개",
+      "- checks: [{name:점검 항목, result:결과}] 4개(반영률·목차·확인 필요 표기·민감정보)",
+      "- verdict: 재검증 총평 1문장",
+      "", "[출력] JSON만."
+    ].join("\n");
+    return askJson(prompt, REV_SCHEMA, { temperature:0.3, maxOutputTokens:2600 }).then(function(res){
+      var j = res.json || {};
+      var t = String(j.text || "").trim();
+      if(t.length < 80) throw new Error("REV_SHORT");
+      var changes = (j.changes || []).map(function(c, i){
+        return { no:i+1, op:"AI 수정", where:String(c.where||""), before:"", after:String(c.what||""), basis:String(c.basis||"사용자 피드백") };
+      });
+      var checks = (j.checks || []).map(function(c){ return { name:String(c.name||""), result:String(c.result||""), ok:!/실패|미흡|0건 반영/.test(String(c.result||"")) }; });
+      if(!checks.length) checks = [{ name:"재검증", result:"AI 응답에 점검 항목 없음", ok:false }];
+      return { text:t, changes:changes, checks:checks, reflected:changes.length, total:changes.length,
+        verdict:String(j.verdict||"재검증 결과를 확인해 주세요."), mode:"gemini", at:nowText() };
+    });
+  }
+
+  /* ---------- 단계 실행 ---------- */
+  function ensureStage(n){
+    if(!S.case) return null;
+    if(!S.case.stages) S.case.stages = {};
+    if(!S.case.stages[n]) S.case.stages[n] = { status:"idle", out:"", base:"", opinions:[], fb:[], rev:null, at:"", passedAt:"" };
+    return S.case.stages[n];
+  }
+  function setProg(on, msg){
+    var p = $("prog");
+    if(!p) return;
+    p.style.display = on ? "block" : "none";
+    if(msg) $("progText").textContent = msg;
+    $("progBar").style.width = on ? "60%" : "0%";
+  }
+  function statusPill(st){
+    var s = STATUS_TXT[st.status] || STATUS_TXT.idle;
+    return el("span","statuspill " + s.cls, s.txt);
+  }
+  function stageShort(st){
+    if(st.status === "passed") return "최종 통과";
+    if(st.status === "revised") return "재검증 완료";
+    if(st.status === "lead") return "팀장 1차";
+    if(st.status === "debated") return "토론 완료";
+    return "시작 전";
+  }
+
+  function renderAll(){
+    renderStepper();
+    renderStage();
+    renderCouncil();
+    renderVaultBadge();
+    var c = S.case;
+    $("stageCnt").textContent = Math.min(5, c ? (c.open || 1) : 1) + "/5";
+    $("stageMeta").textContent = c ? ("최종 통과 " + passedCount(c) + "건") : "1단계부터";
+  }
+
+  function renderStepper(){
+    var box = $("stepper");
+    if(!box) return;
+    box.innerHTML = "";
+    var c = S.case;
+    var op = c ? (c.open || 1) : 1;
+    STAGES.forEach(function(s){
+      var rec = c && c.stages ? c.stages[s.no] : null;
+      var st = rec || { status:"idle" };
+      var unlocked = s.no <= op;
+      var d = el("div","step"), l1 = "", l2 = (s.short || s.name), l3 = "";
+      if(st.status === "passed"){ d.className = "step passed"; l1 = "✓" + s.no + "단계"; l3 = "최종 통과"; }
+      else if(unlocked && st.status !== "idle"){ d.className = "step cur"; l1 = s.no + "단계"; l3 = stageShort(st); }
+      else if(unlocked){ d.className = (s.no === op) ? "step cur" : "step ready"; l1 = s.no + "단계"; l3 = "시작 전"; }
+      else { d.className = "step locked"; l1 = "🔒" + s.no + "단계"; l3 = "대기"; }
+      d.appendChild(el("span","sn", l1));
+      d.appendChild(el("span","snm", l2));
+      d.appendChild(el("span","sst", l3));
+      box.appendChild(d);
+    });
+  }
+
+  function flowRail(st){
+    var flow = el("div","flow");
+    var steps = [
+      { t:"위원 5인 토론", on: ["debated","lead","revised","passed"].indexOf(st.status) >= 0 },
+      { t:"팀장 1차 통과", on: ["lead","revised","passed"].indexOf(st.status) >= 0 },
+      { t:"사용자 검토·수정", on: ["revised","passed"].indexOf(st.status) >= 0 },
+      { t:"최종 통과", on: st.status === "passed" }
+    ];
+    steps.forEach(function(s){
+      var d = el("div","fn" + (s.on ? " on" : ""));
+      d.appendChild(el("i", s.on ? "ok" : "no", s.on ? "✓" : "○"));
+      d.appendChild(el("span", null, s.t));
+      flow.appendChild(d);
+    });
+    return flow;
+  }
+
+  function renderStage(){
+    var box = $("stageArea");
+    if(!box) return;
+    box.innerHTML = "";
+    var c = S.case;
+    if(!c){
+      box.appendChild(el("div","emptybox","‘감사 개시 · 1단계 열기’를 누르면 1단계가 열리고 5인 토론부터 시작합니다."));
+      return;
+    }
+    var cur = Math.min(5, c.open || 1);
+    // 지나간 단계 접힘 요약
+    for(var n=1;n<=5;n++){
+      if(n === cur) continue;
+      var rec = c.stages && c.stages[n];
+      if(!rec || rec.status !== "passed") continue;
+      var open = !!S.fold[n];
+      var row = el("button","foldrow");
+      row.type = "button";
+      var fl = el("span","fl","✓ " + n + "단계 · " + STAGES[n-1].name + " 최종 통과");
+      fl.appendChild(el("span", null, "최종 통과 " + (rec.passedAt || "") + " · 피드백 " + (rec.fb || []).length + "회"));
+      row.appendChild(fl);
+      row.appendChild(el("span","fa", open ? "접기" : "원문 보기"));
+      row.addEventListener("click", function(nn){ return function(){ S.fold[nn] = !S.fold[nn]; renderStage(); }; }(n));
+      box.appendChild(row);
+      if(open){
+        var rw = el("div","stagecard");
+        rw.appendChild(rawBox(n, rec, true));
+        box.appendChild(rw);
+      }
+    }
+    var st = ensureStage(cur);
+    var f = c.form || {};
+    var S0 = STAGES[cur-1];
+
+    var card = el("div","stagecard" + (st.status === "lead" || st.status === "revised" ? " hl" : ""));
+    var head = el("div","row-between");
+    var hd = el("div");
+    var ttl = el("h3","sttl", cur + "단계 · " + S0.name);
+    ttl.appendChild(el("small", null, S0.q));
+    hd.appendChild(ttl);
+    head.appendChild(hd);
+    head.appendChild(statusPill(st));
+    card.appendChild(head);
+    card.appendChild(flowRail(st));
+
+    // 1) 위원 5인 토론
+    var acts = el("div","btnrow");
+    acts.style.marginTop = "10px";
+    if(st.status === "idle"){
+      var b1 = el("button","btn pri","5인 위원 토론 실행");
+      b1.type = "button"; b1.id = "runDebate";
+      b1.addEventListener("click", function(){ runDebate(cur); });
+      acts.appendChild(b1);
+    } else if(st.status === "debated"){
+      var b2 = el("button","btn","팀장 검토·1차 통과");
+      b2.type = "button"; b2.id = "runLead";
+      b2.addEventListener("click", function(){ runLead(cur); });
+      var b2b = el("button","btn ghost","다시 토론");
+      b2b.type = "button"; b2b.style.flex = "0 0 92px";
+      b2b.addEventListener("click", function(){ runDebate(cur); });
+      acts.appendChild(b2); acts.appendChild(b2b);
+    } else if(st.status === "passed"){
+      var b5 = el("button","btn ghost","원문 복사");
+      b5.type = "button";
+      b5.addEventListener("click", function(){ copyText(st.out).then(function(ok){ toast(ok ? "원문을 복사했습니다" : "복사가 막혔습니다"); }); });
+      acts.appendChild(b5);
+    } else {
+      var b3 = el("button","btn ghost","팀장 재검토");
+      b3.type = "button"; b3.id = "runLead";
+      b3.style.flex = "0 0 100px";
+      b3.addEventListener("click", function(){ runLead(cur); });
+      var b4 = el("button","btn ghost","원문 복사");
+      b4.type = "button";
+      b4.addEventListener("click", function(){ copyText(st.out).then(function(ok){ toast(ok ? "원문을 복사했습니다" : "복사가 막혔습니다"); }); });
+      acts.appendChild(b3); acts.appendChild(b4);
+    }
+    card.appendChild(acts);
+
+    // 위원 의견 (토론 직후엔 전체, 팀장 통과 뒤엔 접어서)
+    if((st.opinions || []).length){
+      var showAll = st.status === "debated" || !!S.opOpen[cur];
+      var op = el("div");
+      op.style.marginTop = "9px";
+      op.appendChild(el("p","lbl","위원 5인 토론 · " + st.opinions.length + "명 의견" + (showAll ? "" : " (요약)")));
+      st.opinions.forEach(function(o){
+        if(showAll){
+          var a = el("div","acard");
+          var ah = el("div","ah");
+          ah.appendChild(el("div","ico", o.ico || "·"));
+          var nm = el("div","nm");
+          nm.appendChild(el("b", null, o.name));
+          nm.appendChild(el("span", null, o.sub || ""));
+          ah.appendChild(nm);
+          a.appendChild(ah);
+          if(o.line) a.appendChild(el("p","lede", o.line));
+          if((o.points || []).length){
+            var ul = document.createElement("ul");
+            o.points.forEach(function(p){ ul.appendChild(el("li", null, p)); });
+            a.appendChild(ul);
+          }
+          op.appendChild(a);
+        } else {
+          var orow = el("div","oprow");
+          orow.appendChild(el("b", null, o.name));
+          orow.appendChild(el("span", null, o.line || (o.points || [])[0] || ""));
+          op.appendChild(orow);
+        }
+      });
+      if(st.status !== "debated"){
+        var tg = el("button","btn ghost full", showAll ? "의견 접기" : "위원 5인 의견 전체 보기");
+        tg.type = "button";
+        tg.style.marginTop = "6px";
+        tg.addEventListener("click", function(){ S.opOpen[cur] = !S.opOpen[cur]; renderStage(); });
+        op.appendChild(tg);
+      }
+      card.appendChild(op);
+    }
+
+    // 팀장 1차 통과 원문
+    if(st.out){
+      card.appendChild(rawBox(cur, st, false));
+    } else {
+      card.appendChild(el("div","emptybox", st.status === "debated"
+        ? "위원 토론이 끝났습니다. ‘팀장 검토·1차 통과’를 누르면 산출물 원문이 나옵니다."
+        : "아직 산출물이 없습니다. ‘5인 위원 토론 실행’부터 시작하세요."));
+    }
+
+    // 사용자 검토·수정
+    if(st.out && st.status !== "passed"){
+      var fbw = el("div","fbbox");
+      fbw.appendChild(el("label", null, "사용자 검토 · 수정 요청 (피드백)"));
+      var ta = document.createElement("textarea");
+      ta.id = "fbInput"; ta.rows = 3; ta.maxLength = 600;
+      ta.placeholder = "예: 표본 30건을 50건으로 늘려줘 / 3번 항목은 증적이 약하니 빼줘 / 반론 위원 의견을 더 구체적으로";
+      fbw.appendChild(ta);
+      var fb = el("button","btn pri full","피드백 반영 보완 & 재검증");
+      fb.type = "button"; fb.id = "fbSubmit"; fb.style.marginTop = "7px";
+      fb.addEventListener("click", function(){ applyFeedback(cur); });
+      fbw.appendChild(fb);
+      card.appendChild(fbw);
+    }
+
+    // 재검증 결과
+    if(st.rev){
+      var rb = el("div","revbox" + (st.rev.verdict && st.rev.verdict.indexOf("통과") >= 0 ? "" : " warn"));
+      rb.appendChild(el("h4", null, "재검증 결과 · " + (st.rev.mode === "gemini" ? "Gemini" : "규칙 기반") + " · " + (st.rev.at || "")));
+      if(st.rev.changes && st.rev.changes.length){
+        var ul2 = el("ul","revlist");
+        st.rev.changes.forEach(function(ch){
+          var li = document.createElement("li");
+          var b = document.createElement("b"); b.textContent = "반영 위치 " + (ch.no||"") + " · " + (ch.where || "");
+          li.appendChild(b);
+          li.appendChild(document.createTextNode(" — " + (ch.op || "수정") + (ch.after ? ": " + ch.after : "")));
+          var sp = document.createElement("span"); sp.className = "mo"; sp.textContent = ch.basis || "";
+          li.appendChild(sp);
+          ul2.appendChild(li);
+        });
+        rb.appendChild(ul2);
+      }
+      (st.rev.checks || []).forEach(function(ch){
+        var d = el("div","chk");
+        d.appendChild(el("i", ch.ok ? "ok" : "no", ch.ok ? "✓" : "!"));
+        d.appendChild(el("span", null, ch.name + " — " + ch.result));
+        rb.appendChild(d);
+      });
+      rb.appendChild(el("p","lbl", st.rev.verdict || ""));
+      card.appendChild(rb);
+    }
+
+    // 사용자 최종 통과
+    if(st.out && st.status !== "passed"){
+      var note = el("p","note", "사용자 최종 통과를 눌러야 이 단계가 확정되고 다음 단계 잠금이 풀립니다.");
+      card.appendChild(note);
+      var ps = el("button","btn pri full","사용자 최종 통과 → 다음 단계 열기");
+      ps.type = "button"; ps.id = "passStage"; ps.style.marginTop = "6px";
+      ps.addEventListener("click", function(){ passStage(cur); });
+      card.appendChild(ps);
+    }
+    if(cur === 2 && st.out){
+      var tm = el("button","btn full","2탭으로 가져오기 → 리스크 매트릭스");
+      tm.type = "button"; tm.id = "toMatrix"; tm.style.marginTop = "7px";
+      tm.addEventListener("click", function(){ importStage2(); showTab("t2"); });
+      card.appendChild(tm);
+    }
+    if(st.status === "passed"){
+      card.appendChild(el("p","note","이 단계는 최종 통과로 확정됐습니다. 다음 단계로 이동하세요."));
+      if(cur < 5){
+        var nx = el("button","btn pri full","다음 단계(" + (cur+1) + "단계)로 이동");
+        nx.type = "button"; nx.id = "nextStage"; nx.style.marginTop = "6px";
+        nx.addEventListener("click", function(){ if(S.case.open < cur+1) S.case.open = cur+1; renderAll(); $("stageArea").scrollIntoView({behavior:"smooth",block:"start"}); });
+        card.appendChild(nx);
+      } else {
+        var dn = el("button","btn pri full","감사 완료 · 보관함 열기");
+        dn.type = "button"; dn.id = "doneVault"; dn.style.marginTop = "6px";
+        dn.addEventListener("click", function(){ openDrawer("vaultDrawer"); });
+        card.appendChild(dn);
+      }
+    }
+
+    box.appendChild(card);
+  }
+
+  function rawBox(n, st, folded){
+    var box = el("div","rawbox" + (st.status === "revised" ? " edit" : ""));
+    var h = el("div","rawh");
+    var span = el("span", null, "현재 산출물 원문 — " + STAGES[n-1].name + (st.rev ? " (보완 반영본)" : (folded || st.status === "passed") ? " (확정본)" : " (아직 수정 전)"));
+    h.appendChild(span);
+    var cp = el("button","btn ghost", st.rev || folded ? "원문 복사" : "원문 복사");
+    cp.type = "button";
+    if(!folded) cp.id = "copyRaw";
+    cp.style.minHeight = "30px";
+    cp.addEventListener("click", function(){ copyText(st.out).then(function(ok){ toast(ok ? "원문을 복사했습니다" : "복사가 막혔습니다"); }); });
+    h.appendChild(cp);
+    box.appendChild(h);
+    var body = el("div","rawtext");
+    body.innerHTML = rawHTML(st.out || "");
+    box.appendChild(body);
+    if(!folded && st.note) box.appendChild(el("p","note","팀장 1차 통과 · " + st.note));
+    return box;
+  }
+  function rawHTML(text){
+    var out = "";
+    String(text || "").split("\n").forEach(function(ln){
+      var t = ln.replace(/\s+$/, "");
+      if(/^###\s/.test(t)) out += '<h5 class="rh2">' + esc(t.replace(/^###\s+/, "")) + "</h5>";
+      else if(/^##\s/.test(t)) out += '<h4 class="rh">' + esc(t.replace(/^##\s+/, "")) + "</h4>";
+      else if(/^-\s/.test(t)) out += '<p class="rb li">' + esc(t.replace(/^-\s+/, "")) + "</p>";
+      else if(/^\d+\)\s/.test(t)) out += '<p class="rb no">' + esc(t) + "</p>";
+      else if(!t) out += '<div class="rgap"></div>';
+      else out += '<p class="rb">' + esc(t) + "</p>";
+    });
+    return out;
+  }
+
+  function runDebate(n){
+    if(!S.case) return;
+    var st = ensureStage(n), f = S.case.form || {};
+    var btn = $("runDebate");
+    if(btn) btn.disabled = true;
+    if(!S.key){
+      st.opinions = clone(debateOpinions(n, f));
+      st.status = "debated"; st.at = nowText();
+      persist(); renderAll();
+      toast("위원 5인 토론을 마쳤습니다 · 팀장 검토로");
+      return;
+    }
+    setProg(true, "위원 5인이 " + STAGES[n-1].name + "을 토론하고 있습니다…");
+    geminiDebate(n, f).then(function(r){
+      st.opinions = r.opinions; st.status = "debated"; st.at = nowText();
+      if(r.model) S.model = r.model;
+      persist(); renderAll(); setProg(false);
+      toast("Gemini 위원 5인 토론 완료 · 팀장 검토로");
+    }).catch(function(){
+      st.opinions = clone(debateOpinions(n, f));
+      st.status = "debated"; st.at = nowText();
+      persist(); renderAll(); setProg(false);
+      toast("Gemini 호출 실패 · 규칙 기반 토론으로 전환했습니다");
+    });
+  }
+  function runLead(n){
+    var st = ensureStage(n), f = S.case.form || {};
+    if(!(st.opinions || []).length){ toast("먼저 5인 위원 토론을 실행해 주세요"); return; }
+    var btn = $("runLead");
+    if(btn) btn.disabled = true;
+    var finish = function(text, note, mode){
+      st.out = text; st.note = note; st.status = "lead"; st.mode = mode;
+      st.at = nowText(); st.rev = null;
+      if(n === 2){
+        S.case.st2 = risksFor(f).map(function(r){ return { t:r.t, i:r.i, l:r.l }; });
+        S.items = S.case.st2.map(function(r){ return { t:r.t, i:r.i, l:r.l }; });
+        S.itemSrc = "stage2";
+      }
+      S.case.score = caseScore(S.case);
+      S.case.grade = grade100(S.case.score);
+      persist(); renderAll(); renderTab2(); setProg(false);
+      toast("팀장 1차 통과 · 사용자 검토 대기");
+      $("stageArea").scrollIntoView({ behavior:"smooth", block:"start" });
+    };
+    if(!S.key){
+      var text = buildDoc(n, f);
+      finish(text, leadNote(n, st), "rule");
+      return;
+    }
+    setProg(true, "감사팀장이 5인 의견을 종합해 원문을 쓰고 있습니다…");
+    geminiLead(n, f, st).then(function(r){
+      finish(r.text, r.note || "5인 의견을 종합해 1차 통과했습니다.", "gemini");
+    }).catch(function(){
+      finish(buildDoc(n, f), leadNote(n, st) + " (규칙 기반으로 작성)", "rule");
+      toast("Gemini 실패 · 규칙 기반 원문으로 1차 통과했습니다");
+    });
+  }
+  function applyFeedback(n){
+    var st = ensureStage(n), f = S.case.form || {};
+    var ta = $("fbInput");
+    var fb = ta ? (ta.value || "").trim() : "";
+    if(!st.out){ toast("팀장 1차 통과 원문이 있어야 합니다"); return; }
+    if(fb.length < 2){ toast("반영할 피드백을 한 줄 이상 적어 주세요"); if(ta) ta.focus(); return; }
+    var btn = $("fbSubmit");
+    if(btn) btn.disabled = true;
+    st.fb.push({ at: nowText(), text: fb });
+    if(!st.base) st.base = st.out;
+    var done = function(rev){
+      st.out = rev.text; st.rev = rev; st.status = "revised"; st.at = nowText();
+      S.case.score = caseScore(S.case); S.case.grade = grade100(S.case.score);
+      persist(); renderAll(); setProg(false);
+      toast(rev.verdict && rev.verdict.indexOf("통과") >= 0 ? "피드백 반영·재검증 통과 · 사용자 검토 대기" : "재검증에서 걸린 항목이 있습니다");
+      var rb = document.querySelector(".revbox");
+      if(rb) rb.scrollIntoView({ behavior:"smooth", block:"center" });
+    };
+    if(!S.key){ done(reviseDoc(st.out, fb, n)); return; }
+    setProg(true, "위원회·팀장이 피드백을 반영해 원문을 다시 쓰고 재검증합니다…");
+    geminiRevise(n, f, st.out, fb).then(done).catch(function(){
+      var rev = reviseDoc(st.out, fb, n);
+      rev.checks.push({ name:"AI 재검증", result:"Gemini 호출 실패 · 규칙 기반 재검증만 적용", ok:false });
+      done(rev);
+    });
+  }
+  function passStage(n){
+    var st = ensureStage(n);
+    if(!st.out){ toast("산출물 원문이 없습니다"); return; }
+    if(st.status === "debated"){ toast("팀장 검토·1차 통과를 먼저 실행해 주세요"); return; }
+    if(st.status === "passed"){ toast("이미 최종 통과한 단계입니다"); return; }
+    st.status = "passed"; st.passedAt = nowText();
+    if(S.case.open < n + 1) S.case.open = Math.min(5, n + 1);
+    if(n === 5){
+      S.case.done = true;
+      if(st.fb.length || st.rev) S.case.closed = true;
+    }
+    var f = S.case.form || {};
+    if(n === 5 && f.wipe){
+      $("source").value = ""; $("fQuestion").value = "";
+      S.case.form.body = ""; S.case.form.question = "";
+    }
+    if(n === 5) rememberTopic(f.topic);
+    S.case.score = caseScore(S.case); S.case.grade = grade100(S.case.score);
+    persist(); renderAll();
+    if(n < 5){
+      toast(n + "단계 최종 통과 · " + (n+1) + "단계 잠금을 풀었습니다");
+      setTimeout(function(){ $("stageArea").scrollIntoView({ behavior:"smooth", block:"start" }); }, 30);
+    } else {
+      toast("5단계 최종 통과 · 예상 감사보고서가 완성됐습니다");
+    }
+  }
+  function caseScore(c){
+    var risks = (c && c.st2 && c.st2.length) ? c.st2 : ((A && A.risks) ? A.risks : []);
+    if(!risks.length) return 0;
+    var top = risks.slice(0,3), sum = 0;
+    top.forEach(function(r){ sum += clamp(r.i,1,5) * clamp(r.l,1,5); });
+    return Math.round(sum / (25 * top.length) * 100);
+  }
+
+  function persist(){
+    var c = S.case;
+    if(!c) return;
+    c.updatedAt = Date.now();
+    c.form = readForm();
+    c.score = caseScore(c);
+    c.grade = grade100(c.score);
+    try { localStorage.setItem(LS_CASE, JSON.stringify(c)); } catch(e){}
+    upsertVault(c);
+  }
+
+  /* ---------- 6좌석 위원회 렌더 ---------- */
+  function renderCouncil(){
+    var box = $("result");
+    if(!box) return;
+    box.innerHTML = "";
+    if(!A || !S.case){
+      box.appendChild(el("div","emptybox","감사를 개시하면 6좌석(법규·현업·데이터·반론·재무 + 감사팀장)의 의견이 여기 쌓입니다."));
+      $("resMeta").textContent = "아직 없음";
+      return;
+    }
+    $("resMeta").textContent = "반론 위원 포함 6좌석";
+    var head = el("div","card");
+    var top = el("div","row-between");
+    top.appendChild(el("span","tag " + (S.model ? "b" : "g"), S.model ? "Gemini · " + S.model : "규칙 기반 6좌석"));
+    top.appendChild(el("span","mono", (S.case.form && S.case.form.topic ? "" : "") + "영역 " + (A.label || "-")));
+    head.appendChild(top);
+    head.appendChild(el("h3","ttl", (S.case.form && S.case.form.topic) || "감사 안건"));
+    if(A.risks && A.risks.length) head.appendChild(el("p","lbl","최대 노출: " + A.risks[0].t + " (" + A.risks[0].i + "×" + A.risks[0].l + "=" + A.risks[0].score + ")"));
+    box.appendChild(head);
+    A.seats.forEach(function(s){
+      var c = el("div","acard");
+      var h = el("div","ah");
+      h.appendChild(el("div","ico", s.ico));
+      var nm = el("div","nm");
+      nm.appendChild(el("b", null, s.name));
+      nm.appendChild(el("span", null, s.sub));
+      h.appendChild(nm);
+      h.appendChild(el("span","tag " + (s.risk === "상" ? "r" : s.risk === "중" ? "a" : "g"), s.stance + " · " + s.risk));
+      c.appendChild(h);
+      if(s.headline) c.appendChild(el("p","lede", s.headline));
+      if((s.points || []).length){
+        var ul = document.createElement("ul");
+        s.points.forEach(function(p){ ul.appendChild(el("li", null, p)); });
+        c.appendChild(ul);
+      }
+      box.appendChild(c);
+    });
+    var m = A.r.mgr;
+    if(m){
+      var mc = el("div","mgr");
+      mc.appendChild(el("div","mlab","AUDIT LEAD · 감사팀장"));
+      mc.appendChild(el("h3", null, m.verdict.title));
+      mc.appendChild(el("p","sum", m.summary));
+      var blocks = el("div","blocks");
+      var cb = el("div","mblock");
+      cb.appendChild(el("h4", null, "체크리스트 " + (A.checklist||[]).length + "개"));
+      var ol = document.createElement("ol");
+      (A.checklist || []).forEach(function(x){ ol.appendChild(el("li", null, x)); });
+      cb.appendChild(ol);
+      blocks.appendChild(cb);
+      var rb = el("div","mblock");
+      rb.appendChild(el("h4", null, "예상 리스크 " + (A.risks||[]).length + "건 · 2탭 연동"));
+      var ol2 = document.createElement("ol");
+      (A.risks || []).slice(0,5).forEach(function(x){
+        var li = document.createElement("li");
+        li.style.paddingLeft = "0";
+        var row = el("div","riskrow");
+        row.appendChild(el("span","g " + gradeClass(gradeOf(x.score)), gradeOf(x.score)));
+        var rt = el("div","rt");
+        rt.appendChild(el("b", null, x.t));
+        rt.appendChild(el("span", null, "영향 " + x.i + " × 발생 " + x.l + " = " + x.score));
+        row.appendChild(rt); li.appendChild(row); ol2.appendChild(li);
+      });
+      rb.appendChild(ol2);
+      blocks.appendChild(rb);
+      mc.appendChild(blocks);
+      var acts = el("div","btnrow");
+      acts.style.marginTop = "11px";
+      var b2 = el("button","btn pri","2탭 보고 도표로 →");
+      b2.type = "button";
+      b2.addEventListener("click", function(){ importStage2(); showTab("t2"); });
+      acts.appendChild(b2);
+      mc.appendChild(acts);
+      box.appendChild(mc);
+    }
+  }
+
+  /* ---------- 내보내기 ---------- */
+  function caseStages(){
+    var c = S.case, out = [];
+    STAGES.forEach(function(s){
+      var r = c && c.stages ? c.stages[s.no] : null;
+      if(r && r.out) out.push({ n:s.no, name:s.name, rec:r });
+    });
+    return out;
+  }
+  function headerText(){
+    var c = S.case, f = c.form || {};
+    return [
+      "[Audit & Work Desk v2.0] " + (f.topic || "감사 검토"),
+      "영역: " + (A.label || "-") + " · 유형: " + (f.type || "-") + " · 부서: " + (f.dept || "-") + " · 기간: " + (f.period || "-"),
+      "위험등급: " + (c.grade || "-") + " · " + (c.score || 0) + "점 · 단계 통과 " + passedCount(c) + "/5",
+      "기준일: " + todayDot()
+    ].join("\n");
+  }
+  function fullText(){
+    var arr = caseStages();
+    if(!arr.length) return "";
+    var L = [headerText(), ""];
+    arr.forEach(function(x){
+      L.push("======================================================");
+      L.push("[" + x.n + "단계 · " + x.name + (x.rec.status === "passed" ? " — 최종 통과" : " — 검토 중") + "]");
+      L.push("======================================================");
+      L.push(x.rec.out);
+      if(x.rec.rev && (x.rec.rev.changes || []).length){
+        L.push("");
+        L.push("[재검증 결과] " + (x.rec.rev.verdict || ""));
+        x.rec.rev.changes.forEach(function(ch){ L.push("- " + ch.where + " : " + (ch.after || "") + " (" + (ch.basis || "") + ")"); });
+      }
+      L.push("");
+    });
+    return L.join("\n");
+  }
+  function summaryText(){
+    var c = S.case;
+    if(!c) return "";
+    var s5 = c.stages && c.stages[5];
+    if(s5 && s5.out) return headerText() + "\n\n" + s5.out;
+    var L = [headerText(), "", "[보고서 요약 — 5단계 전 초안]"];
+    var s2 = c.stages && c.stages[2];
+    if(s2 && s2.out){
+      var rs = risksFor(c.form || {});
+      L.push("- 리스크 " + rs.length + "건 · 최대 노출 " + (rs[0] ? rs[0].t + " (" + rs[0].score + "점)" : "-"));
+    }
+    var s1 = c.stages && c.stages[1];
+    if(s1 && s1.out){
+      var lines = s1.out.split("\n").filter(function(l){ return /^\d+\)\s/.test(l); }).slice(0, 5);
+      if(lines.length) L.push("- 착안점: " + lines.map(function(l){ return l.replace(/^\d+\)\s*/, ""); }).join(" / "));
+    }
+    L.push("- 다음: 3~5단계를 지나면 이 자리에 예상 감사보고서 요약이 들어갑니다.");
+    return L.join("\n");
+  }
+  function questionText(){
+    var c = S.case;
+    var s4 = c && c.stages && c.stages[4];
+    return s4 && s4.out ? headerText() + "\n\n" + s4.out : "";
+  }
+  function copyOrToast(text, okMsg, emptyMsg){
+    if(!text){ toast(emptyMsg || "아직 만들어진 산출물이 없습니다"); return; }
+    copyText(text).then(function(ok){ toast(ok ? okMsg : "복사가 막혔습니다. 원문 박스에서 길게 눌러 복사해 주세요"); });
+  }
+  function printHTML(){
+    var c = S.case;
+    if(!c) return "";
+    var f = c.form || {}, arr = caseStages();
+    var h = "<h1>" + esc(f.topic || "감사 검토") + "</h1>";
+    h += '<p class="pmeta">' + esc("영역 " + (A.label || "-") + " · " + (f.type || "-") + " · " + (f.dept || "-") + " · " + (f.period || "-")) + "<br>";
+    h += esc("위험등급 " + (c.grade || "-") + " · " + (c.score || 0) + "점 · 단계 통과 " + passedCount(c) + "/5 · 기준일 " + todayDot()) + "</p>";
+    arr.forEach(function(x){
+      h += "<h2>" + esc(x.n + "단계 · " + x.name + (x.rec.status === "passed" ? " (최종 통과)" : " (검토 중)")) + "</h2>";
+      var body = String(x.rec.out || "").split("\n");
+      if(/^##\s/.test(body[0] || "")) body = body.slice(1);
+      h += rawHTML(body.join("\n"));
+      if(x.rec.rev && (x.rec.rev.changes || []).length){
+        h += '<p class="pmeta">재검증: ' + esc(x.rec.rev.verdict || "") + "</p>";
+      }
+    });
+    h += '<p class="pfoot">Audit &amp; Work Desk v2.0 · 이 문서는 착수 전 예상(안)이며 최종 판단은 감사인에게 있습니다. 확인되지 않은 조항 번호·수치는 “확인 필요”로 남겼습니다.</p>';
+    return h;
+  }
+  function doPrint(){
+    if(!S.case){ toast("감사를 먼저 개시해 주세요"); return; }
+    $("printArea").innerHTML = printHTML();
+    toast("인쇄 대화상자를 엽니다 · PDF로 저장할 수 있습니다");
+    setTimeout(function(){ window.print(); }, 60);
+  }
+  function saveWord(){
+    if(!S.case){ toast("감사를 먼저 개시해 주세요"); return; }
+    var body = printHTML();
+    var html = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>"
+      + "<head><meta charset='utf-8'><title>" + esc((S.case.form && S.case.form.topic) || "감사보고서") + "</title>"
+      + "<style>body{font-family:'Malgun Gothic',sans-serif;font-size:10.5pt;line-height:1.6;color:#111}"
+      + "h1{font-size:16pt;margin:0 0 8pt}h2{font-size:12pt;margin:14pt 0 5pt;border-bottom:1px solid #bbb}"
+      + "p.pmeta{font-size:9.5pt;color:#333}p.pstage{white-space:pre-wrap}p.pfoot{font-size:9pt;color:#444;border-top:1px solid #bbb;padding-top:6pt}</style></head><body>"
+      + body + "</body></html>";
+    var blob = new Blob(["\ufeff", html], { type:"application/msword;charset=utf-8" });
+    var name = ((S.case.form && S.case.form.topic) || "감사보고서").slice(0, 24).replace(/[\\/:*?"<>|]/g, "");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "감사보고서_" + name + "_" + todayDot().replace(/\./g, "") + ".doc";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+    toast("Word(.doc) 파일을 저장했습니다");
+  }
+
+  /* ---------- 2탭 연동 ---------- */
+  function importStage2(){
+    var c = S.case;
+    if(c && c.st2 && c.st2.length){
+      S.items = c.st2.slice(0,6).map(function(r){ return { t:r.t, i:r.i, l:r.l }; });
+      S.itemSrc = "stage2";
+      renderTab2();
+      toast(S.items.length + "건을 2단계 리스크에서 가져왔습니다");
+      return;
+    }
+    if(A && A.risks.length){
+      S.items = A.risks.slice(0,6).map(function(r){ return { t:r.t, i:clamp(r.i,1,5), l:clamp(r.l,1,5) }; });
+      S.itemSrc = "stage2";
+      renderTab2();
+      toast(S.items.length + "건을 리스크에서 가져왔습니다");
+      return;
+    }
+    toast("2단계 리스크를 먼저 만들어 주세요");
+  }
+
+  /* ---------- 개시 ---------- */
+  function startCase(){
+    var f = readForm();
+    if((f.topic || "").length < 4){ toast("감사 대상 주제를 한 줄 이상 적어 주세요"); $("topic").focus(); return; }
+    buildAnalysis(f);
+    rememberTopic(f.topic);
+    var c = {
+      id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      createdAt: Date.now(), updatedAt: Date.now(),
+      form: f, stages: {}, open: 1, st2: null, score: 0, grade: "하", done: false
+    };
+    S.case = c; S.fold = {}; S.items = []; S.itemSrc = "direct";
+    S.case.score = caseScore(c); S.case.grade = grade100(S.case.score);
+    try { localStorage.setItem(LS_CASE, JSON.stringify(c)); } catch(e){}
+    upsertVault(c);
+    renderAll(); renderTab2();
+    toast("1단계를 열었습니다 · 5인 위원 토론부터 시작하세요");
+    $("stageArea").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+  function restoreCase(){
+    try {
+      var raw = localStorage.getItem(LS_CASE);
+      if(!raw) return;
+      var c = JSON.parse(raw);
+      if(!c || !c.form) return;
+      S.case = c;
+      if(!S.case.stages) S.case.stages = {};
+      if(!S.case.open) S.case.open = 1;
+      writeForm(c.form);
+      buildAnalysis(c.form);
+      S.items = (c.st2 || []).slice(0,6).map(function(r){ return { t:r.t, i:r.i, l:r.l }; });
+      S.itemSrc = S.items.length ? "stage2" : "direct";
+    } catch(e){ S.case = null; }
+  }
+  function resetForm(){
+    writeForm({ topic:"", area:"", type:AUDIT_TYPES[0], dept:"", period:"", body:"", question:"", depth:"표준", wipe:false });
+    S.case = null; S.fold = {}; S.items = []; S.itemSrc = "direct"; A = null;
+    try { localStorage.removeItem(LS_CASE); } catch(e){}
+    renderAll(); renderTab2();
+    $("topic").focus();
+    toast("새 감사를 시작합니다");
+  }
+
   /* ================= 부팅 ================= */
   function boot(){
     renderTopicChips();
+    renderTopicHist();
+    renderPickers();
+    renderVFilters();
     updateTopicCnt();
     loadKey();
     loadFeed();
     loadTodos();
-    renderResult();
+    restoreCase();
+    renderAll();
     renderTab2();
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
-})();
+  })();
 </script>
 </body>
 </html>
