@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0D0E">
-<meta name="description" content="Daily Radar Hub — daily-radar의 모든 앱 29개를 투자·거시·감사 / 브리핑·트렌드 / 영어 학습 / 생활·가족·관리 4개 카테고리로. 검색과 필터로 바로 열기.">
+<meta name="description" content="Daily Radar Hub — daily-radar의 모든 앱 30개를 투자·거시·감사 / 브리핑·트렌드 / 영어 학습 / 생활·가족·관리 4개 카테고리로. 검색과 필터로 바로 열기.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -179,6 +179,12 @@
   }
   .row:hover{border-color:rgba(16,185,129,.30)}
   .row:has(.row-link:active){transform:scale(.99)}
+  /* 상단 고정 메인 카드 */
+  .row.pin{
+    border-color:rgba(16,185,129,.32);
+    background:linear-gradient(168deg,rgba(16,185,129,.11),var(--panel2) 54%,var(--panel));
+  }
+  .row.pin .glyph{background:rgba(52,224,161,.17);border-color:rgba(52,224,161,.38)}
   .row-link{position:absolute;inset:0;z-index:1;border-radius:13px}
   .glyph{
     flex:0 0 auto;width:36px;height:36px;border-radius:10px;
@@ -351,16 +357,16 @@
 </style>
 </head>
 <body>
-<!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">기준일</span><b id="asofBarDate">2026.12.08</b><span class="note" id="asofBarNote">· 앱 29종 · 앱별 기준일은 카드에 표시</span></div><!-- asofbar:end -->
+<!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">기준일</span><b id="asofBarDate">2026.12.11</b><span class="note" id="asofBarNote">· 앱 30종 · 앱별 기준일은 카드에 표시</span></div><!-- asofbar:end -->
 
 <div class="wrap">
 
   <header class="top">
     <div class="kicker"><span class="dot" aria-hidden="true"></span>Daily Radar</div>
     <h1 class="wordmark">Daily Radar <em>Hub</em></h1>
-    <p class="lede">매일 쓰는 앱 <b>29개</b>를 네 갈래로 묶었습니다. 검색하거나 카테고리를 눌러 바로 엽니다.</p>
+    <p class="lede">매일 쓰는 앱 <b>30개</b>를 네 갈래로 묶었습니다. 검색하거나 카테고리를 눌러 바로 엽니다.</p>
     <div class="asof">
-      <span><i aria-hidden="true"></i>앱 29 · 카테고리 4</span>
+      <span><i aria-hidden="true"></i>앱 30 · 카테고리 4</span>
       <span><i aria-hidden="true"></i>GitHub Pages · 배포</span>
     </div>
 
@@ -418,7 +424,7 @@
 
   <footer>
     <p><b>새 앱이 생기면</b> 지안이에게 말씀해 주세요. 이 허브에 카테고리를 골라 한 줄 추가합니다.</p>
-    <p class="meta">Daily Radar Hub · v1.3 · <b>기준일 2026.12.08</b> · <a href="../">브리핑 대시보드</a></p>
+    <p class="meta">Daily Radar Hub · v1.4 · <b>기준일 2026.12.11</b> · <a href="../">브리핑 대시보드</a></p>
   </footer>
 </div>
 
@@ -435,6 +441,11 @@
 
   // badge: "auto" = 자동 갱신, "ai" = AI 키 필요, "old" = 구버전, "" = 직접 입력/내장
   var APPS = [
+    // ---- 오늘의 메인 (pin: 목록 맨 위 '오늘의 메인' 섹션에 고정) ----
+    { g:"MC", name:"Morning Command", href:"../morning-command/?v=1", cat:"brief", pin:true, asof:"기준일 2026.12.11", badge:"auto", b:"실시간 동기화",
+      desc:"브리핑 6종·투자·규제·2단계 읽기·퀵 투두 실시간 연동",
+      tags:"아침 모닝 브리핑 통합 데스크 투자 규제 2단계 읽기 요약 전체 퀵투두 투두 루틴 firebase morning command" },
+
     // ---- 투자·거시·감사 ----
     { g:"MD", name:"Macro Desk", href:"../macro-desk/", cat:"invest", asof:"기준일 2026.12.07", badge:"auto", b:"매일 06:20",
       desc:"미국 3대 지수·공포탐욕·VIX·선행지표와 코스피 상관",
@@ -569,7 +580,7 @@
   function rowHTML(app){
     var badgeCls = app.badge ? " badge-" + app.badge : "";
     return '' +
-      '<article class="row">' +
+      '<article class="row' + (app.pin ? ' pin' : '') + '">' +
         '<a class="row-link" href="' + esc(app.href) + '" aria-label="' + esc(app.name) + ' 열기"></a>' +
         '<span class="glyph" aria-hidden="true">' + esc(app.g) + '</span>' +
         '<div class="row-body">' +
@@ -589,7 +600,8 @@
     if(!list.length) return "";
     return '' +
       '<section class="sec">' +
-        '<div class="sec-head"><h3>' + title + '</h3><span class="cnt">' + count + '개</span></div>' +
+        '<div class="sec-head"><h3>' + title + '</h3>' +
+          (count == null ? '' : '<span class="cnt">' + count + '개</span>') + '</div>' +
         '<div class="rows">' + list.map(rowHTML).join("") + '</div>' +
       '</section>';
   }
@@ -612,17 +624,18 @@
 
   function render(){
     var list = APPS.filter(matches);
-    var byCat = {};
-    list.forEach(function(a){ (byCat[a.cat] = byCat[a.cat] || []).push(a); });
     var html = "";
 
     if(state.q){
       html += sectionHTML("검색 결과", list.length, list);
       $emptySub.textContent = "‘" + state.q + "’와 맞는 앱이 없습니다. 다른 말로 찾아보시거나 전체 목록으로 돌아가 보세요.";
     } else {
+      // 전체 보기에서만 핀 카드를 맨 위 '오늘의 메인' 섹션으로 뺀다(카테고리 선택 시엔 자기 자리에).
+      var pinned = state.cat === "all" ? list.filter(function(a){ return a.pin; }) : [];
+      html += sectionHTML("오늘의 메인", null, pinned);
       CATS.forEach(function(c){
         if(state.cat !== "all" && state.cat !== c.id) return;
-        var arr = byCat[c.id] || [];
+        var arr = list.filter(function(a){ return a.cat === c.id && pinned.indexOf(a) === -1; });
         html += sectionHTML(catTitle(c.label), arr.length, arr);
       });
       $emptySub.textContent = "다른 카테고리를 눌러 보시거나 검색어를 지워 보세요.";
