@@ -14,6 +14,28 @@
   var BYKEY = {};
   STOCKS.forEach(function (o) { BYKEY[o.key] = o; });
 
+  /* 데이터 기준일 — 모든 표시 문구는 여기서 파생 (하드코딩 금지) */
+  var ASOF = D.asOf || {};
+  function asofShort(s) {
+    var m = /(\d{4})-(\d{2})-(\d{2})(.*)/.exec(String(s == null ? '' : s));
+    if (!m) return String(s == null || s === '' ? '—' : s);
+    var rest = String(m[4] || '').replace(/\(KST\)/g, '').trim();
+    return (+m[2]) + '/' + (+m[3]) + (rest ? ' ' + rest : '');
+  }
+  function asofKrUs() {
+    return '한국 ' + asofShort(ASOF.kr) + ' · 미국 ' + asofShort(ASOF.us);
+  }
+  function srimBuilt() {
+    var s = String(ASOF.srim || '');
+    var m = /·\s*(.+)$/.exec(s);
+    return m ? m[1].trim() : (s || '—');
+  }
+  function msLatest() {
+    var best = '';
+    STOCKS.forEach(function (o) { if (o.ms && o.ms.date && o.ms.date > best) best = o.ms.date; });
+    return best || '—';
+  }
+
   var ROLES = [
     { id: 'equity', g: 'EQ', name: 'Equity Research', sub: '기업·밸류에이션',
       ask: 'S-RIM 적정주가·PER/PBR·ROE·EPS·목표주가·해자를 근거로 기업 가치를 판단하세요. 적정가 가정(ROE, Ke, w)이 무엇이며 얼마나 민감한지 반드시 밝히세요.' },
@@ -158,8 +180,8 @@
 
   var CAT_NOTE = {
     all: '한국 시총 50 + 미국 시총 100 + α(사전 리포트 참조 종목). 카드를 누르면 실측 수치가 4인 토론에 그대로 주입됩니다.',
-    kr50: '네이버 금융 시가총액 순위(코스피+코스닥, 보통주) 2026-12-04 기준 상위 50. 가격은 12/4 장중 조회값입니다.',
-    us100: '나스닥 스크리너 기준 미국 기업 보통주 시총 상위 100(ADR·ADS·ETF 제외). 가격은 12/3 16:00 ET 종가입니다.',
+    kr50: '네이버 금융 시가총액 순위(코스피+코스닥, 보통주) 상위 50. 가격은 ' + asofShort(ASOF.kr) + ' 기준입니다.',
+    us100: '나스닥 스크리너 기준 미국 기업 보통주 시총 상위 100(ADR·ADS·ETF 제외). 가격은 ' + asofShort(ASOF.us) + ' 기준입니다.',
     srim: 'S-RIM 적정가가 현재가보다 높은 종목(괴리율 큰 순). 자본이 얇거나 ROE가 60%를 넘는 종목은 모형이 왜곡돼 제외했습니다.',
     moat: 'stock-lab Moat & Value 6종목. 모닝스타 경제적 해자 등급과 공정가치, PER/PEG를 함께 봅니다.',
     growth: '성장 산업 대표 종목. 전력기기·원전·HBM 장비·우주 등 최근 사이클 종목입니다.'
@@ -202,7 +224,8 @@
     }
     cell('코스피', m['코스피'] ? m['코스피'].v : '—', m['코스피'] ? mvCls(m['코스피'].c) : '');
     cell('미 10년', m['미 10년'] ? m['미 10년'].v : '—');
-    cell('CNN F&G', m['CNN F&G'] ? m['CNN F&G'].v + ' · 중립' : '—');
+    var fg = m['CNN F&G'];
+    cell('CNN F&G', fg ? (fg.v + (fg.c ? ' · ' + fg.c : '')) : '—', fg && Number(fg.v) <= 25 ? 'warn' : '');
   }
 
   function candMetric(cat, c) {
@@ -430,7 +453,7 @@
       li.innerHTML = '<b>' + esc(r.k) + '</b> ' + esc(r.v) + (r.c ? ' <span class="' + mvCls(r.c) + '">' + esc(r.c) + '</span>' : '') + ' — ' + esc(r.n);
       ul.appendChild(li);
     });
-    $('macroAsOf').textContent = '한국 12/4 장중 · 미국 12/3 종가';
+    $('macroAsOf').textContent = asofKrUs();
   }
 
   /* ---------------- debate view ---------------- */
@@ -563,7 +586,7 @@
     if (v === '관망') return '관점: 관망';
     return '관점: 회피';
   }
-  var DISCLAIMER = '본 리포트는 공부·리서치 참고용이며 투자 권유나 매수·매도 추천이 아닙니다. 수치는 한국 2026-12-04 장중(네이버 금융) / 미국 2026-12-03 16:00 ET 종가(Yahoo Finance) 기준이고, S-RIM은 valuation-lab 산식(ROE·Ke·w)에 기댑니다. 가정이 바뀌면 결론도 바뀝니다.';
+  var DISCLAIMER = '본 리포트는 공부·리서치 참고용이며 투자 권유나 매수·매도 추천이 아닙니다. 수치는 ' + asofKrUs() + '(네이버 금융 / Yahoo Finance) 기준이고, S-RIM은 valuation-lab 산식(ROE·Ke·w)에 기댑니다. 가정이 바뀌면 결론도 바뀝니다.';
 
   /* ---------------- Gemini ---------------- */
   function fetchOnce(model, key, prompt, cfg) {
@@ -917,7 +940,7 @@
     $('dbMain').classList.remove('hidden');
     $('dbErr').innerHTML = '';
     renderDebateHead(rep);
-    setDbNote('본문은 2026-12-03 15:30 KST 작성 시점의 서술입니다. 위 카드 수치는 2026-12-04 최신 실측값이라 본문과 숫자가 다를 수 있습니다.');
+    setDbNote('본문은 2026-12-03 15:30 KST 작성 시점의 서술입니다. 위 카드 수치는 ' + asofKrUs() + ' 실측값이라 본문과 숫자가 다를 수 있습니다.');
     renderAgents(rep);
     renderFinal(rep.final);
     $('debateActs').classList.remove('hidden');
@@ -931,7 +954,7 @@
     L.push('');
     L.push('- 관점: **' + (rep.final ? rep.final.verdict : '—') + '** (' + (rep.final ? rep.final.score : '—') + '/5)');
     L.push('- 생성: ' + rep.createdAtText + ' · 모델: ' + rep.model);
-    L.push('- 기준: 한국 2026-12-04 장중(네이버 금융) / 미국 2026-12-03 16:00 ET 종가(Yahoo Finance)');
+    L.push('- 기준: ' + asofKrUs() + '(네이버 금융 / Yahoo Finance)');
     L.push('');
     if (rep.facts && rep.facts.length) {
       L.push('| 항목 | 값 |');
@@ -1046,9 +1069,9 @@
      ['한국 시세·지표', '네이버 금융 · ' + ((D.asOf && D.asOf.kr) || '—')],
      ['미국 시세·재무', 'Yahoo Finance · ' + ((D.asOf && D.asOf.us) || '—')],
      ['미국 시총 순위', '나스닥 스크리너 — 미국 기업 보통주만(ADR·ETF 제외)'],
-     ['S-RIM 적정가', 'valuation-lab 산식(Ke 한 ' + ((D.rates && D.rates.kr) || '—') + '% / 미 ' + ((D.rates && D.rates.us) || '—') + '%, w 0.8) · 2026-12-04 생성'],
-     ['해자·공정가치', 'stock-lab Moat & Value 6종목 (2026-12-04 갱신)'],
-     ['거시 지표', 'Macro Desk · 아침 브리핑 (12/3 종가 + 12/4 장중)']
+     ['S-RIM 적정가', 'valuation-lab 산식(Ke 한 ' + ((D.rates && D.rates.kr) || '—') + '% / 미 ' + ((D.rates && D.rates.us) || '—') + '%, w 0.8) · ' + srimBuilt()],
+     ['해자·공정가치', 'stock-lab Moat & Value 6종목 (모닝스타 노트 최신 ' + msLatest() + ')'],
+     ['거시 지표', 'Macro Desk · 아침 브리핑 (' + asofKrUs() + ')' + (ASOF.quoteFetch ? ' · 시세 수집 ' + ASOF.quoteFetch : '')]
     ].forEach(function (r) {
       var li = el('li'); li.innerHTML = '<b>' + esc(r[0]) + '</b> — ' + esc(r[1]); src.appendChild(li);
     });
