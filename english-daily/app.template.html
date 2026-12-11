@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../lock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0D0E">
+<meta name="description" content="English Daily Studio — 매일 3문장(소리튠 여행·유창한 영어회화 1 공식·Echo & Recall 회상)을 4개국 억양과 5회 반복으로 연습하고, 3문장을 마치면 3초 퀵 투두·Morning Command의 '오늘의 영어회화 3문장' 루틴이 자동 완료됩니다.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="English Daily">
+<title>English Daily Studio · 오늘의 3문장</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<style>
+  :root{
+    --bg:#0B0D0E;
+    --panel:#111416;
+    --panel2:#151A1B;
+    --line:rgba(242,240,233,.10);
+    --line2:rgba(242,240,233,.055);
+    --text:#F2F0E9;
+    --text2:#DCD8CE;
+    --muted:#A3A8A7;
+    --dim:#858B8B;
+    --green:#10B981;
+    --green-txt:#34E0A1;
+    --green-soft:rgba(16,185,129,.13);
+    --green-line:rgba(16,185,129,.34);
+    --amber:#E0B055;
+    --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",Roboto,"Helvetica Neue",Arial,"Liberation Sans",sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 40% at 92% -6%,rgba(16,185,129,.12),transparent 62%),
+      radial-gradient(90% 32% at -12% 8%,rgba(242,240,233,.028),transparent 70%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:15px;line-height:1.45;letter-spacing:-.01em;
+    overflow-x:hidden;
+    padding-bottom:calc(34px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  h1,h2,h3,h4,p{margin:0}
+  :focus-visible{outline:2px solid var(--green-txt);outline-offset:2px;border-radius:10px}
+  .wrap{width:100%;max-width:430px;margin:0 auto;padding:0 14px}
+
+  /* ---------- 고정 머리 (기준일 + 탭) ---------- */
+  .topfixed{position:sticky;top:0;z-index:90;background:linear-gradient(180deg,rgba(11,13,14,.98),rgba(11,13,14,.92));backdrop-filter:blur(10px)}
+  .asofbar{
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;
+    padding:5px 12px;background:#0B0D0E;color:var(--text);
+    border-bottom:1px solid var(--green-line);
+    font:600 12px/1.5 var(--sans);letter-spacing:.01em;text-align:center;
+  }
+  .asofbar .lbl{font-weight:600;color:#93A29C;font-size:12px;letter-spacing:.1em}
+  .asofbar b{color:var(--green-txt);font-weight:800;font-size:12.5px}
+  .asofbar .note{color:var(--muted);font-weight:500;font-size:12px}
+
+  nav.tabs{display:flex;gap:6px;padding:8px 14px 9px;border-bottom:1px solid var(--line2)}
+  nav.tabs button{
+    flex:1;height:38px;border-radius:11px;border:1px solid var(--line);
+    background:#111416;color:var(--text2);font-size:13px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:5px;
+  }
+  nav.tabs button[aria-selected="true"]{border-color:var(--green);background:var(--green-soft);color:var(--green-txt)}
+  nav.tabs .tn{font-family:var(--mono);font-size:12px;opacity:.85}
+
+  /* ---------- masthead ---------- */
+  header.top{padding:18px 0 4px}
+  .kicker{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--green-txt);font-weight:700}
+  .kicker .dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex:0 0 auto}
+  h1.wordmark{font-size:27px;line-height:1.12;letter-spacing:-.03em;margin:7px 0 0;font-weight:800;word-break:keep-all}
+  h1.wordmark em{font-style:normal;color:var(--green-txt)}
+  .lede{margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.55;word-break:keep-all}
+  .lede b{color:var(--text2);font-weight:700}
+
+  /* ---------- 오늘의 상태 ---------- */
+  .daybar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+  .daydate{font-family:var(--mono);font-size:13px;color:var(--text2);font-weight:700;letter-spacing:.01em}
+  .streak{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:var(--green-txt);background:var(--green-soft);border:1px solid var(--green-line);border-radius:999px;padding:3px 9px}
+  .prog{display:flex;align-items:center;gap:9px;margin-top:9px}
+  .bar{flex:1;height:7px;border-radius:4px;background:rgba(242,240,233,.10);overflow:hidden}
+  .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#12A87A,#34E0A1);border-radius:4px;transition:width .28s ease}
+  .progn{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--green-txt);white-space:nowrap}
+
+  .tools{display:flex;gap:7px;margin-top:11px}
+  .newbtn{flex:1;height:43px;border:1px solid var(--green-line);border-radius:12px;background:rgba(16,185,129,.12);color:var(--green-txt);font-weight:800;font-size:13.5px}
+  .newbtn:active{background:rgba(16,185,129,.2)}
+  .eyebtn{width:88px;height:43px;border:1px solid var(--line);border-radius:12px;background:#111416;color:var(--text2);font-size:12.5px;font-weight:700}
+
+  /* ---------- 문장 카드 ---------- */
+  .cards{margin-top:4px}
+  .card{
+    position:relative;margin-top:12px;padding:13px 13px 12px;
+    border:1px solid var(--line);border-radius:16px;
+    background:linear-gradient(162deg,rgba(16,185,129,.06),var(--panel) 58%);
+  }
+  .card.done{border-color:rgba(52,224,161,.42);background:linear-gradient(162deg,rgba(16,185,129,.16),var(--panel) 62%)}
+  .chead{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .slot{font-family:var(--mono);font-size:13px;color:var(--green-txt);font-weight:800;line-height:1}
+  .srcname{font-size:12.5px;color:var(--text2);font-weight:700;word-break:keep-all}
+  .tagchip{margin-left:auto;font-size:12px;color:#B9C0BE;border:1px solid var(--line);border-radius:999px;padding:1.5px 8px;white-space:nowrap;max-width:52%;overflow:hidden;text-overflow:ellipsis}
+  .en{margin-top:10px;font-size:19px;line-height:1.4;font-weight:600;color:#FFFFFF;letter-spacing:-.005em;overflow-wrap:anywhere}
+  .korow{margin-top:7px;display:flex;align-items:flex-start;gap:8px}
+  .ko{font-size:13px;line-height:1.5;color:var(--muted);flex:1;overflow-wrap:anywhere;word-break:keep-all;transition:filter .16s ease,opacity .16s ease}
+  .ko .klabel{display:inline-block;margin-right:4px;padding:0 5px;border:1px solid var(--line);border-radius:5px;font-size:12px;font-weight:700;color:#9AA3A0;vertical-align:1px}
+  .ko.blur{filter:blur(5.5px);opacity:.5;user-select:none}
+  .kobtn{flex:0 0 auto;border:1px solid var(--line);border-radius:8px;padding:2px 7px;font-size:12px;color:#AEB6B3;background:#151A1B;white-space:nowrap}
+  .tip{margin-top:6px;font-size:12px;color:#8E9694;line-height:1.5;word-break:keep-all}
+
+  .accs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:11px}
+  .acc{height:35px;border:1px solid var(--line);border-radius:10px;background:#151A1B;color:#D7DBD8;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;overflow:hidden}
+  .acc span{flex:0 0 auto;font-size:13px;line-height:1}
+  .acc[aria-pressed="true"]{border-color:var(--green);background:rgba(16,185,129,.16);color:var(--green-txt);font-weight:800}
+  .playrow{display:flex;gap:6px;margin-top:8px}
+  .play{flex:1;min-width:0;height:43px;border-radius:11px;background:linear-gradient(180deg,#3DE7AA,#12A87A);color:#06231A;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:7px}
+  .play .cnt{font-family:var(--mono);font-size:12.5px;font-weight:800;background:rgba(6,35,26,.16);border-radius:6px;padding:1px 6px;letter-spacing:.02em}
+  .play.on{background:#151A1B;border:1px solid var(--green-line);color:var(--green-txt)}
+  .play.on .cnt{background:rgba(52,224,161,.14);color:var(--green-txt)}
+  .spd{flex:0 0 auto;width:54px;height:43px;border:1px solid var(--line);border-radius:11px;background:#151A1B;color:var(--text2);font-size:12.5px;font-weight:800;font-family:var(--mono)}
+  .once{flex:0 0 auto;width:44px;height:43px;border:1px solid var(--line);border-radius:11px;background:#151A1B;color:var(--text2);font-size:12.5px}
+  .donebtn{width:100%;height:41px;margin-top:8px;border-radius:11px;border:1px dashed rgba(242,240,233,.22);color:var(--text2);font-size:13.5px;font-weight:800}
+  .donebtn[aria-pressed="true"]{border:1px solid var(--green);background:rgba(16,185,129,.16);color:var(--green-txt)}
+  .voicewarn{margin-top:7px;font-size:12px;color:var(--amber);line-height:1.45;word-break:keep-all}
+  .voicewarn[hidden]{display:none}
+
+  /* ---------- 루틴 ---------- */
+  .routine{margin-top:14px;padding:13px;border:1px solid var(--green-line);border-radius:16px;background:linear-gradient(162deg,rgba(16,185,129,.12),var(--panel2) 60%)}
+  .rt-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rt-k{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--green-txt);font-weight:700}
+  .rt-badge{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--green-txt);background:rgba(16,185,129,.16);border:1px solid var(--green-line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .rt-badge.warn{color:var(--amber);background:rgba(224,176,85,.10);border-color:rgba(224,176,85,.38)}
+  .rt-step{margin-top:7px;font-size:12.5px;line-height:1.6;color:var(--text2);word-break:keep-all}
+  .rt-step b{color:#fff;font-weight:800}
+  .rt-links{display:flex;gap:7px;margin-top:9px}
+  .rt-links a{flex:1;height:36px;border:1px solid var(--line);border-radius:10px;background:#151A1B;color:var(--text2);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px}
+
+  /* ---------- 기록 탭 ---------- */
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:13px}
+  .sum div{padding:11px 8px;border:1px solid var(--line);border-radius:13px;background:var(--panel);text-align:center}
+  .sum b{display:block;font-size:21px;line-height:1.15;font-weight:800;color:var(--green-txt);letter-spacing:-.02em}
+  .sum span{display:block;margin-top:3px;font-size:12px;color:var(--muted);font-weight:600}
+  .sechead{display:flex;align-items:center;gap:8px;margin:18px 0 2px}
+  .sechead h2{font-size:15px;font-weight:800;letter-spacing:-.02em;color:#fff}
+  .sechead .cnt{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .hist{margin-top:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+  .hrow{display:flex;align-items:center;gap:9px;padding:8px 12px;border-top:1px solid var(--line2)}
+  .hrow:first-child{border-top:0}
+  .hrow .hdate{font-family:var(--mono);font-size:12.5px;color:var(--text2);font-weight:700;min-width:88px}
+  .hrow .hdow{font-size:12px;color:var(--dim);min-width:22px}
+  .dots{display:flex;gap:4px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:rgba(242,240,233,.14);display:block}
+  .dots i.on{background:var(--green)}
+  .hrow .hstat{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700}
+  .hrow .hstat.done{color:var(--green-txt)}
+  .hrow.today{background:rgba(16,185,129,.07)}
+  .hrow.none .hdate{color:var(--dim)}
+  .empty{padding:16px 12px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+
+  .launch{margin-top:8px;display:flex;flex-direction:column;gap:7px}
+  .lrow{position:relative;display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+  .lrow:active{background:var(--panel2)}
+  .glyph{flex:0 0 auto;width:34px;height:34px;border-radius:9px;border:1px solid var(--green-line);background:rgba(16,185,129,.10);color:var(--green-txt);font-family:var(--mono);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .lbody{min-width:0;flex:1}
+  .lbody h4{font-size:13.5px;font-weight:800;color:var(--text);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lbody p{margin-top:1px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow .chev{flex:0 0 auto;font-size:16px;color:var(--dim)}
+
+  footer.foot{margin-top:20px;padding-top:12px;border-top:1px solid var(--line2);font-size:12px;line-height:1.65;color:var(--dim);word-break:keep-all}
+  footer.foot b{color:var(--muted);font-weight:700}
+
+  #toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    max-width:calc(100% - 28px);padding:11px 15px;border-radius:12px;
+    background:rgba(16,185,129,.96);color:#06231A;font-size:12.5px;font-weight:800;text-align:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:200;
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  [hidden]{display:none !important}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<div class="topfixed">
+  <!-- asofbar:start --><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">기준일</span><b id="asofDate">2026.12.11</b><span class="note" id="asofNote">· 매일 0시 3문장 자동 선정</span></div><!-- asofbar:end -->
+  <nav class="tabs" role="tablist" aria-label="오늘 학습과 기록 전환">
+    <button id="tabStudy" role="tab" type="button" aria-selected="true" aria-controls="panelStudy" tabindex="0">🎧 오늘 3문장 <span class="tn" id="tabProg">0/3</span></button>
+    <button id="tabHist" role="tab" type="button" aria-selected="false" aria-controls="panelHist" tabindex="-1">📈 기록 · 앱 11종</button>
+  </nav>
+</div>
+
+<div class="wrap">
+  <header class="top" id="masthead">
+    <p class="kicker"><span class="dot"></span>English Daily · Daily 3</p>
+    <h1 class="wordmark">English <em>Daily</em> Studio</h1>
+    <p class="lede">매일 딱 <b>3문장</b> — 소리튠 여행·유창한 영어회화 1 공식·Echo &amp; Recall 회상에서 자동으로 골라 <b>4개국 억양 · 5회 반복</b>으로 연습합니다. 3문장을 마치면 <b>투두 루틴이 자동 완료</b>됩니다.</p>
+  </header>
+
+  <main id="panelStudy" role="tabpanel" aria-labelledby="tabStudy">
+    <div class="daybar">
+      <span class="daydate" id="dayDate">2026.12.11 (금)</span>
+      <span class="streak" id="streakChip">🔥 연속 0일</span>
+    </div>
+    <div class="prog">
+      <span class="progn" id="progN">0/3</span>
+      <div class="bar" aria-hidden="true"><i id="progBar"></i></div>
+    </div>
+
+    <div class="tools">
+      <button class="newbtn" id="btnNew" type="button">🔄 새 3문장 뽑기</button>
+      <button class="eyebtn" id="btnKo" type="button" aria-pressed="true">뜻 가리기</button>
+    </div>
+
+    <div class="cards" id="cards" aria-live="polite"></div>
+
+    <aside class="routine" aria-label="투두 루틴 자동 완료">
+      <div class="rt-top">
+        <span class="rt-k">Todo Routine</span>
+        <span class="rt-badge warn" id="rtBadge">3문장 남음</span>
+      </div>
+      <p class="rt-step">3문장을 모두 체크하면 <b>「오늘의 영어회화 3문장」</b> 단계가 <b>3초 퀵 투두</b>와 <b>Morning Command</b>의 매일 루틴에서 함께 체크됩니다. (같은 기기 저장소 <span class="mono">quick_todo_routine_v1</span>)</p>
+      <div class="rt-links">
+        <a href="../quick-todo/">⚡ 3초 퀵 투두</a>
+        <a href="../morning-command/">☀️ Morning Command</a>
+      </div>
+    </aside>
+  </main>
+
+  <main id="panelHist" role="tabpanel" aria-labelledby="tabHist" hidden>
+    <div class="sum">
+      <div><b id="sumStreak">0</b><span>연속 학습일</span></div>
+      <div><b id="sumDays">0</b><span>학습한 날</span></div>
+      <div><b id="sumSents">0</b><span>연습한 문장</span></div>
+    </div>
+
+    <div class="sechead"><h2>최근 14일 기록</h2><span class="cnt" id="histCnt"></span></div>
+    <div class="hist" id="hist"></div>
+
+    <div class="sechead"><h2>영어 학습 앱 11종</h2><span class="cnt">바로가기</span></div>
+    <div class="launch" id="launch"></div>
+  </main>
+
+  <footer class="foot">
+    <p><b>문장 출처</b> — 소리튠 해외여행 영어 영상 원본 4편 / 《유창한 영어회화를 꼭 원하는 분 1》 107장 공식 / Echo &amp; Recall 3트랙 30카드. 원본 앱의 문장을 그대로 가져와 매일 날짜 기준으로 3문장을 고릅니다.</p>
+    <p style="margin-top:6px"><b>저장</b> — 오늘의 문장·완료 체크·억양·속도는 이 기기(브라우저 저장소)에만 남습니다. 루틴 연동은 같은 주소(teri7425.github.io/daily-radar) 안에서만 동작합니다.</p>
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   English Daily Studio
+   - 원본 3앱 데이터(빌드 시 주입) → 날짜 기반 3문장 선정
+   - 4개국 억양 TTS · 5회 연속 반복 · 속도 0.8x/1.0x
+   - 3문장 완료 시 quick_todo_routine_v1 의 '오늘의 영어회화 3문장' 자동 체크
+   ============================================================ */
+var DATA = /*__EDS_DATA__*/;
+</script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 상수 ---------- */
+  var ST_KEY = "eds_v1";
+  var RKEY   = "quick_todo_routine_v1";
+  var STEP_EN = "오늘의 영어회화 3문장";
+  var CIRC = ["①","②","③"];
+  var SLOTS = ["sori","flu","echo"];
+  var SLOT_NAME = { sori:"소리튠 여행·실전", flu:"유창한 영어회화 1 공식", echo:"Echo & Recall 회상" };
+  var SLOT_SHORT = { sori:"소리튠", flu:"유창한", echo:"Echo" };
+  var ACC = [
+    {k:"en-US", f:"🇺🇸", n:"미국"},
+    {k:"en-GB", f:"🇬🇧", n:"영국"},
+    {k:"en-AU", f:"🇦🇺", n:"호주"},
+    {k:"en-IN", f:"🇮🇳", n:"인도"}
+  ];
+  var ACC_NAME = {}; ACC.forEach(function(a){ ACC_NAME[a.k] = a.f + " " + a.n; });
+  var POOLS = DATA.pools;
+  var BYID = {};
+  SLOTS.forEach(function(s){ POOLS[s].forEach(function(o){ BYID[o.id] = o; }); });
+
+  var APPS = [
+    {g:"FE", n:"유창한 영어회화 1", d:"교재 107장·1,107문장 목차 훈련", h:"../fluent-english/"},
+    {g:"CM", n:"Chunk Map Studio", d:"문장 뼈대 마인드맵·청크 조립", h:"../english-map/"},
+    {g:"ER", n:"Echo & Recall Studio", d:"3트랙 능동 회상·5회 청취·SRS", h:"../echo-recall/"},
+    {g:"ET", n:"케인리 어학튜터", d:"구어체 3문장 × 3회 + 롤플레이", h:"../english-tutor/"},
+    {g:"DT", n:"DeepTutor English", d:"내 자료로 1:1 AI 과외·퀴즈", h:"../deep-tutor/"},
+    {g:"S1", n:"소리튠 해외여행 영어", d:"여행영어 402문장·4개국 억양", h:"../soritune-travel/"},
+    {g:"S2", n:"소리튠 여행영어 (영상)", d:"원본 4편·185문장 5회 반복", h:"../soritune-video/"},
+    {g:"AK", n:"아메리코리아노 5회", d:"유튜브 9편·172문장 구간 반복", h:"../amekorean/"},
+    {g:"SL", n:"SceneLoop", d:"미드·영드 클립 8개·143문장", h:"../scene-loop/"},
+    {g:"NN", n:"NativeNote AI", d:"원어민 표현 수첩·4개국 억양", h:"../native-note/"},
+    {g:"nw", n:"NativeNote (웹 v1)", d:"표현 수첩의 이전 웹 빌드", h:"../native-note-web/"}
+  ];
+
+  /* ---------- 유틸 ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  function p2(n){ return (n < 10 ? "0" : "") + n; }
+  function ymd(d){ return d.getFullYear() + "-" + p2(d.getMonth()+1) + "-" + p2(d.getDate()); }
+  function mdLabel(d){
+    var dn = ["일","월","화","수","목","금","토"][d.getDay()];
+    return d.getFullYear() + "." + p2(d.getMonth()+1) + "." + p2(d.getDate()) + " (" + dn + ")";
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function hash32(str){
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < str.length; i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function shuffleIdx(len, seedStr){
+    /* 0..len-1 을 골고루 흩뜨리는 결정적 인덱스 (날짜+슬롯+뽑기횟수) */
+    return hash32(seedStr) % len;
+  }
+
+  /* ---------- 저장 ---------- */
+  var mem = null;
+  function readST(){
+    try {
+      var raw = localStorage.getItem(ST_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      return (d && typeof d === "object") ? d : null;
+    } catch(e){ return mem; }
+  }
+  function writeST(v){
+    try { localStorage.setItem(ST_KEY, JSON.stringify(v)); mem = v; }
+    catch(e){ mem = v; }
+  }
+  var saved = readST() || {};
+  var st = {
+    v: 1,
+    shuffle: saved.shuffle | 0,
+    showKo: (saved.showKo === false) ? false : true,
+    speed: (saved.speed === 0.8) ? 0.8 : 1,
+    accents: (saved.accents && typeof saved.accents === "object") ? saved.accents : {},
+    days: (saved.days && typeof saved.days === "object") ? saved.days : {}
+  };
+  SLOTS.forEach(function(s, i){
+    var a = st.accents[s];
+    st.accents[s] = (a && ACC_NAME[a]) ? a : ["en-US","en-GB","en-AU"][i];
+  });
+  function save(){ writeST(st); }
+
+  var TODAY = ymd(new Date());
+  function validPicks(p){
+    return Array.isArray(p) && p.length === 3 && p.every(function(id){ return !!BYID[id]; });
+  }
+  function dayOf(key){
+    var d = st.days[key];
+    if (!d || !validPicks(d.picks)){
+      d = { picks: pickAll(key, st.shuffle), done: {}, full: null };
+      st.days[key] = d;
+      save();
+    }
+    if (!d.done || typeof d.done !== "object") d.done = {};
+    return d;
+  }
+  function pickAll(key, sh){
+    return SLOTS.map(function(slot, i){
+      var pool = POOLS[slot];
+      var idx = shuffleIdx(pool.length, key + "|" + slot + "|" + sh + "|" + i);
+      var id = pool[idx].id;
+      /* 바로 앞 뽑기와 같으면 한 칸 옮겨 새 문장이 나오게 */
+      if (DAY && DAY.picks && DAY.picks[i] === id && pool.length > 1) id = pool[(idx + 1) % pool.length].id;
+      return id;
+    });
+  }
+  var DAY = dayOf(TODAY);
+
+  /* ---------- 화면 상태 ---------- */
+  var view = { tab: "study", blurred: {} };
+  var tts = { voices: [], ready: false };
+  var play = { slot: -1, i: 0, token: 0, timer: null, watch: null, times: 5 };
+
+  /* ============================================================
+     1) 음성 — 4개국 억양
+     ============================================================ */
+  function ttsOK(){
+    return typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+  }
+  function normLang(l){ return String(l || "").replace(/_/g, "-").trim().toLowerCase(); }
+  function sameAccent(lang, key){
+    var a = normLang(lang), b = normLang(key);
+    return a === b || a.indexOf(b + "-") === 0;
+  }
+  function loadVoices(){
+    if (!ttsOK()) return;
+    try { tts.voices = window.speechSynthesis.getVoices() || []; } catch(e){ tts.voices = []; }
+    tts.ready = tts.voices.length > 0;
+  }
+  function voiceFor(accent){
+    var list = tts.voices.filter(function(v){ return sameAccent(v.lang, accent); });
+    if (!list.length) return null;
+    list.sort(function(a, b){
+      function score(v){
+        var s = 0, n = String(v.name || "").toLowerCase();
+        if (sameAccent(v.lang, accent)) s += 4;
+        if (n.indexOf("google") >= 0) s += 3;
+        if (n.indexOf("premium") >= 0 || n.indexOf("enhanced") >= 0 || n.indexOf("natural") >= 0) s += 2;
+        if (v.localService) s += 1;
+        if (v["default"]) s += 1;
+        return s;
+      }
+      return score(b) - score(a);
+    });
+    return list[0];
+  }
+  function hasAccent(accent){ return !!voiceFor(accent); }
+  function speak(text, accent, rate, cb){
+    if (!ttsOK()) return false;
+    var u;
+    try { u = new SpeechSynthesisUtterance(text); } catch(e){ return false; }
+    var v = voiceFor(accent);
+    if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = accent; }
+    u.rate = rate; u.pitch = 1;
+    var fired = false;
+    function done(){ if (fired) return; fired = true; try{ cb && cb(); }catch(e){} }
+    u.onend = done; u.onerror = done;
+    try {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch(e){ return false; }
+    return true;
+  }
+  function estMs(text, rate){
+    var words = String(text).trim().split(/\s+/).length;
+    return Math.max(1100, Math.round(words * 420 / (rate || 1)));
+  }
+
+  /* ============================================================
+     2) 루틴 연동 — quick_todo_routine_v1
+     ============================================================ */
+  function routineRaw(){
+    try {
+      var raw = localStorage.getItem(RKEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e){ return null; }
+  }
+  function routineStep(){
+    var d = routineRaw();
+    if (!d || !d.routines || !d.routines.daily || !Array.isArray(d.routines.daily.steps)) return null;
+    var steps = d.routines.daily.steps, i;
+    for (i = 0; i < steps.length; i++){
+      if (steps[i] && steps[i].text === STEP_EN) return steps[i];
+    }
+    for (i = 0; i < steps.length; i++){
+      if (steps[i] && typeof steps[i].text === "string" && steps[i].text.indexOf("영어") >= 0) return steps[i];
+    }
+    return null;
+  }
+  function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function presetDaily(){
+    return ["출석체크·포인트 확인","07~09시 브리핑 핵심 훑기",STEP_EN,"오늘 우선순위 P1 3개 정리","보고·결재 초안 점검"]
+      .map(function(t){ return { id: newId(), text: t, done: false, doneAt: null }; });
+  }
+  function presetWeekly(){
+    return ["주간 일정·연차 확인","공휴일·정기점검","구독·고정비 체크"]
+      .map(function(t){ return { id: newId(), text: t, done: false, doneAt: null }; });
+  }
+  /* 3문장 완료 → 루틴 단계 체크. 두 앱(퀵 투두·Morning Command)과 같은 스키마(v2)를 그대로 씁니다. */
+  function markRoutine(){
+    var d = routineRaw();
+    if (!d || typeof d !== "object" || !d.routines){
+      d = {
+        v: 2, tab: "tasks", active: "daily",
+        routines: {
+          daily: { steps: presetDaily(), startedAt: null, finishedAt: null, resetKey: TODAY },
+          weekly: { steps: presetWeekly(), startedAt: null, finishedAt: null, resetKey: TODAY }
+        }
+      };
+    }
+    if (!d.routines.daily || !Array.isArray(d.routines.daily.steps)) d.routines.daily = { steps: presetDaily(), startedAt: null, finishedAt: null, resetKey: TODAY };
+    if (!d.routines.weekly || !Array.isArray(d.routines.weekly.steps)) d.routines.weekly = { steps: presetWeekly(), startedAt: null, finishedAt: null, resetKey: TODAY };
+    if (typeof d.v !== "number") d.v = 2;
+    if (d.tab !== "routine") d.tab = "tasks";
+    if (d.active !== "weekly") d.active = "daily";
+
+    var rt = d.routines.daily;
+    /* 다른 날의 기록이면 두 앱과 같은 규칙으로 먼저 초기화합니다 */
+    if (rt.resetKey !== TODAY){
+      rt.steps.forEach(function(s){ s.done = false; s.doneAt = null; });
+      rt.startedAt = null; rt.finishedAt = null; rt.resetKey = TODAY;
+    }
+    var step = null, i;
+    for (i = 0; i < rt.steps.length; i++){
+      if (rt.steps[i] && rt.steps[i].text === STEP_EN){ step = rt.steps[i]; break; }
+    }
+    if (!step){
+      for (i = 0; i < rt.steps.length; i++){
+        if (rt.steps[i] && typeof rt.steps[i].text === "string" && rt.steps[i].text.indexOf("영어") >= 0){ step = rt.steps[i]; break; }
+      }
+    }
+    if (!step){
+      step = { id: newId(), text: STEP_EN, done: false, doneAt: null };
+      var at = -1;
+      for (i = 0; i < rt.steps.length; i++){
+        if (rt.steps[i] && typeof rt.steps[i].text === "string" && rt.steps[i].text.indexOf("브리핑") >= 0){ at = i; break; }
+      }
+      rt.steps.splice(at + 1, 0, step);
+    }
+    var changed = false;
+    if (!step.done){ step.done = true; step.doneAt = Date.now(); changed = true; }
+    if (!rt.startedAt) rt.startedAt = Date.now();
+    var allDone = rt.steps.every(function(s){ return s && s.done; });
+    if (allDone && !rt.finishedAt) rt.finishedAt = Date.now();
+    try {
+      localStorage.setItem(RKEY, JSON.stringify(d));
+    } catch(e){ return false; }
+    return true;
+  }
+  function routineDoneToday(){
+    var s = routineStep();
+    if (!s || !s.done) return false;
+    var d = routineRaw();
+    var rk = d && d.routines && d.routines.daily ? d.routines.daily.resetKey : null;
+    return rk === TODAY;
+  }
+
+  /* ============================================================
+     3) 오늘 카드
+     ============================================================ */
+  function doneCount(){
+    return DAY.picks.filter(function(id){ return !!DAY.done[id]; }).length;
+  }
+  function cardHTML(slot, i){
+    var id = DAY.picks[i];
+    var o = BYID[id] || { en: id, ko: "", tag: "", tip: "" };
+    var acc = st.accents[slot];
+    var done = !!DAY.done[id];
+    var blurred = (view.blurred[slot] === true) || (view.blurred[slot] === undefined && !st.showKo);
+    var chips = ACC.map(function(a){
+      return '<button class="acc" type="button" data-slot="' + i + '" data-act="acc" data-a="' + a.k + '" aria-pressed="' + (acc === a.k) + '">' +
+        '<span aria-hidden="true">' + a.f + '</span>' + a.n + '</button>';
+    }).join("");
+    return '' +
+      '<article class="card' + (done ? " done" : "") + '" data-slot="' + i + '" data-id="' + esc(id) + '">' +
+        '<div class="chead">' +
+          '<span class="slot" aria-hidden="true">' + CIRC[i] + '</span>' +
+          '<span class="srcname">' + esc(SLOT_NAME[slot]) + '</span>' +
+          (o.tag ? '<span class="tagchip" title="' + esc(o.tag) + '">' + esc(o.tag) + '</span>' : '') +
+        '</div>' +
+        '<p class="en" lang="en">' + esc(o.en) + '</p>' +
+        '<div class="korow">' +
+          '<p class="ko' + (blurred ? " blur" : "") + '" data-act="ko" data-slot="' + i + '" role="button" tabindex="0" aria-label="한국어 뜻 ' + (blurred ? "보기" : "가리기") + '">' + (o.kl ? '<span class="klabel">' + esc(o.kl) + '</span>' : '') + esc(o.ko) + '</p>' +
+          '<button class="kobtn" type="button" data-act="ko" data-slot="' + i + '" aria-pressed="' + (!blurred) + '">' + (blurred ? "뜻 보기" : "뜻 숨기기") + '</button>' +
+        '</div>' +
+        (o.tip ? '<p class="tip">' + esc(o.tip) + '</p>' : '') +
+        '<div class="accs" role="group" aria-label="' + esc(SLOT_SHORT[slot]) + ' 문장 억양">' + chips + '</div>' +
+        '<p class="voicewarn" data-vw="' + i + '"' + (hasAccent(acc) || !tts.ready ? " hidden" : "") + '>이 기기에는 ' + esc(ACC_NAME[acc]) + ' 음성이 없어 가장 가까운 영어 음성으로 재생합니다.</p>' +
+        '<div class="playrow">' +
+          '<button class="play" type="button" data-slot="' + i + '" data-act="play" aria-label="5회 연속 반복 재생"><span class="pt">▶ 5회 반복</span><span class="cnt">0/5</span></button>' +
+          '<button class="spd" type="button" data-slot="' + i + '" data-act="speed" aria-label="재생 속도">' + (st.speed === 0.8 ? "0.8x" : "1.0x") + '</button>' +
+          '<button class="once" type="button" data-slot="' + i + '" data-act="once" aria-label="한 번만 재생">1회</button>' +
+        '</div>' +
+        '<button class="donebtn" type="button" data-slot="' + i + '" data-act="done" aria-pressed="' + done + '">' + (done ? "✓ 연습 완료" : "연습 완료 체크") + '</button>' +
+      '</article>';
+  }
+  function renderCards(){
+    var html = SLOTS.map(function(slot, i){ return cardHTML(slot, i); }).join("");
+    $("cards").innerHTML = html;
+  }
+  function refreshBadges(){
+    var n = doneCount();
+    $("progN").textContent = n + "/3";
+    $("tabProg").textContent = n + "/3";
+    $("progBar").style.width = Math.round(n / 3 * 100) + "%";
+    var rd = routineDoneToday();
+    var badge = $("rtBadge");
+    if (rd){ badge.textContent = "투두 루틴 자동 완료됨"; badge.className = "rt-badge"; }
+    else if (n === 3){ badge.textContent = "루틴 연동 확인"; badge.className = "rt-badge warn"; }
+    else { badge.textContent = (3 - n) + "문장 남음"; badge.className = "rt-badge warn"; }
+    $("streakChip").textContent = "🔥 연속 " + streak() + "일";
+    $("sumStreak").textContent = String(streak());
+    $("sumDays").textContent = String(Object.keys(st.days).filter(function(k){ return st.days[k] && st.days[k].full; }).length);
+    var sents = 0;
+    Object.keys(st.days).forEach(function(k){
+      var d = st.days[k];
+      if (d && d.done) sents += Object.keys(d.done).length;
+    });
+    $("sumSents").textContent = String(sents);
+  }
+
+  /* ============================================================
+     4) 재생 (5회 연속)
+     ============================================================ */
+  function setCnt(i, n, total){
+    var card = document.querySelector('.card[data-slot="' + i + '"]');
+    if (!card) return;
+    var c = card.querySelector(".cnt");
+    if (c) c.textContent = n + "/" + (total || play.times);
+  }
+  function stopPlay(silent){
+    play.token++;
+    if (play.timer) { clearTimeout(play.timer); play.timer = null; }
+    if (play.watch) { clearTimeout(play.watch); play.watch = null; }
+    if (ttsOK()) { try { window.speechSynthesis.cancel(); } catch(e){} }
+    Array.prototype.forEach.call(document.querySelectorAll(".play"), function(b){
+      b.classList.remove("on");
+      var t = b.querySelector(".pt"); if (t) t.textContent = "▶ " + play.times + "회 반복";
+    });
+    if (play.slot >= 0 && !silent) setCnt(play.slot, 0, play.times);
+    play.slot = -1; play.i = 0;
+  }
+  function startPlay(i, times){
+    var slot = SLOTS[i];
+    var o = BYID[DAY.picks[i]] || {};
+    var stopCurrent = (play.slot === i);
+    stopPlay(true);
+    if (stopCurrent) return;
+    play.times = times || 5;
+    var tok = ++play.token;
+    play.slot = i; play.i = 0;
+    var card = document.querySelector('.card[data-slot="' + i + '"]');
+    var btn = card ? card.querySelector(".play") : null;
+    var lab = btn ? btn.querySelector(".pt") : null;
+    if (btn) btn.classList.add("on");
+    if (lab) lab.textContent = "■ 중지";
+    function finish(){
+      if (tok !== play.token) return;
+      play.slot = -1;
+      if (btn) btn.classList.remove("on");
+      if (lab) lab.textContent = "▶ " + play.times + "회 반복";
+      setCnt(i, 0, play.times);
+    }
+    function step(){
+      if (tok !== play.token) return;
+      if (play.i >= play.times){ finish(); return; }
+      play.i++;
+      setCnt(i, play.i, play.times);
+      var rate = st.speed;
+      var advanced = false;
+      function next(){
+        if (advanced || tok !== play.token) return;
+        advanced = true;
+        if (play.watch) { clearTimeout(play.watch); play.watch = null; }
+        play.timer = setTimeout(step, 430);
+      }
+      var spoke = speak(o.en || "", st.accents[slot], rate, next);
+      if (!spoke) { play.timer = setTimeout(next, estMs(o.en || "", rate)); return; }
+      /* onend 가 오지 않는 웹뷰 대비 안전장치 */
+      play.watch = setTimeout(function(){
+        if (tok !== play.token) return;
+        try { window.speechSynthesis.cancel(); } catch(e){}
+        next();
+      }, Math.round(estMs(o.en || "", rate) * 1.7) + 2200);
+    }
+    step();
+  }
+
+  /* ============================================================
+     5) 완료 → 루틴
+     ============================================================ */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("on"); }, 2600);
+  }
+  function toggleDone(i){
+    var id = DAY.picks[i];
+    var card = document.querySelector('.card[data-slot="' + i + '"]');
+    if (DAY.done[id]) {
+      delete DAY.done[id];
+    } else {
+      DAY.done[id] = Date.now();
+    }
+    var n = doneCount();
+    if (n === 3){
+      if (!DAY.full) DAY.full = Date.now();
+      var ok = markRoutine();
+      save();
+      if (card) card.classList.add("done");
+      if (ok) toast("투두 루틴 자동 완료됨 — 3초 퀵 투두 · Morning Command");
+      else toast("3문장 완료! (화면 저장만 — 루틴 저장소 접근 불가)");
+    } else {
+      if (DAY.full && n < 3) DAY.full = null;
+      save();
+      if (card) card.classList.remove("done");
+    }
+    renderCards();
+    refreshBadges();
+    renderHistory();
+  }
+
+  /* ---------- 탭 2 기록 ---------- */
+  function streak(){
+    var n = 0, d = new Date();
+    function ok(key){ var x = st.days[key]; return !!(x && x.full); }
+    if (!ok(ymd(d))) d.setDate(d.getDate() - 1);
+    while (ok(ymd(d))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  var DOW = ["일","월","화","수","목","금","토"];
+  function renderHistory(){
+    var rows = [], d = new Date(), todayKey = TODAY, i;
+    for (i = 0; i < 14; i++){
+      var key = ymd(d);
+      var rec = st.days[key];
+      var done = rec && rec.done ? Object.keys(rec.done).length : 0;
+      var isToday = key === todayKey;
+      var dots = "", k;
+      for (k = 0; k < 3; k++) dots += '<i class="' + (k < done ? "on" : "") + '"></i>';
+      rows.push(
+        '<div class="hrow' + (isToday ? " today" : "") + (done ? "" : " none") + '">' +
+          '<span class="hdate">' + (key.slice(5).replace("-", ".")) + '</span>' +
+          '<span class="hdow">' + DOW[d.getDay()] + '</span>' +
+          '<span class="dots" aria-hidden="true">' + dots + '</span>' +
+          '<span class="hstat' + (done === 3 ? " done" : "") + '">' + (done ? "완료 " + done + "/3" : "미학습") + '</span>' +
+        '</div>'
+      );
+      d.setDate(d.getDate() - 1);
+    }
+    $("hist").innerHTML = rows.join("");
+    $("histCnt").textContent = "오늘 포함";
+    var l = "";
+    APPS.forEach(function(a){
+      l += '<a class="lrow" href="' + esc(a.h) + '">' +
+        '<span class="glyph" aria-hidden="true">' + esc(a.g) + '</span>' +
+        '<span class="lbody"><h4>' + esc(a.n) + '</h4><p>' + esc(a.d) + '</p></span>' +
+        '<span class="chev" aria-hidden="true">›</span></a>';
+    });
+    $("launch").innerHTML = l;
+  }
+
+  /* ---------- 탭 전환 ---------- */
+  function setTab(t){
+    view.tab = t;
+    var study = (t === "study");
+    var el = $("toast");
+    if (el) el.classList.remove("on");
+    $("tabStudy").setAttribute("aria-selected", String(study));
+    $("tabHist").setAttribute("aria-selected", String(!study));
+    $("tabStudy").tabIndex = study ? 0 : -1;
+    $("tabHist").tabIndex = study ? -1 : 0;
+    $("panelStudy").hidden = !study;
+    $("panelHist").hidden = study;
+    $("masthead").hidden = !study;
+    if (!study) renderHistory();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  /* ---------- 이벤트 ---------- */
+  $("tabStudy").addEventListener("click", function(){ setTab("study"); });
+  $("tabHist").addEventListener("click", function(){ setTab("hist"); });
+  $("btnKo").addEventListener("click", function(){
+    st.showKo = !st.showKo;
+    view.blurred = {};
+    save();
+    this.setAttribute("aria-pressed", String(st.showKo));
+    this.textContent = st.showKo ? "뜻 가리기" : "뜻 모두 보기";
+    renderCards();
+  });
+  $("btnNew").addEventListener("click", function(){
+    stopPlay();
+    var old = DAY.picks.slice();
+    st.shuffle = (st.shuffle + 1) % 100000;
+    var next = pickAll(TODAY, st.shuffle);
+    var guard = 0;
+    while (guard++ < 8 && next.join(",") === old.join(",")) {
+      st.shuffle = (st.shuffle + 1) % 100000;
+      next = pickAll(TODAY, st.shuffle);
+    }
+    DAY.picks = next;
+    save();
+    view.blurred = {};
+    renderCards();
+    refreshBadges();
+    toast("새 3문장을 뽑았어요");
+  });
+  $("cards").addEventListener("click", function(ev){
+    var t = ev.target.closest("[data-act]");
+    if (!t) return;
+    var act = t.getAttribute("data-act");
+    var i = parseInt(t.getAttribute("data-slot"), 10);
+    var slot = SLOTS[i];
+    if (act === "acc"){
+      var a = t.getAttribute("data-a");
+      st.accents[slot] = a; save();
+      renderCards(); refreshBadges();
+      if (play.slot === i) startPlay(i, play.times);
+    } else if (act === "ko"){
+      view.blurred[slot] = !((view.blurred[slot] === true) || (view.blurred[slot] === undefined && !st.showKo));
+      renderCards();
+    } else if (act === "play"){
+      startPlay(i, 5);
+    } else if (act === "once"){
+      startPlay(i, 1);
+    } else if (act === "speed"){
+      st.speed = (st.speed === 1) ? 0.8 : 1; save();
+      renderCards();
+      if (play.slot === i) startPlay(i, play.times);
+    } else if (act === "done"){
+      toggleDone(i);
+    }
+  });
+  $("cards").addEventListener("keydown", function(ev){
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    var t = ev.target.closest('[data-act="ko"]');
+    if (!t) return;
+    ev.preventDefault();
+    t.click();
+  });
+
+  /* ---------- 시작 ---------- */
+  function todayHeader(){
+    var now = new Date();
+    $("asofDate").textContent = now.getFullYear() + "." + p2(now.getMonth()+1) + "." + p2(now.getDate());
+    $("dayDate").textContent = mdLabel(now);
+    var n = 0; SLOTS.forEach(function(s){ n += POOLS[s].length; });
+    $("asofNote").textContent = "· 문장 풀 " + n.toLocaleString("en-US") + "개 · 매일 자동 3문장";
+  }
+  function boot(){
+    todayHeader();
+    loadVoices();
+    if (ttsOK()){
+      try {
+        window.speechSynthesis.addEventListener("voiceschanged", function(){
+          loadVoices(); renderCards(); refreshBadges();
+        });
+      } catch(e){}
+      /* Android Chrome 은 첫 호출 뒤에 목록이 채워집니다 */
+      setTimeout(function(){ loadVoices(); renderCards(); refreshBadges(); }, 350);
+    }
+    $("btnKo").setAttribute("aria-pressed", String(st.showKo));
+    $("btnKo").textContent = st.showKo ? "뜻 가리기" : "뜻 모두 보기";
+    renderCards();
+    refreshBadges();
+    renderHistory();
+    if (doneCount() === 3 && !routineDoneToday()) { markRoutine(); refreshBadges(); }
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

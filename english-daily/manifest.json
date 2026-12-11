@@ -1,0 +1,35 @@
+{
+  "name": "English Daily Studio — 오늘의 3문장",
+  "short_name": "English Daily",
+  "description": "매일 3문장(소리튠·유창한 영어회화 1 공식·Echo & Recall)을 4개국 억양과 5회 반복으로 연습하고, 3문장을 마치면 3초 퀵 투두·Morning Command 루틴이 자동 완료됩니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "browser"],
+  "orientation": "portrait",
+  "background_color": "#0B0D0E",
+  "theme_color": "#0B0D0E",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

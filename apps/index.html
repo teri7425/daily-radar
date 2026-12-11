@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0D0E">
-<meta name="description" content="Daily Radar Hub — daily-radar의 모든 앱 31개를 투자·거시·감사 / 브리핑·트렌드 / 영어 학습 / 생활·가족·관리 4개 카테고리로. 검색과 필터로 바로 열기.">
+<meta name="description" content="Daily Radar Hub — daily-radar의 모든 앱 32개를 투자·거시·감사 / 브리핑·트렌드 / 영어 학습 / 생활·가족·관리 4개 카테고리로. 검색과 필터로 바로 열기.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -223,6 +223,7 @@
   .badge.badge-auto{color:var(--green-txt)}
   .badge.badge-ai{color:var(--amber)}
   .badge.badge-old{color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .badge.badge-link{color:var(--green-txt);border:1px solid var(--green-line);border-radius:5px;padding:1px 5px}
   .chev{font-size:15px;line-height:1;color:var(--green-txt);font-weight:400;flex:0 0 auto}
 
   /* ---------- empty ---------- */
@@ -357,16 +358,16 @@
 </style>
 </head>
 <body>
-<!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">기준일</span><b id="asofBarDate">2026.12.11</b><span class="note" id="asofBarNote">· 앱 31종 · 앱별 기준일은 카드에 표시</span></div><!-- asofbar:end -->
+<!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">기준일</span><b id="asofBarDate">2026.12.11</b><span class="note" id="asofBarNote">· 앱 32종 · 앱별 기준일은 카드에 표시</span></div><!-- asofbar:end -->
 
 <div class="wrap">
 
   <header class="top">
     <div class="kicker"><span class="dot" aria-hidden="true"></span>Daily Radar</div>
     <h1 class="wordmark">Daily Radar <em>Hub</em></h1>
-    <p class="lede">매일 쓰는 앱 <b>31개</b>를 네 갈래로 묶었습니다. 검색하거나 카테고리를 눌러 바로 엽니다.</p>
+    <p class="lede">매일 쓰는 앱 <b>32개</b>를 네 갈래로 묶었습니다. 검색하거나 카테고리를 눌러 바로 엽니다.</p>
     <div class="asof">
-      <span><i aria-hidden="true"></i>앱 31 · 카테고리 4</span>
+      <span><i aria-hidden="true"></i>앱 32 · 카테고리 4</span>
       <span><i aria-hidden="true"></i>GitHub Pages · 배포</span>
     </div>
 
@@ -487,6 +488,9 @@
       tags:"유튜브 구독 재생목록 영상 추천 채널 정렬" },
 
     // ---- 영어 학습 ----
+    { g:"ED", name:"English Daily Studio", href:"../english-daily/?v=1", cat:"english", pin:true, asof:"기준일 2026.12.11", badge:"link", b:"루틴 연동",
+      desc:"매일 3문장 반복·4개국 억양·투두 루틴 자동 완료",
+      tags:"영어 매일 3문장 반복 4개국 억양 소리튠 유창한 영어회화 echo recall 회상 루틴 자동 완료 퀵투두 morning command english daily studio" },
     { g:"FE", name:"유창한 영어회화 1", href:"../fluent-english/", cat:"english", asof:"콘텐츠 2026.11.27", badge:"", b:"내장",
       desc:"교재 6 PART·107장·1,107문장 목차 훈련 · 4개국 억양",
       tags:"교재 문장훈련 억양 유창한 영어회화 강성구 공식 대입" },
