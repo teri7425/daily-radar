@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0D0E">
-<meta name="description" content="3초 퀵 투두 v5.3 — 할일을 3초에 적고, 웹앱과 미니앱이 Firebase로 실시간 동기화합니다. 우선순위·그룹(개인·업무·가족·장보기·기타)·순서, 구글 캘린더 보내기, 오늘의 브리핑 5종(투자·규제동향·트렌드·핫이슈·AI) 요약 카드와 매일·매주 루틴 순서(오늘의 영어회화 3문장)를 한 화면에서. 버튼 한 번에 다음 단계로.">
+<meta name="description" content="3초 퀵 투두 v5.4 — 할일을 3초에 적고, 웹앱과 미니앱이 Firebase로 실시간 동기화합니다. 우선순위·그룹(개인·업무·가족·장보기·기타)·완료 필터·순서, 구글 캘린더 보내기, 오늘의 브리핑 5종(투자·규제동향·트렌드·핫이슈·AI) 요약 카드와 매일·매주 루틴 순서(오늘의 영어회화 3문장)를 한 화면에서. 버튼 한 번에 다음 단계로.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵 투두">
-<title>3초 퀵 투두 v5.3 · Quick Todo + 루틴 순서 (규제동향 브리핑 카드·영어 3문장·실시간 동기화)</title>
+<title>3초 퀵 투두 v5.4 · Quick Todo + 루틴 순서 (규제동향 브리핑 카드·영어 3문장·실시간 동기화)</title>
 <!-- app-home-icon:start -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCI+CjxkZWZzPgo8cmFkaWFsR3JhZGllbnQgaWQ9ImdsIiBjeD0iMC43OCIgY3k9IjAuMTIiIHI9IjAuNjIiPgo8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMEI5ODEiIHN0b3Atb3BhY2l0eT0iMC4yOCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMEI5ODEiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiByeD0iNDAiIGZpbGw9IiMwQjBEMEUiLz4KPHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxODAiIHJ4PSI0MCIgZmlsbD0idXJsKCNnbCkiLz4KPHJlY3QgeD0iOSIgeT0iOSIgd2lkdGg9IjE2MiIgaGVpZ2h0PSIxNjIiIHJ4PSIzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTBCOTgxIiBzdHJva2Utb3BhY2l0eT0iMC4zNSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KPHBhdGggZD0iTTQ0IDk0IEw3NCAxMjYgTDEzNyA1NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTBCOTgxIiBzdHJva2Utd2lkdGg9IjE1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTEyMSAyMCBMMTAzIDU1IEwxMTYgNTUgTDEwOSA3OCBMMTMwIDQzIEwxMTcgNDMgWiIgZmlsbD0iI0YyRjBFOSIvPgo8L3N2Zz4=">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
@@ -227,6 +227,16 @@
   .gchip[aria-pressed="true"] b{color:var(--green-txt)}
   .gchip.all[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#04120C;font-weight:700}
   .gchip.all[aria-pressed="true"] b{color:#04120C}
+  /* v5.4 · 완료 필터 — 그룹 선택(초록)과 구분되는 중성 톤 */
+  .gchip.done{color:var(--dim);border-style:dashed}
+  .gchip.done b{color:var(--dim)}
+  .gchip.done[aria-pressed="true"]{border-style:solid;border-color:rgba(255,255,255,.38);background:rgba(255,255,255,.075);color:var(--text-2);font-weight:700}
+  .gchip.done[aria-pressed="true"] b{color:var(--text-2)}
+  @media (max-width:420px){
+    .grp-filter{gap:4px}
+    .gchip{height:29px;padding:0 7px;font-size:12px;gap:3px;letter-spacing:-.02em}
+    .gchip b{font-size:11px}
+  }
 
   .tag-grp{
     font-family:var(--sans);font-size:11.5px;line-height:1;letter-spacing:.02em;font-weight:700;
@@ -247,6 +257,9 @@
   .grp-head .gdot.family{background:#D9A441}
   .grp-head .gdot.shopping{background:#A78BFA}
   .grp-head .gdot.other{background:#8A9094}
+  .grp-sec-done .grp-head .grp-name{color:var(--dim)}
+  .grp-sec-done .grp-head .grp-n{color:var(--dim)}
+  .grp-empty{margin:2px 0 10px;padding-left:14px;font-size:12px;line-height:1.5;color:var(--dim);letter-spacing:.01em}
   .grp-head .grp-name{font-size:13.5px;font-weight:700;color:var(--text-2);letter-spacing:-.01em;white-space:nowrap}
   .grp-head .grp-n{
     font-family:var(--mono);font-size:12px;font-weight:700;color:var(--green-txt);
@@ -323,6 +336,7 @@
   .tag-due.soon{background:var(--green-soft)}
   .tag-due.past{border-color:rgba(217,164,65,.42);color:var(--amber);background:rgba(217,164,65,.08)}
   .due-date{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.02em}
+  .tag-when{font-family:var(--mono);font-size:10.5px;letter-spacing:.01em;color:var(--dim);border-style:dashed;padding:4px 6px 4px}
   .pri{
     display:inline-block;
     font-family:var(--mono);font-size:13px;line-height:1;letter-spacing:.06em;
@@ -1009,7 +1023,7 @@
 
   <main>
     <div class="list-head">
-      <span class="col-label">Open Items</span>
+      <span class="col-label" id="listLabel">Open Items</span>
       <span class="col-rule"></span>
       <div class="viewtoggle" role="group" aria-label="정렬 보기">
         <button type="button" data-view="manual" aria-pressed="true">내 순서</button>
@@ -1026,6 +1040,7 @@
       <button class="gchip" type="button" data-g="family" aria-pressed="false">가족<b id="gcFamily">0</b></button>
       <button class="gchip" type="button" data-g="shopping" aria-pressed="false">장보기<b id="gcShopping">0</b></button>
       <button class="gchip" type="button" data-g="other" aria-pressed="false">기타<b id="gcOther">0</b></button>
+      <button class="gchip done" type="button" data-g="done" aria-pressed="false" title="완료한 할일만 최신 완료순으로">완료<b id="gcDone">0</b></button>
     </div>
     <p class="view-note" id="viewNote" hidden>우선순위순 보기 — 순서 이동은 ‘내 순서’에서 가능합니다.</p>
 
@@ -1204,7 +1219,7 @@
   </div>
 
   <footer class="colophon">
-    <span>Quick Todo · V5.2 · Local + Firebase Sync</span>
+    <span>Quick Todo · V5.4 · Local + Firebase Sync</span>
     <span class="pg">— 02 —</span>
   </footer>
 </div>
@@ -1215,7 +1230,7 @@
 <form class="composer" id="composer" autocomplete="off">
   <div class="comp-top">
     <span class="comp-label">New Entry</span>
-    <span class="comp-hint">Enter ↵ 로 바로 등록</span>
+    <span class="comp-hint" id="compHint">Enter ↵ 로 바로 등록</span>
   </div>
   <div class="grp-row" role="group" aria-label="그룹 선택">
     <span class="grp-lbl" aria-hidden="true">그룹</span>
@@ -1277,7 +1292,7 @@
   var GROUPS = ["personal", "work", "family", "shopping", "other"];
   var GROUP_LABEL = { personal: "개인", work: "업무", family: "가족", shopping: "장보기", other: "기타" };
 
-  var state = { items: [], doneOpen: true, view: "manual", gfilter: "all", gopen: {} };
+  var state = { items: [], doneOpen: true, view: "manual", gfilter: "all", gopen: {}, doneSecOpen: false };
   var draft = { tag: null, due: null, group: null };
   var editing = null;          // { id, text, priority, tag, due, group }
   var freshId = null;
@@ -1301,11 +1316,13 @@
   var viewBtns = document.querySelectorAll(".viewtoggle button");
   var grpChips = document.querySelectorAll(".grp-filter .gchip");
   var grpPicks = document.querySelectorAll(".grp-pick");
+  var compHint = $("compHint");
   var gcAll = $("gcAll"), gcPersonal = $("gcPersonal"), gcWork = $("gcWork"), gcFamily = $("gcFamily");
-  var gcShopping = $("gcShopping"), gcOther = $("gcOther");
+  var gcShopping = $("gcShopping"), gcOther = $("gcOther"), gcDone = $("gcDone");
+  var listLabel = $("listLabel");
 
   function groupOf(it){ return GROUPS.indexOf(it.group) >= 0 ? it.group : "other"; }
-  function defaultGroup(){ return state.gfilter !== "all" ? state.gfilter : "personal"; }
+  function defaultGroup(){ return GROUPS.indexOf(state.gfilter) >= 0 ? state.gfilter : "personal"; }
 
   /* ── dates ─────────────────────────────────────────── */
   function startOfDay(d){ var x = new Date(d.getTime()); x.setHours(0,0,0,0); return x; }
@@ -1315,6 +1332,17 @@
   }
   function parseYmd(s){ var p = String(s).split("-"); return new Date(+p[0], (+p[1])-1, +p[2]); }
   function md(s){ var d = parseYmd(s); return String(d.getMonth()+1).padStart(2,"0") + "." + String(d.getDate()).padStart(2,"0"); }
+
+  /* 완료 시각 표기 — 오늘/어제는 시:분까지, 그 전은 월.일 시:분 */
+  function whenLabel(ts){
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return "";
+    var diff = Math.round((startOfDay(new Date()) - startOfDay(d)) / DAY);
+    var hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    if (diff === 0) return "오늘 " + hm + " 완료";
+    if (diff === 1) return "어제 " + hm + " 완료";
+    return (d.getMonth()+1) + "." + String(d.getDate()).padStart(2, "0") + " " + hm + " 완료";
+  }
 
   function ddayInfo(s){
     var diff = Math.round((startOfDay(parseYmd(s)) - startOfDay(new Date())) / DAY);
@@ -1404,8 +1432,9 @@
           });
           state.doneOpen = data.doneOpen !== false;
           state.view = (data.view === "pri" || data.view === "group") ? data.view : "manual";
-          state.gfilter = GROUPS.indexOf(data.gfilter) >= 0 ? data.gfilter : "all";
+          state.gfilter = (GROUPS.indexOf(data.gfilter) >= 0 || data.gfilter === "done") ? data.gfilter : "all";
           state.gopen = (data.gopen && typeof data.gopen === "object") ? data.gopen : {};
+          state.doneSecOpen = data.doneSecOpen === true;
           seeded = false;
         }
       }
@@ -1418,6 +1447,7 @@
       state.view = "manual";
       state.gfilter = "all";
       state.gopen = {};
+      state.doneSecOpen = false;
     }
     var changed = migrate();
     /* 기한이 지난 미완료 항목은 '이월'로 표시 — 📅 이월·일정반영 배지와 함께 동기화 */
@@ -1477,7 +1507,8 @@
         doneOpen: state.doneOpen,
         view: state.view,
         gfilter: state.gfilter,
-        gopen: state.gopen
+        gopen: state.gopen,
+        doneSecOpen: state.doneSecOpen
       }));
     } catch(e) { /* private mode — keep in memory */ }
     syncLocal();
@@ -1766,7 +1797,17 @@
   }
   function doneItems(){
     return state.items.filter(function(i){ return i.done; })
-      .sort(function(a,b){ return (b.completedAt || 0) - (a.completedAt || 0); });
+      .sort(function(a,b){
+        return (b.completedAt || b.updatedAt || b.createdAt || 0)
+             - (a.completedAt || a.updatedAt || a.createdAt || 0);
+      });
+  }
+  /* 지금 보고 있는 필터에 맞는 완료 항목 (그룹 필터면 그 그룹만, ‘완료’·‘전체’면 전부) */
+  function doneInFilter(){
+    return doneItems().filter(function(i){
+      if (state.gfilter === "all" || state.gfilter === "done") return true;
+      return groupOf(i) === state.gfilter;
+    });
   }
   function topOrder(){
     var min = null;
@@ -1806,6 +1847,15 @@
     var tags = el("div", "meta-tags");
 
     tags.appendChild(el("span", "tag tag-grp g-" + groupOf(item), GROUP_LABEL[groupOf(item)]));
+
+    if (isDone) {
+      var wts = item.completedAt || item.updatedAt || item.createdAt;
+      if (wts) {
+        var wtag = el("span", "tag tag-when", whenLabel(wts));
+        wtag.title = new Date(wts).toLocaleString("ko-KR");
+        tags.appendChild(wtag);
+      }
+    }
 
     var nextP = item.priority === 1 ? 2 : (item.priority === 2 ? 3 : 1);
     var pb = el("button", "pri", "P" + item.priority);
@@ -2040,15 +2090,87 @@
     return li;
   }
 
-  function renderOpenList(open){
+  /* 그룹별 보기의 마지막 ‘완료’ 섹션 — 기본 접힘, 열면 최신 완료순 */
+  function doneSection(list){
+    var li = el("li", "grp-sec grp-sec-done");
+    li.dataset.group = "done";
+    var isOpen = state.doneSecOpen === true;
+
+    var head = el("button", "grp-head");
+    head.type = "button";
+    head.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    head.setAttribute("aria-controls", "grpBody-done");
+    head.setAttribute("aria-label", "완료 " + list.length + "건 " + (isOpen ? "접기" : "펼치기"));
+    head.appendChild(el("span", "gdot done"));
+    head.appendChild(el("span", "grp-name", "완료"));
+    head.appendChild(el("span", "grp-n", String(list.length).padStart(2, "0")));
+    head.appendChild(el("span", "col-rule"));
+    var chev = el("span", "chev");
+    chev.innerHTML = CHEV;
+    head.appendChild(chev);
+
+    var body = el("div", "grp-body");
+    body.id = "grpBody-done";
+    body.hidden = !isOpen;
+    if (list.length) {
+      var ul = el("ul", "items");
+      list.forEach(function(it, i){ ul.appendChild(rowOf(it, i + 1, true, list.length)); });
+      body.appendChild(ul);
+      var clr = el("div", "clear-row");
+      var cbtn = el("button", "clear-btn", "완료 항목 비우기");
+      cbtn.type = "button";
+      var cArmed = false, cTimer = null;
+      cbtn.addEventListener("click", function(){
+        if (!cArmed) {
+          cArmed = true;
+          cbtn.textContent = "한 번 더 누르면 비웁니다";
+          cbtn.classList.add("armed");
+          clearTimeout(cTimer);
+          cTimer = setTimeout(function(){
+            cArmed = false;
+            cbtn.textContent = "완료 항목 비우기";
+            cbtn.classList.remove("armed");
+          }, 3600);
+          return;
+        }
+        clearTimeout(cTimer);
+        cArmed = false;
+        deleteAllDone();
+      });
+      clr.appendChild(cbtn);
+      body.appendChild(clr);
+    } else {
+      body.appendChild(el("p", "grp-empty", "완료된 할일이 없습니다."));
+    }
+
+    head.addEventListener("click", function(){
+      var open = head.getAttribute("aria-expanded") === "true";
+      head.setAttribute("aria-expanded", open ? "false" : "true");
+      head.setAttribute("aria-label", "완료 " + list.length + "건 " + (open ? "펼치기" : "접기"));
+      body.hidden = open;
+      state.doneSecOpen = !open;
+      save();
+      live("완료 섹션 " + (open ? "접음" : "펼침"));
+    });
+
+    li.appendChild(head);
+    li.appendChild(body);
+    return li;
+  }
+
+  function renderOpenList(open, doneList){
     var frag = document.createDocumentFragment();
-    if (state.view === "group") {
+    if (state.gfilter === "done") {
+      /* ‘완료’ 필터: 완료 항목만 평면 목록으로 (최신 완료순) */
+      doneList.forEach(function(it, i){ frag.appendChild(rowOf(it, i + 1, true, doneList.length)); });
+    } else if (state.view === "group") {
       GROUPS.forEach(function(g){
         if (state.gfilter !== "all" && state.gfilter !== g) return;
         var list = open.filter(function(it){ return groupOf(it) === g; });
         if (!list.length) return;
         frag.appendChild(groupSection(g, list));
       });
+      frag.appendChild(doneSection(doneList));   /* 5개 그룹 뒤 완료 섹션 */
     } else {
       open.forEach(function(it, i){ frag.appendChild(rowOf(it, i + 1, false, open.length)); });
     }
@@ -2057,16 +2179,25 @@
 
   function render(){
     var allOpen = state.items.filter(function(i){ return !i.done; });
-    var open = openItems();
+    var total = state.items.length;
+    var doneSel = state.gfilter === "done";
+    var open = doneSel ? [] : openItems();
     var done = doneItems();
+    var doneShown = doneInFilter();
+    var groupViewDone = state.view === "group" && !doneSel;
 
-    renderOpenList(open);
-    openCount.textContent = String(allOpen.length).padStart(2, "0");
-    emptyBox.hidden = open.length !== 0;
-    if (!open.length) {
+    renderOpenList(open, doneShown);
+    var shownN = doneSel ? doneShown.length : open.length;
+    openCount.textContent = String(doneSel ? doneShown.length : allOpen.length).padStart(2, "0");
+    if (listLabel) listLabel.textContent = doneSel ? "Completed Items" : "Open Items";
+    emptyBox.hidden = shownN !== 0;
+    if (!shownN) {
       var eSerif = emptyBox.querySelector(".e-serif");
       var eSub = emptyBox.querySelector(".e-sub");
-      if (state.gfilter !== "all") {
+      if (doneSel) {
+        eSerif.textContent = "완료된 할일이 없습니다.";
+        eSub.textContent = "할일을 하나하나 체크하면 이곳에 최신 완료순으로 모입니다.";
+      } else if (state.gfilter !== "all") {
         eSerif.textContent = GROUP_LABEL[state.gfilter] + " 그룹에 열린 할일이 없습니다.";
         eSub.textContent = "아래 입력창에서 추가하면 " + GROUP_LABEL[state.gfilter] + " 그룹으로 바로 들어갑니다.";
       } else {
@@ -2082,7 +2213,6 @@
     noDone.hidden = done.length !== 0;
     clearRow.hidden = done.length === 0;
 
-    var total = state.items.length;
     var pct = total ? Math.round(done.length / total * 100) : 0;
     var todayStr = ymd(new Date());
     var todayOpen = allOpen.filter(function(i){
@@ -2108,6 +2238,7 @@
     if (gcFamily) gcFamily.textContent = gc.family;
     if (gcShopping) gcShopping.textContent = gc.shopping;
     if (gcOther) gcOther.textContent = gc.other;
+    if (gcDone) gcDone.textContent = done.length;
 
     setNum(rateNum, pct);
     setNum(openNum, allOpen.length);
@@ -2117,7 +2248,8 @@
 
     doneToggle.setAttribute("aria-expanded", state.doneOpen ? "true" : "false");
     doneBody.hidden = !state.doneOpen;
-    $("doneBlock").hidden = total === 0;
+    /* ‘완료’ 필터나 그룹별 보기에서는 완료 섹션이 메인 목록에 있으므로 아래 Completed 블록을 숨김 */
+    $("doneBlock").hidden = total === 0 || doneSel || groupViewDone;
 
     viewBtns.forEach(function(b){
       b.setAttribute("aria-pressed", b.dataset.view === state.view ? "true" : "false");
@@ -2126,17 +2258,20 @@
       b.setAttribute("aria-pressed", b.dataset.g === state.gfilter ? "true" : "false");
     });
 
-    if (state.view === "pri") {
+    if (doneSel) {
+      viewNote.hidden = false;
+      viewNote.textContent = "완료 항목만 표시 중 — 최신 완료순 · 체크를 풀면 원래 그룹으로 돌아갑니다.";
+    } else if (state.view === "pri") {
       viewNote.hidden = false;
       viewNote.textContent = "우선순위순 보기 — 순서 이동은 ‘내 순서’에서 가능합니다.";
     } else if (state.view === "group") {
       viewNote.hidden = false;
-      viewNote.textContent = "그룹별 보기 — 개인 → 업무 → 가족 → 장보기 → 기타 순서 · 그룹 이름을 탭하면 접고 펼칩니다.";
+      viewNote.textContent = "그룹별 보기 — 개인 → 업무 → 가족 → 장보기 → 기타 → 완료 순서 · 그룹 이름을 탭하면 접고 펼칩니다.";
     } else {
       viewNote.hidden = state.gfilter === "all";
       viewNote.textContent = "";
     }
-    if (state.gfilter !== "all") {
+    if (!doneSel && state.gfilter !== "all") {
       var filterNote = GROUP_LABEL[state.gfilter] + " 그룹만 표시 중 — 전체 잔여 "
         + allOpen.length + "건 중 " + open.length + "건";
       viewNote.hidden = false;
@@ -2203,6 +2338,12 @@
         var x = find(id);
         if (x) { x.done = false; x.completedAt = null; save(); render(); }
       }, 3200);
+    } else if (state.gfilter === "done") {
+      /* ‘완료’ 필터에서 체크를 풀면 즉시 목록에서 빠져 원래 그룹으로 돌아갑니다 */
+      toast("미완료로 복구 · " + GROUP_LABEL[groupOf(it)], "실행취소", function(){
+        var x = find(id);
+        if (x) { x.done = true; x.completedAt = Date.now(); save(); render(); }
+      }, 3200);
     }
   }
 
@@ -2258,6 +2399,11 @@
     }
     clearTimeout(clearTimer);
     clearArmed = false;
+    deleteAllDone();
+  }
+
+  /* 완료 항목 모두 삭제 — Completed 블록과 그룹별 보기의 완료 섹션이 같이 씁니다 */
+  function deleteAllDone(){
     var removed = state.items.filter(function(i){ return i.done; });
     if (!removed.length) return;
     if (editing && removed.some(function(i){ return i.id === editing.id; })) editing = null;
@@ -2354,6 +2500,11 @@
     grpPicks.forEach(function(b){
       b.setAttribute("aria-pressed", b.dataset.g === draft.group ? "true" : "false");
     });
+    if (compHint) {
+      compHint.textContent = state.gfilter === "done"
+        ? "완료 필터 — 새 할일은 미완료로 추가됩니다"
+        : "Enter ↵ 로 바로 등록";
+    }
     var showDue = draft.tag === "due";
     duePanel.hidden = !showDue;
     if (showDue) {
@@ -2464,18 +2615,19 @@
     });
   });
 
-  /* 그룹 필터 칩 */
+  /* 그룹 필터 칩 (개인·업무·가족·장보기·기타·완료) */
   grpChips.forEach(function(b){
     b.addEventListener("click", function(){
       var g = b.dataset.g;
       if (state.gfilter === g) return;
-      state.gfilter = GROUPS.indexOf(g) >= 0 ? g : "all";
+      state.gfilter = (GROUPS.indexOf(g) >= 0 || g === "done") ? g : "all";
       if (editing) editing = null;
       draft.group = defaultGroup();
       save();
       render();
       renderDraft();
-      live(state.gfilter === "all" ? "전체 그룹 보기" : GROUP_LABEL[state.gfilter] + " 그룹만 보기");
+      live(state.gfilter === "done" ? "완료 항목만 최신 완료순으로 보기"
+        : (state.gfilter === "all" ? "전체 그룹 보기" : GROUP_LABEL[state.gfilter] + " 그룹만 보기"));
     });
   });
 
