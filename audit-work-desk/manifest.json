@@ -1,0 +1,16 @@
+{
+  "name": "Audit & Work Desk · 5인 감사·보고 도표·규정 비교",
+  "short_name": "Audit & Work",
+  "description": "퀵 투두의 업무·토론 안건과 오늘의 규제동향을 받아 5인 감사 점검과 팀장 최종 권고안을 만들고, 리스크 매트릭스·우선순위 표로 보고용 도표를 뽑고, 약관·규정 개정 전후를 문구 단위로 비교하는 모바일 데스크.",
+  "lang": "ko-KR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#070B09",
+  "background_color": "#070B09",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../lock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070B09">
+<title>Audit &amp; Work Desk · 5인 감사·보고 도표·규정 비교</title>
+<meta name="description" content="Audit &amp; Work Desk — 퀵 투두의 업무·토론 안건과 오늘의 규제동향을 그대로 받아 5인 감사 점검(규제·법무 / 리스크·통제 / IT·AI 보안 / 재무·비용효율 / 현장·프로세스)과 팀장 최종 권고안을 만들고, 리스크 매트릭스·우선순위 표로 보고용 도표를 뽑고, 약관·규정 개정 전후를 문구 단위로 비교합니다. Gemini 키가 없어도 규칙 기반 점검이 바로 작동합니다.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Audit &amp; Work">
+<style>
+  :root{
+    --bg:#070B09;
+    --panel:#0E1512;
+    --panel2:#121C18;
+    --panel3:#0A1210;
+    --line:rgba(242,240,233,.10);
+    --line2:rgba(242,240,233,.055);
+    --text:#F2F0E9;
+    --text2:#DADED9;
+    --muted:#A7ADAB;
+    --dim:#8A9190;
+    --green:#34E0A1;
+    --green-txt:#5CEBB8;
+    --green-soft:rgba(52,224,161,.11);
+    --green-line:rgba(52,224,161,.38);
+    --red:#FF8A94;
+    --red-soft:rgba(255,138,148,.14);
+    --amber:#F3C97B;
+    --amber-soft:rgba(243,201,123,.13);
+    --blue:#8FC7FF;
+    --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",Roboto,"Helvetica Neue",Arial,"Liberation Sans",sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 34% at 96% -6%,rgba(52,224,161,.10),transparent 62%),
+      radial-gradient(90% 26% at -12% 6%,rgba(242,240,233,.025),transparent 70%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:14.5px;
+    line-height:1.5;
+    letter-spacing:-.01em;
+    overflow-x:hidden;
+    padding-top:30px;
+    padding-bottom:calc(26px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  body.locked{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  input,select,textarea{font:inherit;color:inherit}
+  h1,h2,h3,h4,p{margin:0}
+  :focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:8px}
+  .wrap{width:100%;max-width:430px;margin:0 auto;padding:0 14px}
+
+  /* ---------- 기준일 고정 배지 ---------- */
+  .asofbar{
+    position:fixed;top:0;left:0;right:0;z-index:90;
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;
+    padding:5px 10px;background:#0A100D;color:#E8EAE7;
+    border-bottom:1px solid var(--green-line);
+    font:600 12px/1.4 var(--sans);letter-spacing:.01em;text-align:center;
+  }
+  .asofbar .lbl{font-weight:500;color:var(--dim);font-size:12px;letter-spacing:.1em}
+  .asofbar b{color:var(--green);font-weight:800;font-size:12px}
+  .asofbar .note{color:var(--muted);font-weight:500;font-size:12px}
+
+  /* ---------- 헤더 ---------- */
+  header.top{display:flex;align-items:center;gap:10px;padding:14px 0 11px}
+  header.top img{width:38px;height:38px;border-radius:11px;flex:0 0 auto}
+  .brand{min-width:0;flex:1}
+  .brand h1{font-size:18.5px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+  .brand h1 em{font-style:normal;color:var(--green)}
+  .brand p{font-size:12px;color:var(--muted);margin-top:2px;letter-spacing:.01em}
+  .modechip{
+    flex:0 0 auto;font-family:var(--mono);font-size:12px;font-weight:700;
+    padding:5px 8px;border-radius:8px;border:1px solid var(--green-line);
+    background:var(--green-soft);color:var(--green);
+  }
+
+  /* ---------- 탭 ---------- */
+  .tabs{
+    position:sticky;top:30px;z-index:60;display:flex;gap:6px;
+    margin:0 -14px;padding:8px 14px 9px;
+    background:rgba(7,11,9,.96);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line2);
+  }
+  .tab{
+    flex:1 1 0;min-width:0;height:46px;border-radius:11px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border:1px solid var(--line);background:var(--panel);
+    color:var(--muted);font-size:12.5px;font-weight:800;line-height:1.15;
+    transition:border-color .15s,background .15s,color .15s;
+  }
+  .tab .n{font-family:var(--mono);font-size:12px;font-weight:700;opacity:.8}
+  .tab[aria-selected="true"]{color:var(--green);border-color:var(--green-line);background:var(--green-soft)}
+  .pane{display:none}
+  .pane.on{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:.4}to{opacity:1}}
+
+  /* ---------- 공용 ---------- */
+  .card{background:linear-gradient(168deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:12px}
+  .card + .card{margin-top:9px}
+  .card.hl{border-color:var(--green-line);background:linear-gradient(160deg,rgba(52,224,161,.12),var(--panel2) 52%,var(--panel))}
+  .sech{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:17px 0 8px;padding:0 2px}
+  .sech h2{font-size:14px;font-weight:800;letter-spacing:-.015em}
+  .sech h2 span{color:var(--green)}
+  .sech .cnt{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .ttl{font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.32;word-break:keep-all}
+  .lbl{font-size:12px;line-height:1.55;color:var(--muted);word-break:keep-all}
+  .lbl b{color:var(--text2);font-weight:700}
+  .mono{font-family:var(--mono);font-size:12px;letter-spacing:.01em;color:var(--dim)}
+  .row-between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .divider{height:1px;background:var(--line2);margin:10px 0}
+  .tag{
+    display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+    font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.01em;
+    padding:3px 7px;border-radius:7px;
+    background:rgba(242,240,233,.05);border:1px solid var(--line);color:var(--muted);
+  }
+  .tag.g{color:var(--green);border-color:var(--green-line);background:var(--green-soft)}
+  .tag.r{color:var(--red);border-color:rgba(255,138,148,.4);background:var(--red-soft)}
+  .tag.a{color:var(--amber);border-color:rgba(243,201,123,.38);background:var(--amber-soft)}
+  .tag.b{color:var(--blue);border-color:rgba(143,199,255,.34);background:rgba(143,199,255,.10)}
+
+  /* 버튼 */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:44px;padding:0 13px;border-radius:11px;white-space:nowrap;
+    border:1px solid var(--line);background:var(--panel2);
+    font-size:13.5px;font-weight:800;color:var(--text);letter-spacing:-.01em;
+    transition:transform .12s,border-color .15s,background .15s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.pri{background:var(--green);border-color:var(--green);color:#05231A}
+  .btn.ghost{min-height:34px;padding:0 10px;font-size:12.5px;font-weight:700;color:var(--text2);background:rgba(242,240,233,.04)}
+  .btn.ghost.danger{color:var(--red);border-color:rgba(255,138,148,.32)}
+  .btn.full{width:100%}
+  .btn:disabled{opacity:.55}
+  .btnrow{display:flex;gap:7px;flex-wrap:wrap}
+  .btnrow > .btn{flex:1 1 0;min-width:0}
+
+  /* 입력 */
+  textarea,input[type="text"],input[type="password"],select{
+    width:100%;background:var(--panel3);border:1px solid var(--line);border-radius:10px;
+    color:var(--text);font-size:14px;line-height:1.55;padding:10px 11px;outline:none;
+    -webkit-appearance:none;appearance:none;
+  }
+  textarea{resize:vertical;min-height:78px;font-size:14px}
+  textarea:focus,input:focus,select:focus{border-color:var(--green-line);box-shadow:0 0 0 3px rgba(52,224,161,.10)}
+  ::placeholder{color:#77807C}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px}
+  .field{display:flex;gap:7px}
+  .field input{flex:1;min-width:0}
+
+  /* 칩 */
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:1px 0 3px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;padding:6px 9px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(242,240,233,.04);font-size:12px;font-weight:700;color:var(--text2);white-space:nowrap;
+  }
+  .chip:active{background:var(--green-soft);border-color:var(--green-line)}
+
+  /* ---------- 1탭 : 안건 ---------- */
+  .todolist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .todo{
+    display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;
+    padding:9px 10px;border-radius:11px;border:1px solid var(--line);
+    background:rgba(242,240,233,.035);
+  }
+  .todo:active{border-color:var(--green-line);background:var(--green-soft)}
+  .todo .tb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .todo .txt{flex:1;min-width:0;font-size:13px;line-height:1.45;color:var(--text);word-break:keep-all;overflow-wrap:anywhere}
+  .todo .go{flex:0 0 auto;color:var(--green);font-size:13px;font-weight:800;font-family:var(--mono)}
+  .todo .p{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--dim)}
+  .todo .p.p1{color:var(--red)}
+  .todo .p.p2{color:var(--amber)}
+  .emptybox{
+    padding:14px 11px;text-align:center;border:1px dashed var(--line);border-radius:11px;
+    background:rgba(242,240,233,.015);font-size:12.5px;line-height:1.5;color:var(--muted);word-break:keep-all;
+  }
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  .stat{background:rgba(242,240,233,.045);border:1px solid var(--line2);border-radius:9px;padding:7px 8px;min-width:0}
+  .stat b{display:block;font-family:var(--mono);font-size:13px;font-weight:800;color:var(--green);letter-spacing:-.01em;word-break:keep-all}
+  .stat i{display:block;font-style:normal;font-size:12px;line-height:1.4;color:var(--muted);margin-top:2px;word-break:keep-all}
+  .actbox{
+    margin-top:9px;padding:8px 9px;border-radius:9px;
+    background:var(--green-soft);border-left:2px solid var(--green);
+    font-size:12.5px;line-height:1.5;color:var(--text2);word-break:keep-all;
+  }
+  .actbox b{display:block;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--green);margin-bottom:2px}
+
+  /* 위원 카드 */
+  .acard{border:1px solid var(--line);border-radius:13px;padding:11px;background:linear-gradient(168deg,var(--panel2),var(--panel))}
+  .acard + .acard{margin-top:7px}
+  .acard .ah{display:flex;align-items:center;gap:8px}
+  .acard .ico{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--green-soft);border:1px solid var(--green-line);color:var(--green);font-size:14px;font-weight:800}
+  .acard .nm{flex:1;min-width:0}
+  .acard .nm b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .acard .nm span{display:block;font-size:12px;color:var(--dim);margin-top:1px}
+  .acard .lede{margin-top:7px;font-size:13px;font-weight:700;line-height:1.42;color:var(--text2);word-break:keep-all}
+  .acard ul{margin:7px 0 0;padding:0;list-style:none}
+  .acard li{position:relative;padding-left:11px;font-size:12.5px;line-height:1.55;color:var(--muted);word-break:keep-all}
+  .acard li + li{margin-top:3px}
+  .acard li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--green);opacity:.8}
+  .acard.wait{opacity:.62}
+
+  /* 팀장 카드 */
+  .mgr{border:1px solid var(--green-line);border-radius:14px;padding:12px;background:linear-gradient(160deg,rgba(52,224,161,.13),var(--panel2) 54%,var(--panel))}
+  .mgr .mlab{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--green);text-transform:uppercase}
+  .mgr h3{margin-top:6px;font-size:15.5px;font-weight:800;line-height:1.3;letter-spacing:-.02em;word-break:keep-all}
+  .mgr .sum{margin-top:6px;font-size:13px;line-height:1.6;color:var(--text2);word-break:keep-all}
+  .mgr .blocks{margin-top:10px;display:flex;flex-direction:column;gap:9px}
+  .mblock{background:rgba(7,11,9,.42);border:1px solid var(--line2);border-radius:10px;padding:9px 10px}
+  .mblock h4{font-size:12.5px;font-weight:800;color:var(--green);letter-spacing:.01em}
+  .mblock ol,.mblock ul{margin:6px 0 0;padding:0;list-style:none;counter-reset:mb}
+  .mblock li{position:relative;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--text2);word-break:keep-all}
+  .mblock li + li{margin-top:4px}
+  .mblock ol li::before{counter-increment:mb;content:counter(mb);position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:4px;background:var(--green-soft);border:1px solid var(--green-line);color:var(--green);font-family:var(--mono);font-size:12px;font-weight:700;line-height:12px;text-align:center}
+  .mblock ul li::before{content:"";position:absolute;left:5px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--amber)}
+  .riskrow{display:flex;align-items:flex-start;gap:7px}
+  .riskrow .g{flex:0 0 auto;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:800}
+  .g.hi{background:var(--red-soft);color:var(--red);border:1px solid rgba(255,138,148,.42)}
+  .g.mid{background:var(--amber-soft);color:var(--amber);border:1px solid rgba(243,201,123,.4)}
+  .g.lo{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+  .riskrow .rt{flex:1;min-width:0}
+  .riskrow .rt b{display:block;font-size:12.5px;font-weight:800;color:var(--text2);line-height:1.4;word-break:keep-all}
+  .riskrow .rt span{display:block;font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:1px}
+
+  /* 진행/알림 */
+  .prog{margin-top:9px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(242,240,233,.03)}
+  .prog .pt{font-size:12.5px;color:var(--text2);word-break:keep-all}
+  .bar{margin-top:7px;height:4px;border-radius:99px;background:rgba(242,240,233,.09);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1B8F6A,var(--green));transition:width .3s}
+  .note{margin-top:8px;font-size:12px;line-height:1.55;color:var(--dim);word-break:keep-all}
+  .warnbox{padding:9px 10px;border-radius:10px;border:1px solid rgba(243,201,123,.34);background:var(--amber-soft);font-size:12.5px;line-height:1.55;color:var(--amber);word-break:keep-all;margin-top:9px}
+
+  /* ---------- 2탭 : 매트릭스 ---------- */
+  .mxbox{margin-top:9px;background:rgba(7,11,9,.4);border:1px solid var(--line2);border-radius:11px;padding:8px 6px 4px}
+  .mxbox svg{display:block;width:100%;height:auto}
+  .legend{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .lg{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+  .lg i{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+  .srcbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+
+  .itemrow{display:grid;grid-template-columns:1fr 58px 58px 30px;gap:6px;align-items:center;margin-top:6px}
+  .itemrow input{font-size:13px;padding:8px 9px;min-height:36px}
+  .itemrow select{font-size:13px;padding:8px 20px 8px 6px;min-height:36px}
+  .itemrow .del{width:30px;height:36px;border-radius:8px;border:1px solid var(--line);background:rgba(242,240,233,.04);color:var(--dim);font-size:14px;line-height:1}
+  .thead{display:grid;grid-template-columns:1fr 58px 58px 30px;gap:6px;margin-top:9px;padding:0 1px}
+  .thead span{font-size:12px;color:var(--dim);font-weight:700;text-align:center}
+  .thead span:first-child{text-align:left}
+
+  table.ptab{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:9px}
+  table.ptab th{font-size:12px;font-weight:700;color:var(--dim);text-align:left;padding:0 4px 6px;border-bottom:1px solid var(--line)}
+  table.ptab td{font-size:12.5px;padding:8px 4px;border-bottom:1px solid var(--line2);vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+  table.ptab td.n{font-family:var(--mono);font-weight:800;text-align:center;color:var(--green)}
+  table.ptab td.v{font-family:var(--mono);text-align:center;color:var(--text2)}
+  table.ptab td.s{font-family:var(--mono);font-weight:800;text-align:center}
+  table.ptab td.s.hi{color:var(--red)}
+  table.ptab td.s.mid{color:var(--amber)}
+  table.ptab td.s.lo{color:var(--green)}
+  table.ptab tbody tr:last-child td{border-bottom:0}
+  table.ptab .rk{font-weight:700;color:var(--text2);line-height:1.45}
+
+  .out{width:100%;min-height:170px;font-family:var(--mono);font-size:12px;line-height:1.65;background:var(--panel3);border:1px solid var(--line);border-radius:10px;color:var(--text2);padding:10px}
+
+  /* ---------- 3탭 : diff ---------- */
+  .pairbox{display:flex;flex-direction:column;gap:7px}
+  .pairbox label{font-size:12px;font-weight:800;color:var(--muted)}
+  .pairbox textarea{min-height:112px;font-size:13.5px;line-height:1.6}
+  .diffbox{margin-top:9px;background:var(--panel3);border:1px solid var(--line);border-radius:11px;padding:10px 11px;font-size:13px;line-height:1.8;color:var(--text2);white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto}
+  .d-ins{color:#05231A;background:var(--green);border-radius:3px;padding:0 2px;font-weight:700}
+  .d-del{color:#FFC3C8;background:rgba(255,138,148,.20);border-radius:3px;padding:0 2px;text-decoration:line-through;text-decoration-color:rgba(255,138,148,.7)}
+  .chglist{margin:8px 0 0;padding:0;list-style:none}
+  .chglist li{font-size:12.5px;line-height:1.55;color:var(--text2);padding:7px 9px;border-radius:9px;background:rgba(242,240,233,.035);border:1px solid var(--line2);word-break:break-word}
+  .chglist li + li{margin-top:5px}
+  .chglist b{color:var(--green);font-weight:800}
+  .chglist em{font-style:normal;color:var(--red);font-weight:700}
+  .statrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+
+  /* 런처 */
+  .launch{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+  .lcard{display:flex;align-items:center;gap:8px;padding:10px;border-radius:11px;border:1px solid var(--line);background:linear-gradient(168deg,var(--panel2),var(--panel));min-width:0}
+  .lcard .gl{flex:0 0 auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--green-soft);border:1px solid var(--green-line);color:var(--green);font-family:var(--mono);font-size:12px;font-weight:800}
+  .lcard .ln{min-width:0}
+  .lcard .ln b{display:block;font-size:12.5px;font-weight:800;line-height:1.3;word-break:keep-all}
+  .lcard .ln span{display:block;font-size:12px;color:var(--dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lcard.wide{grid-column:1 / -1}
+
+  footer{margin-top:18px;padding:13px 2px 4px;border-top:1px solid var(--line2);font-size:12px;line-height:1.6;color:var(--dim);word-break:keep-all}
+  footer b{color:var(--text2);font-weight:700}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+    z-index:200;max-width:330px;padding:10px 14px;border-radius:11px;
+    background:#15211C;border:1px solid var(--green-line);color:var(--text);
+    font-size:12.5px;font-weight:700;line-height:1.4;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:360px){
+    .brand h1{font-size:17px}
+    .itemrow,.thead{grid-template-columns:1fr 52px 52px 28px}
+    .launch{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<div class="asofbar" role="note" aria-label="데이터 기준일">
+  <span class="lbl">기준일</span><b id="asofDate">2026.12.11</b>
+  <span class="note" id="asofNote">· 규제동향 07:00 · 점검 프레임워크 v1</span>
+</div>
+
+<div class="wrap">
+  <header class="top">
+    <img src="./icon-192.png" alt="" width="38" height="38" decoding="async">
+    <div class="brand">
+      <h1>Audit &amp; Work <em>Desk</em></h1>
+      <p>5인 감사 · 투두 안건 · 보고 도표 · 규정 비교</p>
+    </div>
+    <span class="modechip" id="modeChip">RULE</span>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="화면 선택">
+    <button class="tab" role="tab" id="tab-t1" aria-selected="true" aria-controls="pane-t1" data-tab="t1"><span class="n">01</span>위원회·안건</button>
+    <button class="tab" role="tab" id="tab-t2" aria-selected="false" aria-controls="pane-t2" data-tab="t2"><span class="n">02</span>보고 도표</button>
+    <button class="tab" role="tab" id="tab-t3" aria-selected="false" aria-controls="pane-t3" data-tab="t3"><span class="n">03</span>규정 비교</button>
+  </nav>
+
+  <!-- ==================== 1탭 ==================== -->
+  <section class="pane on" id="pane-t1" role="tabpanel" aria-labelledby="tab-t1">
+
+    <div class="sech"><h2>오늘의 <span>규제동향</span> 안건</h2><span class="cnt" id="feedMeta">07:00</span></div>
+    <div class="card hl" id="feedCard">
+      <div class="row-between">
+        <span class="tag g" id="feedTag">규제동향 · 07:00</span>
+        <span class="mono" id="feedSrc">불러오는 중</span>
+      </div>
+      <h3 class="ttl" id="feedTitle" style="margin-top:8px">오늘의 규제동향을 불러오고 있습니다</h3>
+      <p class="lbl" id="feedSum" style="margin-top:5px">잠시만 기다려 주세요.</p>
+      <div class="statgrid" id="feedStats"></div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn pri" id="feedUse" type="button">이 주제로 감사 점검</button>
+      </div>
+    </div>
+
+    <div class="sech"><h2>퀵 투두 <span>업무·토론</span> 안건</h2><span class="cnt" id="todoMeta">—</span></div>
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <b style="font-size:13px">미완료 업무 · Debate- 안건</b>
+          <p class="lbl">읽기 전용으로 불러옵니다. 여기서 투두를 바꾸지 않습니다.</p>
+        </div>
+        <button class="btn ghost" id="todoReload" type="button">새로고침</button>
+      </div>
+      <div class="todolist" id="todoList">
+        <div class="emptybox">안건을 불러오는 중입니다…</div>
+      </div>
+    </div>
+
+    <div class="sech"><h2>감사 <span>안건</span> 입력</h2><span class="cnt">한 줄이면 충분</span></div>
+    <div class="card">
+      <label class="lbl" for="topic" style="display:block">감사 주제·확인하려는 지점</label>
+      <textarea id="topic" rows="3" maxlength="300" placeholder="예: 관리자 계정 이중인증·화이트리스트 의무화에 따른 접근통제 점검" style="margin-top:5px"></textarea>
+      <div class="row-between" style="margin-top:5px">
+        <span class="mono" id="topicCnt">0/300</span>
+        <span class="mono">참고자료는 아래에</span>
+      </div>
+      <p class="lbl" style="margin-top:9px;font-weight:700">추천 안건</p>
+      <div class="chips" id="topicChips" aria-label="추천 안건"></div>
+      <label class="lbl" for="source" style="display:block;margin-top:10px">규정·회의록 붙여넣기 (선택)</label>
+      <textarea id="source" rows="3" maxlength="4000" placeholder="내규 조항, 회의록, 점검표 등. 실명·계좌·연락처는 지우고 붙여넣어 주세요." style="margin-top:5px;min-height:64px"></textarea>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn pri" id="runBtn" type="button">5인 감사 점검 실행</button>
+        <button class="btn" id="sampleBtn" type="button" style="flex:0 0 96px">샘플 보기</button>
+      </div>
+      <p class="note" id="runNote">Gemini 키가 없어도 규칙 기반 점검 프레임워크가 바로 작동합니다. 키를 넣으면 5인이 심층 검토합니다.</p>
+      <div class="prog" id="prog" style="display:none">
+        <p class="pt" id="progText">준비 중…</p>
+        <div class="bar"><i id="progBar"></i></div>
+      </div>
+    </div>
+
+    <div class="sech"><h2>점검 <span>결과</span></h2><span class="cnt" id="resMeta">아직 없음</span></div>
+    <div id="result"></div>
+
+    <div class="card" id="keyCard" style="margin-top:12px">
+      <div class="row-between">
+        <b style="font-size:13px">Gemini 키 (선택)</b>
+        <span class="tag" id="keyState">없음</span>
+      </div>
+      <p class="lbl" style="margin-top:5px">기존 daily-radar 앱 키를 자동으로 찾습니다. 키는 이 기기 브라우저에만 저장되고, 입력 원문은 점검을 실행할 때만 Google API로 전송됩니다.</p>
+      <div class="field" style="margin-top:8px">
+        <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+        <button class="btn ghost" id="keySave" type="button" style="min-height:38px">저장</button>
+      </div>
+    </div>
+
+    <footer>
+      <p><b>이 화면은 착수 전 검토용입니다.</b> 위원·팀장의 판단은 초안이며, 규정 해석과 최종 판단은 감사인의 몫입니다. 확인되지 않은 조항 번호·수치는 “확인 필요”로 남깁니다.</p>
+      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v1.0 · 기준일 2026.12.11 · Daily Radar</p>
+    </footer>
+  </section>
+
+  <!-- ==================== 2탭 ==================== -->
+  <section class="pane" id="pane-t2" role="tabpanel" aria-labelledby="tab-t2">
+    <div class="sech"><h2>리스크 <span>매트릭스</span> · 보고용</h2><span class="cnt" id="mxCount">0건</span></div>
+
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <b style="font-size:13px">항목 · 영향도 · 발생가능성</b>
+          <p class="lbl" id="itemSrc">출처: 직접 입력</p>
+        </div>
+        <button class="btn ghost" id="importBtn" type="button">1탭 결과</button>
+      </div>
+      <div class="thead"><span>리스크 항목</span><span>영향</span><span>발생</span><span></span></div>
+      <div id="itemList"></div>
+      <button class="btn ghost full" id="addItem" type="button" style="margin-top:8px">+ 항목 추가</button>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <b style="font-size:13px">매트릭스 (영향도 × 발생가능성)</b>
+        <span class="tag g">점수 = 영향 × 발생</span>
+      </div>
+      <div class="mxbox" id="mxBox"></div>
+      <div class="legend">
+        <span class="lg"><i style="background:#FF8A94"></i>16↑ 심각</span>
+        <span class="lg"><i style="background:#F3C97B"></i>10~15 높음</span>
+        <span class="lg"><i style="background:#34E0A1"></i>5~9 보통</span>
+        <span class="lg"><i style="background:#9AA6A1"></i>4↓ 낮음</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <b style="font-size:13px">우선순위 표</b>
+        <span class="mono" id="topMeta">—</span>
+      </div>
+      <div id="ptabBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <b style="font-size:13px">보고용 텍스트 · 마크다운</b>
+        <span class="tag" id="copyState">복사 대기</span>
+      </div>
+      <textarea class="out" id="reportOut" readonly aria-label="보고용 텍스트" style="margin-top:8px"></textarea>
+      <div class="btnrow" style="margin-top:8px">
+        <button class="btn pri" id="copyMd" type="button">마크다운 복사</button>
+        <button class="btn" id="copyTxt" type="button">보고용 텍스트</button>
+      </div>
+      <p class="note">표는 그대로 PPT·보고서에 붙일 수 있게 순위·점수·등급을 함께 적습니다.</p>
+    </div>
+
+    <footer>
+      <p><b>영향도(1~5) × 발생가능성(1~5)</b>로 점수를 내고, 16 이상을 심각으로 봅니다. 점수는 상대 비교용이며 손실액 추정이 아닙니다.</p>
+      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v1.0 · 기준일 2026.12.11</p>
+    </footer>
+  </section>
+
+  <!-- ==================== 3탭 ==================== -->
+  <section class="pane" id="pane-t3" role="tabpanel" aria-labelledby="tab-t3">
+    <div class="sech"><h2>약관·규정 <span>개정 비교</span></h2><span class="cnt">문구 단위</span></div>
+
+    <div class="card">
+      <div class="pairbox">
+        <label for="before">기존 조문 (Before)</label>
+        <textarea id="before" rows="5" placeholder="기존 약관·내규 조문을 붙여넣으세요."></textarea>
+        <label for="after">개정안 (After)</label>
+        <textarea id="after" rows="5" placeholder="개정안 문구를 붙여넣으세요."></textarea>
+      </div>
+      <div class="btnrow" style="margin-top:9px">
+        <button class="btn pri" id="diffBtn" type="button">비교하기</button>
+        <button class="btn" id="sampleLoad" type="button">샘플</button>
+        <button class="btn ghost" id="clearDiff" type="button" style="flex:0 0 74px">지우기</button>
+      </div>
+      <div class="statrow" id="diffStats"></div>
+    </div>
+
+    <div class="card" id="diffCard" style="display:none">
+      <div class="row-between">
+        <b style="font-size:13px">인라인 Diff</b>
+        <span class="tag g" id="diffMode">문구 단위</span>
+      </div>
+      <div class="diffbox" id="diffBox"></div>
+      <div class="legend" style="margin-top:6px">
+        <span class="lg"><i style="background:#34E0A1"></i>추가</span>
+        <span class="lg"><i style="background:#FF8A94"></i>삭제</span>
+      </div>
+    </div>
+
+    <div class="card" id="sumCard" style="display:none">
+      <b style="font-size:13px">주요 변경 요약</b>
+      <ul class="chglist" id="chgList"></ul>
+    </div>
+
+    <div class="card" id="cpCard" style="display:none">
+      <b style="font-size:13px">감사 체크포인트</b>
+      <ul class="chglist" id="cpList"></ul>
+      <div class="btnrow" style="margin-top:9px">
+        <button class="btn" id="cpToTopic" type="button">이 개정안으로 점검</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="row-between">
+        <b style="font-size:13px">Gemini 심층 비교</b>
+        <span class="tag" id="deepState">키 없음</span>
+      </div>
+      <p class="lbl" style="margin-top:5px">키가 있으면 변경의 실무 영향·누락 위험·권고 문구까지 비교합니다. 없으면 위의 규칙 기반 비교만 씁니다.</p>
+      <button class="btn full" id="deepBtn" type="button" style="margin-top:8px">심층 비교 실행</button>
+      <div id="deepOut"></div>
+    </div>
+
+    <div class="sech"><h2>업무 <span>런처</span></h2><span class="cnt">바로가기</span></div>
+    <div class="launch">
+      <a class="lcard" href="../audit-council/"><span class="gl">AC</span><span class="ln"><b>Audit Council</b><span>5인 감사 토론</span></span></a>
+      <a class="lcard" href="../app-selector/"><span class="gl">AP</span><span class="ln"><b>App Council</b><span>앱 기획 판정</span></span></a>
+      <a class="lcard" href="../leave-desk/"><span class="gl">LD</span><span class="ln"><b>Leave Desk</b><span>연차 계산</span></span></a>
+      <a class="lcard" href="../budget-desk/"><span class="gl">BD</span><span class="ln"><b>Budget Desk</b><span>예산·이월</span></span></a>
+      <a class="lcard wide" href="../quick-todo/"><span class="gl">QT</span><span class="ln"><b>3초 퀵 투두</b><span>할일 · 루틴 · Firebase 동기화</span></span></a>
+    </div>
+
+    <footer>
+      <p><b>Diff는 문구 단위로 비교합니다.</b> 조문 번호·수치가 바뀌면 그 부분만 색으로 표시하고, 감사 체크포인트는 변경 유형(신설 의무·기한·동의·요율·삭제)에 붙여 자동으로 뽑습니다.</p>
+      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v1.0 · 기준일 2026.12.11</p>
+    </footer>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 공용 유틸 ================= */
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, txt){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(txt != null) n.textContent = txt;
+    return n;
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function p2(n){ return (n < 10 ? "0" : "") + n; }
+  function nowText(){
+    var d = new Date();
+    return d.getFullYear() + "-" + p2(d.getMonth()+1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 2400);
+  }
+  function copyText(text){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+  function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+  /* ================= 상수 ================= */
+  var FB_TODOS = "https://family-desk-kane-default-rtdb.asia-southeast1.firebasedatabase.app/quick_todo/todos.json";
+  var FEED_URL = "../apps/data/today-feed.json";
+  var K_KEY = "awd.key.v1";
+  var SHARED_KEYS = ["audc.key.v1","ta.key.v1","appc.key.v1","ta_gemini_key","appc.key"];
+  var MODELS = ["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.6-flash","gemini-2.5-flash-lite"];
+
+  var SEATS = [
+    { id:"reg",  name:"규제·법무",     sub:"감독규정·여전법·내규 대조", ico:"§" },
+    { id:"risk", name:"리스크·통제",   sub:"직무 분리·예외·사후 확인", ico:"⚖" },
+    { id:"it",   name:"IT·AI 보안",    sub:"권한·로그·모델 통제",       ico:"▦" },
+    { id:"fin",  name:"재무·비용효율", sub:"손실 노출 대비 통제 비용", ico:"₩" },
+    { id:"ops",  name:"현장·프로세스", sub:"문서와 현장의 간극",        ico:"◈" }
+  ];
+
+  var SAMPLE_TOPICS = [
+    "관리자 계정 이중인증·화이트리스트 점검",
+    "비대면 대출 예외승인 통제",
+    "약관 개정 반영 실태",
+    "IT 위탁·클라우드 접근통제",
+    "AI 에이전트 승인 게이트"
+  ];
+
+  /* ================= 규칙 기반 점검 데이터 ================= */
+  var BASE_PTS = {
+    reg: ["관련 내규·감독규정 요구사항 목록을 만들고 근거 조항을 문서로 남긴다(조항 번호는 확인 필요로 표기)",
+          "위반 소지의 제재 수준(기관주의·과태료·영업정지)을 구분해 경중을 매긴다"],
+    risk: ["신청–승인–실행–확인 4단계 중 빠진 단계가 있는지 본다",
+           "예외·재상신·구두 승인 경로가 사후에 확인되는지 본다"],
+    it: ["관련 시스템의 권한·로그·배치 작업 목록을 먼저 확보한다",
+         "자동 점검(모니터링) 규칙이 실제로 켜져 있는지 확인한다"],
+    fin: ["통제 비용(인력·기간)과 손실 노출액을 같은 단위로 비교한다",
+          "전수 점검과 표본 점검의 공수를 나눠 비용효율 결론을 낸다"],
+    ops: ["문서상 절차와 현장 실행의 차이를 지점별로 확인한다",
+          "담당자 교체·휴가 시 인수인계 공백을 확인한다"]
+  };
+  var BASE_CHECK = ["개정·변경 이력(버전·시행일·승인자)이 남아 있는지 확인",
+                    "표본 30건에서 승인자·시각·근거 3항목이 모두 채워졌는지 확인",
+                    "미비점은 책임자·기한·재점검일을 붙여 관리대장에 등록"];
+  var BASE_IMPR = ["통제를 사람의 기억이 아니라 시스템 강제(권한·한도·차단)로 옮긴다",
+                   "점검 결과를 분기 보고의 고정 항목으로 올려 반복 지적을 줄인다"];
+  var BASE_METHOD = ["업무 절차서·내규와 실제 전산 화면을 나란히 놓고 대조",
+                     "관련 로그·전표·승인 이력을 표본 추출해 승인자·시각·근거 확인"];
+
+  var DOMAINS = [
+    {
+      id:"access", label:"계정·접속·권한",
+      keys:["계정","로그인","이중인증","2차인증","화이트리스트","접속","권한","해킹","침해","보안","비밀번호","관리자","퇴직","IP","특권"],
+      emph:["it","risk","ops"],
+      head:{
+        reg:"관리자 접근통제가 감독당국 요구(등록 IP·이중인증)에 못 미칠 소지",
+        risk:"특권 권한이 한 사람에게 몰려 통제 우회 경로가 남아 있음",
+        it:"특권 계정 이중인증·화이트리스트 적용 증적이 핵심",
+        fin:"계정 탈취 1건의 손실이 통제 비용을 크게 웃돎",
+        ops:"영업시간 외 접속이 구두 승인으로 처리되는 관행"
+      },
+      pts:{
+        reg:["관리자 접속·조회·이체 이중인증 의무화 대상 여부 확인","사전 등록 IP 화이트리스트 기준과 예외 승인 근거","영업시간 외 서비스 중단·접속 제한 조항 정합성"],
+        risk:["특권 계정 보유자 목록과 직무 분리(신청·승인·실행) 검증","퇴직·이동자 계정 회수 리드타임 표본 점검","공용·공유 계정 존재 여부와 사용 사유"],
+        it:["계정·권한 변경 이력의 승인자·시각 기록 보존","접속 로그 보존 기간과 위·변조 방지(불변 저장)","비밀번호 정책·재사용 차단·실패 잠금 설정"],
+        fin:["탈취 1건당 손실 노출액 규모와 재발 시 통제 비용 비교","이중인증 도입 공수(인원·기간) 대비 손실 감소 효과","사고 대응 비용(조사·보상·평판)의 예산 반영 여부"],
+        ops:["영업시간 외 접속 사유서 작성·보관 실태","예외 접속 구두 승인 관행과 사후 확인 절차","현업 담당자 교체 시 계정 인수인계 공백"]
+      },
+      risks:[
+        {t:"관리자 계정 탈취로 인한 무단 이체", i:5, l:4, why:"탈취 시 조회·이체 권한이 동시에 열려 손실 규모가 커짐"},
+        {t:"퇴직·이동자 계정 잔존", i:3, l:4, why:"회수 지연 시 통제 밖 접근 경로가 남음"},
+        {t:"영업시간 외 접속 사각지대", i:4, l:3, why:"자동 점검이 없는 시간대에 이상 접속이 묻힘"}
+      ],
+      check:["특권 계정 인벤토리와 승인 이력 1:1 대조","이중인증 대상 계정 전수 적용 여부 확인","영업시간 외 접속 로그 표본(최근 3개월) 점검"],
+      impr:["관리자 이중인증·화이트리스트를 전 시스템 공통 정책으로 상향","권한 분기 재인증과 미사용 권한 자동 회수"],
+      method:["계정·권한 대장과 실제 시스템 계정 목록 대사","접속 로그 표본 30건에서 사유·승인·결과 확인"]
+    },
+    {
+      id:"outsource", label:"IT 위탁·클라우드",
+      keys:["위탁","클라우드","아웃소싱","외주","SaaS","데이터센터","재위탁","수탁","용역"],
+      emph:["reg","it","risk"],
+      head:{
+        reg:"위탁 계약에 감독규정상 필수 조항(재위탁·점검권·자료반환)이 빠졌을 소지",
+        risk:"재위탁·하위수탁자 통제가 계약 밖에서 이뤄짐",
+        it:"클라우드 접근 경로·데이터 위치·암호화 설정 확인 필요",
+        fin:"위탁 비용 절감이 통제 공백 비용으로 되돌아올 수 있음",
+        ops:"위탁사 담당자 변경 시 절차가 끊기는 지점"
+      },
+      pts:{
+        reg:["재위탁 승인·통지 조항과 실제 하위수탁자 목록 대조","계약서의 점검권·자료 요청권·손해배상 조항 유무","위탁 종료 시 자료 반환·삭제 조항 확인"],
+        risk:["위탁사가 수행하는 통제(대사·승인)의 재검증 주기","위탁사 장애·해킹 시 대체 절차(BCP) 존재"],
+        it:["데이터 저장 위치와 전송 구간 암호화 설정","위탁사 계정의 우리 시스템 접근 권한 범위"],
+        fin:["위탁 수수료 절감액과 통제 보완 비용 비교","위탁사 사고 시 계약상 배상 한도 확인"],
+        ops:["위탁사 담당자 변경 시 인수인계 문서","현장 점검 없이 서면 확인만 하는 항목"]
+      },
+      risks:[
+        {t:"위탁사 계정을 통한 데이터 유출", i:5, l:4, why:"수탁사 권한이 넓으면 우리 통제 밖 경로가 생김"},
+        {t:"재위탁 미승인으로 인한 규제 지적", i:3, l:4, why:"하위수탁자 현황이 파악되지 않으면 보고 의무도 빠짐"},
+        {t:"위탁 종료 후 데이터 잔존", i:4, l:2, why:"반환·삭제 확인 절차가 없으면 자료가 남음"}
+      ],
+      check:["위탁 계약서 필수 조항 체크리스트 작성","하위수탁자 목록과 승인 이력 대조","위탁사 접근 계정·권한 목록 확보"],
+      impr:["위탁사 접근을 전용 계정·전용망으로 분리하고 분기 재승인","계약 갱신 시 필수 조항을 표준 조항집으로 고정"],
+      method:["계약서 원문과 표준 조항집을 조항 단위로 대조","위탁사 접근 로그 표본으로 조회·다운로드 패턴 확인"]
+    },
+    {
+      id:"credit", label:"여신·심사·담보",
+      keys:["대출","여신","심사","담보","LTV","DTI","DSR","주담대","한도","연체","중도금","선수금","할부","부실","충당금","위험가중치"],
+      emph:["risk","fin","reg"],
+      head:{
+        reg:"심사·담보 기준의 예외 승인이 규정 범위를 넘는지 확인 필요",
+        risk:"예외 승인 누적으로 실제 위험보다 낮은 위험가중치가 적용될 수 있음",
+        it:"심사 모델·한도 계산 로직의 입력값 통제가 핵심",
+        fin:"충당금·위험가중치 오산정이 자본비율에 직접 영향",
+        ops:"영업점 압박으로 심사 서류가 사후 보완되는 관행"
+      },
+      pts:{
+        reg:["예외 승인 권한자·한도·사후 보고 요건의 규정 근거","고위험 자산 위험가중치 상향(2~4배) 반영 여부","담보·보증 요건 충족 여부 확인 절차"],
+        risk:["예외 승인 건수·비중 추이와 사후 모니터링","한도 중복·초과 승인 차단 장치 존재"],
+        it:["심사 모델 입력값(LTV·DTI·DSR) 원천 데이터 검증","한도 계산 로직 변경 이력과 승인 기록"],
+        fin:["연체·부실 전이율과 충당금 적립 수준 비교","위험가중치 상향 시 자본비율 영향 시산"],
+        ops:["심사 서류 사후 보완 비중과 결재 시점","영업점 실적 압박과 심사 독립성"]
+      },
+      risks:[
+        {t:"예외 승인 누적으로 인한 부실 확대", i:4, l:4, why:"예외가 상시화되면 심사 기준이 사실상 무력해짐"},
+        {t:"위험가중치 오산정", i:5, l:3, why:"자본비율에 직접 반영되어 규제비율에 영향"},
+        {t:"담보 가액 과대평가", i:3, l:3, why:"회수 가능액이 줄어 손실 흡수 여력이 낮아짐"}
+      ],
+      check:["최근 6개월 예외 승인 전수 리스트와 사후 보고 여부","표본 20건의 심사 입력값 원천 대조","담보 감정평가 이력·재평가 주기"],
+      impr:["예외 승인에 사후 검증(2선) 의무화","위험가중치 입력값 자동 대사(원장↔모델)"],
+      method:["승인 대장과 전산 승인 이력 대사","심사 서류 샘플 20건을 원천 증빙과 1:1 대조"]
+    },
+    {
+      id:"terms", label:"약관·규정 개정",
+      keys:["약관","규정","조문","개정","시정","고시","내규","조항","표준약관"],
+      emph:["reg","ops","it"],
+      head:{
+        reg:"개정 조항의 상위 규정 정합성과 시행일·경과조치 확인 필요",
+        risk:"개정 내용이 시스템·안내·계약서에 동시 반영되지 않아 분쟁 소지",
+        it:"요율·기한 변경이 전산에 반영됐는지 검증 필요",
+        fin:"요율 변경의 수익·비용 영향과 소급 적용 여부",
+        ops:"개정 사실을 현장이 모른 채 기존 안내문을 쓰는 지점"
+      },
+      pts:{
+        reg:["상위 감독규정·표준약관과 조항 단위 대조","시행일·경과조치·기존 계약 적용 범위 명시","고객 불이익 변경 시 동의·통지 절차 요건"],
+        risk:["개정 전후 적용 기준일 관리(소급·중복 적용)","개정 승인 이력(검토·법무·준법) 존재"],
+        it:["요율·기한·한도 파라미터 변경 이력과 배포 기록","안내문·홈페이지·앱 문구의 동시 반영"],
+        fin:["요율 변경에 따른 수익·비용 영향 시산","면제·감면 요건 신설 시 감면액 추정"],
+        ops:["현장 안내문·창구 스크립트 최신본 사용 여부","개정 문의 대응 창구와 교육 이수"]
+      },
+      risks:[
+        {t:"개정 내용 미반영으로 인한 민원·분쟁", i:3, l:4, why:"문구·전산·안내가 어긋나면 즉시 불완전판매 지적"},
+        {t:"소급 적용 오류로 인한 정산 차질", i:4, l:2, why:"기준일 관리가 없으면 과오청구가 반복됨"},
+        {t:"고객 동의 없는 불이익 변경", i:4, l:2, why:"동의 절차 누락은 제재 대상"}
+      ],
+      check:["개정 전후 조문 대조표(추가·삭제·변경) 작성","시스템 파라미터 변경 배포 이력과 시행일 일치","안내문·약관·홈페이지 문구 3종 동시 반영"],
+      impr:["개정 시 조문–시스템–안내문 3중 체크리스트를 결재에 붙임","경과조치·소급 금지 규칙을 개정 절차서에 명문화"],
+      method:["개정 약관과 상위 규정을 조항 단위로 대조","파라미터 변경 이력과 거래 전표를 시행일 기준 대사"]
+    },
+    {
+      id:"fee", label:"수수료·정산",
+      keys:["수수료","정산","지급","페이백","취소","환불","이자","요율","중도상환","감면","면제","청구"],
+      emph:["ops","fin","it"],
+      head:{
+        reg:"수수료 부과·면제 요건의 약관 근거와 고지 절차 확인 필요",
+        risk:"면제·감면 로직이 전산에 반영되지 않아 과오청구가 반복될 수 있음",
+        it:"정산 배치의 예외 처리와 재계산 절차가 핵심",
+        fin:"과오청구 환급액과 평판 손실이 절감액보다 클 수 있음",
+        ops:"정산 담당자 1인이 예외를 수기로 처리하는 구조"
+      },
+      pts:{
+        reg:["수수료율·면제 요건의 약관 조항 근거","청구 전 고지·동의 절차 요건 충족 여부","약관 변경 시 기존 계약 적용 기준"],
+        risk:["정산 예외 건의 승인·기록 존재","재계산·정정 절차와 이중 지급 방지"],
+        it:["정산 배치 실패·재처리 로그와 알림","요율·면제 파라미터 변경 이력"],
+        fin:["과오청구 규모(건수·금액)와 환급 비용","정산 인력 1인 의존에 따른 대체 비용"],
+        ops:["예외 정산의 수기 처리 비중","정산 마감 일정과 실제 처리일 차이"]
+      },
+      risks:[
+        {t:"면제 요건 미반영으로 인한 과오청구", i:4, l:4, why:"고객 불만·환급·분쟁이 동시에 발생"},
+        {t:"정산 예외 수기 처리 오류", i:3, l:4, why:"담당자 1인 의존 구조에서 오류가 누적됨"},
+        {t:"이중 지급·중복 환급", i:3, l:2, why:"재계산 절차가 없으면 같은 건이 두 번 처리됨"}
+      ],
+      check:["요율·면제 파라미터와 약관 조항 대조표","최근 3개월 정산 예외 건 전수 확인","과오청구 환급 이력과 재발 여부"],
+      impr:["면제·감면 요건을 전산 룰로 강제하고 수기 예외를 승인제로","정산 배치 실패 알림과 재처리 이력 자동 기록"],
+      method:["정산 결과 표본 30건을 약관 요율로 재계산","파라미터 변경 이력과 정산 결과 적용 시점 대사"]
+    },
+    {
+      id:"privacy", label:"개인정보·신용정보",
+      keys:["개인정보","신용정보","정보보호","마이데이터","가명","유출","파기","마스킹"],
+      emph:["it","ops","reg"],
+      head:{
+        reg:"수집·이용 동의 범위와 목적 외 이용 여부 확인 필요",
+        risk:"동의 없는 조회·제공이 반복되면 유출 사고로 확대될 수 있음",
+        it:"조회 권한·조회 사유 기록·마스킹 설정이 핵심",
+        fin:"유출 1건당 과징금·보상 규모가 통제 비용을 넘음",
+        ops:"업무 편의를 위한 목적 외 조회 관행"
+      },
+      pts:{
+        reg:["동의서·약관의 수집·이용 목적과 실제 이용 대조","제3자 제공·위탁 시 고지·동의 요건","보유 기간 경과 데이터 파기 절차"],
+        risk:["권한 없는 조회 시도 차단·기록","파기 대장과 실제 파기 결과 대사"],
+        it:["조회 사유 입력 강제와 사유 코드 적정성","화면 마스킹·다운로드 제한 설정","개인정보 취급자 목록과 교육 이수"],
+        fin:["유출 사고 1건당 예상 비용(과징금·통지·보상)","암호화·접근통제 투자 대비 손실 감소"],
+        ops:["현장의 목적 외 조회 관행과 구두 요청","취급자 변경 시 권한 회수 절차"]
+      },
+      risks:[
+        {t:"목적 외 조회·제공", i:4, l:4, why:"내부자 조회는 탐지가 늦고 반복되면 유출로 이어짐"},
+        {t:"보유 기간 경과 데이터 미파기", i:3, l:3, why:"파기 대장만 있고 실제 삭제가 안 되는 경우가 많음"},
+        {t:"개인정보 취급자 권한 과다", i:3, l:3, why:"업무 변경 후 권한이 그대로 남음"}
+      ],
+      check:["조회 사유 코드별 조회량 이상치 확인","취급자 목록·권한·교육 이수 현황","파기 대장과 시스템 데이터 잔존 여부"],
+      impr:["조회 사유 미입력 시 차단, 이상 조회 자동 알림","취급자 권한 반기 재승인과 미사용 권한 회수"],
+      method:["조회 로그 표본으로 사유·대상·목적 일치 확인","파기 대상 목록과 시스템 잔존 데이터 대사"]
+    },
+    {
+      id:"aml", label:"자금세탁·고객확인",
+      keys:["자금세탁","AML","고객확인","CDD","STR","이상거래","의심거래","제재","분할"],
+      emph:["risk","it","reg"],
+      head:{
+        reg:"고객확인(CDD)·강화확인(EDD) 기준과 면제 사유 확인 필요",
+        risk:"고위험 고객의 강화확인 미이행이 보고 누락으로 이어질 수 있음",
+        it:"이상거래 탐지 룰의 임계값·예외 처리 검증 필요",
+        fin:"제재금·거래정지 손실이 통제 비용보다 큼",
+        ops:"고액·분할 거래를 현장에서 나눠 처리하는 관행"
+      },
+      pts:{
+        reg:["고객확인 시점·재확인 주기 기준 준수","고위험 국가·업종 고객 분류와 강화확인","의심거래 보고(STR) 판단·기한 준수"],
+        risk:["분할·구조화 거래 탐지 룰 존재","탐지 알림 처리 기한과 종결 사유 기록"],
+        it:["탐지 룰 임계값 변경 이력과 승인","제재 리스트 스크리닝 주기·대상 범위"],
+        fin:["제재 미이행 시 예상 과징금 규모","탐지 운영 인력·시스템 비용 대비 효과"],
+        ops:["고액 현금·분할 입금 처리 관행","영업점의 의심거래 보고 회피 압박"]
+      },
+      risks:[
+        {t:"의심거래 보고 누락", i:5, l:3, why:"보고 누락은 기관 제재로 직결됨"},
+        {t:"고위험 고객 강화확인 미이행", i:4, l:3, why:"신규·변경 고객에서 반복됨"},
+        {t:"분할 거래 미탐지", i:3, l:4, why:"임계값 바로 아래로 나누면 탐지되지 않음"}
+      ],
+      check:["고위험 고객 목록과 강화확인 증적","STR 보고 건수·기한 준수율","탐지 룰 변경 이력"],
+      impr:["STR 판단 기준을 사례로 표준화해 현장 재량 축소","탐지 룰 변경 시 소급 재점검 절차 도입"],
+      method:["고객확인 서류 표본과 실제 등록 정보 대조","탐지 알림 표본으로 처리 기한·종결 사유 확인"]
+    },
+    {
+      id:"ai", label:"AI·에이전트 통제",
+      keys:["AI","에이전트","모델","챗봇","자동화","알고리즘","프롬프트","LLM","GPT","Gemini"],
+      emph:["it","risk","ops"],
+      head:{
+        reg:"AI 사용 범위·책임 소재·설명 의무가 내규에 정의됐는지 확인 필요",
+        risk:"에이전트가 승인 없이 실행하는 구간이 통제 밖에 놓일 수 있음",
+        it:"모델 입출력 로깅·프롬프트 변경 관리가 핵심",
+        fin:"자동화로 줄인 공수와 오판 비용을 함께 봐야 함",
+        ops:"현장이 검증 없이 AI 초안을 그대로 쓰는 관행"
+      },
+      pts:{
+        reg:["AI 사용 범위와 금지 업무의 내규 정의","AI 산출물의 최종 책임자·승인 절차","설명 요구·이의제기 대응 절차"],
+        risk:["사람 승인 없는 실행(결제·발송·이체) 차단","AI 초안 검증 단계와 표본 검사"],
+        it:["모델·프롬프트 버전 관리와 변경 승인","입출력 로깅·보관 기간·개인정보 마스킹","외부 모델로 나가는 데이터 범위"],
+        fin:["자동화 절감 공수와 오판·재작업 비용","모델 호출 비용의 예산 통제"],
+        ops:["현장의 AI 초안 무검증 사용","AI 결과 불일치 시 되돌림 절차"]
+      },
+      risks:[
+        {t:"승인 없는 에이전트 실행", i:5, l:3, why:"실행 권한이 있으면 한 번의 오판이 거래로 남음"},
+        {t:"프롬프트·모델 변경 통제 부재", i:3, l:4, why:"조용한 변경으로 결과가 달라져도 기록이 없음"},
+        {t:"입력 데이터 유출", i:4, l:3, why:"외부 모델로 원문이 나가면 통제 밖"}
+      ],
+      check:["AI 사용 업무 목록과 승인 이력","모델·프롬프트 버전과 배포 기록","사람 승인 지점(휴먼 인 더 루프) 정의서"],
+      impr:["실행 권한이 있는 에이전트는 승인 게이트 필수화","AI 산출물 주 1회 표본 검사와 오류 대장 운영"],
+      method:["AI 실행 로그 표본으로 승인·검증 흔적 확인","프롬프트 변경 이력과 결과물 차이 비교"]
+    },
+    {
+      id:"general", label:"일반 내부통제",
+      keys:[], 
+      emph:["reg","risk"],
+      head:{
+        reg:"규정 근거와 실제 운영 사이의 간극이 쟁점",
+        risk:"승인·확인 단계가 형식적으로 남아 있음",
+        it:"증적 확보 경로가 명확하지 않음",
+        fin:"통제 비용과 손실 노출의 균형 판단이 필요",
+        ops:"현장 실행과 문서 절차가 다름"
+      },
+      pts:{
+        reg:["관련 내규·감독규정의 요구사항 목록화","위반 시 제재 수준 구분"],
+        risk:["승인–실행–확인 단계별 담당자와 기록","예외 처리 경로와 사후 확인"],
+        it:["관련 시스템·로그 목록 확보","자동 점검 규칙 존재 여부"],
+        fin:["통제 비용과 손실 노출 비교","표본·전수 점검 공수 비교"],
+        ops:["문서 절차와 현장 실행 차이","담당자 교체 시 인수인계"]
+      },
+      risks:[
+        {t:"통제 절차 형식화", i:3, l:3, why:"서류만 갖추고 확인이 없으면 지적 대상"},
+        {t:"증적 미확보로 인한 지적", i:3, l:3, why:"로그·서식이 없으면 이행을 입증할 수 없음"},
+        {t:"예외 처리 누락", i:3, l:2, why:"예외가 상시 경로가 되면 기준이 무너짐"}
+      ],
+      check:["업무 절차서와 실제 화면 대조","표본 30건 승인자·시각·근거 확인","미비점 관리대장 등록"],
+      impr:["절차를 시스템 강제로 전환","분기 점검 항목 고정"],
+      method:["절차서–화면 대조","표본 추출 후 3항목 확인"]
+    }
+  ];
+
+  /* 규제동향 폴백 (오프라인 · file://) */
+  var FEED_FALLBACK = {
+    time:"07:00", name:"규제동향", src:"규제·감사 동향 요약 · 2026-12-11 07:00",
+    title:"관리자 계정이 뚫려 60억이 나갔습니다 — 화이트리스트·이중인증 의무화",
+    summary:"12/10 금융위 중소 금융사 보안강화 간담회: 9월 말 이후 전금업 35개사·온투업 5개사에서 47건 침해, 8건은 관리자 계정 탈취로 60억원 무단이체. 사전 등록 IP 화이트리스트, 관리자 접속·조회·이체 이중인증 의무, 영업시간 외 불필요 서비스 중단, 오픈뱅킹 화이트리스트·킬스위치가 도입됩니다.",
+    stats:[{v:"47건",k:"전금업·온투업 침해사고"},{v:"60억원",k:"관리자 계정 탈취 무단이체 8건"},{v:"2~4배",k:"고위험 주담대 위험가중치"},{v:"50.8%",k:"AI 보안테스트 유효 취약점"}],
+    action:"영업시간 외 접속 로그 대조 · 관리자 계정 이중인증 증적 · 집단대출 총량 제외 근거 · RWA 입력값 표본 점검"
+  };
+  var TODO_FALLBACK = [
+    {group:"work", text:"Debate-내부감사 대분류 제시시 규제 환경 경쟁구도 예상리스크 비용효율화 관점 체크리스트 예상 개선방향 점검방법", prio:1},
+    {group:"work", text:"뮤카 계약협의시 지급조건 협의내용, 대출취소시 페이백 지급여부,", prio:1},
+    {group:"personal", text:"Debate-나에게 유익한 멀티에이전트 구축", prio:1}
+  ];
+
+  var S = {
+    tab:"t1", todoState:"idle", todos:[], todoErr:"", feed:null,
+    result:null, key:"", running:false,
+    items:[], itemSrc:"direct", lastDiff:null
+  };
+
+  /* ================= 탭 ================= */
+  function showTab(id){
+    S.tab = id;
+    ["t1","t2","t3"].forEach(function(t){
+      var p = $("pane-" + t);
+      if(p) p.classList.toggle("on", t === id);
+      var b = $("tab-" + t);
+      if(b) b.setAttribute("aria-selected", t === id ? "true" : "false");
+    });
+    window.scrollTo(0, 0);
+    if(id === "t2") renderTab2();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){
+    b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab")); });
+  });
+
+  /* ================= 규제동향 ================= */
+  function feedSource(){
+    return S.feedDoc || null;
+  }
+  function renderFeed(){
+    var f = S.feed || FEED_FALLBACK;
+    $("feedTag").textContent = "규제동향 · " + (f.time || "07:00");
+    $("feedTitle").textContent = f.title || "규제동향을 찾지 못했습니다";
+    $("feedSum").textContent = f.summary || "";
+    $("feedSrc").textContent = (f.date ? String(f.date).slice(5).replace("-", "/") + " " : "") + (f.time || "07:00");
+    var box = $("feedStats");
+    box.innerHTML = "";
+    (f.stats || []).slice(0,4).forEach(function(st){
+      var d = el("div","stat");
+      var b = document.createElement("b"); b.textContent = st.v || "";
+      var i = document.createElement("i"); i.textContent = st.k || "";
+      d.appendChild(b); d.appendChild(i);
+      box.appendChild(d);
+    });
+    var oldAct = $("feedCard").querySelector(".actbox");
+    if(oldAct && oldAct.parentNode) oldAct.parentNode.removeChild(oldAct);
+    if(f.action){
+      var ab = el("div","actbox");
+      var t = document.createElement("b"); t.textContent = "감사·준법 포인트";
+      ab.appendChild(t);
+      ab.appendChild(document.createTextNode(f.action));
+      var br = $("feedCard").querySelector(".btnrow");
+      if(br) $("feedCard").insertBefore(ab, br); else $("feedCard").appendChild(ab);
+    }
+    $("feedMeta").textContent = (f.time || "07:00") + " · " + (f.name || "규제동향");
+    if(f.dateLabel) $("asofDate").textContent = String(f.dateLabel).slice(0,10);
+    else if(f.date) $("asofDate").textContent = String(f.date).replace(/-/g,".");
+  }
+  function loadFeed(){
+    var url = FEED_URL;
+    if(location.protocol === "file:"){ renderFeed(); return; }
+    fetch(url, { cache:"no-store" }).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(d){
+      var items = (d && d.items) || [];
+      var reg = null;
+      for(var i=0;i<items.length;i++){ if(items[i] && items[i].id === "reg-trend"){ reg = items[i]; break; } }
+      if(reg){ reg.date = d.date; reg.dateLabel = d.dateLabel; }
+      S.feed = reg || null;
+      renderFeed();
+    }).catch(function(){
+      S.feed = null;
+      renderFeed();
+    });
+  }
+
+  /* ================= 퀵 투두 ================= */
+  function normTodos(raw){
+    var out = [];
+    if(!raw || typeof raw !== "object") return out;
+    Object.keys(raw).forEach(function(k){
+      var it = raw[k];
+      if(!it || typeof it !== "object") return;
+      if(it.done) return;
+      var text = String(it.text == null ? "" : it.text).trim();
+      if(!text) return;
+      var group = String(it.group || "other");
+      var isDebate = /^debate-/i.test(text);
+      if(group !== "work" && !isDebate) return;
+      out.push({
+        id: k, text: text, group: group,
+        prio: (it.prio === 1 || it.prio === 2 || it.prio === 3) ? it.prio : 2,
+        order: (typeof it.order === "number" && isFinite(it.order)) ? it.order : 0,
+        debate: isDebate
+      });
+    });
+    out.sort(function(a,b){ return (a.order - b.order) || (a.prio - b.prio); });
+    return out;
+  }
+  function renderTodos(){
+    var box = $("todoList");
+    box.innerHTML = "";
+    if(S.todoState === "loading"){
+      box.appendChild(el("div","emptybox","안건을 불러오는 중입니다…"));
+      $("todoMeta").textContent = "불러오는 중";
+      return;
+    }
+    if(!S.todos.length){
+      box.appendChild(el("div","emptybox", S.todoErr ? "퀵 투두에 연결하지 못했습니다. " + S.todoErr : "미완료 업무·Debate- 안건이 없습니다."));
+      $("todoMeta").textContent = S.todoErr ? "연결 실패" : "0건";
+      return;
+    }
+    S.todos.forEach(function(t){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "todo";
+      var tb = el("span","tb");
+      var tg = el("span","tag " + (t.debate ? "a" : "g"), t.debate ? "토론" : "업무");
+      var pr = el("span","p p" + t.prio, "P" + t.prio);
+      tb.appendChild(tg); tb.appendChild(pr);
+      var txt = el("span","txt", t.text.replace(/^debate-/i, ""));
+      var go = el("span","go","↵");
+      b.appendChild(tb); b.appendChild(txt); b.appendChild(go);
+      b.addEventListener("click", function(){
+        $("topic").value = t.text.replace(/^debate-/i, "").trim();
+        updateTopicCnt();
+        toast("안건을 입력창에 채웠습니다");
+        $("topic").focus();
+      });
+      box.appendChild(b);
+    });
+    $("todoMeta").textContent = S.todos.length + "건 · 읽기 전용";
+  }
+  function loadTodos(){
+    S.todoState = "loading"; S.todoErr = ""; renderTodos();
+    if(location.protocol === "file:"){
+      S.todos = normTodos(TODO_FALLBACK.reduce(function(o,it,i){ o["f"+i] = it; return o; }, {}));
+      S.todoState = "ok"; renderTodos(); return;
+    }
+    fetch(FB_TODOS, { cache:"no-store" }).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(d){
+      S.todos = normTodos(d);
+      S.todoState = "ok";
+      renderTodos();
+    }).catch(function(err){
+      S.todos = normTodos(TODO_FALLBACK.reduce(function(o,it,i){ o["f"+i] = it; return o; }, {}));
+      S.todoState = "ok";
+      S.todoErr = "내장 스냅샷 표시";
+      renderTodos();
+      $("todoMeta").textContent = "내장 스냅샷 · 연결 실패";
+    });
+  }
+  $("todoReload").addEventListener("click", loadTodos);
+
+  /* ================= 안건 입력 ================= */
+  function updateTopicCnt(){
+    $("topicCnt").textContent = ($("topic").value || "").length + "/300";
+  }
+  function renderTopicChips(){
+    var box = $("topicChips");
+    box.innerHTML = "";
+    SAMPLE_TOPICS.forEach(function(t){
+      var b = el("button","chip", t);
+      b.type = "button";
+      b.addEventListener("click", function(){
+        $("topic").value = t; updateTopicCnt(); $("topic").focus();
+      });
+      box.appendChild(b);
+    });
+  }
+  $("topic").addEventListener("input", updateTopicCnt);
+
+  /* ================= Gemini 키 ================= */
+  function pickKey(v){
+    if(!v) return "";
+    var s = String(v).trim();
+    if(s.charAt(0) === "{"){
+      try { var j = JSON.parse(s); return String((j && j.key) || "").trim(); } catch(e){ return ""; }
+    }
+    return s;
+  }
+  function importSharedKey(){
+    for(var i=0;i<SHARED_KEYS.length;i++){
+      var v = "";
+      try { v = localStorage.getItem(SHARED_KEYS[i]) || ""; } catch(e){ v = ""; }
+      var k = pickKey(v);
+      if(k && k.length >= 20 && k.indexOf("AIza") === 0) return k;
+    }
+    try {
+      var cfg = JSON.parse(localStorage.getItem("nn.ai.v1") || "null");
+      if(cfg && cfg.engine === "gemini" && cfg.key) return String(cfg.key);
+    } catch(e){}
+    return "";
+  }
+  function loadKey(){
+    var k = "";
+    try { k = localStorage.getItem(K_KEY) || ""; } catch(e){ k = ""; }
+    if(!k) k = importSharedKey();
+    S.key = k || "";
+    renderKey();
+  }
+  function saveKey(){
+    try {
+      if(S.key){ localStorage.setItem(K_KEY, S.key); }
+      else { localStorage.removeItem(K_KEY); }
+    } catch(e){}
+    renderKey();
+  }
+  function renderKey(){
+    $("keyState").textContent = S.key ? ("연결 " + S.key.slice(0,4) + "…" + S.key.slice(-4)) : "없음";
+    $("keyState").className = "tag " + (S.key ? "g" : "");
+    $("modeChip").textContent = S.key ? "GEMINI" : "RULE";
+    $("deepState").textContent = S.key ? "키 연결됨" : "키 없음";
+    $("deepState").className = "tag " + (S.key ? "g" : "");
+    $("keyInput").value = S.key ? S.key : "";
+    $("runNote").textContent = S.key
+      ? "Gemini 키가 연결됐습니다. 5인이 순서대로 검토하고 팀장이 종합합니다(6회 호출). 실패하면 규칙 기반으로 자동 전환합니다."
+      : "Gemini 키가 없어도 규칙 기반 점검 프레임워크가 바로 작동합니다. 키를 넣으면 5인이 심층 검토합니다.";
+  }
+  $("keySave").addEventListener("click", function(){
+    var v = ($("keyInput").value || "").trim();
+    if(v && v.length < 10){ toast("키가 너무 짧습니다"); return; }
+    S.key = v; saveKey();
+    toast(v ? "키를 저장했습니다" : "키를 지웠습니다");
+  });
+
+  /* ================= 규칙 기반 엔진 ================= */
+  function hasKey(t, k){
+    k = String(k || "");
+    if(!k) return false;
+    if(/^[A-Za-z0-9]+$/.test(k)){
+      var re = new RegExp("(^|[^A-Za-z0-9])" + k.toLowerCase() + "([^A-Za-z0-9]|$)");
+      return re.test(t);
+    }
+    return t.indexOf(k.toLowerCase()) >= 0;
+  }
+  function matchDomains(text){
+    var t = String(text || "").toLowerCase();
+    var hit = [];
+    DOMAINS.forEach(function(d){
+      if(!d.keys.length) return;
+      for(var i=0;i<d.keys.length;i++){
+        if(hasKey(t, d.keys[i])){ hit.push(d); return; }
+      }
+    });
+    return hit;
+  }
+  function gradeOf(score){ return score >= 16 ? "상" : score >= 10 ? "중" : "하"; }
+  function gradeClass(g){ return g === "상" ? "hi" : g === "중" ? "mid" : "lo"; }
+
+  function ruleResult(topic, source){
+    var doms = matchDomains(topic + " " + source);
+    var used = doms.length ? doms : [DOMAINS[DOMAINS.length-1]];
+    var labelList = used.map(function(d){ return d.label; });
+    var maxScore = 0, risks = [], top = null;
+    used.forEach(function(d){
+      (d.risks || []).forEach(function(r){
+        var sc = (r.i || 3) * (r.l || 3);
+        var copy = { t:r.t, i:r.i||3, l:r.l||3, why:r.why||"", score:sc, domain:d.label };
+        risks.push(copy);
+        if(sc > maxScore){ maxScore = sc; top = copy; }
+      });
+    });
+    // 모든 점검에 공통으로 보는 보편 리스크를 뒤에 붙인다
+    var gen = DOMAINS[DOMAINS.length-1];
+    if(used.indexOf(gen) < 0){
+      (gen.risks || []).forEach(function(r){
+        if(risks.some(function(x){ return x.t === r.t; })) return;
+        risks.push({ t:r.t, i:r.i||3, l:r.l||3, why:r.why||"", score:(r.i||3)*(r.l||3), domain:gen.label });
+      });
+    }
+    risks.sort(function(a,b){ return b.score - a.score; });
+    var topRisks = risks.slice(0, 5);
+    top = top || topRisks[0] || {t:"통제 공백", i:3, l:3, score:9};
+
+    var seats = SEATS.map(function(seat){
+      var pts = (BASE_PTS[seat.id] || []).slice();
+      used.forEach(function(d){
+        ((d.pts || {})[seat.id] || []).forEach(function(p){ if(pts.indexOf(p) < 0) pts.push(p); });
+      });
+      var head = "";
+      for(var i=0;i<used.length;i++){
+        if(used[i].head && used[i].head[seat.id]){ head = used[i].head[seat.id]; break; }
+      }
+      if(!head) head = "이 영역에서 확인할 통제 지점이 아직 좁습니다";
+      var count = pts.length;
+      var grade = gradeOf(maxScore);
+      var emph = false;
+      used.forEach(function(d){ if((d.emph || []).indexOf(seat.id) >= 0) emph = true; });
+      if(!emph) grade = grade === "상" ? "중" : "하";
+      if(count <= 2 && grade === "상") grade = "중";
+      var stance = grade === "상" ? "강화" : grade === "중" ? (count >= 4 ? "강화" : "보류") : "유지";
+      var priority = grade === "상" ? 5 : grade === "중" ? (count >= 5 ? 4 : 3) : 2;
+      return {
+        id:seat.id, name:seat.name, sub:seat.sub, ico:seat.ico,
+        headline:head, points:pts.slice(0,5), stance:stance, risk:grade, priority:priority
+      };
+    });
+
+    var checklist = [], improve = [], method = [];
+    used.forEach(function(d){
+      (d.check || []).forEach(function(x){ checklist.push(x); });
+      (d.impr || []).forEach(function(x){ if(improve.indexOf(x)<0) improve.push(x); });
+      (d.method || []).forEach(function(x){ if(method.indexOf(x)<0) method.push(x); });
+    });
+    checklist = BASE_CHECK.concat(checklist).filter(uniq).slice(0,8);
+    improve = improve.concat(BASE_IMPR).filter(uniq).slice(0,5);
+    method = method.concat(BASE_METHOD).filter(uniq).slice(0,5);
+
+    var kind = maxScore >= 16 ? "즉시 점검" : maxScore >= 10 ? "정기 점검 반영" : "모니터링";
+    var summary = "「" + topic + "」을 " + labelList.join("·") + " 영역에서 5인이 나눠 봤습니다. 가장 큰 노출은 ‘" + top.t + "’(" + top.i + "×" + top.l + "=" + top.score + ")이고, 쟁점은 " + (checklist.length) + "개로 정리됐습니다. 규칙 기반 프레임워크로 만든 착수 전 초안이므로, 조항 번호와 수치는 현장에서 확인해야 합니다.";
+    if(source && source.trim()) summary += " 붙여넣은 자료를 우선 근거로 삼았습니다.";
+
+    return {
+      topic:topic, source:source || "", at:nowText(), mode:"rule", model:"규칙 기반 프레임워크",
+      domains:labelList, seats:seats, maxScore:maxScore,
+      mgr:{
+        summary:summary,
+        verdict:{
+          title: kind === "즉시 점검" ? top.t + " — 즉시 착수 점검" : top.t + " — 점검계획 반영",
+          kind: kind,
+          scope: "표본 30건 + 전수 확인 항목 " + checklist.length + "개, " + labelList.join("·") + " 영역",
+          cost: "2인 · 3영업일(추정). 전수 점검 시 로그 추출 인력 1인 추가",
+          residual: "표본 밖 예외와 시스템 밖 수기 처리는 이번 점검에서 남습니다"
+        },
+        checklist: checklist,
+        risks: topRisks,
+        improve: improve,
+        method: method,
+        next: "가장 점수 높은 ‘" + top.t + "’의 증적 3종(승인 이력·로그·서식)을 먼저 확보"
+      }
+    };
+  }
+  function uniq(v, i, arr){ return arr.indexOf(v) === i; }
+
+  /* ================= Gemini ================= */
+  function fetchOnce(model, key, prompt, cfg){
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key);
+    var body = {
+      contents:[{ role:"user", parts:[{ text:prompt }] }],
+      generationConfig: Object.assign({ temperature:0.35, maxOutputTokens:1200, topP:0.9 }, cfg || {})
+    };
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, 75000);
+    return fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body), signal:ctrl.signal })
+      .then(function(res){
+        return res.text().then(function(txt){
+          if(!res.ok){
+            var err = new Error("HTTP " + res.status);
+            err.status = res.status; err.body = txt.slice(0,200);
+            throw err;
+          }
+          var j;
+          try { j = JSON.parse(txt); } catch(e){ throw new Error("응답 파싱 실패"); }
+          var cand = (j.candidates || [])[0];
+          var parts = (cand && cand.content && cand.content.parts) || [];
+          var out = parts.map(function(p){ return p.text || ""; }).join("").trim();
+          if(!out){ var e2 = new Error("빈 응답"); e2.status = 200; throw e2; }
+          return out;
+        });
+      })
+      .finally(function(){ clearTimeout(timer); });
+  }
+  function callModels(prompt, cfg){
+    var key = S.key;
+    if(!key) return Promise.reject(Object.assign(new Error("NO_KEY"), { code:"NO_KEY" }));
+    function attempt(i){
+      if(i >= MODELS.length){ var e = new Error("ALL_FAILED"); return Promise.reject(e); }
+      var m = MODELS[i];
+      return fetchOnce(m, key, prompt, cfg).then(function(text){
+        return { text:text, model:m };
+      }).catch(function(err){
+        var fatal = err.status === 400 || err.status === 403;
+        if(fatal || err.name === "AbortError") throw Object.assign(new Error(fatal ? "KEY_OR_REQUEST" : "TIMEOUT"), { status: err.status });
+        return attempt(i + 1);
+      });
+    }
+    return attempt(0);
+  }
+  function parseJsonLoose(txt){
+    if(!txt) throw new Error("빈 응답");
+    var s = String(txt).trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+    try { return JSON.parse(s); } catch(e){}
+    var i = s.indexOf("{"), j = s.lastIndexOf("}");
+    if(i >= 0 && j > i){ try { return JSON.parse(s.slice(i, j+1)); } catch(e2){} }
+    throw new Error("JSON 파싱 실패");
+  }
+  function askJson(prompt, schema, cfg){
+    var base = Object.assign({ temperature:0.35, maxOutputTokens:1100 }, cfg || {});
+    var withSchema = Object.assign({}, base, { responseMimeType:"application/json", responseSchema:schema });
+    return callModels(prompt, withSchema).then(function(r){
+      try { return { json:parseJsonLoose(r.text), model:r.model }; }
+      catch(e){
+        return callModels(prompt, base).then(function(r2){ return { json:parseJsonLoose(r2.text), model:r2.model }; });
+      }
+    }, function(err){
+      if(err && (err.message === "KEY_OR_REQUEST")){
+        return callModels(prompt, base).then(function(r2){ return { json:parseJsonLoose(r2.text), model:r2.model }; });
+      }
+      throw err;
+    });
+  }
+  function baseRules(){
+    return [
+      "너는 한국어로 쓰는 내부감사 검토팀의 일원이다. 읽는 사람은 금융·여신전문금융회사 감사 실무자다.",
+      "원칙: 1) 확인되지 않은 규정 조항 번호·통계는 \"확인 필요\"로 쓴다. 2) 회사명·실명·계좌는 쓰지 않는다. 3) 문장은 짧게, 배열 항목은 각 60자 이내. 4) 결과는 착수 전 검토용 초안이며 법률 자문이 아니다."
+    ].join("\n");
+  }
+  var AGENT_SCHEMA = {
+    type:"object",
+    properties:{
+      stance:{ type:"string", enum:["강화","유지","보류"] },
+      risk:{ type:"string", enum:["상","중","하"] },
+      headline:{ type:"string" },
+      points:{ type:"array", items:{ type:"string" } },
+      priority:{ type:"integer" }
+    },
+    required:["stance","risk","headline","points","priority"]
+  };
+  var MGR_SCHEMA = {
+    type:"object",
+    properties:{
+      summary:{ type:"string" },
+      verdict:{ type:"object", properties:{
+        title:{ type:"string" }, kind:{ type:"string", enum:["즉시 점검","정기 점검 반영","모니터링"] },
+        scope:{ type:"string" }, cost:{ type:"string" }, residual:{ type:"string" }
+      }, required:["title","kind","scope","cost","residual"] },
+      checklist:{ type:"array", items:{ type:"string" } },
+      risks:{ type:"array", items:{ type:"object", properties:{
+        t:{ type:"string" }, i:{ type:"integer" }, l:{ type:"integer" }, why:{ type:"string" }
+      }, required:["t","i","l","why"] } },
+      improve:{ type:"array", items:{ type:"string" } },
+      method:{ type:"array", items:{ type:"string" } },
+      next:{ type:"string" }
+    },
+    required:["summary","verdict","checklist","risks","improve","method","next"]
+  };
+  function agentPrompt(seat, topic, source){
+    return [
+      baseRules(), "",
+      "[감사 안건]", topic, "",
+      source && source.trim() ? "[붙여넣은 자료]\n" + source.slice(0, 2500) : "[붙여넣은 자료] 없음",
+      "",
+      "[너의 역할] " + seat.name + " — " + seat.sub,
+      "이 영역에서 감사 착수 전에 확인해야 할 지점만 본다.",
+      "",
+      "[출력] JSON만.",
+      '{"stance":"강화|유지|보류","risk":"상|중|하","headline":"35자 이내 한 줄 결론","points":["60자 이내 점검 지점 3~4개"],"priority":1~5}'
+    ].join("\n");
+  }
+  function mgrPrompt(topic, source, agents){
+    var block = agents.map(function(a){
+      return "### " + a.name + " [" + a.stance + " · 리스크 " + a.risk + "]\n" + a.headline + "\n" + (a.points||[]).map(function(p){ return "- " + p; }).join("\n");
+    }).join("\n\n");
+    return [
+      baseRules(), "",
+      "[감사 안건]", topic, "",
+      source && source.trim() ? "[붙여넣은 자료]\n" + source.slice(0, 2000) : "",
+      "[5인 검토]", block, "",
+      "[요구] 너는 감사팀장이다. 착수 전 점검 계획을 정리한다.",
+      "- summary: 3문장 이내 종합",
+      "- verdict: title(30자 이내), kind(즉시 점검|정기 점검 반영|모니터링), scope, cost, residual",
+      "- checklist: 감사 체크리스트 5~8개",
+      "- risks: 예상 리스크 3~5개. i=영향도 1~5, l=발생가능성 1~5 정수, why 1문장",
+      "- improve: 개선방향 3~5개",
+      "- method: 점검방법 3~5개(어떤 증적을 어떻게 볼지)",
+      "- next: 다음에 확인할 것 1문장",
+      "", "[출력] JSON만."
+    ].join("\n");
+  }
+  function geminiRun(topic, source){
+    var r = {
+      topic:topic, source:source||"", at:nowText(), mode:"gemini", model:"", domains:[],
+      seats:[], maxScore:0, mgr:null
+    };
+    var total = SEATS.length + 1, done = 0;
+    function prog(msg){
+      $("progText").textContent = msg;
+      $("progBar").style.width = Math.round(done / total * 100) + "%";
+    }
+    var chain = Promise.resolve();
+    SEATS.forEach(function(seat){
+      chain = chain.then(function(){
+        prog("1R · " + seat.name + " 검토 중… (" + (done+1) + "/" + total + ")");
+        return askJson(agentPrompt(seat, topic, source), AGENT_SCHEMA, { temperature:0.4, maxOutputTokens:800 })
+          .then(function(res){
+            var j = res.json || {};
+            if(res.model) r.model = res.model;
+            r.seats.push({
+              id:seat.id, name:seat.name, sub:seat.sub, ico:seat.ico,
+              stance: (j.stance === "유지" || j.stance === "보류") ? j.stance : "강화",
+              risk: (j.risk === "상" || j.risk === "하") ? j.risk : "중",
+              headline: String(j.headline || "").trim(),
+              points: (Array.isArray(j.points) ? j.points : []).slice(0,5).map(function(p){ return String(p).trim(); }).filter(Boolean),
+              priority: clamp(parseInt(j.priority, 10) || 3, 1, 5)
+            });
+            done++; prog(seat.name + " 완료");
+          });
+      });
+    });
+    chain = chain.then(function(){
+      prog("팀장 · 최종 권고안을 정리합니다…");
+      return askJson(mgrPrompt(topic, source, r.seats), MGR_SCHEMA, { temperature:0.4, maxOutputTokens:1600 });
+    }).then(function(res){
+      var j = res.json || {};
+      if(res.model) r.model = res.model;
+      var risks = (Array.isArray(j.risks) ? j.risks : []).slice(0,6).map(function(x){
+        var i = clamp(parseInt(x.i, 10) || 3, 1, 5), l = clamp(parseInt(x.l, 10) || 3, 1, 5);
+        return { t:String(x.t||"").trim(), i:i, l:l, why:String(x.why||"").trim(), score:i*l, domain:"Gemini" };
+      }).filter(function(x){ return x.t; });
+      risks.sort(function(a,b){ return b.score - a.score; });
+      var v = j.verdict || {};
+      var kind = String(v.kind || "즉시 점검");
+      if(["즉시 점검","정기 점검 반영","모니터링"].indexOf(kind) < 0) kind = "즉시 점검";
+      r.mgr = {
+        summary:String(j.summary || "").trim(),
+        verdict:{
+          title:String(v.title || "점검 계획").trim(), kind:kind,
+          scope:String(v.scope || "").trim(), cost:String(v.cost || "").trim(), residual:String(v.residual || "").trim()
+        },
+        checklist:(Array.isArray(j.checklist) ? j.checklist : []).slice(0,8).map(String),
+        risks:risks,
+        improve:(Array.isArray(j.improve) ? j.improve : []).slice(0,5).map(String),
+        method:(Array.isArray(j.method) ? j.method : []).slice(0,5).map(String),
+        next:String(j.next || "").trim()
+      };
+      r.maxScore = risks.length ? risks[0].score : 0;
+      r.domains = matchDomains(topic + " " + source).map(function(d){ return d.label; });
+      done++; prog("완료");
+      return r;
+    });
+    return chain;
+  }
+
+  /* ================= 결과 렌더 (1탭) ================= */
+  function renderResult(){
+    var box = $("result");
+    box.innerHTML = "";
+    if(!S.result){
+      box.appendChild(el("div","emptybox","위에서 안건을 넣고 ‘5인 감사 점검 실행’을 눌러 주세요. 키가 없어도 바로 결과가 나옵니다."));
+      $("resMeta").textContent = "아직 없음";
+      return;
+    }
+    var r = S.result;
+    $("resMeta").textContent = r.mode === "gemini" ? ("Gemini · " + (r.model||"")) : "규칙 기반";
+
+    var head = el("div","card");
+    var top = el("div","row-between");
+    top.appendChild(el("span","tag " + (r.mode === "gemini" ? "b" : "g"), r.mode === "gemini" ? "Gemini 5인+" : "규칙 기반 5인+"));
+    top.appendChild(el("span","mono", r.at));
+    head.appendChild(top);
+    head.appendChild(el("h3","ttl", r.topic));
+    if(r.domains && r.domains.length){
+      head.appendChild(el("p","lbl", "쟁점 영역: " + r.domains.join(" · ")));
+    }
+    box.appendChild(head);
+
+    (r.seats || []).forEach(function(s){
+      var c = el("div","acard");
+      var h = el("div","ah");
+      h.appendChild(el("div","ico", s.ico));
+      var nm = el("div","nm");
+      var b = document.createElement("b"); b.textContent = s.name;
+      var sp = document.createElement("span"); sp.textContent = s.sub;
+      nm.appendChild(b); nm.appendChild(sp);
+      h.appendChild(nm);
+      var tag = el("span","tag " + (s.risk === "상" ? "r" : s.risk === "중" ? "a" : "g"), s.stance + " · " + s.risk);
+      h.appendChild(tag);
+      c.appendChild(h);
+      if(s.headline) c.appendChild(el("p","lede", s.headline));
+      if(s.points && s.points.length){
+        var ul = document.createElement("ul");
+        s.points.forEach(function(p){ ul.appendChild(el("li", null, p)); });
+        c.appendChild(ul);
+      }
+      box.appendChild(c);
+    });
+
+    var m = r.mgr;
+    if(m){
+      var mc = el("div","mgr");
+      mc.appendChild(el("div","mlab","AUDIT LEAD · 감사팀장 최종 권고안"));
+      mc.appendChild(el("h3", null, m.verdict.title));
+      mc.appendChild(el("p","sum", m.summary));
+      var blocks = el("div","blocks");
+
+      if(m.verdict.scope || m.verdict.cost || m.verdict.residual){
+        var vb = el("div","mblock");
+        vb.appendChild(el("h4", null, "권고 · " + m.verdict.kind));
+        var vl = document.createElement("ul");
+        if(m.verdict.scope) vl.appendChild(el("li", null, "범위: " + m.verdict.scope));
+        if(m.verdict.cost) vl.appendChild(el("li", null, "투입: " + m.verdict.cost));
+        if(m.verdict.residual) vl.appendChild(el("li", null, "잔여 리스크: " + m.verdict.residual));
+        vb.appendChild(vl);
+        blocks.appendChild(vb);
+      }
+
+      var cb = el("div","mblock");
+      cb.appendChild(el("h4", null, "체크리스트 " + (m.checklist||[]).length + "개"));
+      var ol = document.createElement("ol");
+      (m.checklist || []).forEach(function(x){ ol.appendChild(el("li", null, x)); });
+      cb.appendChild(ol);
+      blocks.appendChild(cb);
+
+      var rb = el("div","mblock");
+      rb.appendChild(el("h4", null, "예상 리스크 " + (m.risks||[]).length + "건"));
+      var rl = document.createElement("ol");
+      (m.risks || []).forEach(function(x){
+        var l = document.createElement("li");
+        l.style.paddingLeft = "0";
+        var row = el("div","riskrow");
+        row.appendChild(el("span","g " + gradeClass(gradeOf(x.score)), gradeOf(x.score)));
+        var rt = el("div","rt");
+        rt.appendChild(el("b", null, x.t));
+        rt.appendChild(el("span", null, "영향 " + x.i + " × 발생 " + x.l + " = " + x.score + (x.why ? " · " + x.why : "")));
+        row.appendChild(rt);
+        l.appendChild(row);
+        rl.appendChild(l);
+      });
+      rb.appendChild(rl);
+      blocks.appendChild(rb);
+
+      var ib = el("div","mblock");
+      ib.appendChild(el("h4", null, "개선방향"));
+      var il = document.createElement("ul");
+      (m.improve || []).forEach(function(x){ il.appendChild(el("li", null, x)); });
+      ib.appendChild(il);
+      blocks.appendChild(ib);
+
+      var mb = el("div","mblock");
+      mb.appendChild(el("h4", null, "점검방법"));
+      var ml = document.createElement("ul");
+      (m.method || []).forEach(function(x){ ml.appendChild(el("li", null, x)); });
+      mb.appendChild(ml);
+      if(m.next){
+        var nn = el("li", null, "다음 확인: " + m.next);
+        ml.appendChild(nn);
+      }
+      blocks.appendChild(mb);
+
+      mc.appendChild(blocks);
+      var acts = el("div","btnrow");
+      acts.style.marginTop = "11px";
+      var b2 = el("button","btn pri","보고 도표 만들기 →");
+      b2.type = "button";
+      b2.addEventListener("click", function(){
+        importFromResult(true);
+        showTab("t2");
+      });
+      acts.appendChild(b2);
+      mc.appendChild(acts);
+      box.appendChild(mc);
+    }
+  }
+
+  /* ================= 실행 ================= */
+  function setRunning(on){
+    S.running = on;
+    $("runBtn").disabled = on;
+    $("prog").style.display = on ? "block" : "none";
+    if(!on) $("progBar").style.width = "0%";
+  }
+  function startRun(){
+    if(S.running) { toast("이미 점검이 진행 중입니다"); return; }
+    var topic = ($("topic").value || "").trim();
+    if(topic.length < 4){ toast("감사 안건을 한 줄 이상 적어 주세요"); $("topic").focus(); return; }
+    var source = $("source").value || "";
+    setRunning(true);
+    $("progText").textContent = "준비 중…";
+    $("progBar").style.width = "4%";
+    var fallback = function(msg){
+      S.result = ruleResult(topic, source);
+      renderResult();
+      setRunning(false);
+      if(msg) toast(msg);
+    };
+    if(!S.key){
+      setTimeout(function(){ fallback("규칙 기반 점검을 만들었습니다"); }, 220);
+      return;
+    }
+    geminiRun(topic, source).then(function(r){
+      S.result = r;
+      renderResult();
+      setRunning(false);
+      toast("5인 검토·팀장 권고안을 만들었습니다");
+    }).catch(function(err){
+      var msg = (err && err.message === "KEY_OR_REQUEST") ? "키가 거부되어 규칙 기반으로 전환했습니다"
+              : (err && err.message === "NO_KEY") ? "키가 없어 규칙 기반으로 전환했습니다"
+              : "Gemini 호출 실패 · 규칙 기반으로 전환했습니다";
+      fallback(msg);
+    });
+  }
+  $("runBtn").addEventListener("click", startRun);
+  $("sampleBtn").addEventListener("click", function(){
+    var t = SAMPLE_TOPICS[0];
+    $("topic").value = t;
+    $("source").value = "12/10 금융위 간담회: 관리자 계정 탈취 8건으로 60억원 무단이체. 사전 등록 IP 화이트리스트, 관리자 접속·조회·이체 이중인증 의무화, 영업시간 외 불필요 서비스 중단.";
+    updateTopicCnt();
+    S.result = ruleResult(t, $("source").value);
+    renderResult();
+    toast("샘플 점검 결과입니다 · 키 없이 생성");
+  });
+  $("feedUse").addEventListener("click", function(){
+    var f = S.feed || FEED_FALLBACK;
+    $("topic").value = f.title || "";
+    $("source").value = (f.summary || "") + (f.action ? "\n[감사·준법 포인트] " + f.action : "");
+    updateTopicCnt();
+    toast("규제동향을 안건으로 채웠습니다");
+    $("topic").scrollIntoView({ behavior:"smooth", block:"center" });
+  });
+
+  /* ================= 2탭 : 항목 · 매트릭스 ================= */
+  function gradeText(score){ return score >= 16 ? "심각" : score >= 10 ? "높음" : score >= 5 ? "보통" : "낮음"; }
+  function gradeCls(score){ return score >= 16 ? "hi" : score >= 10 ? "mid" : "lo"; }
+  function itemScore(it){ return clamp(it.i,1,5) * clamp(it.l,1,5); }
+
+  function importFromResult(quiet){
+    if(!S.result || !S.result.mgr || !(S.result.mgr.risks || []).length){
+      toast("1탭에서 점검을 먼저 실행해 주세요");
+      return;
+    }
+    S.items = S.result.mgr.risks.slice(0,6).map(function(r){
+      return { t:r.t, i:clamp(r.i,1,5), l:clamp(r.l,1,5) };
+    });
+    S.itemSrc = "result";
+    renderTab2();
+    if(!quiet) toast(S.items.length + "건을 1탭 결과에서 가져왔습니다");
+  }
+  function renderItems(){
+    var box = $("itemList");
+    box.innerHTML = "";
+    if(!S.items.length){
+      box.appendChild(el("div","emptybox","항목이 없습니다. ‘+ 항목 추가’로 넣거나 ‘1탭 결과’를 눌러 주세요."));
+    }
+    S.items.forEach(function(it, idx){
+      var row = el("div","itemrow");
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.value = it.t; inp.placeholder = "리스크 항목"; inp.maxLength = 90;
+      inp.setAttribute("aria-label", "리스크 항목 " + (idx+1));
+      inp.addEventListener("input", function(){ it.t = inp.value; renderReport(); });
+      var si = document.createElement("select");
+      si.setAttribute("aria-label", "영향도 " + (idx+1));
+      for(var v=1; v<=5; v++){ var o = document.createElement("option"); o.value = v; o.textContent = v; if(v === it.i) o.selected = true; si.appendChild(o); }
+      si.addEventListener("change", function(){ it.i = parseInt(si.value,10)||3; refreshViews(); });
+      var sl = document.createElement("select");
+      sl.setAttribute("aria-label", "발생가능성 " + (idx+1));
+      for(var v2=1; v2<=5; v2++){ var o2 = document.createElement("option"); o2.value = v2; o2.textContent = v2; if(v2 === it.l) o2.selected = true; sl.appendChild(o2); }
+      sl.addEventListener("change", function(){ it.l = parseInt(sl.value,10)||3; refreshViews(); });
+      var del = el("button","del","✕");
+      del.type = "button";
+      del.setAttribute("aria-label", "항목 삭제");
+      del.addEventListener("click", function(){
+        S.items.splice(idx,1);
+        if(S.itemSrc === "result") S.itemSrc = "direct";
+        renderTab2();
+      });
+      row.appendChild(inp); row.appendChild(si); row.appendChild(sl); row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+  function sortedItems(){
+    return S.items.map(function(it, i){
+      return { t:it.t, i:it.i, l:it.l, score:itemScore(it), idx:i };
+    }).sort(function(a,b){ return b.score - a.score; });
+  }
+  function matrixSVG(){
+    var items = sortedItems();
+    var W = 340, H = 300, PL = 26, PB = 26, PT = 24, PR = 8;
+    var gw = (W - PL - PR) / 5, gh = (H - PT - PB) / 5;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="리스크 매트릭스">';
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#0A1210"/>';
+    for(var y=0; y<5; y++){
+      for(var x=0; x<5; x++){
+        var lv = x + 1, iv = 5 - y, sc = lv * iv;
+        var fill = sc >= 16 ? "rgba(255,138,148,.17)" : sc >= 10 ? "rgba(243,201,123,.13)" : sc >= 5 ? "rgba(52,224,161,.10)" : "rgba(242,240,233,.035)";
+        s += '<rect x="' + (PL + x*gw).toFixed(1) + '" y="' + (PT + y*gh).toFixed(1) + '" width="' + gw.toFixed(1) + '" height="' + gh.toFixed(1) + '" fill="' + fill + '" stroke="rgba(242,240,233,.07)" stroke-width="1"/>';
+      }
+    }
+    for(var k=0; k<5; k++){
+      s += '<text x="' + (PL + k*gw + gw/2).toFixed(1) + '" y="' + (H - 8) + '" font-size="12" font-weight="700" fill="#A7ADAB" text-anchor="middle">' + (k+1) + '</text>';
+      s += '<text x="' + (PL - 6) + '" y="' + (PT + (4-k)*gh + gh/2 + 4).toFixed(1) + '" font-size="12" font-weight="700" fill="#A7ADAB" text-anchor="end">' + (k+1) + '</text>';
+    }
+    s += '<text x="' + PL + '" y="12" font-size="12" font-weight="700" fill="#8A9190">영향도 ↑</text>';
+    s += '<text x="' + (W - PR) + '" y="12" font-size="12" font-weight="700" fill="#8A9190" text-anchor="end">발생가능성 →</text>';
+    // 버블 — 같은 칸에 여러 건이면 서로 겹치지 않게 배치
+    var groups = {};
+    items.forEach(function(it, rank){
+      var key = clamp(it.i,1,5) + "-" + clamp(it.l,1,5);
+      if(!groups[key]) groups[key] = [];
+      groups[key].push({ it:it, rank:rank });
+    });
+    Object.keys(groups).forEach(function(key){
+      var g = groups[key], k = g.length;
+      var bx = PL + (clamp(g[0].it.l,1,5) - 1) * gw + gw/2;
+      var by = PT + (5 - clamp(g[0].it.i,1,5)) * gh + gh/2;
+      var offs = k === 1 ? [[0,0]]
+        : k === 2 ? [[-10,0],[10,0]]
+        : k === 3 ? [[-11,-6],[0,8],[11,-6]]
+        : [[-10,-7],[10,-7],[-10,7],[10,7]];
+      g.forEach(function(o, idx){
+        var of = offs[idx % offs.length];
+        var cx = bx + of[0], cy = by + of[1];
+        var col = o.it.score >= 16 ? "#FF8A94" : o.it.score >= 10 ? "#F3C97B" : "#34E0A1";
+        var r = o.it.score >= 16 ? 12 : 10;
+        s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r + '" fill="' + col + '" stroke="#07100C" stroke-width="1.5"/>';
+        s += '<text x="' + cx.toFixed(1) + '" y="' + (cy + 4).toFixed(1) + '" font-size="12" font-weight="800" fill="#05231A" text-anchor="middle">' + (o.rank + 1) + '</text>';
+      });
+    });
+    s += '</svg>';
+    return s;
+  }
+  function renderMatrix(){
+    var box = $("mxBox");
+    if(!S.items.length){
+      box.innerHTML = '<p class="lbl" style="padding:14px 8px;text-align:center">항목을 추가하면 매트릭스가 그려집니다.</p>';
+      return;
+    }
+    box.innerHTML = matrixSVG();
+  }
+  function renderTable(){
+    var items = sortedItems();
+    $("ptabBox").innerHTML = "";
+    if(!items.length){
+      $("ptabBox").appendChild(el("div","emptybox","표로 만들 항목이 없습니다."));
+      $("topMeta").textContent = "—";
+      return;
+    }
+    var tbl = document.createElement("table");
+    tbl.className = "ptab";
+    var cg = document.createElement("colgroup");
+    [["26"],[""],["30"],["30"],["36"]].forEach(function(w){
+      var c = document.createElement("col");
+      if(w[0]) c.style.width = w[0] + "px";
+      cg.appendChild(c);
+    });
+    tbl.appendChild(cg);
+    var thead = document.createElement("thead");
+    var tr = document.createElement("tr");
+    ["#","리스크","영향","발생","점수"].forEach(function(h){
+      var th = document.createElement("th");
+      th.textContent = h;
+      if(h !== "리스크") th.style.textAlign = "center";
+      tr.appendChild(th);
+    });
+    thead.appendChild(tr);
+    tbl.appendChild(thead);
+    var tb = document.createElement("tbody");
+    items.forEach(function(it, rank){
+      var r = document.createElement("tr");
+      var c1 = document.createElement("td"); c1.className = "n"; c1.textContent = String(rank+1);
+      var c2 = document.createElement("td"); c2.className = "rk";
+      c2.appendChild(document.createTextNode(it.t || "(항목 없음)"));
+      var g = document.createElement("span");
+      g.className = "tag " + (it.score >= 16 ? "r" : it.score >= 10 ? "a" : "g");
+      g.textContent = gradeText(it.score);
+      g.style.marginLeft = "5px";
+      c2.appendChild(g);
+      var c3 = document.createElement("td"); c3.className = "v"; c3.textContent = String(it.i);
+      var c4 = document.createElement("td"); c4.className = "v"; c4.textContent = String(it.l);
+      var c5 = document.createElement("td"); c5.className = "s " + gradeCls(it.score); c5.textContent = String(it.score);
+      r.appendChild(c1); r.appendChild(c2); r.appendChild(c3); r.appendChild(c4); r.appendChild(c5);
+      tb.appendChild(r);
+    });
+    tbl.appendChild(tb);
+    $("ptabBox").appendChild(tbl);
+    $("mxCount").textContent = items.length + "건";
+    var top = items[0];
+    $("topMeta").textContent = "최우선 " + top.score + "점";
+  }
+  function reportText(kind){
+    var items = sortedItems();
+    var src = S.itemSrc === "result" && S.result
+      ? "1탭 5인 점검 결과 · " + S.result.topic
+      : "직접 입력";
+    var date = ($("asofDate").textContent || "2026.12.11");
+    var L = [];
+    if(kind === "md"){
+      L.push("# 감사 보고용 리스크 매트릭스");
+      L.push("");
+      L.push("- 기준일: " + date);
+      L.push("- 출처: " + src);
+      L.push("- 점수 = 영향도(1~5) × 발생가능성(1~5) · 16↑ 심각 / 10~15 높음 / 5~9 보통 / 4↓ 낮음");
+      L.push("");
+      L.push("## 우선순위");
+      L.push("");
+      L.push("| 순위 | 리스크 | 영향 | 발생 | 점수 | 등급 |");
+      L.push("| --- | --- | --- | --- | --- | --- |");
+      items.forEach(function(it, rank){
+        L.push("| " + (rank+1) + " | " + (it.t || "-") + " | " + it.i + " | " + it.l + " | " + it.score + " | " + gradeText(it.score) + " |");
+      });
+      L.push("");
+      L.push("## 권고");
+      if(items.length){
+        L.push("- 최우선: " + items[0].t + " (" + items[0].score + "점 · " + gradeText(items[0].score) + ")");
+        if(items[1]) L.push("- 다음: " + items[1].t + " (" + items[1].score + "점 · " + gradeText(items[1].score) + ")");
+        var high = items.filter(function(x){ return x.score >= 16; }).length;
+        L.push("- 심각 " + high + "건 · 총 " + items.length + "건");
+      }
+      L.push("- 출처: Audit & Work Desk · " + date);
+    } else {
+      L.push("[감사 보고용 리스크 매트릭스]");
+      L.push("기준일: " + date + " · 출처: " + src);
+      L.push("점수 = 영향도(1~5) × 발생가능성(1~5), 16 이상 심각");
+      L.push("");
+      items.forEach(function(it, rank){
+        L.push((rank+1) + ". [" + it.score + "점·" + gradeText(it.score) + "] " + (it.t || "-") + " — 영향 " + it.i + " · 발생 " + it.l);
+      });
+      L.push("");
+      if(items.length){
+        L.push("권고: 1순위 '" + items[0].t + "'부터 착수하고, 16점 이상 " + items.filter(function(x){ return x.score>=16; }).length + "건은 이번 분기 내 점검하세요.");
+      }
+      L.push("※ Audit & Work Desk 자동 생성 · 최종 판단은 감사인");
+    }
+    return L.join("\n");
+  }
+  function renderReport(){
+    $("reportOut").value = reportText("md");
+  }
+  function refreshViews(){
+    renderMatrix(); renderTable(); renderReport();
+    $("itemSrc").textContent = "출처: " + (S.itemSrc === "result" && S.result ? ("1탭 결과 · " + S.result.topic) : "직접 입력");
+  }
+  function renderTab2(){
+    renderItems(); refreshViews();
+  }
+  $("addItem").addEventListener("click", function(){
+    S.items.push({ t:"", i:3, l:3 });
+    if(S.itemSrc === "result") S.itemSrc = "result";
+    renderTab2();
+    var inputs = $("itemList").querySelectorAll("input");
+    if(inputs.length) inputs[inputs.length-1].focus();
+  });
+  $("importBtn").addEventListener("click", function(){ importFromResult(false); });
+  $("copyMd").addEventListener("click", function(){
+    copyText(reportText("md")).then(function(ok){
+      $("copyState").textContent = ok ? "마크다운 복사됨" : "복사 실패";
+      toast(ok ? "마크다운을 복사했습니다" : "복사가 막혔습니다. 길게 눌러 복사해 주세요");
+    });
+  });
+  $("copyTxt").addEventListener("click", function(){
+    copyText(reportText("txt")).then(function(ok){
+      $("copyState").textContent = ok ? "텍스트 복사됨" : "복사 실패";
+      toast(ok ? "보고용 텍스트를 복사했습니다" : "복사가 막혔습니다. 길게 눌러 복사해 주세요");
+    });
+  });
+
+  /* ================= 3탭 : Diff ================= */
+  var SAMPLE_BEFORE = "제12조(중도상환수수료) ① 고객이 대출금을 중도상환하는 경우 회사는 중도상환금액의 1.2%를 수수료로 징수한다. ② 수수료는 상환일로부터 3영업일 이내에 청구한다. ③ 회사는 수수료를 감면할 수 있다.";
+  var SAMPLE_AFTER = "제12조(중도상환수수료) ① 고객이 대출금을 중도상환하는 경우 회사는 중도상환금액의 0.8%를 수수료로 징수한다. 다만, 상환일 현재 대출잔액의 10% 이내를 상환하는 경우에는 수수료를 징수하지 아니한다. ② 수수료는 상환일로부터 5영업일 이내에 청구하며, 청구 전에 산정 내역을 고객에게 서면으로 통지하여야 한다. ③ 회사는 수수료를 부과하기 전에 고객으로부터 별도의 동의를 받아야 한다.";
+
+  function tokenize(s){
+    var m = String(s || "").match(/[A-Za-z0-9]+|[가-힣]+|\s+|[^\s]/g);
+    return m || [];
+  }
+  function lcsOps(A, B){
+    var n = A.length, m = B.length;
+    var dp = new Int32Array((n+1) * (m+1));
+    var i, j;
+    for(i = n-1; i >= 0; i--){
+      for(j = m-1; j >= 0; j--){
+        dp[i*(m+1)+j] = (A[i] === B[j])
+          ? dp[(i+1)*(m+1)+(j+1)] + 1
+          : Math.max(dp[(i+1)*(m+1)+j], dp[i*(m+1)+(j+1)]);
+      }
+    }
+    var ops = [], x = 0, y = 0;
+    while(x < n && y < m){
+      if(A[x] === B[y]){ ops.push({ op:"=", s:A[x] }); x++; y++; }
+      else if(dp[(x+1)*(m+1)+y] >= dp[x*(m+1)+(y+1)]){ ops.push({ op:"-", s:A[x] }); x++; }
+      else { ops.push({ op:"+", s:B[y] }); y++; }
+    }
+    while(x < n){ ops.push({ op:"-", s:A[x] }); x++; }
+    while(y < m){ ops.push({ op:"+", s:B[y] }); y++; }
+    return ops;
+  }
+  function mergeOps(ops){
+    var out = [];
+    ops.forEach(function(o){
+      var last = out[out.length-1];
+      if(last && last.op === o.op) last.s += o.s;
+      else out.push({ op:o.op, s:o.s });
+    });
+    return out;
+  }
+  function charDiff(a, b){
+    var A = Array.from(a), B = Array.from(b);
+    return lcsOps(A, B);
+  }
+  function refine(ops){
+    var out = [], i = 0;
+    while(i < ops.length){
+      if(ops[i].op === "="){ out.push(ops[i]); i++; continue; }
+      var dels = "", inss = "";
+      while(i < ops.length && ops[i].op !== "="){
+        if(ops[i].op === "-") dels += ops[i].s; else inss += ops[i].s;
+        i++;
+      }
+      if(dels && inss && dels.length + inss.length <= 600){
+        charDiff(dels, inss).forEach(function(o){ out.push(o); });
+      } else {
+        if(dels) out.push({ op:"-", s:dels });
+        if(inss) out.push({ op:"+", s:inss });
+      }
+    }
+    return mergeOps(out);
+  }
+  function diffHTML(ops){
+    var h = "";
+    ops.forEach(function(o){
+      if(o.op === "=") h += esc(o.s);
+      else if(o.op === "+") h += '<span class="d-ins">' + esc(o.s) + "</span>";
+      else h += '<span class="d-del">' + esc(o.s) + "</span>";
+    });
+    return h;
+  }
+  function diffCalc(before, after){
+    var A = tokenize(before), B = tokenize(after);
+    var raw = lcsOps(A, B);
+    var ops = refine(raw);
+    var addChars = 0, delChars = 0, regions = 0;
+    ops.forEach(function(o){
+      if(o.op === "+"){ addChars += o.s.replace(/\s/g,"").length; regions++; }
+      if(o.op === "-"){ delChars += o.s.replace(/\s/g,"").length; }
+    });
+    regions = Math.round(regions);
+    var addText = ops.filter(function(o){ return o.op === "+"; }).map(function(o){ return o.s; }).join("");
+    var delText = ops.filter(function(o){ return o.op === "-"; }).map(function(o){ return o.s; }).join("");
+    return { ops:ops, addChars:addChars, delChars:delChars, regions:regions, addText:addText, delText:delText };
+  }
+  function numbersIn(s){
+    var m = String(s).match(/[0-9]+(?:\.[0-9]+)?%?/g) || [];
+    return m;
+  }
+  /* 숫자·기한 변경은 뒤따르는 두 글자를 맥락으로 묶어 짝을 맞춘다 */
+  function numbersCtx(s){
+    var out = [], re = /([0-9]+(?:\.[0-9]+)?%?)/g, m;
+    s = String(s);
+    while((m = re.exec(s)) !== null){
+      var rest = s.slice(re.lastIndex).replace(/\s+/g, " ").replace(/^ /, "").slice(0, 14);
+      out.push({ v: m[1], c: rest });
+    }
+    return out;
+  }
+  function lcp(a, b){
+    var n = Math.min(a.length, b.length), i = 0;
+    while(i < n && a.charAt(i) === b.charAt(i)) i++;
+    return i;
+  }
+  /* 같은 맥락(뒤 문장)이 비슷한 숫자끼리 짝을 짓는 정렬 — 3영업일 → 5영업일, 1.2% → 0.8% */
+  function alignPairs(A, B){
+    var n = A.length, m = B.length, i, j;
+    function sc(a, b){
+      if(a.v === b.v && a.c === b.c) return 2;
+      return Math.min(1.2, 0.15 * lcp(a.c, b.c));
+    }
+    var dp = [];
+    for(i=0; i<=n; i++){ dp.push(new Array(m+1).fill(-1e9)); }
+    dp[0][0] = 0;
+    for(i=1; i<=n; i++) dp[i][0] = dp[i-1][0] - 1;
+    for(j=1; j<=m; j++) dp[0][j] = dp[0][j-1] - 1;
+    for(i=1; i<=n; i++){
+      for(j=1; j<=m; j++){
+        dp[i][j] = Math.max(dp[i-1][j-1] + sc(A[i-1], B[j-1]), dp[i-1][j] - 1, dp[i][j-1] - 1);
+      }
+    }
+    function eq(a, b){ return Math.abs(a - b) < 1e-9; }
+    var out = [], pi = n, pj = m, guard = 0;
+    while((pi > 0 || pj > 0) && guard++ < 500){
+      if(pi > 0 && pj > 0 && eq(dp[pi][pj], dp[pi-1][pj-1] + sc(A[pi-1], B[pj-1]))){
+        out.push([A[pi-1], B[pj-1]]); pi--; pj--;
+      } else if(pi > 0 && eq(dp[pi][pj], dp[pi-1][pj] - 1)){
+        out.push([A[pi-1], null]); pi--;
+      } else if(pj > 0 && eq(dp[pi][pj], dp[pi][pj-1] - 1)){
+        out.push([null, B[pj-1]]); pj--;
+      } else {
+        if(pi > 0){ out.push([A[pi-1], null]); pi--; }
+        else { out.push([null, B[pj-1]]); pj--; }
+      }
+    }
+    return out.reverse();
+  }
+  function numPairs(before, after){
+    var nb = numbersCtx(before), na = numbersCtx(after);
+    var raw = alignPairs(nb, na);
+    var pairs = [];
+    raw.forEach(function(p){
+      if(p[0] && p[1]){
+        if(p[0].v !== p[1].v) pairs.push(p[0].v + " → " + p[1].v);
+      } else if(p[0]){
+        pairs.push(p[0].v + " → (삭제)");
+      } else if(p[1]){
+        pairs.push("(없음) → " + p[1].v);
+      }
+    });
+    return pairs;
+  }
+  function summarizeDiff(d, before, after){
+    var out = [];
+    out.push({ b:"추가 " + d.addChars + "자", t:"신설·보완 문구" });
+    out.push({ b:"삭제 " + d.delChars + "자", t:"삭제된 문구" });
+    out.push({ b:"변경 " + d.regions + "곳", t:"문구 단위 구간" });
+    var nb = numbersCtx(before), na = numbersCtx(after);
+    var bv = nb.map(function(x){ return x.v; }), av = na.map(function(x){ return x.v; });
+    if(bv.join(",") !== av.join(",")){
+      var pairs = numPairs(before, after);
+      if(pairs.length) out.push({ b:"숫자·기한 변경 " + pairs.length + "건", t:pairs.slice(0,4).join(" · ") });
+    }
+    var duty = function(s){ return (String(s).match(/하여야|해야|의무|금지|제한|동의/g) || []).length; };
+    var dd = duty(after) - duty(before);
+    if(dd > 0) out.push({ b:"의무·동의 문구 +" + dd, t:"이행 절차와 증적을 새로 확인해야 합니다" });
+    if(dd < 0) out.push({ b:"의무·동의 문구 " + dd, t:"완화된 만큼 사후 점검 기준이 필요합니다" });
+    var addOns = d.ops.filter(function(o){ return o.op === "+"; }).map(function(o){ return o.s.trim(); }).filter(function(x){ return x.length >= 8; });
+    if(addOns.length) out.push({ b:"신설 문구", t:addOns.slice(0,3).join(" / ").slice(0,120) });
+    var dels = d.ops.filter(function(o){ return o.op === "-"; }).map(function(o){ return o.s.trim(); }).filter(function(x){ return x.length >= 8; });
+    if(dels.length) out.push({ b:"삭제 문구", t:dels.slice(0,3).join(" / ").slice(0,120) });
+    return out;
+  }
+  function checkpoints(d, before, after){
+    var cp = [];
+    var add = d.addText, del = d.delText;
+    if(/하여야|의무|금지|제한/.test(add)) cp.push("신설·강화된 의무 문구의 이행 절차와 증적(서식·로그) 존재 여부");
+    if(/동의/.test(add)) cp.push("고객 동의 절차 신설 — 수집·보관 방식과 거절 시 처리 점검");
+    if(/통지|고지|안내|서면/.test(add)) cp.push("통지·고지 문구가 실제 서식·홈페이지·앱에 반영됐는지 확인");
+    if(numbersIn(before).join(",") !== numbersIn(after).join(",")) cp.push("숫자·기한 변경의 적용 기준일과 소급 적용 여부 확인");
+    if(/요율|수수료|%/.test(before) || /요율|수수료|%/.test(after)) cp.push("요율·수수료 변경의 전산 파라미터 반영과 안내문 동시 개정");
+    if(/면제|감면|징수하지/.test(add)) cp.push("면제·감면 요건이 전산 룰로 구현됐는지, 수기 예외가 남았는지 확인");
+    if(del.length) cp.push("삭제 문구의 사유·승인 이력과 관련 내규·상위 규정 정합성");
+    cp.push("개정 이력(버전·시행일·승인자)과 경과조치·기존 계약 적용 기준 명시");
+    return cp.slice(0,7);
+  }
+  function applyDiff(before, after){
+    if(!before.trim() || !after.trim()){ toast("Before와 After를 모두 넣어 주세요"); return; }
+    var d = diffCalc(before, after);
+    S.lastDiff = { before:before, after:after, d:d };
+    $("diffBox").innerHTML = diffHTML(d.ops);
+    $("diffCard").style.display = "block";
+    $("diffMode").textContent = "문구 단위";
+    var stats = $("diffStats");
+    stats.innerHTML = "";
+    [["추가", d.addChars + "자"], ["삭제", d.delChars + "자"], ["변경", d.regions + "곳"]].forEach(function(p){
+      var s = el("span","tag " + (p[0] === "추가" ? "g" : p[0] === "삭제" ? "r" : "a"), p[0] + " " + p[1]);
+      stats.appendChild(s);
+    });
+    var chg = $("chgList");
+    chg.innerHTML = "";
+    summarizeDiff(d, before, after).forEach(function(x){
+      var li = document.createElement("li");
+      var b = document.createElement("b"); b.textContent = x.b;
+      li.appendChild(b);
+      li.appendChild(document.createTextNode(" — " + x.t));
+      chg.appendChild(li);
+    });
+    $("sumCard").style.display = "block";
+    var cpl = $("cpList");
+    cpl.innerHTML = "";
+    checkpoints(d, before, after).forEach(function(x){
+      cpl.appendChild(el("li", null, x));
+    });
+    $("cpCard").style.display = "block";
+    $("deepOut").innerHTML = "";
+  }
+  $("diffBtn").addEventListener("click", function(){
+    applyDiff($("before").value || "", $("after").value || "");
+  });
+  $("sampleLoad").addEventListener("click", function(){
+    $("before").value = SAMPLE_BEFORE;
+    $("after").value = SAMPLE_AFTER;
+    applyDiff(SAMPLE_BEFORE, SAMPLE_AFTER);
+    toast("샘플 개정안으로 비교했습니다");
+  });
+  $("clearDiff").addEventListener("click", function(){
+    $("before").value = ""; $("after").value = "";
+    $("diffCard").style.display = "none";
+    $("sumCard").style.display = "none";
+    $("cpCard").style.display = "none";
+    $("diffStats").innerHTML = "";
+    $("deepOut").innerHTML = "";
+    S.lastDiff = null;
+  });
+  $("cpToTopic").addEventListener("click", function(){
+    if(!S.lastDiff) return;
+    $("topic").value = "약관·규정 개정 반영 점검: " + ($("after").value || "").slice(0, 80).replace(/\s+/g, " ");
+    $("source").value = "[기존]\n" + S.lastDiff.before + "\n\n[개정]\n" + S.lastDiff.after;
+    updateTopicCnt();
+    showTab("t1");
+    toast("개정안을 1탭 안건으로 옮겼습니다");
+  });
+
+  /* Gemini 심층 비교 */
+  var DEEP_SCHEMA = {
+    type:"object",
+    properties:{
+      summary:{ type:"string" },
+      issues:{ type:"array", items:{ type:"string" } },
+      checkpoints:{ type:"array", items:{ type:"string" } },
+      risks:{ type:"array", items:{ type:"object", properties:{ t:{type:"string"}, i:{type:"integer"}, l:{type:"integer"} }, required:["t","i","l"] } }
+    },
+    required:["summary","issues","checkpoints","risks"]
+  };
+  $("deepBtn").addEventListener("click", function(){
+    if(!S.lastDiff){ toast("먼저 비교하기를 눌러 주세요"); return; }
+    if(!S.key){ toast("Gemini 키를 넣으면 심층 비교가 됩니다"); $("keyInput").focus(); return; }
+    var btn = $("deepBtn");
+    btn.disabled = true;
+    $("deepOut").innerHTML = '<p class="note">심층 비교 중… (최대 1분)</p>';
+    var prompt = [
+      baseRules(), "",
+      "[기존 조문]", S.lastDiff.before.slice(0, 2000), "",
+      "[개정안]", S.lastDiff.after.slice(0, 2000), "",
+      "[요구] 약관·규정 개정의 실무 영향을 본다.",
+      "- summary: 무엇이 실질적으로 달라졌는지 3문장",
+      "- issues: 놓치기 쉬운 지적 3~5개(각 60자 이내)",
+      "- checkpoints: 감사 체크포인트 3~5개(어떤 증적을 볼지)",
+      "- risks: 예상 리스크 2~4개. i=영향도 1~5, l=발생가능성 1~5",
+      "", "[출력] JSON만."
+    ].join("\n");
+    askJson(prompt, DEEP_SCHEMA, { temperature:0.35, maxOutputTokens:1200 }).then(function(res){
+      var j = res.json || {};
+      var h = "";
+      h += '<div class="mblock" style="margin-top:9px"><h4>심층 비교 · ' + esc(res.model || "Gemini") + "</h4>";
+      h += '<p class="sum" style="margin-top:5px;font-size:12.5px;line-height:1.6;color:var(--text2)">' + esc(j.summary || "") + "</p>";
+      h += "</div>";
+      if((j.issues || []).length){
+        var li = "";
+        (j.issues || []).forEach(function(x){ li += "<li>" + esc(x) + "</li>"; });
+        h += '<div class="mblock" style="margin-top:7px"><h4>놓치기 쉬운 지적</h4><ul>' + li + "</ul></div>";
+      }
+      if((j.checkpoints || []).length){
+        var lc = "";
+        (j.checkpoints || []).forEach(function(x){ lc += "<li>" + esc(x) + "</li>"; });
+        h += '<div class="mblock" style="margin-top:7px"><h4>감사 체크포인트</h4><ul>' + lc + "</ul></div>";
+      }
+      if((j.risks || []).length){
+        var lr = "";
+        (j.risks || []).forEach(function(x){
+          lr += "<li>" + esc(x.t) + " <span style=\"color:var(--dim)\">(영향 " + (x.i||3) + " × 발생 " + (x.l||3) + ")</span></li>";
+        });
+        h += '<div class="mblock" style="margin-top:7px"><h4>예상 리스크</h4><ul>' + lr + "</ul></div>";
+      }
+      $("deepOut").innerHTML = h;
+      toast("심층 비교를 마쳤습니다");
+    }).catch(function(){
+      $("deepOut").innerHTML = '<p class="warnbox">Gemini 호출에 실패했습니다. 위 규칙 기반 비교 결과를 그대로 쓰셔도 됩니다.</p>';
+      toast("심층 비교 실패 · 규칙 기반 결과 유지");
+    }).then(function(){ btn.disabled = false; });
+  });
+
+  /* ================= 부팅 ================= */
+  function boot(){
+    renderTopicChips();
+    updateTopicCnt();
+    loadKey();
+    loadFeed();
+    loadTodos();
+    renderResult();
+    renderTab2();
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
