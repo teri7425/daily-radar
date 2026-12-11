@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../lock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0D0E">
+<meta name="description" content="Morning Command — 오늘 브리핑 6종(투자·경제·규제·트렌드·핫이슈·AI)을 2단계로 읽고, 카드에서 바로 3초 퀵 투두로 보내고, 나의 투두·루틴과 리포트·앱 런처까지 한 화면에서. Firebase 실시간 동기화.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Morning">
+<title>Morning Command · 아침 통합 데스크 (브리핑 → 투두 → 리포트)</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<style>
+  :root{
+    --bg:#0B0D0E;
+    --panel:#111416;
+    --panel2:#151A1B;
+    --panel3:#0E1213;
+    --line:rgba(242,240,233,.10);
+    --line2:rgba(242,240,233,.055);
+    --line3:rgba(242,240,233,.20);
+    --text:#F2F0E9;
+    --text2:#DCD8CE;
+    --muted:#A3A8A7;
+    --dim:#858B8B;
+    --green:#10B981;
+    --green-txt:#34E0A1;
+    --green-soft:rgba(16,185,129,.13);
+    --green-line:rgba(16,185,129,.34);
+    --amber:#E0B055;
+    --red:#F08A79;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Roboto,"Helvetica Neue",Arial,"Liberation Sans",sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace;
+    --pad:16px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 40% at 92% -8%,rgba(16,185,129,.11),transparent 62%),
+      radial-gradient(80% 28% at -10% 12%,rgba(242,240,233,.03),transparent 70%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.45;
+    letter-spacing:-.01em;
+    overflow-x:hidden;
+    padding-bottom:calc(34px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  input,textarea,select{font:inherit;color:inherit}
+  h1,h2,h3,h4,p{margin:0}
+  ul,ol{list-style:none;margin:0;padding:0}
+  :focus-visible{outline:2px solid var(--green-txt);outline-offset:2px;border-radius:10px}
+  .wrap{width:100%;max-width:430px;margin:0 auto;padding:0 var(--pad)}
+  .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  /* ── 기준일 배지 (고정) ─────────────────────────────── */
+  .asof{
+    position:sticky;top:0;z-index:60;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:7px var(--pad) 6px;
+    background:rgba(11,13,14,.96);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(16,185,129,.30);
+    font-family:var(--mono);font-size:12px;letter-spacing:.02em;
+  }
+  .asof .lbl{color:var(--dim);letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+  .asof .val{color:var(--green-txt);font-weight:800;font-size:12.5px;white-space:nowrap}
+  .asof .right{color:var(--dim);font-size:11px;white-space:nowrap}
+
+  /* ── masthead ───────────────────────────────────────── */
+  header.top{padding:16px 0 10px}
+  .kicker{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--green-txt);font-weight:600}
+  .kicker .dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex:0 0 auto}
+  h1.wordmark{font-family:var(--serif);font-weight:400;font-size:33px;line-height:1.03;letter-spacing:-.025em;margin:8px 0 0;word-break:keep-all}
+  h1.wordmark em{font-style:normal;color:var(--green-txt)}
+  .lede{margin-top:7px;font-size:12.5px;color:var(--muted);line-height:1.5;word-break:keep-all}
+  .lede b{color:var(--text2);font-weight:700}
+  .hmeta{margin-top:8px;display:flex;flex-wrap:wrap;gap:3px 12px;font-family:var(--mono);font-size:12px;color:var(--green-txt);word-break:keep-all}
+  .hmeta span{display:inline-flex;align-items:center;gap:5px;opacity:.92}
+  .hmeta i{width:4px;height:4px;border-radius:50%;background:var(--green);opacity:.8;flex:0 0 4px}
+
+  /* ── 탭 ─────────────────────────────────────────────── */
+  .tabs{
+    position:sticky;top:33px;z-index:55;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+    margin:0 calc(var(--pad) * -1);padding:8px var(--pad) 9px;
+    background:linear-gradient(180deg,rgba(11,13,14,.985) 72%,rgba(11,13,14,.94));
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line2);
+  }
+  .tab{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    min-width:0;height:40px;padding:0 4px;border-radius:11px;
+    background:var(--panel);border:1px solid var(--line);
+    font-size:12.5px;font-weight:800;color:var(--text2);letter-spacing:-.02em;
+    white-space:nowrap;transition:.15s;
+  }
+  .tab .n{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.04em}
+  .tab[aria-selected="true"]{background:var(--green-soft);border-color:var(--green-line);color:var(--green-txt)}
+  .tab[aria-selected="true"] .n{color:var(--green-txt)}
+  .tab .cnt{font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .tab[aria-selected="true"] .cnt{color:var(--green-txt)}
+
+  main{padding-top:13px}
+  .panel[hidden]{display:none}
+
+  /* ── 필터 칩 ────────────────────────────────────────── */
+  .filters{
+    display:flex;gap:6px;margin:0 calc(var(--pad) * -1) 11px;padding:1px var(--pad) 3px;
+    overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);
+  }
+  .filters::-webkit-scrollbar{display:none}
+  .fchip{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+    padding:7px 11px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--line);
+    font-size:12.5px;font-weight:700;color:var(--text2);white-space:nowrap;transition:.15s;
+  }
+  .fchip .n{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--dim)}
+  .fchip[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green-line);color:var(--green-txt)}
+  .fchip[aria-pressed="true"] .n{color:var(--green-txt)}
+
+  /* ── 브리핑 카드 ────────────────────────────────────── */
+  .cards{display:flex;flex-direction:column;gap:10px}
+  .card{
+    position:relative;min-width:0;
+    padding:12px 12px 11px;border-radius:14px;
+    background:linear-gradient(168deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);
+  }
+  .card.lead{border-color:rgba(16,185,129,.42);background:linear-gradient(162deg,rgba(16,185,129,.13),var(--panel2) 48%,var(--panel))}
+  .card[hidden]{display:none}
+  .chead{display:flex;align-items:center;gap:7px;min-width:0}
+  .ctime{
+    flex:0 0 auto;font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.02em;
+    color:var(--green-txt);background:rgba(52,224,161,.10);border:1px solid rgba(52,224,161,.26);
+    border-radius:6px;padding:1px 6px;
+  }
+  .cname{font-size:13px;font-weight:800;color:var(--text);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cdate{margin-left:auto;flex:0 0 auto;font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap}
+  .cttl{margin-top:7px;font-size:16.5px;font-weight:800;line-height:1.32;color:#fff;letter-spacing:-.022em;word-break:keep-all}
+  .csum{margin-top:5px;font-size:12.5px;line-height:1.52;color:var(--muted);word-break:keep-all}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
+  .stat{
+    min-width:0;padding:7px 8px;border-radius:9px;
+    background:rgba(242,240,233,.045);border:1px solid var(--line2);
+  }
+  .stat b{
+    display:block;font-family:var(--mono);font-size:18px;font-weight:800;line-height:1.2;
+    color:var(--green-txt);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .stat span{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:var(--dim);word-break:keep-all}
+  .act{
+    margin-top:9px;padding:8px 9px;border-radius:9px;
+    background:rgba(52,224,161,.07);border-left:2px solid var(--green);
+    font-size:12.5px;line-height:1.46;color:var(--text2);word-break:keep-all;
+  }
+  .act b{display:block;margin-bottom:2px;font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.03em;color:var(--green-txt)}
+  .cfoot{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .clink{
+    flex:1 1 auto;min-width:0;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--green-txt);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .chk{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+    height:31px;padding:0 9px;border-radius:8px;
+    background:var(--panel3);border:1px solid var(--line);
+    font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap;transition:.15s;
+  }
+  .chk[aria-pressed="true"]{background:rgba(52,224,161,.14);border-color:var(--green-line);color:var(--green-txt)}
+  .chk .tm{font-family:var(--mono);font-size:10.5px;font-weight:700;opacity:.85}
+  .chk .bx{
+    flex:0 0 auto;width:12px;height:12px;border-radius:3px;
+    border:1.5px solid currentColor;opacity:.62;position:relative;
+  }
+  .chk[aria-pressed="true"] .bx{opacity:1;background:var(--green-txt);border-color:var(--green-txt)}
+  .chk[aria-pressed="true"] .bx::after{
+    content:"";position:absolute;left:2.5px;top:1px;width:4px;height:7px;
+    border:solid #06231A;border-width:0 1.6px 1.6px 0;transform:rotate(42deg);
+  }
+  .send{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:100%;height:36px;margin-top:8px;border-radius:9px;
+    background:rgba(52,224,161,.10);border:1px solid var(--green-line);
+    font-size:12.5px;font-weight:800;color:var(--green-txt);
+  }
+  .send:active{background:rgba(52,224,161,.18)}
+  .csrc{margin-top:8px;font-family:var(--mono);font-size:10.5px;line-height:1.45;color:var(--dim);word-break:keep-all}
+  .feednote{margin-top:11px;font-size:11.5px;line-height:1.55;color:var(--dim);word-break:keep-all}
+  .feednote b{color:var(--green-txt);font-family:var(--mono);font-size:11.5px}
+  .progress{
+    display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 10px;border-radius:10px;
+    background:var(--panel);border:1px solid var(--line);
+  }
+  .progress .bar{flex:1;min-width:0;height:6px;border-radius:999px;background:rgba(242,240,233,.09);overflow:hidden}
+  .progress .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--green-txt));transition:width .3s}
+  .progress b{font-family:var(--mono);font-size:12.5px;color:var(--green-txt);white-space:nowrap}
+  .progress span{font-size:11px;color:var(--dim);white-space:nowrap}
+
+  /* ── 2탭 · 투두 ─────────────────────────────────────── */
+  .syncbar{
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    padding:9px 11px;border-radius:11px;background:var(--panel);border:1px solid var(--line);
+  }
+  .syncbar .sdot{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:0 0 7px}
+  .syncbar[data-state="ok"] .sdot{background:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+  .syncbar[data-state="off"] .sdot{background:var(--dim)}
+  .syncbar b{font-size:12.5px;font-weight:800;color:var(--text2)}
+  .syncbar[data-state="ok"] b{color:var(--green-txt)}
+  .syncbar .at{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--dim);white-space:nowrap}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px}
+  .kpi{min-width:0;padding:8px 6px;border-radius:10px;background:var(--panel);border:1px solid var(--line2);text-align:center}
+  .kpi b{display:block;font-family:var(--mono);font-size:19px;font-weight:800;line-height:1.15;color:var(--green-txt)}
+  .kpi span{display:block;margin-top:2px;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gchips{
+    display:flex;gap:6px;margin:11px calc(var(--pad) * -1) 0;padding:0 var(--pad) 3px;
+    overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+  }
+  .gchips::-webkit-scrollbar{display:none}
+  .gchip{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+    padding:7px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);
+    font-size:12.5px;font-weight:700;color:var(--text2);white-space:nowrap;transition:.15s;
+  }
+  .gchip .n{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--dim)}
+  .gchip[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green-line);color:var(--green-txt)}
+  .gchip[aria-pressed="true"] .n{color:var(--green-txt)}
+  .listsec{margin-top:12px}
+  .listhead{
+    display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    padding:0 2px 6px;border-bottom:1px solid var(--line2);margin-bottom:7px;
+  }
+  .listhead h3{font-size:13px;font-weight:800;color:var(--text);letter-spacing:-.01em}
+  .listhead h3 span{color:var(--green-txt)}
+  .listhead .cnt{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+  .todos{display:flex;flex-direction:column;gap:6px}
+  .todo{
+    display:flex;align-items:flex-start;gap:9px;width:100%;min-width:0;text-align:left;
+    padding:10px 10px;border-radius:11px;
+    background:linear-gradient(168deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    transition:.15s;
+  }
+  .todo:active{border-color:rgba(16,185,129,.32)}
+  .todo .ck{
+    flex:0 0 auto;width:22px;height:22px;margin-top:1px;border-radius:7px;
+    border:1.5px solid var(--line3);display:grid;place-items:center;color:transparent;
+  }
+  .todo .ck svg{width:13px;height:13px}
+  .todo[aria-pressed="true"] .ck{background:var(--green);border-color:var(--green);color:#06231A}
+  .todo[aria-pressed="true"] .ttx{color:var(--dim);text-decoration:line-through}
+  .tbody{flex:1;min-width:0}
+  .ttx{display:block;font-size:13.5px;line-height:1.42;font-weight:700;color:var(--text);word-break:keep-all;overflow-wrap:anywhere}
+  .tmeta{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:5px}
+  .gtag{font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 5px;white-space:nowrap}
+  .g-personal{color:#34E0A1;border:1px solid rgba(16,185,129,.5);background:rgba(16,185,129,.1)}
+  .g-work{color:#CFE3F2;border:1px solid rgba(178,204,224,.42);background:rgba(178,204,224,.09)}
+  .g-family{color:#EBC98B;border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.09)}
+  .g-shopping{color:#CDBDF5;border:1px solid rgba(167,139,250,.45);background:rgba(167,139,250,.1)}
+  .g-other{color:#B9BEC1;border:1px solid var(--line3);background:rgba(255,255,255,.03)}
+  .tagm{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--dim);white-space:nowrap}
+  .p1{color:var(--red)}
+  .p2{color:var(--amber)}
+  .p3{color:var(--dim)}
+  .bdg{
+    font-family:var(--mono);font-size:10.5px;font-weight:700;white-space:nowrap;
+    color:var(--text2);background:rgba(242,240,233,.06);border:1px solid var(--line2);border-radius:5px;padding:1px 5px;
+  }
+  .bdg.cal{color:var(--green-txt);border-color:rgba(52,224,161,.3);background:rgba(52,224,161,.08)}
+  .bdg.soon{color:var(--amber);border-color:rgba(217,164,65,.34);background:rgba(217,164,65,.08)}
+  .empty{
+    padding:22px 14px;margin-top:8px;text-align:center;
+    border:1px dashed var(--line);border-radius:12px;background:rgba(242,240,233,.015);
+    font-size:12.5px;line-height:1.55;color:var(--muted);word-break:keep-all;
+  }
+  .empty b{display:block;color:var(--text2);font-size:13px;margin-bottom:4px}
+
+  .routine{margin-top:14px;padding:12px 12px 11px;border-radius:13px;background:linear-gradient(168deg,var(--panel2),var(--panel));border:1px solid var(--line)}
+  .rhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .rhead h3{font-size:13px;font-weight:800;color:var(--text)}
+  .rhead h3 .e{color:var(--green-txt);margin-right:5px}
+  .rhead .rn{font-family:var(--mono);font-size:12px;color:var(--green-txt);font-weight:800}
+  .rbar{height:6px;border-radius:999px;background:rgba(242,240,233,.09);overflow:hidden;margin-top:8px}
+  .rbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--green-txt));transition:width .3s}
+  .rsteps{margin-top:9px;display:flex;flex-direction:column;gap:5px}
+  .rstep{
+    display:flex;align-items:center;gap:8px;width:100%;min-width:0;text-align:left;
+    padding:8px 9px;border-radius:9px;background:var(--panel3);border:1px solid var(--line2);
+  }
+  .rstep .rc{flex:0 0 auto;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line3);display:grid;place-items:center;color:transparent}
+  .rstep .rc svg{width:11px;height:11px}
+  .rstep[aria-pressed="true"] .rc{background:var(--green);border-color:var(--green);color:#06231A}
+  .rstep .rtx{font-size:12.5px;font-weight:700;color:var(--text2);word-break:keep-all;overflow-wrap:anywhere}
+  .rstep[aria-pressed="true"] .rtx{color:var(--dim);text-decoration:line-through}
+  .rnote{margin-top:8px;font-size:10.5px;line-height:1.5;color:var(--dim);word-break:keep-all}
+
+  /* ── 3탭 · 리포트 & 런처 ────────────────────────────── */
+  .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 2px 9px}
+  .sechead h2{font-size:15px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+  .sechead h2 .e{color:var(--green-txt);margin-right:6px}
+  .sechead .c{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+  .reports{display:flex;flex-direction:column;gap:9px}
+  .report{position:relative;padding:12px;border-radius:14px;background:linear-gradient(168deg,var(--panel2),var(--panel));border:1px solid var(--line)}
+  .rhead2{display:flex;align-items:center;gap:7px;min-width:0}
+  .rhead2 .rt{font-size:13.5px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rhead2 .asofpill{
+    margin-left:auto;flex:0 0 auto;font-family:var(--mono);font-size:10.5px;font-weight:700;
+    color:var(--green-txt);background:rgba(52,224,161,.08);border:1px solid rgba(52,224,161,.28);
+    border-radius:6px;padding:1px 5px;white-space:nowrap;
+  }
+  .rhead2 .asofpill.old{color:var(--amber);background:rgba(217,164,65,.08);border-color:rgba(217,164,65,.32)}
+  .rttl{margin-top:7px;font-size:14.5px;font-weight:800;line-height:1.34;color:#fff;word-break:keep-all}
+  .rsum{margin-top:4px;font-size:12.5px;line-height:1.5;color:var(--muted);word-break:keep-all}
+  .rmeta{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px 12px;font-family:var(--mono);font-size:10.5px;color:var(--green-txt);opacity:.9}
+  .rgo{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding-top:8px;border-top:1px solid var(--line2)}
+  .rgo span{font-size:11px;color:var(--dim)}
+  .rgo a{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--green-txt)}
+  .launcher{margin-top:16px}
+  .lsec{margin-top:12px}
+  .lsec-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 6px;border-bottom:1px solid var(--line2);margin-bottom:6px}
+  .lsec-h h3{font-size:12.5px;font-weight:800;color:var(--green-txt);letter-spacing:-.01em}
+  .lsec-h .c{font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .lrows{display:flex;flex-direction:column;gap:5px}
+  .lrow{
+    display:flex;align-items:center;gap:9px;min-width:0;min-height:46px;padding:7px 9px;
+    border-radius:11px;background:linear-gradient(168deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  }
+  .lrow:active{border-color:rgba(16,185,129,.32)}
+  .lglyph{
+    flex:0 0 auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:var(--green-soft);border:1px solid rgba(16,185,129,.22);
+    font-family:var(--mono);font-size:10.5px;font-weight:800;color:var(--green-txt);
+  }
+  .lbody{flex:1;min-width:0}
+  .lname{display:block;font-size:13px;font-weight:800;color:var(--text);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lsched{display:block;margin-top:1px;font-family:var(--mono);font-size:10.5px;color:var(--green-txt);opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .larw{flex:0 0 auto;font-size:15px;color:var(--green-txt);line-height:1}
+
+  footer{margin-top:18px;padding:13px 2px 4px;border-top:1px solid var(--line2);font-size:11.5px;line-height:1.6;color:var(--dim);word-break:keep-all}
+  footer b{color:var(--text2)}
+  footer .m{margin-top:6px;font-family:var(--mono);font-size:10.5px;line-height:1.6}
+
+  /* ── 모달 ───────────────────────────────────────────── */
+  .modal{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center}
+  .modal[hidden]{display:none}
+  .modal .bg{position:absolute;inset:0;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .sheet{
+    position:relative;width:100%;max-width:430px;max-height:88vh;overflow-y:auto;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+    background:#0F1314;border-top:1px solid var(--green-line);
+    border-radius:18px 18px 0 0;
+    animation:up .18s ease-out;
+  }
+  @keyframes up{from{transform:translateY(14px);opacity:.7}to{transform:translateY(0);opacity:1}}
+  .shead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .shead b{font-size:15.5px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+  .shead .x{width:30px;height:30px;border-radius:8px;background:rgba(242,240,233,.06);display:grid;place-items:center;font-size:13px;color:var(--text2)}
+  .ssrc{margin-top:4px;font-size:11.5px;color:var(--dim);word-break:keep-all}
+  .ssrc b{color:var(--green-txt);font-weight:700}
+  .flabel{display:block;margin:13px 0 5px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--green-txt)}
+  .ftext{
+    width:100%;min-height:64px;padding:10px 11px;border-radius:10px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    font-size:15px;line-height:1.45;resize:vertical;outline:none;
+  }
+  .ftext:focus{border-color:var(--green-line)}
+  .fhint{margin-top:4px;font-size:10.5px;color:var(--dim);text-align:right;font-family:var(--mono)}
+  .opts{display:flex;flex-wrap:wrap;gap:5px}
+  .opt{
+    flex:1 1 0;min-width:0;height:36px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);
+    font-size:12px;font-weight:800;color:var(--text2);white-space:nowrap;padding:0 6px;
+  }
+  .opt[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green-line);color:var(--green-txt)}
+  .sact{display:flex;gap:7px;margin-top:16px}
+  .sact .ghost{
+    flex:0 0 auto;padding:0 16px;height:46px;border-radius:11px;background:rgba(242,240,233,.06);
+    border:1px solid var(--line);font-size:13.5px;font-weight:800;color:var(--text2);
+  }
+  .sact .primary{
+    flex:1;min-width:0;height:46px;border-radius:11px;background:var(--green);color:#06231A;
+    font-size:14px;font-weight:800;letter-spacing:-.01em;
+  }
+  .sact .primary[disabled]{opacity:.6}
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    z-index:300;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);
+    padding:10px 13px;border-radius:11px;background:#1B2123;border:1px solid var(--green-line);
+    font-size:12.5px;font-weight:700;color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:.2s;word-break:keep-all;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .toast button{flex:0 0 auto;font-family:var(--mono);font-size:12px;font-weight:800;color:var(--green-txt);white-space:nowrap}
+
+  @media (max-width:360px){
+    h1.wordmark{font-size:29px}
+    .tab{font-size:11.5px;gap:3px}
+    .stat b{font-size:16.5px}
+    .kpi b{font-size:17px}
+    .cttl{font-size:15.5px}
+    .opt{font-size:11.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="asof" id="asofBar" role="note" aria-label="데이터 기준일">
+  <span><span class="lbl">기준일</span> <b class="val" id="asofDate">2026.12.11 (금)</b></span>
+  <span class="right" id="asofNote">08:49 갱신</span>
+</div>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker"><span class="dot" aria-hidden="true"></span>Morning · Command</div>
+    <h1 class="wordmark">Morning <em>Command</em></h1>
+    <p class="lede">브리핑 6종을 <b>2단계</b>로 읽고, 카드에서 <b>투두로 바로</b> 보냅니다. 투두·루틴과 리포트·앱 29종까지 한 화면.</p>
+    <div class="hmeta">
+      <span><i aria-hidden="true"></i>브리핑 <b id="hCount">6</b></span>
+      <span><i aria-hidden="true"></i>투두 <b id="hTodo">—</b></span>
+      <span><i aria-hidden="true"></i>앱 29</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="화면 전환">
+    <button class="tab" id="tabBtn1" role="tab" aria-selected="true" aria-controls="p1" data-tab="1"><span class="n">01</span>오늘 브리핑</button>
+    <button class="tab" id="tabBtn2" role="tab" aria-selected="false" aria-controls="p2" data-tab="2"><span class="n">02</span>투두·루틴</button>
+    <button class="tab" id="tabBtn3" role="tab" aria-selected="false" aria-controls="p3" data-tab="3"><span class="n">03</span>리포트·런처</button>
+  </nav>
+
+  <main>
+    <!-- ══ 1탭 ══════════════════════════════════════════ -->
+    <section class="panel" id="p1" role="tabpanel" aria-labelledby="tabBtn1">
+      <div class="filters" id="filters" role="group" aria-label="브리핑 필터"></div>
+      <div class="progress">
+        <b id="readPct">0%</b>
+        <span class="bar"><i id="readBar"></i></span>
+        <span id="readCnt">0/12</span>
+      </div>
+      <div class="cards" id="cards"></div>
+      <p class="feednote" id="feedNote"></p>
+      <p class="sr" id="feedStatus" aria-live="polite"></p>
+    </section>
+
+    <!-- ══ 2탭 ══════════════════════════════════════════ -->
+    <section class="panel" id="p2" role="tabpanel" aria-labelledby="tabBtn2" hidden>
+      <div class="syncbar" id="syncBar" data-state="connecting">
+        <span class="sdot" aria-hidden="true"></span>
+        <b id="syncTx">동기화 중…</b>
+        <span class="at" id="syncAt">quick_todo/todos</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b id="kOpen">—</b><span>남은 할일</span></div>
+        <div class="kpi"><b id="kToday">—</b><span>오늘 완료</span></div>
+        <div class="kpi"><b id="kP1">—</b><span>P1 남음</span></div>
+        <div class="kpi"><b id="kRoutine">—</b><span>루틴</span></div>
+      </div>
+      <div class="gchips" id="gchips" role="group" aria-label="할일 필터"></div>
+      <div class="listsec">
+        <div class="listhead">
+          <h3 id="listTitle">남은 할일 <span>· 순서</span></h3>
+          <span class="cnt" id="listCount">0개</span>
+        </div>
+        <ul class="todos" id="todoList"></ul>
+        <div class="empty" id="todoEmpty" hidden><b>이 그룹은 비어 있습니다</b>1탭 카드의 <b>+ 투두로 보내기</b>로 오늘 할 일을 바로 옮겨 오세요.</div>
+      </div>
+      <section class="routine" aria-labelledby="routineTitle">
+        <div class="rhead">
+          <h3 id="routineTitle"><span class="e" aria-hidden="true">☀</span>매일 아침 루틴</h3>
+          <span class="rn" id="rNum">0/5</span>
+        </div>
+        <div class="rbar"><i id="rBar"></i></div>
+        <div class="rsteps" id="rSteps"></div>
+        <p class="rnote">3초 퀵 투두와 같은 저장소(이 기기)를 씁니다 — 여기서 체크하면 그쪽에도 그대로 보입니다. 날짜가 바뀌면 자동으로 초기화됩니다.</p>
+      </section>
+    </section>
+
+    <!-- ══ 3탭 ══════════════════════════════════════════ -->
+    <section class="panel" id="p3" role="tabpanel" aria-labelledby="tabBtn3" hidden>
+      <div class="sechead">
+        <h2><span class="e" aria-hidden="true">◆</span>리포트</h2>
+        <span class="c">기준일 정직 표기</span>
+      </div>
+      <div class="reports" id="reports"></div>
+
+      <div class="launcher">
+        <div class="sechead">
+          <h2><span class="e" aria-hidden="true">◆</span>앱 런처</h2>
+          <span class="c">29종 · 4분류</span>
+        </div>
+        <div id="launcher"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><b>Morning Command</b> — 브리핑 읽기·투두 보내기·루틴 체크를 한 화면에 모은 시안입니다. 각 카드의 수치·출처는 원래 앱에서 확인하세요.</p>
+    <p class="m" id="footMeta">v1.0 · today-feed.json · Firebase quick_todo · Macro Desk 06:20</p>
+  </footer>
+</div>
+
+<!-- 투두 보내기 모달 -->
+<div class="modal" id="modal" hidden>
+  <div class="bg" data-close="1"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="shead">
+      <b id="mTitle">투두로 보내기</b>
+      <button class="x" type="button" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <p class="ssrc" id="mSrc"></p>
+    <label class="flabel" for="mText">할일</label>
+    <textarea class="ftext" id="mText" maxlength="80" rows="2" enterkeyhint="done"></textarea>
+    <p class="fhint" id="mLen">0/80</p>
+    <p class="flabel" id="mGroupLabel">그룹</p>
+    <div class="opts" id="mGroups" role="group" aria-labelledby="mGroupLabel"></div>
+    <p class="flabel" id="mPrioLabel">우선순위</p>
+    <div class="opts" id="mPrios" role="group" aria-labelledby="mPrioLabel"></div>
+    <div class="sact">
+      <button class="ghost" type="button" data-close="1">취소</button>
+      <button class="primary" type="button" id="mSave">3초 퀵 투두에 저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastTx"></span><button type="button" id="toastAct" hidden></button></div>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ══════════════════════════════════════════════════════════
+     0. 공통
+     ══════════════════════════════════════════════════════════ */
+  var $ = function(id){ return document.getElementById(id); };
+  var DAY = 86400000;
+  var GROUPS = ["personal","work","family","shopping","other"];
+  var GROUP_LABEL = { personal:"개인", work:"업무", family:"가족", shopping:"장보기", other:"기타" };
+  var PRIO_LABEL = { 1:"P1 높음", 2:"P2 보통", 3:"P3 낮음" };
+
+  function p2(n){ return (n < 10 ? "0" : "") + n; }
+  function ymd(d){ return d.getFullYear() + "-" + p2(d.getMonth()+1) + "-" + p2(d.getDate()); }
+  function md(s){ if(!s) return ""; var p = String(s).split("-"); return p.length===3 ? p[1] + "." + p[2] : String(s); }
+  function hhmm(ts){ var d = new Date(ts); return isNaN(d.getTime()) ? "" : p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+  function todayY(){ return ymd(new Date()); }
+  function startOfDay(t){ var d = new Date(t); d.setHours(0,0,0,0); return d; }
+  function daysAgo(dateStr){
+    var p = String(dateStr||"").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], (+p[1])-1, +p[2]);
+    if (isNaN(d.getTime())) return null;
+    return Math.round((startOfDay(new Date()) - startOfDay(d)) / DAY);
+  }
+  function el(tag, cls, txt){ var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function clip(s, n){ s = String(s == null ? "" : s); return s.length > n ? s.slice(0, n) + "…" : s; }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  var checkSvg = '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.6 7.4 5.6 10.4 11.4 3.9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  var toastEl = $("toast"), toastTx = $("toastTx"), toastAct = $("toastAct"), liveEl = $("live");
+  var toastTimer = null, toastFn = null;
+  function toast(msg, actLabel, fn, ms){
+    toastTx.textContent = msg;
+    if (actLabel)  { toastAct.textContent = actLabel; toastAct.hidden = false; toastFn = fn || null; }
+    else { toastAct.hidden = true; toastFn = null; }
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, ms || 2800);
+    liveEl.textContent = msg;
+  }
+  toastAct.addEventListener("click", function(){
+    var f = toastFn;
+    toastEl.classList.remove("on"); clearTimeout(toastTimer); toastFn = null;
+    if (f) f();
+  });
+
+  /* ══════════════════════════════════════════════════════════
+     1. 데이터 — 07:00 경제·금융 / 07:00 규제 / 07:30 트렌드 / 08:00 핫이슈 / 09:00 AI
+        (apps/data/today-feed.json 과 같은 형식 · 오프라인 폴백)
+     ══════════════════════════════════════════════════════════ */
+  var FEED = {"date":"2026-12-11","dateLabel":"2026.12.11 (금)","updatedAt":"2026-12-11T08:49+09:00","note":"07:00 투자 레이더·규제동향, 07:30 데일리 트렌드, 08:00 실시간 트렌드, 09:00 AI 매거진까지 모두 12/11 브리핑입니다. 수치의 기준 시각과 출처는 각 앱에서 확인하세요.","items":[
+    {"id":"invest-radar","time":"07:00","name":"경제·금융","href":"../","title":"물가는 예상대로, AI의 자금줄이 먼저 끊겼습니다 — 갭다운 5,180, 자사주 방파제도 12/15 종료","summary":"11월 CPI는 −0.1% m/m·3.7% y/y·근원 2.9%로 모두 예상치였습니다. 그런데 엔비디아가 투자한 엔스케일이 앤트로픽용 데이터센터 공사를 중단하자 다우 −3.13%·나스닥 −3.03%·SOX −4.69%로 무너졌고 1월 인상 확률은 80%로 올랐습니다. 야간선물 −2.58%(797.95)로 시초는 약 5,180. 어제 코스피 +1.71%(5,351.09)는 외국인 5일째 매도(−4,568억) 속에 기타법인 자사주(+9,439억)가 받친 것이고, 그 SK하이닉스 자사주가 12/15께 끝납니다.","stats":[{"v":"5,351.09","k":"코스피 ▲1.71% · 외국인 −4,568억(5일째)"},{"v":"797.95","k":"야간선물 ▼2.58% · 시초 약 5,180"},{"v":"−4.69%","k":"SOX · 엔비디아 −5.46% · 엔스케일 쇼크","down":true},{"v":"+5.8조","k":"11월 가계대출 · 주담대 +3.6조"}],"actionLabel":"오늘의 실행","action":"현금 35~45% · 1회차는 09:30 이후 5,180 지지·외국인 전환 중 둘 확인 · 반도체 단일 5% 이내 · 12/15 자사주 종료·12/17 마이크론 전 분할","src":"경제·금융 브리핑 07:00 · 12/10 한·미 종가·11월 CPI·엔스케일 중단 반영"},
+    {"id":"trend-desk","time":"07:30","name":"데일리 트렌드","href":"../trend-desk/","title":"계약은 100%, 작동은 6% — 병목이 칩에서 돈으로","summary":"미 11월 CPI는 모두 예상대로였는데(3.7%·근원 2.9%) 다우 −3.13%·SOX −4.69%가 났습니다. 방아쇠는 엔스케일의 앤트로픽용 웨스트버지니아 데이터센터 공사 중단 — $450억 계약이 있어도 완공에 $300억이 더 필요해 멈췄고, 엔비디아도 10-Q에 파트너 자금조달·전력난을 처음 적었습니다. 같은 날 금융당국은 관리자 계정 탈취 60억 무단이체에 화이트리스트·이중인증을, 고위험 주담대에 위험가중치 2~4배를 걸었습니다. 오늘의 질문은 '약속은 몇 %가 실제로 작동하는가' — 금융에서는 자금조달 조건이, 조직에서는 통제 체인이 그 간격을 메웁니다(둘 다 6%).","stats":[{"v":"5,180","k":"야간선물 797.95(−2.58%) 환산 시초"},{"v":"41%","k":"에이전트에 중대 결정 위임 · 통제는 6%"},{"v":"60억","k":"관리자 계정 탈취 무단이체","down":true}],"actionLabel":"오늘의 실행 · 10분","action":"'계약은 있는데 아직 매출·통제가 아닌' 항목 1개 골라 약속→조건→작동 3줄로 적기","src":"데일리 트렌드 브리핑 07:30"},
+    {"id":"reg-trend","time":"07:00","name":"규제동향","href":"../audit-council/","title":"관리자 계정이 뚫려 60억이 나갔습니다 — 화이트리스트·이중인증 의무화","summary":"12/10 금융위 중소 금융사 보안강화 간담회: 9월 말 이후 전금업 35개사·온투업 5개사에서 47건 침해, 8건은 관리자 계정 탈취로 60억원 무단이체. 사전 등록 IP 화이트리스트, 관리자 접속·조회·이체 이중인증 의무, 영업시간 외 불필요 서비스 중단, 오픈뱅킹 화이트리스트·킬스위치가 도입됩니다. 같은 날 고위험 주담대 위험가중치 2~4배(2027년 1분기), 11월 가계대출 +5.8조, 공정위 여전업 약관 30개 조항 시정요청도 나왔습니다.","stats":[{"v":"47건","k":"전금업·온투업 침해사고"},{"v":"60억원","k":"관리자 계정 탈취 무단이체 8건","down":true},{"v":"2~4배","k":"고위험 주담대 위험가중치"},{"v":"50.8%","k":"AI 보안테스트 유효 취약점 458/901"}],"actionLabel":"감사·준법 포인트","action":"영업시간 외 접속 로그 대조 · 관리자 계정 이중인증 증적 · 집단대출 총량 제외 근거 · RWA 입력값 표본 점검","src":"규제·감사 동향 요약 · 2026-12-11 07:00 (금융위·금감원·공정위 12/10 보도자료)"},
+    {"id":"hot-trends","time":"08:00","name":"실시간 핫이슈","href":"../hot-trends/","title":"비 6일 끝, 내일 아침 -3도 — 1위는 9,500원, 무신사 1차는 11:00에 사라집니다","summary":"서울은 12/5부터 6일 연속 비(12월 최장)를 끝내고 내일 최저 -3도로 내려갑니다. 올리브영 1위는 9,500원 브링그린 립에센스 3입으로 바뀌어 5일 연속 교체됐고(어제 1위 어뮤즈는 12위), 비 오는 9일 동안 편의점은 우산 8.6배·우비 13배를 팔면서 핫팩은 -28.8%였습니다. 오늘 11:00에 무신사 1차가 닫히고 2차(도프제이슨·락피쉬·로라로라)가 열리며, 스타벅스 홀케이크 예약도 오늘 마감입니다. 다이소는 12/18까지 연말결산 — 올해 리뷰 992만 건(작년 123만).","stats":[{"v":"9,500원","k":"올리브영 1위 브링그린 3입 · 5일 연속 교체"},{"v":"8.6배 / −28.8%","k":"12월 1~9일 CU 우산 ↔ 핫팩"},{"v":"11:00","k":"무신사 1차→2차 교체 · 스타벅스 예약 마감"},{"v":"992만 건","k":"다이소 올해 리뷰 (작년 123만)"}],"actionLabel":"오늘의 실행 · 10분","action":"스타벅스 케이크 예약 오늘 마감(수령 12/19~27) → 무신사 1차 11:00 전 결제 → 내일 -3도 대비 다이소 손난로 5,000원(품번 1080479) 재고 3곳 조회","src":"실시간 트렌드·핫이슈 08:00 · 12/11 07:5x 기준"},
+    {"id":"ai-magazine","time":"09:00","name":"AI 매거진","href":"../ai-magazine/","title":"사람에겐 숨기고 에이전트엔 지시한다 — 문 앞에 세운 검문소","summary":"깃랩 19.2부터 모든 이슈 페이지에 사람 눈에는 display:none으로 숨고 에이전트에게만 읽히는 지시문이 심겨 있습니다(관리자도 끌 수 없음). 에이전트 메일함 서비스는 도착 전에 숨은 글씨·모델 겨냥 지시를 걸러 통과·경고·보류·차단으로 나누고 사회공학 95.6%를 잡았고, 지피터스는 영업 초안 55건 중 26건을 출처 대조에서 걸러낸 뒤 발송을 넘겼습니다. 메타 뮤즈는 한국에 오면서 결제마다 승인을 받습니다. 다만 블랙프라이데이에 AI가 처리한 결제는 온라인 소매의 0.5% 미만이었습니다.","stats":[{"v":"95.6%","k":"에이전트 메일 문 앞 검사 적발"},{"v":"26/55","k":"영업 초안 출처 대조 걸림"},{"v":"0.5%","k":"AI 결제 비중 · 블프·사이버먼데이"},{"v":"3→11","k":"엔비디아 10-Q 위험요인"}],"actionLabel":"오늘의 추천","action":"「에이전트 검문 대장」 — 읽는 것/하는 일/나가는 일을 4칸으로 자르고 문 앞 검사·사람 승인·멈춤 조건을 붙여 판정","src":"AI 매거진 데스크 ISSUE 15 · 09:00"}
+  ]};
+
+  /* Macro Desk 06:20 스냅숏 — 공개 지수·심리 지표만 (계좌·보유 정보 없음) */
+  var MACRO = {
+    asOf: "2026.12.11 06:20",
+    trade: "12/10",
+    stats: [
+      { v:"5,351.09", k:"코스피 ▲1.71% · 12/10 종가" },
+      { v:"7,046.57", k:"S&P 500 ▼2.91% · 12/10 종가", down:true },
+      { v:"23,334.34", k:"나스닥 ▼3.03% · 다우 ▼3.13%", down:true },
+      { v:"26.15", k:"VIX(공포지수) · CNN 공포탐욕 24", down:true }
+    ]
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     2. 카드 구성
+     ══════════════════════════════════════════════════════════ */
+  var FILTERS = [
+    { id:"all",    label:"전체" },
+    { id:"invest", label:"투자" },
+    { id:"econ",   label:"경제·규제" },
+    { id:"trend",  label:"트렌드" },
+    { id:"ai",     label:"AI" }
+  ];
+  var CARD_META = {
+    "invest-brief": { filter:"invest", group:"work" },
+    "invest-radar": { filter:"econ",   group:"work" },
+    "reg-trend":    { filter:"econ",   group:"work" },
+    "trend-desk":   { filter:"trend",  group:"personal" },
+    "hot-trends":   { filter:"trend",  group:"personal" },
+    "ai-magazine":  { filter:"ai",     group:"work" }
+  };
+  var CARDS = [];
+  var filterState = "all";
+
+  function cardFromFeedItem(it){
+    var meta = CARD_META[it.id] || { filter:"econ", group:"personal" };
+    return {
+      id: it.id, time: it.time, name: it.name, href: it.href,
+      title: it.title, summary: it.summary, stats: (it.stats||[]).slice(0,4),
+      actionLabel: it.actionLabel, action: it.action, src: it.src,
+      filter: meta.filter, group: meta.group, lead: false
+    };
+  }
+
+  function buildCards(){
+    var byId = {};
+    (FEED.items||[]).forEach(function(it){ byId[it.id] = it; });
+    var econ = byId["invest-radar"];
+    var list = [];
+    list.push({
+      id: "invest-brief", time: "06:20", name: "투자 브리핑", href: "../invest-council/",
+      title: "CIO 스팟 — 진입이 아니라 확인, 09:30 이후 5,180부터",
+      summary: "미국 3대 지수가 밀리고 심리 지표가 공포 쪽으로 넘어갔습니다. 조건 두 개가 모두 서기 전에는 1회차를 열지 않습니다.",
+      stats: MACRO.stats,
+      actionLabel: "CIO 스팟 판정",
+      action: econ ? econ.action : "",
+      src: "Macro Desk " + MACRO.asOf + " + 경제·금융 브리핑 07:00 판정 · " + MACRO.trade + " 종가 기준",
+      filter: "invest", group: "work", lead: true,
+      dateLabel: "기준 " + MACRO.trade + " 종가"
+    });
+    ["invest-radar","reg-trend","trend-desk","hot-trends","ai-magazine"].forEach(function(id){
+      if (byId[id]) list.push(cardFromFeedItem(byId[id]));
+    });
+    CARDS = list;
+    $("hCount").textContent = String(CARDS.length);
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     3. 2단계 읽기 체크 (날짜 단위 · 이 앱 전용 키)
+     ══════════════════════════════════════════════════════════ */
+  var RKEY = "morning_command_read_v1";
+  var READ = { day: null, checks: {} };
+
+  function loadRead(){
+    var raw = null;
+    try { raw = localStorage.getItem(RKEY); } catch(e){ return; }
+    if (!raw) return;
+    try {
+      var d = JSON.parse(raw);
+      if (!d || d.day !== todayY()) return;
+      var out = {};
+      Object.keys(d.checks || {}).forEach(function(k){
+        var c = d.checks[k] || {};
+        var s = (+c.s) || null, f = (+c.f) || null;
+        if (s || f) out[k] = { s: s, f: f };
+      });
+      READ = { day: d.day, checks: out };
+    } catch(e){}
+  }
+  function saveRead(){
+    try { localStorage.setItem(RKEY, JSON.stringify({ v:1, day: todayY(), date: FEED.date, checks: READ.checks })); } catch(e){}
+  }
+  function readCounts(){
+    var s = 0, f = 0, n = CARDS.length;
+    CARDS.forEach(function(c){
+      var v = READ.checks[c.id] || {};
+      if (v.s) s++;
+      if (v.f) f++;
+    });
+    return { s:s, f:f, n:n, total: n*2, done: s+f };
+  }
+  function toggleRead(id, phase){
+    var c = READ.checks[id] || { s:null, f:null };
+    var was = c[phase];
+    c[phase] = was ? null : Date.now();
+    if (!c.s && !c.f) delete READ.checks[id]; else READ.checks[id] = c;
+    saveRead();
+    renderCards();
+    var card = null;
+    CARDS.forEach(function(x){ if (x.id === id) card = x; });
+    var nm = card ? card.name : id;
+    var lb = phase === "s" ? "요약" : "전체";
+    toast((was ? lb + " 체크 취소 · " : lb + " 완료 · ") + nm, null, null, 1700);
+    if (!was && navigator.vibrate) { try { navigator.vibrate(8); } catch(e){} }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     4. 1탭 렌더
+     ══════════════════════════════════════════════════════════ */
+  function renderFilters(){
+    var box = $("filters");
+    box.replaceChildren();
+    FILTERS.forEach(function(f){
+      var n = f.id === "all" ? CARDS.length : CARDS.filter(function(c){ return c.filter === f.id; }).length;
+      var b = el("button", "fchip");
+      b.type = "button";
+      b.setAttribute("aria-pressed", filterState === f.id ? "true" : "false");
+      b.appendChild(document.createTextNode(f.label + " "));
+      b.appendChild(el("span", "n", String(n)));
+      b.addEventListener("click", function(){
+        filterState = f.id;
+        renderFilters(); renderCards();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function readBtn(card, phase){
+    var c = READ.checks[card.id] || {};
+    var on = !!c[phase];
+    var b = el("button", "chk");
+    b.type = "button";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", card.name + " " + (phase === "s" ? "요약 읽기" : "전체 읽기") + (on ? " 완료 — 누르면 취소" : " 체크"));
+    b.appendChild(el("span", "bx"));
+    b.appendChild(document.createTextNode(phase === "s" ? "요약" : "전체"));
+    if (on) b.appendChild(el("span", "tm", hhmm(c[phase])));
+    b.addEventListener("click", function(){ toggleRead(card.id, phase); });
+    return b;
+  }
+
+  function cardNode(card){
+    var c = READ.checks[card.id] || {};
+    var art = el("article", "card" + (card.lead ? " lead" : ""));
+    art.setAttribute("data-id", card.id);
+
+    var hd = el("div", "chead");
+    hd.appendChild(el("span", "ctime", card.time));
+    hd.appendChild(el("span", "cname", card.name));
+    hd.appendChild(el("span", "cdate", card.dateLabel || ("기준 " + md(FEED.date))));
+    art.appendChild(hd);
+
+    if (card.title) art.appendChild(el("h3", "cttl", card.title));
+    if (card.summary) art.appendChild(el("p", "csum", card.summary));
+
+    if (card.stats && card.stats.length) {
+      var box = el("div", "stats");
+      card.stats.forEach(function(s){
+        var d = el("div", "stat");
+        var b = el("b", s.down ? "down" : "", s.v);
+        d.appendChild(b);
+        d.appendChild(el("span", "", s.k));
+        box.appendChild(d);
+      });
+      art.appendChild(box);
+    }
+
+    if (card.action) {
+      var act = el("p", "act");
+      act.appendChild(el("b", "", card.actionLabel || "오늘의 실행"));
+      act.appendChild(document.createTextNode(card.action));
+      art.appendChild(act);
+    }
+
+    var foot = el("div", "cfoot");
+    var a = document.createElement("a");
+    a.className = "clink";
+    a.href = card.href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = "상세 보기 ↗";
+    a.setAttribute("aria-label", card.name + " 상세 보기 — 새 탭");
+    foot.appendChild(a);
+    foot.appendChild(readBtn(card, "s"));
+    foot.appendChild(readBtn(card, "f"));
+    art.appendChild(foot);
+
+    var send = el("button", "send");
+    send.type = "button";
+    send.textContent = "+ 투두로 보내기";
+    send.setAttribute("aria-label", card.name + " 카드를 3초 퀵 투두로 보내기");
+    send.addEventListener("click", function(){ openModal(card); });
+    art.appendChild(send);
+
+    if (card.src) art.appendChild(el("p", "csrc", card.src));
+    return art;
+  }
+
+  function renderCards(){
+    var list = CARDS.filter(function(c){ return filterState === "all" || c.filter === filterState; });
+    var box = $("cards");
+    var frag = document.createDocumentFragment();
+    list.forEach(function(c){ frag.appendChild(cardNode(c)); });
+    box.replaceChildren(frag);
+
+    var rc = readCounts();
+    var pct = rc.total ? Math.round(rc.done / rc.total * 100) : 0;
+    $("readPct").textContent = pct + "%";
+    $("readBar").style.width = pct + "%";
+    $("readCnt").textContent = rc.done + "/" + rc.total + " · 요약 " + rc.s + " 전체 " + rc.f;
+
+    var note = "기준일 " + FEED.dateLabel + (FEED.updatedAt ? " · " + FEED.updatedAt.slice(11,16) + " 갱신" : "");
+    $("feedNote").replaceChildren();
+    $("feedNote").appendChild(document.createTextNode("수치의 기준 시각·출처는 각 카드 하단과 원래 앱에서 확인하세요. "));
+    $("feedNote").appendChild(el("b", "", note));
+    $("feedStatus").textContent = (filterState === "all" ? "전체 " : "") + list.length + "개 브리핑 표시 중";
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     5. 투두 동기화 (Firebase RTDB /quick_todo/todos)
+     ══════════════════════════════════════════════════════════ */
+  var SYNC = {
+    base: "https://family-desk-kane-default-rtdb.asia-southeast1.firebasedatabase.app/quick_todo/todos",
+    pollMs: 15000
+  };
+  var online = location.protocol !== "file:";
+  var TODOS = [];
+  var syncState = "connecting", lastSync = 0, polling = false;
+  var pending = {};   /* id → 낙관 반영 레코드 (서버 응답 전) */
+  var busy = {};
+
+  function normRec(id, r){
+    r = r || {};
+    return {
+      id: id,
+      text: String(r.text == null ? "" : r.text).replace(/\s+/g," ").trim().slice(0,80),
+      done: !!r.done,
+      prio: (r.prio === 1 || r.prio === 2 || r.prio === 3) ? r.prio
+           : ((r.priority === 1 || r.priority === 2 || r.priority === 3) ? r.priority : 2),
+      due: (typeof r.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.due)) ? r.due : null,
+      tag: (r.tag === "today" || r.tag === "week" || r.tag === "due") ? r.tag : null,
+      createdAt: +r.createdAt || 0,
+      updatedAt: +r.updatedAt || 0,
+      group: GROUPS.indexOf(r.group) >= 0 ? r.group : "other",
+      order: (typeof r.order === "number" && isFinite(r.order)) ? r.order : null,
+      completedAt: r.completedAt ? +r.completedAt : null,
+      calSyncedDate: (typeof r.calSyncedDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.calSyncedDate)) ? r.calSyncedDate : null,
+      carriedOver: !!r.carriedOver
+    };
+  }
+  function recFor(t){
+    return {
+      id:t.id, text:t.text, done:t.done, prio:t.prio, due:t.due, tag:t.tag,
+      createdAt:t.createdAt, updatedAt:t.updatedAt, group:t.group, order:t.order,
+      completedAt:t.completedAt, calSyncedDate:t.calSyncedDate, carriedOver:t.carriedOver
+    };
+  }
+  function findTodo(id){ for (var i=0;i<TODOS.length;i++) if (TODOS[i].id === id) return TODOS[i]; return null; }
+  function topOrder(){
+    var min = null;
+    TODOS.forEach(function(t){ if (t.order != null && (min === null || t.order < min)) min = t.order; });
+    return min === null ? 10 : min - 10;
+  }
+  function setSync(state){
+    syncState = state;
+    var bar = $("syncBar");
+    bar.setAttribute("data-state", state);
+    $("syncTx").textContent = state === "ok" ? "실시간 동기화 연결됨"
+                          : state === "connecting" ? "동기화 중…"
+                          : "동기화 연결 안 됨 · 이 화면은 읽기 전용";
+    if (state === "ok") {
+      lastSync = Date.now();
+      $("syncAt").textContent = hhmm(lastSync) + " 확인 · quick_todo/todos";
+    } else if (state === "off") {
+      $("syncAt").textContent = online ? "연결을 확인하세요" : "file:// 에서는 읽기 전용";
+    }
+  }
+
+  function putTodo(rec){
+    if (!online) return Promise.resolve(false);
+    return fetch(SYNC.base + "/" + encodeURIComponent(rec.id) + ".json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(rec)
+    }).then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
+
+  function pull(force){
+    if (!online) { setSync("off"); return; }
+    if (polling) return;
+    polling = true;
+    fetch(SYNC.base + ".json", { cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(d){
+        var raw = (d && typeof d === "object") ? d : {};
+        var next = [];
+        Object.keys(raw).forEach(function(id){
+          var r = raw[id];
+          if (!r || typeof r !== "object" || r.deleted) return;
+          var rec = normRec(id, r);
+          if (!rec.text) return;
+          var p = pending[id];
+          if (p && (+p.updatedAt || 0) > (+rec.updatedAt || 0)) rec = p;   /* 아직 PUT 전 낙관값 유지 */
+          next.push(rec);
+        });
+        var now = Date.now();
+        Object.keys(pending).forEach(function(id){ if (now - (pending[id].updatedAt || 0) > 30000) delete pending[id]; });
+        TODOS = next;
+        polling = false;
+        setSync("ok");
+        renderTodos();
+        $("hTodo").textContent = String(TODOS.length);
+      })
+      .catch(function(){ polling = false; setSync("off"); renderTodos(); });
+  }
+
+  function toggleTodo(id){
+    var t = findTodo(id);
+    if (!t || busy[id]) return;
+    var rec = recFor(t);
+    rec.done = !t.done;
+    rec.completedAt = rec.done ? Date.now() : null;
+    rec.updatedAt = Date.now();
+    if (rec.order == null) rec.order = topOrder();
+    applyLocal(rec);
+    renderTodos();
+    if (rec.done) {
+      toast("완료 · " + clip(t.text, 22), "실행취소", function(){ toggleTodo(t.id); }, 4200);
+    } else {
+      toast("완료 취소 · " + clip(t.text, 22), null, null, 1800);
+    }
+    if (!online) { toast("동기화 연결이 없어 화면에만 반영했습니다", null, null, 2400); return; }
+    busy[id] = true; pending[id] = rec;
+    putTodo(rec).then(function(ok){
+      delete busy[id];
+      if (ok) { delete pending[id]; setSync("ok"); }
+      else { delete pending[id]; setSync("off"); toast("저장 실패 — 연결을 확인하고 다시 시도해 주세요", null, null, 3000); pull(); }
+    });
+  }
+  function applyLocal(rec){
+    var t = findTodo(rec.id);
+    if (t) { for (var k in rec) if (Object.prototype.hasOwnProperty.call(rec, k)) t[k] = rec[k]; }
+    else TODOS.push(normRec(rec.id, rec));
+  }
+
+  var gFilter = "all";
+  var gFilters = [
+    { id:"all", label:"전체" }, { id:"personal", label:"개인" }, { id:"work", label:"업무" },
+    { id:"family", label:"가족" }, { id:"shopping", label:"장보기" }, { id:"other", label:"기타" },
+    { id:"done", label:"완료" }
+  ];
+
+  function renderGFilters(){
+    var box = $("gchips");
+    box.replaceChildren();
+    gFilters.forEach(function(f){
+      var n = f.id === "all" ? TODOS.filter(function(t){ return !t.done; }).length
+            : f.id === "done" ? TODOS.filter(function(t){ return t.done; }).length
+            : TODOS.filter(function(t){ return !t.done && t.group === f.id; }).length;
+      var b = el("button", "gchip");
+      b.type = "button";
+      b.setAttribute("aria-pressed", gFilter === f.id ? "true" : "false");
+      b.appendChild(document.createTextNode(f.label + " "));
+      b.appendChild(el("span", "n", String(n)));
+      b.addEventListener("click", function(){
+        gFilter = f.id;
+        renderGFilters(); renderTodos();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function badge(text, cls){
+    return el("span", "bdg" + (cls ? " " + cls : ""), text);
+  }
+  function dday(s){
+    var diff = Math.round((startOfDay(new Date(s.replace(/-/g,"/"))) - startOfDay(new Date())) / DAY);
+    if (isNaN(diff)) return "";
+    if (diff === 0) return "D-DAY";
+    return diff > 0 ? "D-" + diff : "D+" + (-diff);
+  }
+
+  function todoRow(t){
+    var li = el("li");
+    var b = el("button", "todo");
+    b.type = "button";
+    b.setAttribute("aria-pressed", t.done ? "true" : "false");
+    b.setAttribute("aria-label", (t.done ? "완료 취소: " : "완료 처리: ") + t.text);
+    b.dataset.id = t.id;
+
+    var ck = el("span", "ck");
+    ck.innerHTML = checkSvg;
+    b.appendChild(ck);
+
+    var body = el("div", "tbody");
+    body.appendChild(el("span", "ttx", t.text));
+
+    var meta = el("div", "tmeta");
+    meta.appendChild(el("span", "gtag g-" + t.group, GROUP_LABEL[t.group]));
+    meta.appendChild(el("span", "tagm p" + t.prio, "P" + t.prio));
+    if (t.calSyncedDate === todayY()) meta.appendChild(badge("📅 일정반영", "cal"));
+    if (t.carriedOver) meta.appendChild(badge("📅 이월", "cal"));
+    if (t.due) meta.appendChild(badge(dday(t.due), (dday(t.due) === "D-DAY" || dday(t.due).indexOf("D-") === 0 && dday(t.due) !== "D-DAY") ? "soon" : ""));
+    if (t.done) {
+      var w = t.completedAt || t.updatedAt || t.createdAt;
+      if (w) meta.appendChild(el("span", "tagm", relativeDone(w)));
+    }
+    body.appendChild(meta);
+    b.appendChild(body);
+
+    b.addEventListener("click", function(){ toggleTodo(t.id); });
+    li.appendChild(b);
+    return li;
+  }
+  function relativeDone(ts){
+    var diff = Math.round((startOfDay(new Date()) - startOfDay(new Date(ts))) / DAY);
+    var hm = hhmm(ts);
+    if (diff === 0) return "오늘 " + hm + " 완료";
+    if (diff === 1) return "어제 " + hm + " 완료";
+    return md(ymd(new Date(ts))) + " " + hm + " 완료";
+  }
+
+  function renderTodos(){
+    var open = TODOS.filter(function(t){ return !t.done; });
+    var done = TODOS.filter(function(t){ return t.done; });
+
+    var list = gFilter === "done" ? [] : open.filter(function(t){ return gFilter === "all" || t.group === gFilter; });
+    list.sort(function(a,b){
+      var ao = a.order == null ? 99999 : a.order, bo = b.order == null ? 99999 : b.order;
+      if (ao !== bo) return ao - bo;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+
+    var box = $("todoList");
+    box.replaceChildren();
+    var frag = document.createDocumentFragment();
+
+    if (gFilter === "done") {
+      done.sort(function(a,b){ return (b.completedAt||b.updatedAt||b.createdAt||0) - (a.completedAt||a.updatedAt||a.createdAt||0); });
+      done.forEach(function(t){ frag.appendChild(todoRow(t)); });
+      $("listTitle").replaceChildren(document.createTextNode("완료 "));
+      $("listTitle").appendChild(el("span", "", "· 최신 완료순"));
+      $("listCount").textContent = done.length + "개";
+    } else {
+      list.forEach(function(t){ frag.appendChild(todoRow(t)); });
+      $("listTitle").replaceChildren(document.createTextNode("남은 할일 "));
+      $("listTitle").appendChild(el("span", "", gFilter === "all" ? "· 순서" : "· " + GROUP_LABEL[gFilter]));
+      $("listCount").textContent = list.length + "개";
+    }
+    box.appendChild(frag);
+    $("todoEmpty").hidden = !( (gFilter === "done" ? done.length : list.length) === 0 );
+
+    /* KPI */
+    var todays = done.filter(function(t){ return t.completedAt && ymd(new Date(t.completedAt)) === todayY(); }).length;
+    var p1 = open.filter(function(t){ return t.prio === 1; }).length;
+    $("kOpen").textContent = String(open.length);
+    $("kToday").textContent = String(todays);
+    $("kP1").textContent = String(p1);
+    $("kRoutine").textContent = routineDone() + "/" + routineSteps().length;
+    $("hTodo").textContent = String(TODOS.length);
+    renderGFilters();
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     6. 매일 루틴 (quick_todo_routine_v1 과 같은 저장소·형식)
+     ══════════════════════════════════════════════════════════ */
+  var RTKEY = "quick_todo_routine_v1";
+  var RT_PRESET = ["출석체크·포인트 확인","07~09시 브리핑 핵심 훑기","오늘의 영어회화 3문장","오늘 우선순위 P1 3개 정리","보고·결재 초안 점검"];
+  var RT = null;      /* {steps:[{id,text,done,doneAt}], startedAt, finishedAt, resetKey} */
+  var RT_RAW = null;  /* 기존 저장분(weekly 등) 보존용 */
+
+  function routineSteps(){ return RT ? RT.steps : []; }
+  function routineDone(){ return RT ? RT.steps.filter(function(s){ return s.done; }).length : 0; }
+
+  function resetRoutineIfNeeded(){
+    var t = todayY();
+    if (!RT) return false;
+    if (RT.resetKey === t) return false;
+    RT.steps.forEach(function(s){ s.done = false; s.doneAt = null; });
+    RT.startedAt = null; RT.finishedAt = null; RT.resetKey = t;
+    return true;
+  }
+
+  function loadRoutine(){
+    var raw = null;
+    try { raw = localStorage.getItem(RTKEY); } catch(e){}
+    if (raw) {
+      try {
+        var d = JSON.parse(raw);
+        if (d && d.routines && d.routines.daily && Array.isArray(d.routines.daily.steps)) {
+          RT_RAW = d;
+          RT = {
+            steps: d.routines.daily.steps.filter(function(s){ return s && typeof s.text === "string"; })
+                     .map(function(s){ return { id: s.id || uid(), text: String(s.text).slice(0,60), done: !!s.done, doneAt: (+s.doneAt) || null }; }),
+            startedAt: (+d.routines.daily.startedAt) || null,
+            finishedAt: (+d.routines.daily.finishedAt) || null,
+            resetKey: typeof d.routines.daily.resetKey === "string" ? d.routines.daily.resetKey : null
+          };
+        }
+      } catch(e){}
+    }
+    if (!RT) {
+      RT = { steps: RT_PRESET.map(function(t,i){ return { id: uid(), text: t, done: false, doneAt: null, order: (i+1)*10 }; }),
+             startedAt: null, finishedAt: null, resetKey: todayY() };
+    }
+    if (resetRoutineIfNeeded()) saveRoutine();
+  }
+
+  function saveRoutine(){
+    if (!RT) return;
+    var prev = RT_RAW || {};
+    var out = {
+      v: 2,
+      tab: prev.tab === "routine" ? "routine" : "tasks",
+      active: prev.active === "weekly" ? "weekly" : "daily",
+      routines: {
+        daily: {
+          steps: RT.steps.map(function(s){ return { id: s.id, text: s.text, done: !!s.done, doneAt: s.doneAt || null }; }),
+          startedAt: RT.startedAt || null,
+          finishedAt: RT.finishedAt || null,
+          resetKey: RT.resetKey || null
+        },
+        weekly: (prev.routines && prev.routines.weekly) ? prev.routines.weekly : { steps: [], startedAt: null, finishedAt: null, resetKey: null }
+      }
+    };
+    try { localStorage.setItem(RTKEY, JSON.stringify(out)); } catch(e){}
+    RT_RAW = out;
+  }
+
+  function toggleRoutine(i){
+    if (!RT || !RT.steps[i]) return;
+    var s = RT.steps[i];
+    s.done = !s.done;
+    s.doneAt = s.done ? Date.now() : null;
+    if (s.done && routineDone() === 1) RT.startedAt = Date.now();
+    if (routineDone() === RT.steps.length) RT.finishedAt = Date.now(); else RT.finishedAt = null;
+    saveRoutine();
+    renderRoutine();
+    renderTodos();
+    if (s.done && navigator.vibrate) { try { navigator.vibrate(8); } catch(e){} }
+  }
+
+  function renderRoutine(){
+    if (!RT) return;
+    var n = RT.steps.length, d = routineDone();
+    $("rNum").textContent = d + "/" + n;
+    $("rBar").style.width = (n ? Math.round(d/n*100) : 0) + "%";
+    var box = $("rSteps");
+    box.replaceChildren();
+    RT.steps.forEach(function(s, i){
+      var b = el("button", "rstep");
+      b.type = "button";
+      b.setAttribute("aria-pressed", s.done ? "true" : "false");
+      b.setAttribute("aria-label", s.text + (s.done ? " 완료 — 누르면 취소" : " 체크"));
+      var c = el("span", "rc");
+      c.innerHTML = checkSvg;
+      b.appendChild(c);
+      b.appendChild(el("span", "rtx", s.text));
+      b.addEventListener("click", function(){ toggleRoutine(i); });
+      box.appendChild(b);
+    });
+    $("kRoutine").textContent = d + "/" + n;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     7. 투두 보내기 모달
+     ══════════════════════════════════════════════════════════ */
+  var modal = $("modal"), mText = $("mText"), mLen = $("mLen"), mSrc = $("mSrc"), mSave = $("mSave");
+  var mGroups = $("mGroups"), mPrios = $("mPrios");
+  var mState = { card:null, group:"personal", prio:2 };
+  var lastFocus = null;
+
+  function buildOpts(){
+    mGroups.replaceChildren();
+    GROUPS.forEach(function(g){
+      var b = el("button", "opt");
+      b.type = "button";
+      b.dataset.g = g;
+      b.textContent = GROUP_LABEL[g];
+      b.addEventListener("click", function(){
+        mState.group = g;
+        mGroups.querySelectorAll(".opt").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.g === g ? "true" : "false"); });
+      });
+      mGroups.appendChild(b);
+    });
+    mPrios.replaceChildren();
+    [1,2,3].forEach(function(p){
+      var b = el("button", "opt");
+      b.type = "button";
+      b.dataset.p = String(p);
+      b.textContent = PRIO_LABEL[p];
+      b.addEventListener("click", function(){
+        mState.prio = p;
+        mPrios.querySelectorAll(".opt").forEach(function(x){ x.setAttribute("aria-pressed", +x.dataset.p === p ? "true" : "false"); });
+      });
+      mPrios.appendChild(b);
+    });
+  }
+  function syncOpts(){
+    mGroups.querySelectorAll(".opt").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.g === mState.group ? "true" : "false"); });
+    mPrios.querySelectorAll(".opt").forEach(function(x){ x.setAttribute("aria-pressed", +x.dataset.p === mState.prio ? "true" : "false"); });
+  }
+  function openModal(card){
+    if (!online) { toast("동기화 연결(file://)에서는 저장할 수 없습니다", null, null, 2600); return; }
+    mState.card = card;
+    mState.group = card.group || "personal";
+    mState.prio = 2;
+    var pre = card.title || card.name;
+    if (pre.length < 46 && card.summary) pre = pre + " — " + card.summary;
+    mText.value = clip(pre, 80).replace(/…$/, "");
+    mLen.textContent = mText.value.length + "/80";
+    mSrc.replaceChildren();
+    mSrc.appendChild(document.createTextNode("출처 · "));
+    mSrc.appendChild(el("b", "", card.name + " " + card.time));
+    mSrc.appendChild(document.createTextNode(" · 그룹·우선순위만 고르면 바로 저장됩니다"));
+    syncOpts();
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    setTimeout(function(){ try { mText.focus(); mText.setSelectionRange(mText.value.length, mText.value.length); } catch(e){} }, 60);
+  }
+  function closeModal(){
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch(e){} }
+  }
+  modal.addEventListener("click", function(e){
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute("data-close")) closeModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !modal.hidden) closeModal();
+  });
+  mText.addEventListener("input", function(){ mLen.textContent = mText.value.length + "/80"; });
+
+  mSave.addEventListener("click", function(){
+    var text = String(mText.value || "").replace(/\s+/g," ").trim();
+    if (!text) { toast("할일 내용을 입력해 주세요", null, null, 2000); mText.focus(); return; }
+    if (!online) { toast("동기화 연결이 없어 저장할 수 없습니다", null, null, 2400); return; }
+    var now = Date.now();
+    var rec = {
+      id: uid(), text: text.slice(0,80), done: false, prio: mState.prio, due: null, tag: null,
+      createdAt: now, updatedAt: now, group: mState.group, order: topOrder(),
+      completedAt: null, calSyncedDate: null, carriedOver: false
+    };
+    mSave.disabled = true;
+    mSave.textContent = "저장 중…";
+    putTodo(rec).then(function(ok){
+      mSave.disabled = false;
+      mSave.textContent = "3초 퀵 투두에 저장";
+      if (!ok) { toast("저장 실패 — 연결을 확인하고 다시 시도해 주세요", null, null, 3000); return; }
+      applyLocal(rec);
+      closeModal();
+      renderTodos();
+      pull();
+      var nm = mState.card ? mState.card.name : "카드";
+      toast("투두에 저장됨 · " + nm + " · " + GROUP_LABEL[rec.group] + " P" + rec.prio, "투두 보기", function(){ switchTab("2"); }, 4200);
+    });
+  });
+
+  /* ══════════════════════════════════════════════════════════
+     8. 3탭 — 리포트 & 런처
+     ══════════════════════════════════════════════════════════ */
+  var REPORTS = [
+    {
+      t:"AI Weekly 5min", href:"../ai-weekly/", date:"2026-12-07", asof:"2026.12.07", every:"매주 일 10:00",
+      title:"2026 W49 — 15장: Qwen4, 100만 토큰 문맥을 Apache-2.0으로 열었다",
+      sum:"11.30~12.07 AI 15장. 1번 카드는 총 350억·활성 38억 MoE에 100만 토큰 문맥, 첫날부터 transformers·llama.cpp·vLLM 지원. 원문 링크와 ‘보도 종합’ 표기를 카드마다 붙였습니다.",
+      meta:["2026 W49","VOL. 02","15장 · 약 5분","주간 자동 갱신"]
+    },
+    {
+      t:"Spot Brief.", href:"../spot-brief/", date:"2026-11-29", asof:"2026.11.29", every:"월 2회 점검",
+      title:"5개 권역 25곳 — 모임·웨이팅·주차까지 조회·검증",
+      sum:"서초·강남 / 서울역·시청·종로 / 용산·숙대·이태원 / 인천 구월동 / 인천 송도·연수동. 예약·주차·조용한 정도로 골라 보는 1인 맞춤 맛집·카페 목록입니다.",
+      meta:["5개 권역","25곳","1인 맞춤","격주 점검"]
+    }
+  ];
+  function renderReports(){
+    var box = $("reports");
+    box.replaceChildren();
+    REPORTS.forEach(function(r){
+      var art = el("article", "report");
+      var hd = el("div", "rhead2");
+      hd.appendChild(el("span", "rt", r.t));
+      var diff = daysAgo(r.date);
+      var pill = el("span", "asofpill" + (diff != null && diff > 7 ? " old" : ""),
+                    "기준일 " + r.asof + (diff == null ? "" : " · " + (diff === 0 ? "오늘" : diff + "일 전")));
+      hd.appendChild(pill);
+      art.appendChild(hd);
+      art.appendChild(el("h3", "rttl", r.title));
+      art.appendChild(el("p", "rsum", r.sum));
+      var meta = el("div", "rmeta");
+      (r.meta||[]).forEach(function(m){ meta.appendChild(el("span", "", m)); });
+      art.appendChild(meta);
+      var go = el("div", "rgo");
+      go.appendChild(el("span", "", "다음 갱신 · " + r.every));
+      var a = document.createElement("a");
+      a.href = r.href; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = "열기 ↗";
+      go.appendChild(a);
+      art.appendChild(go);
+      box.appendChild(art);
+    });
+  }
+
+  var APPS = [
+    {g:"MD",n:"Macro Desk",h:"../macro-desk/",c:"invest",b:"매일 06:20"},
+    {g:"SR",n:"S-RIM Valuation Lab",h:"../valuation-lab/",c:"invest",b:"매일 06:10"},
+    {g:"MV",n:"Moat & Value Desk",h:"../stock-lab/",c:"invest",b:"매일 06:25"},
+    {g:"TA",n:"TradingAgents",h:"../trading-agents/",c:"invest",b:"4인 AI 토론"},
+    {g:"IC",n:"Invest Council",h:"../invest-council/",c:"invest",b:"5인 토론 · CIO"},
+    {g:"AC",n:"Audit Council",h:"../audit-council/",c:"invest",b:"감사 5인 검토"},
+    {g:"TD",n:"데일리 트렌드 브리핑",h:"../trend-desk/",c:"brief",b:"매일 07:30"},
+    {g:"HT",n:"실시간 트렌드·핫이슈",h:"../hot-trends/",c:"brief",b:"매일 08:00"},
+    {g:"AM",n:"AI 매거진 데스크",h:"../ai-magazine/",c:"brief",b:"매일 09:00"},
+    {g:"W5",n:"AI Weekly 5min",h:"../ai-weekly/",c:"brief",b:"매주 일 10:00"},
+    {g:"YT",n:"유튜브 데스크",h:"../youtube-desk/",c:"brief",b:"매일 06:00"},
+    {g:"FE",n:"유창한 영어회화 1",h:"../fluent-english/",c:"english",b:"내장 · 107장"},
+    {g:"CM",n:"Chunk Map Studio",h:"../english-map/",c:"english",b:"내장"},
+    {g:"ER",n:"Echo & Recall Studio",h:"../echo-recall/",c:"english",b:"내장"},
+    {g:"ET",n:"케인리 어학튜터",h:"../english-tutor/",c:"english",b:"내장"},
+    {g:"DT",n:"DeepTutor English",h:"../deep-tutor/",c:"english",b:"Gemini 키"},
+    {g:"S1",n:"소리튠 해외여행 영어",h:"../soritune-travel/",c:"english",b:"내장 · 402문장"},
+    {g:"S2",n:"소리튠 해외여행 영어 (영상)",h:"../soritune-video/",c:"english",b:"내장 · 영상 6편"},
+    {g:"AK",n:"아메리코리아노 5회",h:"../amekorean/",c:"english",b:"내장 · 172문장"},
+    {g:"SL",n:"SceneLoop",h:"../scene-loop/",c:"english",b:"내장 · 143문장"},
+    {g:"NN",n:"NativeNote AI",h:"../native-note/",c:"english",b:"Gemini 키"},
+    {g:"nw",n:"NativeNote (웹 v1)",h:"../native-note-web/",c:"english",b:"구버전"},
+    {g:"FD",n:"Family Desk",h:"https://teri7425.github.io/family/family-desk/",c:"life",b:"가족 공유 · 외부"},
+    {g:"BD",n:"Budget Desk",h:"../budget-desk/",c:"life",b:"직접 입력"},
+    {g:"LD",n:"Leave Desk",h:"../leave-desk/",c:"life",b:"직접 입력"},
+    {g:"QT",n:"3초 퀵 투두",h:"../quick-todo/",c:"life",b:"직접 입력"},
+    {g:"SB",n:"Spot Brief.",h:"../spot-brief/",c:"life",b:"월 2회 점검"},
+    {g:"TR",n:"Travel Desk",h:"../travel-desk/",c:"life",b:"수동 갱신"},
+    {g:"AP",n:"App Council",h:"../app-selector/",c:"life",b:"앱 기획 토론"}
+  ];
+  var CATS = [
+    { id:"invest", label:"투자·거시·감사" },
+    { id:"brief",  label:"브리핑·트렌드" },
+    { id:"english",label:"영어 학습" },
+    { id:"life",   label:"생활·가족·관리" }
+  ];
+  function renderLauncher(){
+    var box = $("launcher");
+    box.replaceChildren();
+    CATS.forEach(function(c){
+      var arr = APPS.filter(function(a){ return a.c === c.id; });
+      if (!arr.length) return;
+      var sec = el("div", "lsec");
+      var h = el("div", "lsec-h");
+      h.appendChild(el("h3", "", c.label));
+      h.appendChild(el("span", "c", arr.length + "개"));
+      sec.appendChild(h);
+      var rows = el("div", "lrows");
+      arr.forEach(function(a){
+        var link = document.createElement("a");
+        link.className = "lrow";
+        link.href = a.h;
+        if (/^https?:/.test(a.h)) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+        link.setAttribute("aria-label", a.n + " 열기");
+        link.appendChild(el("span", "lglyph", a.g));
+        var body = el("span", "lbody");
+        body.appendChild(el("span", "lname", a.n));
+        body.appendChild(el("span", "lsched", a.b));
+        link.appendChild(body);
+        link.appendChild(el("span", "larw", "›"));
+        rows.appendChild(link);
+      });
+      sec.appendChild(rows);
+      box.appendChild(sec);
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     9. 탭 전환
+     ══════════════════════════════════════════════════════════ */
+  var TKEY = "morning_command_tab_v1";
+  function switchTab(id, silent){
+    ["1","2","3"].forEach(function(k){
+      var btn = $("tabBtn" + k), panel = $("p" + k);
+      var on = k === id;
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      btn.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+    });
+    if (!silent) {
+      try { localStorage.setItem(TKEY, id); } catch(e){}
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (id === "2") pull(true);
+    }
+  }
+  $("tabs").addEventListener("click", function(e){
+    var b = e.target.closest(".tab");
+    if (b) switchTab(b.getAttribute("data-tab"));
+  });
+  $("tabs").addEventListener("keydown", function(e){
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    var cur = +document.querySelector('.tab[aria-selected="true"]').getAttribute("data-tab");
+    var next = e.key === "ArrowRight" ? (cur % 3) + 1 : (cur + 1) % 3 + 1;
+    switchTab(String(next));
+    $("tabBtn" + next).focus();
+  });
+
+  /* ══════════════════════════════════════════════════════════
+     10. 부팅
+     ══════════════════════════════════════════════════════════ */
+  function boot(){
+    buildCards();
+    loadRead();
+    renderFilters();
+    renderCards();
+    renderReports();
+    renderLauncher();
+    loadRoutine();
+    renderRoutine();
+    buildOpts();
+    setSync(online ? "connecting" : "off");
+    renderGFilters();
+    renderTodos();
+    var savedTab = null;
+    try { savedTab = localStorage.getItem(TKEY); } catch(e){}
+    if (savedTab !== "2" && savedTab !== "3") savedTab = "1";
+    switchTab(savedTab, true);
+
+    /* 상단 기준일 */
+    $("asofDate").textContent = FEED.dateLabel || FEED.date;
+    $("asofNote").textContent = (FEED.updatedAt ? FEED.updatedAt.slice(11,16) : "") + " 갱신 · " + CARDS.length + "종";
+    $("footMeta").textContent = "v1.0 · today-feed.json " + FEED.date + " · Macro Desk " + MACRO.asOf + " · Firebase quick_todo";
+
+    pull(true);
+    setInterval(function(){ if (!document.hidden) pull(); }, SYNC.pollMs);
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) pull(true); });
+    window.addEventListener("online", function(){ pull(true); });
+
+    /* today-feed.json 이 있으면 그것으로 카드만 최신화 (다른 탭 상태는 그대로) */
+    try {
+      fetch("../apps/data/today-feed.json", { cache: "no-store" })
+        .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function(d){
+          if (!d || !Array.isArray(d.items) || !d.items.length) return;
+          if (d.date === FEED.date && d.updatedAt === FEED.updatedAt) return;
+          FEED = d;
+          buildCards(); renderFilters(); renderCards();
+          saveRead();
+          $("asofDate").textContent = FEED.dateLabel || FEED.date;
+          $("asofNote").textContent = (FEED.updatedAt ? FEED.updatedAt.slice(11,16) : "") + " 갱신 · " + CARDS.length + "종";
+          $("footMeta").textContent = "v1.0 · today-feed.json " + FEED.date + " · Macro Desk " + MACRO.asOf + " · Firebase quick_todo";
+        })
+        .catch(function(){});
+    } catch(e){}
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
