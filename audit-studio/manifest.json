@@ -1,0 +1,20 @@
+{
+  "name": "Audit Studio — 감사 스튜디오",
+  "short_name": "Audit",
+  "description": "내부감사 5단계(핵심 착안점·예상 리스크·증적자료·질의서·보고서 요약)를 5인 위원회 토론과 지아니 자료검색으로 보완하고, 내가 최종 통과를 확인하는 감사 워크스페이스. Firebase 실시간 동기화.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "browser"],
+  "orientation": "portrait",
+  "background_color": "#0B0D0E",
+  "theme_color": "#0B0D0E",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "./icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
