@@ -355,10 +355,38 @@
   }
   .feed-empty.on{display:block}
   .feed-foot{margin-top:9px;font-family:var(--mono);font-size:11.5px;line-height:1.5;color:var(--dim);letter-spacing:.01em;word-break:keep-all}
+  .fdbtn{position:relative;z-index:2;flex:0 0 auto;height:26px;padding:0 9px;border-radius:7px;
+    background:rgba(52,224,161,.10);border:1px solid rgba(52,224,161,.34);
+    font-size:11.5px;font-weight:800;color:#34E0A1;font-family:inherit}
+  .fdbtn:active{background:rgba(52,224,161,.2)}
+  /* 상세 모달 */
+  .dm{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end;justify-content:center}
+  .dm[hidden]{display:none}
+  .dm .dbg{position:absolute;inset:0;background:rgba(0,0,0,.64);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .dm .dsheet{position:relative;width:100%;max-width:430px;max-height:88vh;overflow-y:auto;
+    padding:16px 16px calc(18px + env(safe-area-inset-bottom));background:#0F1314;
+    border-top:1px solid rgba(52,224,161,.34);border-radius:18px 18px 0 0}
+  .dm .dhd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .dm .dhd b{font-size:15px;font-weight:800;color:#F2F0E9}
+  .dm .dhd .x{width:30px;height:30px;border-radius:8px;background:rgba(242,240,233,.06);color:#DCD8CE;font-size:13px}
+  .dm .dsub{margin-top:5px;font-family:var(--mono);font-size:11px;color:#858B8B;word-break:keep-all}
+  .dm .dttl{margin-top:9px;font-size:16px;font-weight:800;line-height:1.34;color:#fff;word-break:keep-all}
+  .dm .dsum{margin-top:5px;font-size:12.5px;line-height:1.55;color:#A3A8A7;word-break:keep-all}
+  .dm .ds{margin-top:13px}
+  .dm .ds h4{font-family:var(--mono);font-size:12px;font-weight:800;color:#34E0A1;margin-bottom:6px}
+  .dm .ds li{position:relative;padding-left:11px;font-size:13px;line-height:1.5;color:#DCD8CE;word-break:keep-all;margin-top:6px;list-style:none}
+  .dm .ds li::before{content:"·";position:absolute;left:0;color:#10B981;font-weight:800}
+  .dm .dlinks{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+  .dm .dlinks a{font-family:var(--mono);font-size:12px;color:#34E0A1;word-break:keep-all}
+  .dm .dact{display:flex;gap:7px;margin-top:16px;flex-wrap:wrap}
+  .dm .dact .gh{flex:0 0 auto;padding:0 14px;height:44px;border-radius:11px;background:rgba(242,240,233,.06);
+    border:1px solid rgba(242,240,233,.10);font-size:13px;font-weight:800;color:#DCD8CE}
+  .dm .dact .pr{flex:1 1 auto;min-width:0;height:44px;border-radius:11px;background:#10B981;color:#06231A;
+    font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;text-decoration:none}
 </style>
 </head>
 <body>
-<!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">기준일</span><b id="asofBarDate">2026.12.11</b><span class="note" id="asofBarNote">· 앱 33종 · 앱별 기준일은 카드에 표시</span></div><!-- asofbar:end -->
+<!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">기준일</span><b id="asofBarDate">2026.12.12</b><span class="note" id="asofBarNote">· 앱 33종 · 앱별 기준일은 카드에 표시</span></div><!-- asofbar:end -->
 
 <div class="wrap">
 
@@ -425,8 +453,18 @@
 
   <footer>
     <p><b>새 앱이 생기면</b> 지안이에게 말씀해 주세요. 이 허브에 카테고리를 골라 한 줄 추가합니다.</p>
-    <p class="meta">Daily Radar Hub · v1.6 · <b>기준일 2026.12.11</b> · <a href="../">브리핑 대시보드</a></p>
+    <p class="meta">Daily Radar Hub · v1.7 · <b>기준일 2026.12.12</b> · <a href="../">브리핑 대시보드</a></p>
   </footer>
+</div>
+
+<div class="dm" id="dm" hidden>
+  <div class="dbg" data-dm="1"></div>
+  <div class="dsheet" role="dialog" aria-modal="true" aria-labelledby="dmTitle">
+    <div class="dhd"><b id="dmTitle">상세</b><button class="x" type="button" data-dm="1" aria-label="닫기">✕</button></div>
+    <p class="dsub" id="dmSub"></p>
+    <div id="dmBody"></div>
+    <div class="dact" id="dmAct"></div>
+  </div>
 </div>
 
 <script>
@@ -443,30 +481,30 @@
   // badge: "auto" = 자동 갱신, "ai" = AI 키 필요, "old" = 구버전, "" = 직접 입력/내장
   var APPS = [
     // ---- 오늘의 메인 (pin: 목록 맨 위 '오늘의 메인' 섹션에 고정) ----
-    { g:"MC", name:"Morning Command", href:"../morning-command/?v=1", cat:"brief", pin:true, asof:"기준일 2026.12.11", badge:"auto", b:"실시간 동기화",
+    { g:"MC", name:"Morning Command", href:"../morning-command/?v=2", cat:"brief", pin:true, asof:"기준일 2026.12.12", badge:"auto", b:"실시간 동기화",
       desc:"브리핑 6종·투자·규제·2단계 읽기·퀵 투두 실시간 연동",
       tags:"아침 모닝 브리핑 통합 데스크 투자 규제 2단계 읽기 요약 전체 퀵투두 투두 루틴 firebase morning command" },
-    { g:"IV", name:"Invest Command", href:"../invest-command/?v=1", cat:"invest", pin:true, asof:"기준일 2026.12.11", badge:"auto", b:"자동 연동",
+    { g:"IV", name:"Invest Command", href:"../invest-command/?v=1", cat:"invest", pin:true, asof:"기준일 2026.12.12", badge:"auto", b:"자동 연동",
       desc:"거시·S-RIM·해자·TA·5인 위원회 통합 투자 지휘실",
       tags:"투자 지휘실 통합 거시 srim 적정가 해자 기술적분석 ta 위원회 cio 관심종목 급등락 저평가 한미 154종목 invest command" },
-    { g:"AW", name:"Audit & Work Desk", href:"../audit-work-desk/?v=1", cat:"invest", pin:true, asof:"기준일 2026.12.11", badge:"link", b:"업무 통합",
-      desc:"5인 감사·투두 안건 연동·보고 도표·규정 비교",
+    { g:"AW", name:"Audit & Work Desk", href:"../audit-work-desk/?v=1", cat:"invest", pin:true, asof:"기준일 2026.12.12", badge:"link", b:"업무 통합",
+      desc:"5인 감사·투두 안건 연동·보고 도표·규정 비교 (5단계 게이트 v2.0)",
       tags:"감사 위원회 5인 규제 법무 리스크 통제 it ai 보안 재무 비용효율 현장 프로세스 퀵투두 투두 안건 연동 규제동향 보고 도표 리스크 매트릭스 우선순위 표 마크다운 규정 약관 개정 비교 diff 업무 통합 audit work desk" },
 
     // ---- 투자·거시·감사 ----
-    { g:"MD", name:"Macro Desk", href:"../macro-desk/", cat:"invest", asof:"기준일 2026.12.07", badge:"auto", b:"매일 06:20",
+    { g:"MD", name:"Macro Desk", href:"../macro-desk/", cat:"invest", asof:"기준일 2026.12.12", badge:"auto", b:"매일 06:20",
       desc:"미국 3대 지수·공포탐욕·VIX·선행지표와 코스피 상관",
       tags:"거시 심리지표 코스피 vix 공포탐욕 금리 하이일드 cds 선행지수 대시보드" },
-    { g:"SR", name:"S-RIM Valuation Lab", href:"../valuation-lab/", cat:"invest", asof:"기준일 2026.12.07", badge:"auto", b:"매일 06:10",
+    { g:"SR", name:"S-RIM Valuation Lab", href:"../valuation-lab/", cat:"invest", asof:"기준일 2026.12.12", badge:"auto", b:"매일 06:10",
       desc:"적정주가·Gap% — 한·미 시총 30+30 종목 S-RIM 계산",
       tags:"적정주가 밸류에이션 가치평가 srim 사경인 스크리닝 종목" },
-    { g:"MV", name:"Moat & Value Desk", href:"../stock-lab/", cat:"invest", asof:"기준일 2026.12.07", badge:"auto", b:"매일 06:25",
+    { g:"MV", name:"Moat & Value Desk", href:"../stock-lab/", cat:"invest", asof:"기준일 2026.12.12", badge:"auto", b:"매일 06:25",
       desc:"주식 기초·재무제표·PER 계산기·기술적 분석 종목 데스크",
       tags:"주식 기초 해자 밸류에이션 기술적분석 rsi macd 볼린저 재무제표 스코어카드" },
-    { g:"TA", name:"TradingAgents", href:"../trading-agents/", cat:"invest", asof:"기준일 2026.12.07", badge:"ai", b:"Gemini 키",
+    { g:"TA", name:"TradingAgents", href:"../trading-agents/", cat:"invest", asof:"기준일 2026.12.12", badge:"ai", b:"Gemini 키",
       desc:"기업·거시·퀀트·리스크 4인 AI 애널리스트 토론 리포트",
       tags:"멀티에이전트 토론 리서치 리포트 애널리스트 종목분석 gemini" },
-    { g:"IC", name:"Invest Council", href:"../invest-council/", cat:"invest", asof:"기준일 2026.12.07", badge:"ai", b:"Gemini 키",
+    { g:"IC", name:"Invest Council", href:"../invest-council/", cat:"invest", asof:"기준일 2026.12.12", badge:"ai", b:"Gemini 키",
       desc:"거시·밸류·기술·리스크·ROI 5인 토론, CIO 최종 권고안",
       tags:"투자위원회 토론 비중조절 손절 진입 포트폴리오 cio 의사결정" },
     { g:"AC", name:"Audit Council", href:"../audit-council/", cat:"invest", asof:"기준일 2026.12.07", badge:"ai", b:"Gemini 키",
@@ -474,24 +512,24 @@
       tags:"내부감사 감사보고서 법규 현업 데이터 반론 손익 위원회" },
 
     // ---- 브리핑·트렌드 ----
-    { g:"TD", name:"데일리 트렌드 브리핑", href:"../trend-desk/", cat:"brief", asof:"기준일 2026.12.07", badge:"auto", b:"매일 07:30",
+    { g:"TD", name:"데일리 트렌드 브리핑", href:"../trend-desk/", cat:"brief", asof:"기준일 2026.12.12", badge:"auto", b:"매일 07:30",
       desc:"출처 배지와 함께 14개 섹션 트렌드 스캔",
       tags:"트렌드 브리핑 뉴스 섹션 비트코인 코스피 시장동향" },
-    { g:"HT", name:"실시간 트렌드·핫이슈", href:"../hot-trends/", cat:"brief", asof:"기준일 2026.12.07", badge:"auto", b:"매일 08:00",
+    { g:"HT", name:"실시간 트렌드·핫이슈", href:"../hot-trends/", cat:"brief", asof:"기준일 2026.12.12", badge:"auto", b:"매일 08:00",
       desc:"소비·유행템·라이프스타일·아이디어 3탭 레이더",
       tags:"소비 트렌드 유행 할인 행동 라이프스타일 아이디어 주간결산" },
-    { g:"AM", name:"AI 매거진 데스크", href:"../ai-magazine/", cat:"brief", asof:"기준일 2026.12.06", badge:"auto", b:"매일 09:00",
+    { g:"AM", name:"AI 매거진 데스크", href:"../ai-magazine/", cat:"brief", asof:"기준일 2026.12.12", badge:"auto", b:"매일 09:00",
       desc:"AI 활용 사례 아카이브 · 전체 검색 · 영구 찜",
       tags:"ai 사례 매거진 아카이브 검색 인스타 적용포인트 주간결산" },
     { g:"W5", name:"AI Weekly 5min", href:"../ai-weekly/", cat:"brief", asof:"기준일 2026.12.07", badge:"auto", b:"매주 일 10:00",
       desc:"이번 주 AI를 15장 카드로 5분에 — 원문 링크 포함",
       tags:"ai 주간 뉴스 카드컷 제품화 5분 요약" },
-    { g:"YT", name:"유튜브 데스크", href:"../youtube-desk/", cat:"brief", asof:"기준일 2026.12.07", badge:"auto", b:"매일 06:00",
+    { g:"YT", name:"유튜브 데스크", href:"../youtube-desk/", cat:"brief", asof:"기준일 2026.12.12", badge:"auto", b:"매일 06:00",
       desc:"구독 915·재생목록 164를 13개 그룹·5가지 정렬로",
       tags:"유튜브 구독 재생목록 영상 추천 채널 정렬" },
 
     // ---- 영어 학습 ----
-    { g:"ED", name:"English Daily Studio", href:"../english-daily/?v=1", cat:"english", pin:true, asof:"기준일 2026.12.11", badge:"link", b:"루틴 연동",
+    { g:"ED", name:"English Daily Studio", href:"../english-daily/?v=1", cat:"english", pin:true, asof:"기준일 2026.12.12", badge:"link", b:"루틴 연동",
       desc:"매일 3문장 반복·4개국 억양·투두 루틴 자동 완료",
       tags:"영어 매일 3문장 반복 4개국 억양 소리튠 유창한 영어회화 echo recall 회상 루틴 자동 완료 퀵투두 morning command english daily studio" },
     { g:"FE", name:"유창한 영어회화 1", href:"../fluent-english/", cat:"english", asof:"콘텐츠 2026.11.27", badge:"", b:"내장",
@@ -548,7 +586,7 @@
     { g:"TR", name:"Travel Desk", href:"../travel-desk/", cat:"life", asof:"기준일 2026.11.22", badge:"", b:"수동 갱신",
       desc:"스페인 마드리드 일정·Day 동선·예산·교통패스·체크리스트",
       tags:"여행 일정 마드리드 스페인 항공 예산 교통패스" },
-    { g:"AP", name:"App Council", href:"../app-selector/", cat:"life", asof:"기준일 2026.12.07", badge:"ai", b:"토 아이디어 · Gemini",
+    { g:"AP", name:"App Council", href:"../app-selector/", cat:"life", asof:"기준일 2026.12.12", badge:"ai", b:"토 아이디어 · Gemini",
       desc:"만들 앱을 5인 위원이 토론해 판정 — 권고안 1 + 대안 2",
       tags:"앱 기획 선정 위원회 토론 신규구축 수정 판정" }
   ];
@@ -761,9 +799,11 @@
     var stats = (it.stats || []).map(function(s){
       return '<span class="fstat"><b>' + esc(s.v) + '</b><i>' + esc(s.k) + '</i></span>';
     }).join("");
+    var go = it.detailUrl || it.href;
+    var hasDetail = !!(it.detail && it.detail.sections && it.detail.sections.length);
     return '' +
       '<article class="fcard" data-id="' + esc(it.id) + '">' +
-        '<a class="fhit" href="' + esc(it.href) + '" aria-label="' + esc(it.name + ' — ' + it.title) + ' 열기"></a>' +
+        '<a class="fhit" href="' + esc(go) + '" aria-label="' + esc(it.name + ' — ' + it.title) + ' 열기"></a>' +
         '<div class="fcard-top">' +
           '<span class="ftime">' + esc(it.time) + '</span>' +
           '<span class="fname">' + esc(it.name) + '</span>' +
@@ -773,9 +813,75 @@
         '<p class="fsum">' + esc(it.summary) + '</p>' +
         (stats ? '<div class="fstats">' + stats + '</div>' : '') +
         (it.action ? '<p class="fact"><b>' + esc(it.actionLabel || "오늘의 실행") + '</b>' + esc(it.action) + '</p>' : '') +
-        '<p class="fopen"><span class="src">' + esc(it.src || "") + '</span><span class="go">열기 →</span></p>' +
+        '<p class="fopen"><span class="src">' + esc(it.src || "") + '</span>' +
+          (hasDetail ? '<button type="button" class="fdbtn" data-detail="' + esc(it.id) + '">상세 보기</button>' : '') +
+          '<span class="go">열기 →</span></p>' +
       '</article>';
   }
+
+  var dm = document.getElementById("dm"), dmBody = document.getElementById("dmBody"), dmAct = document.getElementById("dmAct");
+  function byId(id){
+    var arr = (DATA && DATA.items) || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+  function openDetail(id){
+    var it = byId(id);
+    if (!it) return;
+    document.getElementById("dmTitle").textContent = it.time + " · " + it.name;
+    var sub = document.getElementById("dmSub");
+    sub.textContent = (it.detail && it.detail.asOf ? "기준 " + it.detail.asOf + " · " : "") + (it.src || "");
+    dmBody.innerHTML = "";
+    if (!it.detail) {
+      var p = document.createElement("p"); p.className = "dsum";
+      p.textContent = it.summary || "상세 내용이 없습니다.";
+      dmBody.appendChild(p);
+    } else {
+      if (it.title) { var h = document.createElement("h3"); h.className = "dttl"; h.textContent = it.title; dmBody.appendChild(h); }
+      if (it.summary) { var p2 = document.createElement("p"); p2.className = "dsum"; p2.textContent = it.summary; dmBody.appendChild(p2); }
+      (it.detail.sections || []).forEach(function(sc){
+        var wrap = document.createElement("div"); wrap.className = "ds";
+        var h4 = document.createElement("h4"); h4.textContent = sc.h || ""; wrap.appendChild(h4);
+        var ul = document.createElement("ul");
+        (sc.items || []).forEach(function(t){
+          var li = document.createElement("li"); li.textContent = t; ul.appendChild(li);
+        });
+        wrap.appendChild(ul); dmBody.appendChild(wrap);
+      });
+      if (it.detail.links && it.detail.links.length) {
+        var lk = document.createElement("div"); lk.className = "dlinks";
+        it.detail.links.forEach(function(o){
+          var a = document.createElement("a"); a.href = o.u; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.textContent = "↗ " + o.t; lk.appendChild(a);
+        });
+        dmBody.appendChild(lk);
+      }
+    }
+    dmAct.innerHTML = "";
+    var cl = document.createElement("button"); cl.type = "button"; cl.className = "gh"; cl.textContent = "닫기";
+    cl.addEventListener("click", closeDetail); dmAct.appendChild(cl);
+    if (it.council && it.council.url) {
+      var cb = document.createElement("button"); cb.type = "button"; cb.className = "gh";
+      cb.textContent = "위원회 토론 ↗";
+      cb.addEventListener("click", function(){ window.open(it.council.url, "_blank", "noopener"); });
+      dmAct.appendChild(cb);
+    }
+    var go = document.createElement("a"); go.className = "pr"; go.href = it.detailUrl || it.href;
+    go.target = "_blank"; go.rel = "noopener noreferrer"; go.textContent = "전체 브리핑 열기 ↗";
+    dmAct.appendChild(go);
+    dm.hidden = false; document.body.style.overflow = "hidden";
+    dm.querySelector(".dsheet").scrollTop = 0;
+  }
+  function closeDetail(){ dm.hidden = true; document.body.style.overflow = ""; }
+  dm.addEventListener("click", function(e){
+    if (e.target && e.target.getAttribute && e.target.getAttribute("data-dm")) closeDetail();
+  });
+  $list.addEventListener("click", function(e){
+    var b = e.target.closest("[data-detail]");
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    openDetail(b.getAttribute("data-detail"));
+  });
 
   function renderList(){
     if(!DATA) return;

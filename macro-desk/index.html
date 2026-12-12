@@ -442,7 +442,7 @@
 </style>
 </head>
 <body>
-<!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">기준일</span><b id="asofBarDate">2026.12.11</b><span class="note" id="asofBarNote">· 12/10 한·미 종가 · 12/11 06:20 갱신</span></div><script>(function(){function s(){var a=document.getElementById('asOfLabel'),b=document.getElementById('asofBarDate');
+<!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">기준일</span><b id="asofBarDate">2026.12.12</b><span class="note" id="asofBarNote">· 한·미 12/11 종가 · 06:20 갱신</span></div><script>(function(){function s(){var a=document.getElementById('asOfLabel'),b=document.getElementById('asofBarDate');
 if(a&&b){var t=(a.textContent||'').replace(/^기준일?\s*/,'').trim();var m=t.match(/\d{4}\.\d{2}\.\d{2}/);if(m)b.textContent=m[0];}}
 setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
 
@@ -1143,6 +1143,13 @@ setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
     if (started) return;
     started = true;
     document.getElementById('asOfLabel').textContent = '기준일 ' + (meta.asOfLabel || '');
+    var _abn = document.getElementById('asofBarNote');
+    if (_abn) {
+      var _t = String(meta.marketRates && meta.marketRates.asOf || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      var _hm = String(meta.asOf || '').match(/T(\d{2}):(\d{2})/);
+      _abn.textContent = (_t ? '· 한·미 ' + Number(_t[2]) + '/' + Number(_t[3]) + ' 종가' : '') +
+                         (_hm ? (_t ? ' · ' : '· ') + _hm[1] + ':' + _hm[2] + ' 갱신' : '');
+    }
     document.getElementById('rangeLabel').textContent =
       monthLabel(monthly[0].month) + ' – ' + monthLabel(monthly[monthly.length - 1].month);
     if (meta.sessionNote) document.getElementById('sessionNote').textContent = '· ' + meta.sessionNote;

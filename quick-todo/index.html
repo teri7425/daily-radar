@@ -938,8 +938,35 @@
 
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
-  }
-</style>
+  }  .bf-council{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 24px);
+    margin:7px 12px 2px;height:32px;border-radius:9px;background:rgba(255,255,255,.03);
+    border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--text2)}
+  /* 브리핑 상세 모달 */
+  .bdm{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center}
+  .bdm[hidden]{display:none}
+  .bdm .bbg{position:absolute;inset:0;background:rgba(0,0,0,.66)}
+  .bdm .bsheet{position:relative;width:100%;max-width:430px;max-height:86vh;overflow-y:auto;
+    padding:16px 16px calc(20px + env(safe-area-inset-bottom));background:#0F1314;
+    border-top:1px solid var(--green-line);border-radius:18px 18px 0 0}
+  .bdm .bhd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .bdm .bhd b{font-size:15px;font-weight:800;color:var(--text)}
+  .bdm .bhd button{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.06);color:var(--text2);font-size:13px}
+  .bdm .bsub{margin-top:5px;font-size:11px;color:var(--dim);font-family:var(--mono);word-break:keep-all}
+  .bdm .bttl{margin-top:9px;font-size:16px;font-weight:800;line-height:1.34;color:#fff;word-break:keep-all}
+  .bdm .bsum{margin-top:5px;font-size:12.5px;line-height:1.55;color:var(--muted);word-break:keep-all}
+  .bdm .bs{margin-top:13px}
+  .bdm .bs h4{font-size:12px;font-weight:800;color:var(--green-txt);font-family:var(--mono);margin-bottom:6px}
+  .bdm .bs li{position:relative;padding-left:11px;font-size:13px;line-height:1.5;color:var(--text2);
+    word-break:keep-all;margin-top:6px;list-style:none}
+  .bdm .bs li::before{content:"·";position:absolute;left:0;color:var(--green-txt);font-weight:800}
+  .bdm .blinks{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+  .bdm .blinks a{font-size:12px;color:var(--green-txt);font-family:var(--mono);word-break:keep-all}
+  .bdm .bact{display:flex;gap:7px;margin-top:16px;flex-wrap:wrap}
+  .bdm .bact .gh{flex:0 0 auto;padding:0 14px;height:44px;border-radius:11px;background:rgba(255,255,255,.06);
+    border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--text2)}
+  .bdm .bact .pr{flex:1 1 auto;min-width:0;height:44px;border-radius:11px;background:var(--green);color:#06231A;
+    font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;text-decoration:none}
+  </style>
 </head>
 <body>
 <!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">오늘</span><b id="asofToday">—</b><span class="note" id="asofBarNote">· 내 입력 기준 (기기 저장)</span></div><script>try{var d=new Date();var p=function(n){return (n<10?"0":"")+n};var el=document.getElementById('asofToday');if(el)el.textContent=d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate());}catch(e){}</script><!-- asofbar:end -->
@@ -2954,7 +2981,14 @@
           }),
           actionLabel: String(it.actionLabel || "오늘의 실행"),
           action: String(it.action || ""),
-          src: String(it.src || "")
+          src: String(it.src || ""),
+          detailUrl: String(it.detailUrl || it.href || "../"),
+          detail: (it.detail && Array.isArray(it.detail.sections))
+            ? { asOf: String(it.detail.asOf || ""),
+                sections: it.detail.sections.map(function(sc){ return { h: String(sc.h || ""), items: (sc.items || []).map(String) }; }),
+                links: (it.detail.links || []).map(function(o){ return { t: String(o.t || ""), u: String(o.u || "") }; }) }
+            : null,
+          council: (it.council && it.council.url) ? { label: String(it.council.label || "위원회"), url: String(it.council.url) } : null
         };
       });
   }
@@ -3097,6 +3131,69 @@
     return b;
   }
 
+  /* ── 브리핑 상세 모달 ───────────────────────────────── */
+  function openBriefDetail(it){
+    var dm = $("bdm");
+    if (!dm) return;
+    bindBriefDetail();
+    $("bdmTitle").textContent = it.time + " · " + it.name;
+    $("bdmSub").textContent = (it.detail.asOf ? "기준 " + it.detail.asOf + " · " : "") + (it.src || "");
+    var body = $("bdmBody");
+    body.replaceChildren();
+    if (it.title) body.appendChild(el("h3", "bttl", it.title));
+    if (it.summary) body.appendChild(el("p", "bsum", it.summary));
+    (it.detail.sections || []).forEach(function(sc){
+      var wrap = el("div", "bs");
+      wrap.appendChild(el("h4", "", sc.h || ""));
+      var ul = document.createElement("ul");
+      (sc.items || []).forEach(function(t){ ul.appendChild(el("li", "", t)); });
+      wrap.appendChild(ul);
+      body.appendChild(wrap);
+    });
+    if (it.detail.links && it.detail.links.length) {
+      var lk = el("div", "blinks");
+      it.detail.links.forEach(function(o){
+        var a = document.createElement("a");
+        a.href = o.u; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.textContent = "↗ " + o.t; lk.appendChild(a);
+      });
+      body.appendChild(lk);
+    }
+    var act = $("bdmAct");
+    act.replaceChildren();
+    var cl = el("button", "gh", "닫기"); cl.type = "button";
+    cl.addEventListener("click", closeBriefDetail); act.appendChild(cl);
+    if (it.council && it.council.url) {
+      var cb = el("button", "gh", "위원회 토론 ↗"); cb.type = "button";
+      cb.addEventListener("click", function(){ window.open(it.council.url, "_blank", "noopener"); });
+      act.appendChild(cb);
+    }
+    var go = document.createElement("a");
+    go.className = "pr"; go.href = it.detailUrl || it.href;
+    go.target = "_blank"; go.rel = "noopener noreferrer"; go.textContent = "전체 브리핑 열기 ↗";
+    act.appendChild(go);
+    dm.hidden = false;
+    document.body.style.overflow = "hidden";
+    dm.querySelector(".bsheet").scrollTop = 0;
+  }
+  function closeBriefDetail(){
+    var dm = $("bdm");
+    if (!dm) return;
+    dm.hidden = true;
+    document.body.style.overflow = "";
+  }
+  function bindBriefDetail(){
+    var dm = $("bdm");
+    if (!dm || dm.dataset.bound === "1") return;
+    dm.dataset.bound = "1";
+    dm.addEventListener("click", function(e){
+      if (e.target && e.target.getAttribute && e.target.getAttribute("data-bclose")) closeBriefDetail();
+    });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape") closeBriefDetail();
+    });
+  }
+
   function briefCard(it){
     var c = brief.checks[it.id] || {};
     var card = el("article", "bf-card" + (c.s && c.f ? " done-all" : ((c.s || c.f) ? " done-part" : "")));
@@ -3130,17 +3227,28 @@
     }
 
     var foot = el("div", "bf-footrow");
-    var a = document.createElement("a");
-    a.className = "bf-link";
-    a.href = it.href;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = "상세 보기 ↗";
-    a.setAttribute("aria-label", it.name + " 상세 보기 — 새 탭으로 열기");
-    foot.appendChild(a);
+    var dbtn = el("button", "bf-link", "상세 보기");
+    dbtn.type = "button";
+    dbtn.setAttribute("aria-label", it.name + " 카드의 상세 내용 열기");
+    dbtn.addEventListener("click", function(){
+      if (it.detail) openBriefDetail(it);
+      else window.open(it.detailUrl || it.href, "_blank", "noopener");
+    });
+    foot.appendChild(dbtn);
     foot.appendChild(briefChk(it, "s", c.s));
     foot.appendChild(briefChk(it, "f", c.f));
     card.appendChild(foot);
+
+    if (it.council && it.council.url) {
+      var cl = el("button", "bf-council", "위원회 토론 · " + it.council.label + " ↗");
+      cl.type = "button";
+      cl.setAttribute("aria-label", it.council.label + " 화면 열기");
+      cl.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        window.open(it.council.url, "_blank", "noopener");
+      });
+      card.appendChild(cl);
+    }
 
     if (it.src) card.appendChild(el("p", "bf-src", it.src));
     return card;
@@ -4236,5 +4344,15 @@
   sizeBar();
 })();
 </script>
+
+<div class="bdm" id="bdm" hidden>
+  <div class="bbg" data-bclose="1"></div>
+  <div class="bsheet" role="dialog" aria-modal="true" aria-labelledby="bdmTitle">
+    <div class="bhd"><b id="bdmTitle">상세</b><button type="button" data-bclose="1" aria-label="닫기">✕</button></div>
+    <p class="bsub" id="bdmSub"></p>
+    <div id="bdmBody"></div>
+    <div class="bact" id="bdmAct"></div>
+  </div>
+</div>
 </body>
 </html>

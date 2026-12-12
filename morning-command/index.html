@@ -405,6 +405,29 @@
   .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
   .toast button{flex:0 0 auto;font-family:var(--mono);font-size:12px;font-weight:800;color:var(--green-txt);white-space:nowrap}
 
+  /* ── 상세 모달 ─────────────────────────────────────── */
+  .dsec{margin-top:13px}
+  .dsec h4{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--green-txt);margin-bottom:6px}
+  .dsec ul{display:flex;flex-direction:column;gap:6px}
+  .dsec li{position:relative;padding-left:11px;font-size:13px;line-height:1.5;color:var(--text2);word-break:keep-all}
+  .dsec li::before{content:"·";position:absolute;left:0;top:0;color:var(--green);font-weight:800}
+  .dmeta{margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .dlinks{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+  .dlinks a{font-family:var(--mono);font-size:12px;color:var(--green-txt);word-break:keep-all}
+  .dact{display:flex;gap:7px;margin-top:16px;flex-wrap:wrap}
+  .dact .ghost{flex:0 0 auto;padding:0 14px;height:44px;border-radius:11px;background:rgba(242,240,233,.06);
+    border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--text2)}
+  .dact .primary{flex:1 1 auto;min-width:0;height:44px;border-radius:11px;background:var(--green);color:#06231A;
+    font-size:13.5px;font-weight:800;padding:0 12px;white-space:nowrap}
+  button.clink{display:inline-flex;align-items:center;gap:4px;text-align:left;cursor:pointer}
+  .council{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:34px;margin-top:7px;
+    border-radius:9px;background:var(--panel3);border:1px solid var(--line);
+    font-size:12.5px;font-weight:800;color:var(--text2);
+  }
+  .council b{color:var(--green-txt);font-family:var(--mono);font-size:12px}
+  .council:active{border-color:var(--green-line)}
+
   @media (max-width:360px){
     h1.wordmark{font-size:29px}
     .tab{font-size:11.5px;gap:3px}
@@ -430,11 +453,11 @@
   <header class="top">
     <div class="kicker"><span class="dot" aria-hidden="true"></span>Morning · Command</div>
     <h1 class="wordmark">Morning <em>Command</em></h1>
-    <p class="lede">브리핑 6종을 <b>2단계</b>로 읽고, 카드에서 <b>투두로 바로</b> 보냅니다. 투두·루틴과 리포트·앱 29종까지 한 화면.</p>
+    <p class="lede">브리핑 6종을 <b>2단계</b>로 읽고, 카드에서 <b>투두로 바로</b> 보냅니다. 투두·루틴과 리포트·앱 32종까지 한 화면.</p>
     <div class="hmeta">
       <span><i aria-hidden="true"></i>브리핑 <b id="hCount">6</b></span>
       <span><i aria-hidden="true"></i>남은 할일 <b id="hTodo">—</b></span>
-      <span><i aria-hidden="true"></i>앱 29</span>
+      <span><i aria-hidden="true"></i>앱 <b id="hApps">32</b></span>
     </div>
   </header>
 
@@ -502,7 +525,7 @@
       <div class="launcher">
         <div class="sechead">
           <h2><span class="e" aria-hidden="true">◆</span>앱 런처</h2>
-          <span class="c">29종 · 4분류</span>
+          <span class="c">32종 · 4분류</span>
         </div>
         <div id="launcher"></div>
       </div>
@@ -535,6 +558,20 @@
       <button class="ghost" type="button" data-close="1">취소</button>
       <button class="primary" type="button" id="mSave">3초 퀵 투두에 저장</button>
     </div>
+  </div>
+</div>
+
+<!-- 상세 보기 모달 -->
+<div class="modal" id="dmodal" hidden>
+  <div class="bg" data-dclose="1"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="shead">
+      <b id="dTitle">상세</b>
+      <button class="x" type="button" data-dclose="1" aria-label="닫기">✕</button>
+    </div>
+    <p class="ssrc" id="dSub"></p>
+    <div id="dBody"></div>
+    <div class="dact" id="dAct"></div>
   </div>
 </div>
 
@@ -593,25 +630,270 @@
      1. 데이터 — 07:00 경제·금융 / 07:00 규제 / 07:30 트렌드 / 08:00 핫이슈 / 09:00 AI
         (apps/data/today-feed.json 과 같은 형식 · 오프라인 폴백)
      ══════════════════════════════════════════════════════════ */
-  var FEED = {"date":"2026-12-11","dateLabel":"2026.12.11 (금)","updatedAt":"2026-12-11T08:49+09:00","note":"07:00 투자 레이더·규제동향, 07:30 데일리 트렌드, 08:00 실시간 트렌드, 09:00 AI 매거진까지 모두 12/11 브리핑입니다. 수치의 기준 시각과 출처는 각 앱에서 확인하세요.","items":[
-    {"id":"invest-radar","time":"07:00","name":"경제·금융","href":"../","title":"물가는 예상대로, AI의 자금줄이 먼저 끊겼습니다 — 갭다운 5,180, 자사주 방파제도 12/15 종료","summary":"11월 CPI는 −0.1% m/m·3.7% y/y·근원 2.9%로 모두 예상치였습니다. 그런데 엔비디아가 투자한 엔스케일이 앤트로픽용 데이터센터 공사를 중단하자 다우 −3.13%·나스닥 −3.03%·SOX −4.69%로 무너졌고 1월 인상 확률은 80%로 올랐습니다. 야간선물 −2.58%(797.95)로 시초는 약 5,180. 어제 코스피 +1.71%(5,351.09)는 외국인 5일째 매도(−4,568억) 속에 기타법인 자사주(+9,439억)가 받친 것이고, 그 SK하이닉스 자사주가 12/15께 끝납니다.","stats":[{"v":"5,351.09","k":"코스피 ▲1.71% · 외국인 −4,568억(5일째)"},{"v":"797.95","k":"야간선물 ▼2.58% · 시초 약 5,180"},{"v":"−4.69%","k":"SOX · 엔비디아 −5.46% · 엔스케일 쇼크","down":true},{"v":"+5.8조","k":"11월 가계대출 · 주담대 +3.6조"}],"actionLabel":"오늘의 실행","action":"현금 35~45% · 1회차는 09:30 이후 5,180 지지·외국인 전환 중 둘 확인 · 반도체 단일 5% 이내 · 12/15 자사주 종료·12/17 마이크론 전 분할","src":"경제·금융 브리핑 07:00 · 12/10 한·미 종가·11월 CPI·엔스케일 중단 반영"},
-    {"id":"trend-desk","time":"07:30","name":"데일리 트렌드","href":"../trend-desk/","title":"계약은 100%, 작동은 6% — 병목이 칩에서 돈으로","summary":"미 11월 CPI는 모두 예상대로였는데(3.7%·근원 2.9%) 다우 −3.13%·SOX −4.69%가 났습니다. 방아쇠는 엔스케일의 앤트로픽용 웨스트버지니아 데이터센터 공사 중단 — $450억 계약이 있어도 완공에 $300억이 더 필요해 멈췄고, 엔비디아도 10-Q에 파트너 자금조달·전력난을 처음 적었습니다. 같은 날 금융당국은 관리자 계정 탈취 60억 무단이체에 화이트리스트·이중인증을, 고위험 주담대에 위험가중치 2~4배를 걸었습니다. 오늘의 질문은 '약속은 몇 %가 실제로 작동하는가' — 금융에서는 자금조달 조건이, 조직에서는 통제 체인이 그 간격을 메웁니다(둘 다 6%).","stats":[{"v":"5,180","k":"야간선물 797.95(−2.58%) 환산 시초"},{"v":"41%","k":"에이전트에 중대 결정 위임 · 통제는 6%"},{"v":"60억","k":"관리자 계정 탈취 무단이체","down":true}],"actionLabel":"오늘의 실행 · 10분","action":"'계약은 있는데 아직 매출·통제가 아닌' 항목 1개 골라 약속→조건→작동 3줄로 적기","src":"데일리 트렌드 브리핑 07:30"},
-    {"id":"reg-trend","time":"07:00","name":"규제동향","href":"../audit-council/","title":"관리자 계정이 뚫려 60억이 나갔습니다 — 화이트리스트·이중인증 의무화","summary":"12/10 금융위 중소 금융사 보안강화 간담회: 9월 말 이후 전금업 35개사·온투업 5개사에서 47건 침해, 8건은 관리자 계정 탈취로 60억원 무단이체. 사전 등록 IP 화이트리스트, 관리자 접속·조회·이체 이중인증 의무, 영업시간 외 불필요 서비스 중단, 오픈뱅킹 화이트리스트·킬스위치가 도입됩니다. 같은 날 고위험 주담대 위험가중치 2~4배(2027년 1분기), 11월 가계대출 +5.8조, 공정위 여전업 약관 30개 조항 시정요청도 나왔습니다.","stats":[{"v":"47건","k":"전금업·온투업 침해사고"},{"v":"60억원","k":"관리자 계정 탈취 무단이체 8건","down":true},{"v":"2~4배","k":"고위험 주담대 위험가중치"},{"v":"50.8%","k":"AI 보안테스트 유효 취약점 458/901"}],"actionLabel":"감사·준법 포인트","action":"영업시간 외 접속 로그 대조 · 관리자 계정 이중인증 증적 · 집단대출 총량 제외 근거 · RWA 입력값 표본 점검","src":"규제·감사 동향 요약 · 2026-12-11 07:00 (금융위·금감원·공정위 12/10 보도자료)"},
-    {"id":"hot-trends","time":"08:00","name":"실시간 핫이슈","href":"../hot-trends/","title":"비 6일 끝, 내일 아침 -3도 — 1위는 9,500원, 무신사 1차는 11:00에 사라집니다","summary":"서울은 12/5부터 6일 연속 비(12월 최장)를 끝내고 내일 최저 -3도로 내려갑니다. 올리브영 1위는 9,500원 브링그린 립에센스 3입으로 바뀌어 5일 연속 교체됐고(어제 1위 어뮤즈는 12위), 비 오는 9일 동안 편의점은 우산 8.6배·우비 13배를 팔면서 핫팩은 -28.8%였습니다. 오늘 11:00에 무신사 1차가 닫히고 2차(도프제이슨·락피쉬·로라로라)가 열리며, 스타벅스 홀케이크 예약도 오늘 마감입니다. 다이소는 12/18까지 연말결산 — 올해 리뷰 992만 건(작년 123만).","stats":[{"v":"9,500원","k":"올리브영 1위 브링그린 3입 · 5일 연속 교체"},{"v":"8.6배 / −28.8%","k":"12월 1~9일 CU 우산 ↔ 핫팩"},{"v":"11:00","k":"무신사 1차→2차 교체 · 스타벅스 예약 마감"},{"v":"992만 건","k":"다이소 올해 리뷰 (작년 123만)"}],"actionLabel":"오늘의 실행 · 10분","action":"스타벅스 케이크 예약 오늘 마감(수령 12/19~27) → 무신사 1차 11:00 전 결제 → 내일 -3도 대비 다이소 손난로 5,000원(품번 1080479) 재고 3곳 조회","src":"실시간 트렌드·핫이슈 08:00 · 12/11 07:5x 기준"},
-    {"id":"ai-magazine","time":"09:00","name":"AI 매거진","href":"../ai-magazine/","title":"사람에겐 숨기고 에이전트엔 지시한다 — 문 앞에 세운 검문소","summary":"깃랩 19.2부터 모든 이슈 페이지에 사람 눈에는 display:none으로 숨고 에이전트에게만 읽히는 지시문이 심겨 있습니다(관리자도 끌 수 없음). 에이전트 메일함 서비스는 도착 전에 숨은 글씨·모델 겨냥 지시를 걸러 통과·경고·보류·차단으로 나누고 사회공학 95.6%를 잡았고, 지피터스는 영업 초안 55건 중 26건을 출처 대조에서 걸러낸 뒤 발송을 넘겼습니다. 메타 뮤즈는 한국에 오면서 결제마다 승인을 받습니다. 다만 블랙프라이데이에 AI가 처리한 결제는 온라인 소매의 0.5% 미만이었습니다.","stats":[{"v":"95.6%","k":"에이전트 메일 문 앞 검사 적발"},{"v":"26/55","k":"영업 초안 출처 대조 걸림"},{"v":"0.5%","k":"AI 결제 비중 · 블프·사이버먼데이"},{"v":"3→11","k":"엔비디아 10-Q 위험요인"}],"actionLabel":"오늘의 추천","action":"「에이전트 검문 대장」 — 읽는 것/하는 일/나가는 일을 4칸으로 자르고 문 앞 검사·사람 승인·멈춤 조건을 붙여 판정","src":"AI 매거진 데스크 ISSUE 15 · 09:00"}
-  ]};
+  var FEED = {"date":"2026-12-12","dateLabel":"2026.12.12 (토)","updatedAt":"2026-12-12T07:05+09:00","note":"07:00 투자 레이더·규제동향은 12/12 브리핑(12/11 한·미 종가)입니다. 07:30 데일리 트렌드·08:00 실시간 트렌드·09:00 AI 매거진은 당일 갱신 예정이며, 수치 기준 시각은 각 앱에서 확인하세요.","items":[{"id":"invest-radar","time":"07:00","name":"투자 레이더","href":"../","title":"검은 금요일 5,064 — 유가가 미장을 살렸지만 국장은 사이드카, 병목은 이제 ‘전력’","summary":"코스피는 12/11 AI 자금조달 공포로 −5.36%(5,064.32), 09:07 매도 사이드카가 났고 외국인은 6거래일 연속 2조6,909억을 팔았습니다. 그 밤 미국은 유가 −6%(WTI 77달러대)와 셧다운 회피 신호로 나스닥 +1.09%·S&P500 +0.28%·SOX +4.24%로 반등했습니다. 다만 텍사스 ERCOT이 데이터센터 18건·11.24GW를 전원 연결 심사에서 제외하며 병목이 자금에서 전력으로 옮겨갔고, 코어위브 5년 부도확률은 64%입니다.","stats":[{"v":"5,064.32","k":"코스피 ▼5.36% · 외국인 −2조6,909억(6일째)"},{"v":"+1.09%","k":"나스닥 23,587.96 · SOX +4.24% (유가 −6%)"},{"v":"11.24GW","k":"ERCOT 전원 심사 제외 데이터센터 18건"},{"v":"1,327.70","k":"원/달러 +6.50 · 국고 10Y−3Y 8.7bp"}],"actionLabel":"오늘의 실행","action":"현금 35~45% · 첫 분할은 12/15 09:30 이후 5,000 지지·외국인 전환 중 둘 확인 · 반도체 단일 5% 이내 · 12/15 자사주 종료·종부세, 12/17 마이크론 전 분할","src":"경제·금융 브리핑 07:00 · 12/11 한·미 종가·유가·ERCOT 반영","detail":{"asOf":"2026-12-12 07:00 · 12/11 한·미 종가","sections":[{"h":"한국 — 검은 금요일","items":["코스피 5,064.32 ▼5.36%(−286.77). 시가 5,139.76(−3.95%) → 장중 5,192.66 반등 → 종가가 사실상 저점(5,064.08).","09:07 유가증권시장 매도 사이드카 — 올해 65번째·매도 35번째. 양시장 거래대금 14조3,117억(직전 29조대에서 급감).","수급: 외국인 −2조6,909억(6거래일 연속) · 기관 −5,391억 · 개인 +2조3,548억 · 기타법인 +8,761억(자사주).","삼성전자 179,500원(−3.96%)·SK하이닉스 1,194,000원(−5.84%) 두 종목이 지수 낙폭의 대부분."]},{"h":"미국 — 유가가 살렸다","items":["나스닥 +1.09%(23,587.96) · S&P500 +0.28%(7,066.17) · 다우 −0.31%(48,993.88).","SOX +4.24%(9,167.8) · 마이크론 +6.62% · 브로드컴 +8.72% · 메타 +5.85% · 엔비디아 +1.56%.","WTI 76.99~77.20(−5.8~6.0%) · 브렌트 84.67~85.0 — 8월 이후 최저. 미 하원 전쟁권한 제한 결의·이스라엘 총리 교체가 재료.","CNN 공포탐욕 24.4(극단적 공포) · VIX 23.25(−11.36%). 주간으로는 S&P −3.17%·다우 −3.48%."]},{"h":"금리·환율","items":["국고 3년 3.555%(−7.3bp) · 10년 3.642%(−8.8bp) · 10Y−3Y 8.7bp(2024년 8월 이후 가장 평평).","미 10년 4.882%(주간 −12.9bp) · 2년 4.755%(+6.4bp) — 단기물이 오르는 구간은 '인상은 남았다'는 신호.","원/달러 서울 종가 1,327.70(+6.50) · 장중 1,335.30 고점 후 반락."]},{"h":"AI의 병목이 '돈'에서 '전력'으로","items":["텍사스 ERCOT, 데이터센터 18건·11.24GW를 전력망 연결 심사에서 제외(대형 원전 11기 발전량 규모).","엔스케일 모나크(웨스트버지니아): 앤트로픽 6년 $450억 계약의 40%, 착공·장비에 최소 $310억 필요 — 공사 중단.","코어위브 5년 부도확률 64% · 오라클 29% — 주가 반등과 신용 경고가 반대 방향."]},{"h":"오늘의 실행","items":["현금 35~45% 유지. 첫 분할은 12/15(월) 09:30 이후 5,000 지지·외국인 순매수 전환 중 둘 확인 시.","2·3회차는 4,950·4,900. 반도체 단일 비중 5% 이내, 12/17 마이크론 실적 전에는 늘리지 않음.","12/15에 SK하이닉스 자사주 종료와 종부세 납부가 겹칩니다."]}],"links":[{"t":"연합뉴스 — 코스피 5,064.32 마감","u":"https://www.yna.co.kr/view/AKR20261211125051008"},{"t":"매일경제 — ERCOT 데이터센터 전력 심사","u":"https://www.mk.co.kr/news/world/12232318"},{"t":"한겨레 — AI 인프라 자금줄","u":"https://www.hani.co.kr/arti/economy/global/1291567.html"}]},"detailUrl":"../#market","council":{"label":"Invest Council","url":"../invest-council/"}},{"id":"trend-desk","time":"07:30","name":"데일리 트렌드","href":"../trend-desk/","title":"전력이 병목이면 계약서는 매출이 아니다 — 11.2GW가 잘린 이유","summary":"미장은 유가 −6%로 반등(나스닥 +1.09%)했는데 코스피는 −5.36%(5,064.32)·매도 사이드카였습니다. 이유는 AI가 아니라 구성 — 12/1~10 수출 376.7억 달러(+83.4%) 중 반도체가 48.1%(+243.8%)라 한 축이 절반인 지수가 그 축의 '타이밍'에 배수로 반응했습니다. 같은 날 텍사스 ERCOT는 데이터센터 18건·11.2GW를 '부지 통제·장납기 장비·구속력 있는 고객 계약·재정 담보' 증빙 미비로 탈락시켰고(234건 155.6GW는 통과), 모건스탠리는 2026~28 미 데이터센터 전력수요의 33%(38GW)가 완화책을 써도 부족하다고 봅니다. AI는 성능 1~2%p 차이에 작업당 비용 1/10(GPT-6.3 Astra $4.40 vs 페이블 5.2 $49.98)로 경쟁축이 원가로 옮겨갔고, 금융은 조달은 오르고 금리는 못 올리는 구조(사잇돌2 3,500억→2,000억, 중도상환수수료 1% 폐지)로 같은 압박을 받습니다. 오늘의 질문은 '계획인가, 증빙인가'입니다.","stats":[{"v":"11.2GW","k":"ERCOT 탈락 18건(252건 감사) · 통과 234건 155.6GW"},{"v":"$4.40","k":"GPT-6.3 작업당 비용 · 페이블 5.2는 $49.98"},{"v":"8.7bp","k":"국고 10Y−3Y · 2024년 8월 이후 최평탄"}],"actionLabel":"오늘의 실행 · 10분","action":"진행 중인 일 1개를 골라 '증빙 4칸'(권한·선행 준비·구속력 있는 약속·자금)을 채우고 빈칸에 담당자·기한 붙이기","src":"데일리 트렌드 브리핑 07:30","detail":{"asOf":"2026-12-12 07:30 · 12/11 종가","sections":[{"h":"수출의 구성이 문제다","items":["12/1~10 수출 376.7억 달러(+83.4% y/y) 중 반도체 48.1%(+243.8%) — 총액이 아니라 '무엇이 늘었나'를 봅니다.","국고 10Y−3Y 8.7bp(2024년 8월 이후 최평탄) — 성장은 꺾이는데 물가는 남은 신호."]},{"h":"전력이 병목이면 계약서는 매출이 아니다","items":["ERCOT이 뺀 18건·11.2GW의 사유는 부지·장납기 장비·구속력 있는 계약·재정 담보 4가지.","모건스탠리: 2026~28년 미국 데이터센터 33%(38GW) 전력부족. 로언디지털 템플 공사 중단.","질문은 '얼마를 계약했나'가 아니라 '전기를 언제 받나'입니다."]},{"h":"AI 도구 — 실사용과 통제","items":["오픈AI GPT-6.3 Astra: 영상·음성 이해, 24시간 persistent. Terminal-Bench 67.3%, 작업당 $4.40 vs 페이블 5.2 $49.98.","캘리포니아 AI 비상차단 행정명령 — 사고 시 72시간 내 암호 교체 요구.","딥스크 2,500억 달러 상장 추진."]},{"h":"금융은 '조달'이 명암을 갈랐다","items":["사잇돌2 공급 목표 3,500억→약 2,000억, 카드·캐피탈 중도상환수수료 1% 고정비 폐지(내년 1/1 목표).","상세 수치와 감사 포인트는 규제동향 카드의 '상세 보기'에 정리했습니다."]},{"h":"소비 — 순위를 만드는 건 기획","items":["올리브영 1위 메디힐 10,000원(낱장 833원), 6일 연속 1위 교체.","스레드 총량 −49% — 유행의 확산 속도가 아니라 잔존율을 봐야 합니다."]}],"links":[{"t":"데일리 트렌드 브리핑 14섹션 전체","u":"../trend-desk/"}]},"detailUrl":"../trend-desk/"},{"id":"reg-trend","time":"07:00","name":"규제동향","href":"../audit-council/","title":"‘조달은 오르고 금리는 못 올리고’ — 사잇돌2와 중도상환수수료 개편","summary":"현대캐피탈이 여전업 최초로 사잇돌2(6.9~14.3%·최대 3,000만원·60개월·중도상환수수료 면제·안면인식 비대면)를 출시했습니다. 다만 조달금리 +1%p vs 민간중금리 인정금리 상한 14.37% 구조에서 참여 의향 10곳이 7곳으로, 공급 목표도 3,500억→약 2,000억으로 줄었습니다. 같은 날 카드·캐피탈 중도상환수수료 ‘1% 고정비’ 폐지(내년 1월 시행 목표), 12/10 여전업 불공정 약관 30개 조항 시정 후속, LG 계열사 해킹에 민관합동조사단 구성도 이어졌습니다.","stats":[{"v":"6.9~14.3%","k":"사잇돌2 금리 · 상한 14.37%에 근접"},{"v":"10→7곳","k":"중금리 참여 의향 vs 실제 출시"},{"v":"−85%","k":"중도상환수수료 1% 고정비 폐지 효과(예시)"},{"v":"30개 조항","k":"여전업 불공정 약관 시정요청(11개 유형)"}],"actionLabel":"감사·준법 포인트","action":"중금리 금리상한 준수·실적 집계 검증 · 전산 반영 시점과 기존 대출 적용 누락 · 시정 약관의 타 상품 복제 전수 점검 · 수탁사 사고 통보체계","src":"규제·감사 동향 요약 · 2026-12-12 07:00 (금감원·공정위·여전업 보도)","detail":{"asOf":"2026-12-12 07:00 · 금융위·금감원·공정위 12/10~12/11 보도","sections":[{"h":"① 현대캐피탈 '사잇돌2' — 업권 최초, 업권 전체는 후퇴 (12/11)","items":["조건: 한도 최대 3,000만원 · 금리 연 6.9~14.3% · 최장 60개월 · 원리금균등 · 중도상환수수료 면제 · 앱 100% 비대면(안면인식 금융안심인증) · SGI서울보증 협업.","업권 사정: 참여 의향 10곳(카드 5·캐피탈 5) → 실제 출시·추진 7곳. 당초 공급 목표 3,500억원에서 약 1,500억원 감소 전망.","왜 줄었나: 여전사 조달금리 전년 대비 +1%p 이상 vs 민간중금리 인정금리 상한 14.37%(카드 −0.07%p·캐피탈 −1.13%p) — 조달은 오르고 받을 금리는 내려간 구조.","감사 포인트: 중신용자 배정(하위 20~50%에 70% 이상)과 금리 상한 준수·실적 집계, 비대면·안면인식 인증 실패·오탐 처리, 보증보험 심사와 자체 심사의 이중 통제, 충당금·연체율 영향."]},{"h":"② 카드·캐피탈 중도상환수수료 '1% 고정비' 폐지 (12/11)","items":["금감원이 10월 여신협회를 통해 산정방식 개선을 요청 → 여전사들이 '갚는 원금의 1% 고정비용'을 없애기로. 내년 1월 1일 시행 목표.","효과: 3년 만기·수수료율 2% 대출을 만기 3개월 전 1,000만원 상환하면 약 11만원 → 1만7,000원(≈−85%). 신규·기존 대출 모두 적용.","감사 포인트: 약관 개정·전산 반영 시점 차이로 인한 민원, 기존 대출자 적용 누락, 수수료 감소가 취급수수료 수익에 미치는 영향 공시."]},{"h":"③ 여전업 불공정 약관 30개 조항(11개 유형) — 공정위 시정요청 (12/10)","items":["공정위가 신용카드·리스·할부금융사 약관 1,150개를 심사해 30개 불공정 조항(11개 유형)을 금융위에 시정 요청.","1위 유형 — 귀책사유 전면 배제·고객 전가(10개 조항). 설비리스약관 '어떠한 사유로든 물건의 도입·인도가 지연되거나 불능이 되면 책임 없음', 앱카드 상호연동 '해지 이후 발생한 불이익은 사유 불문 이용자 부담'.","수수료·지연손해율 일방 결정·변경(4개 조항). '미사용금액에 대하여 회사가 정하는 바에 따라' 수수료 부과, '지연손해금 이율은 서면 통보 없이 회사 선택으로 조정'.","연회비 환불 거부. '바우처를 사용한 경우 남은 개월 수 연회비 환불 불가' — 여신전문금융업법 시행령은 잔여 일수에 비례해 발급·부가서비스 비용을 뺀 금액을 돌려주도록 정하고 있음.","그 밖에 10일 이내 이의를 제기하지 않으면 동의로 간주, 상계권·원화변제권 등 고객 권리 제한, 수수료 변경·카드 이용정지의 개별 통지 누락.","후속: 금융당국이 개별사에 변경 권고·명령 → 개정까지 통상 3개월. 공정위는 연내 금융투자분야 약관도 심사 예고(11월 은행·저축은행에 이어).","감사 포인트: 시정요청 조항이 카드·리스·할부 등 다른 상품 약관에 복제돼 있는지 전수 점검."]},{"h":"④ 3자 IT 리스크 — LG 계열사 3곳 해킹·민관합동조사단","items":["금융사 직접 사고는 아니지만 위수탁·공급망 경로가 동일합니다. 금융위가 요구한 '하위 PG→상위 PG 즉시 통보'와 같은 취지.","감사 포인트: 수탁사 사고 통보 지연 여부, 클라우드·MSP 접근권한 최소화 증적, 사고 대응 모의훈련 기록."]},{"h":"⑤ 직전 규제 — 금융위 보안강화·가계부채 (12/10)","items":["9월 말 이후 전금업 35개사·온투업 5개사에서 47건 침해, 8건은 관리자 계정 탈취로 60억원 무단이체.","도입: 사전 등록 IP 화이트리스트 · 관리자 접속·조회·이체 이중인증 의무 · 영업시간 외 불필요 서비스 중단 · 오픈뱅킹 화이트리스트·킬스위치.","고위험 주담대 위험가중치 2~4배(2027년 1분기) · 11월 가계대출 +5.8조 · AI 보안테스트 901건 중 458건(50.8%) 유효 취약점."]}],"links":[{"t":"공정위 보도자료 — 여신전문금융분야 불공정 약관 시정","u":"https://www.ftc.go.kr/www/selectBbsNttView.do?bordCd=3&key=12&nttSn=48336"},{"t":"전자신문 — 연회비 환불 거부·수수료 제멋대로","u":"https://www.etnews.com/20261210000053"},{"t":"뉴시스 — 카드·캐피탈 불공정 약관 30개 조항","u":"https://www.newsis.com/view/NISX20261210_0003903117"},{"t":"전자신문 — 현대캐피탈 사잇돌2","u":"https://www.etnews.com/20261211000048"},{"t":"SBS Biz — 중도상환수수료 1% 고정비 폐지","u":"https://supple.kr/news/cmxieeni313yzcpr9b1nxd9xd"}]},"detailUrl":"../#audit","council":{"label":"Audit & Work Desk","url":"../audit-work-desk/"}},{"id":"hot-trends","time":"08:00","name":"실시간 트렌드","href":"../hot-trends/","title":"첫 영하 -1도, 1위는 10,000원 — 머랭롤 줄이 주말 백화점을 채웁니다","summary":"서울은 12/12 07:48 현재 -1도(체감 -1도)·낮 6도로 어제 3도에서 내려왔습니다. 올리브영 1위는 10,000원 메디힐 마스크팩 10+2매로 바뀌어 6일 연속 교체됐고(어제 1위 브링그린 9,500원은 7위, 10+2매는 낱장 833원), 주말 백화점은 한 조각 1만~1만3,000원 머랭롤 줄로 시작합니다(신세계 강남 첫 물량 300개 2시간여 완판, 구글 트렌드 검색지수 11/21 11 → 12/4 100, 강남 12/19·청량리 12/30까지). 크리스마스 케이크는 배스킨라빈스가 12/15에 닫히는 D-3(해피오더 팡팡 홀리데이 23,900원, 수령 12/21~25)이고, 26일 이후 모임이면 투썸(12/31)·스타벅스(12/27)만 남습니다.","stats":[{"v":"10,000원","k":"올리브영 1위 메디힐 10+2매 · 6일 연속 교체"},{"v":"100","k":"머랭롤 검색지수(11/21 11 → 12/4 100) · 300개 2시간 완판"},{"v":"-1도","k":"서울 12/12 07:48 · 낮 6도 · 12/19 눈"},{"v":"12/15","k":"배라 케이크 예약 마감 · 수령 12/21~25"}],"actionLabel":"오늘의 실행 · 10분","action":"배라 케이크 12종 중 하나 확인(12/15 마감·해피오더 23,900원) → 머랭롤 팝업 강남(12/19)·청량리(12/30) 중 한 곳, 10시 전 도착 또는 원격 줄서기 11시 → 무신사 3차(12/14 11:00) 장바구니만","src":"실시간 트렌드·핫이슈 08:00 · 12/12 07:5x 기준","detail":{"asOf":"2026-12-12 08:00 · 07:5x 기준","sections":[{"h":"날씨 — 이번 달 첫 영하","items":["서울 12/12 07:48 −1도(체감 −1도) · 낮 6도 · 강수 0%. 12/5부터 6일 연속 비가 그치고 첫 영하로.","12/16~17 비, 12/19 눈 예보 — 방한용품은 오늘·내일 주말이 마지막 구매 창."]},{"h":"올리브영 — 1위가 다시 1만 원","items":["1위 메디힐 에센셜 마스크팩 10+2매 10,000원(낱장 833원). 6일 연속 1위 교체, 어제 1위 브링그린 9,500원은 7위.","하루특가: 마담래쉬 비건 커브드 속눈썹 12,900원(41%↓) · 위클리초특가 1,590원."]},{"h":"주말 소비","items":["머랭롤 한 조각 1만~1만3,000원 — 신세계 강남 첫 물량 300개 2시간여 완판, 검색지수 11/21 11 → 12/4 100.","GS25 셰프 협업 누적 2,000만 개, 저녁 도시락 비중 +10%p. 이마트24 딸기 디저트 5종, 12/12 2,600원 출시.","듀프 소비 긍정 48.8% vs 부정 9.5%, Z세대 재정 불안 30→48%."]},{"h":"마감 — 날짜가 아니라 '수령일'","items":["배스킨라빈스 사전예약 ~12/15(해피오더 23,900원, 수령 12/21~25) — 남은 D-3.","무신사 2차 12/14 11:00 종료, 3차 12/14~17. 다이소 연말결산 ~12/18 18:00, 오픈런은 12/14 09:00 재개.","26일 이후 모임이면 배라·파바·뚜레쥬르는 후보가 아닙니다(투썸 12/31·스타벅스 12/27만 남음)."]}],"links":[{"t":"실시간 트렌드·핫이슈 4탭 전체","u":"../hot-trends/"}]},"detailUrl":"../hot-trends/"},{"id":"ai-magazine","time":"09:00","name":"AI 매거진","href":"../ai-magazine/","title":"열여덟 번째 버전이 실무에 남는다 — 만든 것과 쓰는 것 사이","summary":"케이뱅크는 사내 경진대회에서 296건의 에이전트를 만들었고, 법원환급금 조회는 18번째 버전까지 고친 끝에 100건 기준 8시간을 1시간으로(87.5%) 줄였습니다. CJ온스타일은 130건 넘는 사례 중 32건을 실제 업무에 붙였고, 노션은 영업 절차를 24단계→6단계(100분→17분)로 다시 그렸습니다. 한미약품은 GMP 문서 3,376건을 붙인 Q-에이전트 중간 성적표로 정확도 81%·신뢰성 96.3%를 냈습니다. 한국은행에 따르면 업무용 생성형 AI 활용률은 51.8%→66.5%로 올랐지만, 절감된 시간이 조직 생산성으로 넘어가는 데는 아직 거리가 있습니다.","stats":[{"v":"18번째","k":"법원환급금 조회 · 8시간→1시간"},{"v":"32/130","k":"CJ온스타일 사례 중 실제 적용"},{"v":"24→6","k":"노션 영업 절차 단계"},{"v":"81%","k":"한미약품 Q-에이전트 정확도"}],"actionLabel":"오늘의 추천","action":"「고침 대장」 — 도구마다 사람이 어디를 몇 번 고쳤는지 다섯 칸으로 남기고, 30일 뒤 계속/고쳐서/버리기로 판정","src":"AI 매거진 데스크 ISSUE 16 · 09:00","detail":{"asOf":"2026-12-12 09:00 · ISSUE 16","sections":[{"h":"케이뱅크 K/THON 26 — 296건 중 실무에 남은 건 18번째 버전","items":["사내 AI 경진대회에서 개인전 224건·팀전 72건, 모두 296건의 에이전트를 제작(개인전 208명, 팀전 72개 조 222명).","여신관리팀 '법원환급금 조회 자동화': 계좌번호를 한 건씩 넣던 일을 파이썬으로 바꾸고, 점검·수정을 반복해 18번째 버전에서 100건 조회 8시간 → 1시간."]},{"h":"CJ온스타일 — 발굴 130건, 실제 적용 32건","items":["임직원이 AI로 만든 개선 사례 130건 이상 중 올해 실제 업무에 적용된 것은 32건.","업무 시간 90% 이상 단축, 통상 3개월 걸리던 시스템 개발을 4주에 끝낸 사례. 3월 AX 전담 조직, 6월 클로드 엔터프라이즈 전사 도입."]},{"h":"노션 — 영업 24단계를 6단계로","items":["잠재 고객 신호 포착→담당 배정까지 24단계를 AI 에이전트로 대체해 6단계(75%↓), 소요 시간 100분 → 17분(83%↓).","6개 시장 218명 연구: 맥락이 중요한 업무에서 에이전트+맥락 시스템을 함께 쓸 때 과제 성공률 93%."]},{"h":"한미약품 Q-에이전트 — 근거 조항이 붙은 답","items":["평택 GMP 문서 3,376건 기반 조항 검색·버전 간 비교·개정 가이드라인 영향성 평가. 정확도 81%·신뢰성 96.3%.","회당 20분 걸리던 문서 검토가 12~15분으로, 연 500시간 절감 기대. 정확도 81%는 '사람 검토 전제'라는 뜻입니다."]},{"h":"오늘의 추천 — 「고침 대장」","items":["'몇 건 만들었다'가 아니라 '몇 번째 버전에서 실무에 붙었나'를 남깁니다.","①개발 건수와 실사용 건수 나눠 적기 ②고친 횟수와 이유 기록 ③AI는 개발 도구로만, 원본 데이터는 넘기지 않기."]}],"links":[{"t":"AI 매거진 데스크 ISSUE 16 전체","u":"../ai-magazine/"}]},"detailUrl":"../ai-magazine/"}]};
 
-  /* Macro Desk 06:20 스냅숏 — 공개 지수·심리 지표만 (계좌·보유 정보 없음) */
+  /* ── Macro Desk 06:20 — 아래 값은 오프라인 폴백. 라이브에서는 macro-desk/data/*.json 을 읽어 덮어쓴다.
+        (공개 지수·심리 지표만. 계좌·보유 정보는 쓰지 않는다) ── */
   var MACRO = {
-    asOf: "2026.12.11 06:20",
-    trade: "12/10",
-    stats: [
-      { v:"5,351.09", k:"코스피 ▲1.71% · 12/10 종가" },
-      { v:"7,046.57", k:"S&P 500 ▼2.91% · 12/10 종가", down:true },
-      { v:"23,334.34", k:"나스닥 ▼3.03% · 다우 ▼3.13%", down:true },
-      { v:"26.15", k:"VIX(공포지수) · CNN 공포탐욕 24", down:true }
-    ]
+    asOfLabel: "2026.12.12 06:20 KST",
+    asOfTime: "06:20",
+    krDate: "2026-12-11",
+    usDate: "2026-12-11",
+    kospi: { value: 5064.32, chgPct: -5.36 },
+    spx:   { value: 7066.17, chgPct: 0.278 },
+    ixic:  { value: 23587.96, chgPct: 1.087 },
+    dji:   { value: 48993.88, chgPct: -0.315 },
+    vix:   { value: 23.3 },
+    cnnFg: { value: 24.4 },
+    spike: { n: 16, up: 3, down: 13, krDown: 8, usUp: 3, usDown: 5 },
+    live: false
   };
+
+  function fnum(n, d){
+    if (n == null || !isFinite(n)) return "—";
+    var f = (d == null) ? 2 : d;
+    return Number(n).toLocaleString("ko-KR", { minimumFractionDigits: f, maximumFractionDigits: f });
+  }
+  function fpct(n){
+    if (n == null || !isFinite(n)) return "—";
+    if (n > 0) return "▲" + Math.abs(n).toFixed(2) + "%";
+    if (n < 0) return "▼" + Math.abs(n).toFixed(2) + "%";
+    return "0.00%";
+  }
+  function fgLabel(v){
+    if (v == null || !isFinite(v)) return "심리 미확인";
+    return v <= 25 ? "극단적 공포" : v <= 45 ? "공포" : v <= 55 ? "중립" : v <= 75 ? "탐욕" : "극단적 탐욕";
+  }
+  function notOlder(oldV, newV){
+    if (!newV) return true;
+    if (!oldV) return false;
+    return String(newV) >= String(oldV);
+  }
+
+  function macroStats(){
+    return [
+      { v: fnum(MACRO.kospi.value), k: "코스피 " + fpct(MACRO.kospi.chgPct) + " · " + md(MACRO.krDate) + " 종가", down: MACRO.kospi.chgPct < 0 },
+      { v: fnum(MACRO.spx.value),   k: "S&P 500 " + fpct(MACRO.spx.chgPct) + " · " + md(MACRO.usDate) + " 종가", down: MACRO.spx.chgPct < 0 },
+      { v: fnum(MACRO.ixic.value),  k: "나스닥 " + fpct(MACRO.ixic.chgPct) + " · 다우 " + fpct(MACRO.dji.chgPct), down: MACRO.ixic.chgPct < 0 },
+      { v: fnum(MACRO.cnnFg.value, 1), k: "CNN 공포탐욕 " + fgLabel(MACRO.cnnFg.value) + " · VIX " + fnum(MACRO.vix.value, 1), down: MACRO.cnnFg.value <= 45 }
+    ];
+  }
+  function macroTitle(){
+    return "CIO 스팟 — 코스피 " + fpct(MACRO.kospi.chgPct) + " · 심리 " + fgLabel(MACRO.cnnFg.value);
+  }
+  function macroSummary(){
+    var kr = MACRO.kospi, spx = MACRO.spx, ndx = MACRO.ixic;
+    var usTone = (spx.chgPct > 0 && ndx.chgPct > 0) ? "반등"
+               : (spx.chgPct < 0 && ndx.chgPct < 0) ? "하락" : "혼조";
+    var t = "국장 코스피 " + fpct(kr.chgPct) + "(" + fnum(kr.value) + ") · 미장 " + usTone +
+            "(나스닥 " + fpct(ndx.chgPct) + "·S&P 500 " + fpct(spx.chgPct) + "). VIX " +
+            fnum(MACRO.vix.value, 1) + " · CNN 공포탐욕 " + fnum(MACRO.cnnFg.value, 1) + "(" + fgLabel(MACRO.cnnFg.value) + ")";
+    if (MACRO.spike && MACRO.spike.n) {
+      t += " · ±5% 급등락 " + MACRO.spike.n + "종목(국장 ▼" + MACRO.spike.krDown + " / 미장 ▲" + MACRO.spike.usUp + ")";
+    }
+    t += " — 진입은 지지 확인과 수급 전환 중 둘이 설 때.";
+    return t;
+  }
+
+  /* 투자 브리핑 카드의 '상세 보기' — Macro 데이터에서 만든다 */
+  function investDetail(econ){
+    var sec = [];
+    sec.push({ h: "지수 · 심리 (" + md(MACRO.krDate) + " 종가)", items: [
+      "코스피 " + fnum(MACRO.kospi.value) + " " + fpct(MACRO.kospi.chgPct) + " · " + md(MACRO.krDate) + " 종가",
+      "S&P 500 " + fnum(MACRO.spx.value) + " " + fpct(MACRO.spx.chgPct) + " · 나스닥 " + fnum(MACRO.ixic.value) + " " + fpct(MACRO.ixic.chgPct),
+      "다우 " + fnum(MACRO.dji.value) + " " + fpct(MACRO.dji.chgPct),
+      "CNN 공포탐욕 " + fnum(MACRO.cnnFg.value, 1) + "(" + fgLabel(MACRO.cnnFg.value) + ") · VIX " + fnum(MACRO.vix.value, 1)
+    ]});
+    if (MACRO.spike && MACRO.spike.n) {
+      var sp = ["±5% 이상 움직인 종목 " + MACRO.spike.n + "개(국장 하락 " + MACRO.spike.krDown + " · 미장 상승 " + MACRO.spike.usUp + " · 미장 하락 " + MACRO.spike.usDown + ")"];
+      if (MACRO.spike.names && MACRO.spike.names.length) sp.push("종목: " + MACRO.spike.names.join(" · "));
+      sp.push("국장은 하락 8종목이 모두 금융·반도체 — 지수 하락을 종목 수가 아니라 무게가 만들었습니다.");
+      sec.push({ h: "급등락 (TradingAgents 154종)", items: sp });
+    }
+    if (econ && econ.action) sec.push({ h: "오늘의 실행", items: [econ.action] });
+    return {
+      asOf: MACRO.asOfLabel + " · " + md(MACRO.krDate) + " 종가",
+      sections: sec,
+      links: [
+        { t: "Macro Desk — 거시·심리 대시보드", u: "../macro-desk/" },
+        { t: "경제·금융 브리핑 07:00 (시장 레이더 탭)", u: "../#market" }
+      ]
+    };
+  }
+
+  /* ── 상세 보기 모달 ─────────────────────────────────── */
+  var dmodal = $("dmodal"), dTitle = $("dTitle"), dSub = $("dSub"), dBody = $("dBody"), dAct = $("dAct");
+  var dLastFocus = null;
+
+  function openDetail(card){
+    if (!card) return;
+    dTitle.textContent = card.name + " · " + card.time;
+    dSub.replaceChildren();
+    dSub.appendChild(document.createTextNode(card.dateLabel ? card.dateLabel + " · " : ""));
+    dSub.appendChild(el("b", "", card.src || "출처는 카드 하단 참조"));
+    dBody.replaceChildren();
+
+    var det = card.detail;
+    if (!det) {
+      dBody.appendChild(el("p", "csum", card.summary || "상세 내용이 아직 없습니다. 아래 '전체 브리핑 열기'로 원문을 확인하세요."));
+    } else {
+      if (det.asOf) dBody.appendChild(el("p", "dmeta", "기준 " + det.asOf));
+      if (card.title) dBody.appendChild(el("h3", "cttl", card.title));
+      if (card.summary) dBody.appendChild(el("p", "csum", card.summary));
+      if (card.stats && card.stats.length) {
+        var box = el("div", "stats");
+        card.stats.forEach(function(st){
+          var d = el("div", "stat");
+          d.appendChild(el("b", "", st.v));
+          d.appendChild(el("span", "", st.k));
+          box.appendChild(d);
+        });
+        dBody.appendChild(box);
+      }
+      (det.sections || []).forEach(function(sc){
+        var wrap = el("div", "dsec");
+        wrap.appendChild(el("h4", "", sc.h || ""));
+        var ul = document.createElement("ul");
+        (sc.items || []).forEach(function(t){ ul.appendChild(el("li", "", t)); });
+        wrap.appendChild(ul);
+        dBody.appendChild(wrap);
+      });
+      if (det.links && det.links.length) {
+        var lk = el("div", "dlinks");
+        det.links.forEach(function(o){
+          var a = document.createElement("a");
+          a.href = o.u;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "↗ " + o.t;
+          lk.appendChild(a);
+        });
+        dBody.appendChild(lk);
+      }
+    }
+
+    dAct.replaceChildren();
+    var close = el("button", "ghost", "닫기");
+    close.type = "button";
+    close.addEventListener("click", closeDetail);
+    dAct.appendChild(close);
+    if (card.council && card.council.url) {
+      var cb = el("button", "ghost", "위원회 토론 ↗");
+      cb.type = "button";
+      cb.setAttribute("aria-label", (card.council.label || "위원회") + " 화면 열기");
+      cb.addEventListener("click", function(){ window.open(card.council.url, "_blank", "noopener"); });
+      dAct.appendChild(cb);
+    }
+    var go = document.createElement("a");
+    go.className = "primary";
+    go.href = card.detailUrl || card.href;
+    go.target = "_blank";
+    go.rel = "noopener noreferrer";
+    go.textContent = "전체 브리핑 열기 ↗";
+    go.style.display = "flex";
+    go.style.alignItems = "center";
+    go.style.justifyContent = "center";
+    go.style.textDecoration = "none";
+    dAct.appendChild(go);
+
+    dLastFocus = document.activeElement;
+    dmodal.hidden = false;
+    document.body.style.overflow = "hidden";
+    dBody.scrollTop = 0;
+    dmodal.querySelector(".sheet").scrollTop = 0;
+  }
+  function closeDetail(){
+    dmodal.hidden = true;
+    document.body.style.overflow = "";
+    if (dLastFocus && dLastFocus.focus) { try { dLastFocus.focus(); } catch(e){} }
+  }
+  dmodal.addEventListener("click", function(e){
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute("data-dclose")) closeDetail();
+  });
+
+  /* 상단 기준일 바 · 카드 하단 주석 · 푸터를 한 곳에서 다시 그린다 */
+  function paintAsOf(){
+    var d = FEED.dateLabel || FEED.date || "";
+    $("asofDate").textContent = d;
+    var bits = [];
+    if (FEED.updatedAt) bits.push("브리핑 " + FEED.updatedAt.slice(11, 16));
+    bits.push("Macro " + MACRO.asOfTime);
+    $("asofNote").textContent = bits.join(" · ");
+    $("footMeta").textContent = "v1.1 · today-feed.json " + FEED.date + " · Macro Desk " + MACRO.asOfLabel + " · Firebase quick_todo";
+  }
+
+  /* Macro Desk JSON(macro·risk·us3)을 읽어 투자 브리핑 카드를 데이터에서 계산한다.
+     파일이 없거나(file://) 더 오래된 스냅숏이면 폴백 값을 그대로 둔다. */
+  function fetchMacro(){
+    if (location.protocol === "file:" || !window.fetch) return;
+    var B = "../macro-desk/data/";
+    var get = function(f){
+      return fetch(B + f, { cache: "no-store" })
+        .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .catch(function(){ return null; });
+    };
+    Promise.all([get("risk.json"), get("us3.json"), get("macro.json")]).then(function(res){
+      var risk = res[0], us3 = res[1], mac = res[2], changed = false;
+      var meta = (us3 && us3.meta) || (risk && risk.meta) || (mac && mac.meta) || {};
+      if (meta.asOfLabel) { MACRO.asOfLabel = meta.asOfLabel; changed = true; }
+      var t = String(meta.asOf || "").match(/T(\d{2}):(\d{2})/);
+      if (t) MACRO.asOfTime = t[1] + ":" + t[2];
+
+      var k = risk && risk.meta && risk.meta.kospi;
+      if (k && isFinite(k.value) && notOlder(MACRO.krDate, k.date)) {
+        MACRO.kospi = { value: +k.value, chgPct: +k.chgPct };
+        if (k.date) MACRO.krDate = k.date;
+        changed = true;
+      }
+      var ix = us3 && us3.meta && us3.meta.indices;
+      if (Array.isArray(ix)) {
+        var map = { spx: "spx", ixic: "ixic", dji: "dji" };
+        ix.forEach(function(o){
+          if (!o || !isFinite(o.value) || !map[o.key]) return;
+          if (!notOlder(MACRO.usDate, o.date)) return;
+          MACRO[map[o.key]] = { value: +o.value, chgPct: +o.chgPct };
+          if (o.date) MACRO.usDate = o.date;
+          changed = true;
+        });
+      }
+      var lt = us3 && us3.latest;
+      if (lt) {
+        if (lt.vix && isFinite(lt.vix.value)) { MACRO.vix = { value: +lt.vix.value }; changed = true; }
+        if (lt.cnnFg && isFinite(lt.cnnFg.value)) { MACRO.cnnFg = { value: +lt.cnnFg.value }; changed = true; }
+      }
+      if (!changed) return;
+      MACRO.live = true;
+      buildCards(); renderFilters(); renderCards(); paintAsOf();
+    }).catch(function(){});
+  }
+
+  /* ±5% 급등락 종목 수는 TradingAgents 데이터(154종)에서 계산한다. 실패하면 표기를 생략한다. */
+  function fetchSpike(){
+    if (location.protocol === "file:") return;
+    var s = document.createElement("script");
+    s.src = "../trading-agents/assets/data.js";
+    s.async = true;
+    s.onload = function(){
+      var d = window.TA_DATA;
+      if (!d || !Array.isArray(d.stocks)) return;
+      var n = 0, up = 0, down = 0, krDown = 0, usUp = 0, usDown = 0, names = [];
+      d.stocks.forEach(function(x){
+        var c = +x.chg;
+        if (!isFinite(c) || Math.abs(c) < 5) return;
+        n++; if (c > 0) up++; else down++;
+        if (x.market === "KR" && c < 0) krDown++;
+        if (x.market === "US" && c > 0) usUp++;
+        if (x.market === "US" && c < 0) usDown++;
+        if (names.length < 8) names.push(String(x.name || x.ticker || "") + " " + (c > 0 ? "+" : "") + c.toFixed(1) + "%");
+      });
+      if (!n) return;
+      MACRO.spike = { n: n, up: up, down: down, krDown: krDown, usUp: usUp, usDown: usDown, names: names };
+      buildCards(); renderFilters(); renderCards();
+    };
+    s.onerror = function(){};
+    document.head.appendChild(s);
+  }
 
   /* ══════════════════════════════════════════════════════════
      2. 카드 구성
@@ -640,6 +922,7 @@
       id: it.id, time: it.time, name: it.name, href: it.href,
       title: it.title, summary: it.summary, stats: (it.stats||[]).slice(0,4),
       actionLabel: it.actionLabel, action: it.action, src: it.src,
+      detail: it.detail || null, detailUrl: it.detailUrl || it.href, council: it.council || null,
       filter: meta.filter, group: meta.group, lead: false
     };
   }
@@ -651,14 +934,17 @@
     var list = [];
     list.push({
       id: "invest-brief", time: "06:20", name: "투자 브리핑", href: "../invest-council/",
-      title: "CIO 스팟 — 진입이 아니라 확인, 09:30 이후 5,180부터",
-      summary: "미국 3대 지수가 밀리고 심리 지표가 공포 쪽으로 넘어갔습니다. 조건 두 개가 모두 서기 전에는 1회차를 열지 않습니다.",
-      stats: MACRO.stats,
+      title: macroTitle(),
+      summary: macroSummary(),
+      stats: macroStats(),
       actionLabel: "CIO 스팟 판정",
       action: econ ? econ.action : "",
-      src: "Macro Desk " + MACRO.asOf + " + 경제·금융 브리핑 07:00 판정 · " + MACRO.trade + " 종가 기준",
+      src: "Macro Desk " + MACRO.asOfLabel + " · 경제·금융 브리핑 07:00 판정 · " + md(MACRO.krDate) + " 종가" + (MACRO.live ? "" : " (오프라인 스냅숏)"),
       filter: "invest", group: "work", lead: true,
-      dateLabel: "기준 " + MACRO.trade + " 종가"
+      dateLabel: "기준 " + md(MACRO.krDate) + " 종가",
+      detailUrl: "../#market",
+      council: { label: "Invest Council", url: "../invest-council/" },
+      detail: investDetail(econ)
     });
     ["invest-radar","reg-trend","trend-desk","hot-trends","ai-magazine"].forEach(function(id){
       if (byId[id]) list.push(cardFromFeedItem(byId[id]));
@@ -785,17 +1071,25 @@
     }
 
     var foot = el("div", "cfoot");
-    var a = document.createElement("a");
-    a.className = "clink";
-    a.href = card.href;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = "상세 보기 ↗";
-    a.setAttribute("aria-label", card.name + " 상세 보기 — 새 탭");
-    foot.appendChild(a);
+    var dbtn = el("button", "clink", "상세 보기");
+    dbtn.type = "button";
+    dbtn.setAttribute("aria-label", card.name + " 카드의 상세 내용 열기");
+    dbtn.addEventListener("click", function(){ openDetail(card); });
+    foot.appendChild(dbtn);
     foot.appendChild(readBtn(card, "s"));
     foot.appendChild(readBtn(card, "f"));
     art.appendChild(foot);
+
+    if (card.council && card.council.url) {
+      var cbtn = el("button", "council");
+      cbtn.type = "button";
+      cbtn.setAttribute("aria-label", (card.council.label || "위원회") + " 화면 열기");
+      cbtn.appendChild(document.createTextNode("위원회 토론 · "));
+      cbtn.appendChild(el("b", "", card.council.label || "위원회"));
+      cbtn.appendChild(document.createTextNode(" ↗"));
+      cbtn.addEventListener("click", function(){ window.open(card.council.url, "_blank", "noopener"); });
+      art.appendChild(cbtn);
+    }
 
     var send = el("button", "send");
     send.type = "button";
@@ -821,7 +1115,7 @@
     $("readBar").style.width = pct + "%";
     $("readCnt").textContent = rc.done + "/" + rc.total + " · 요약 " + rc.s + " 전체 " + rc.f;
 
-    var note = "기준일 " + FEED.dateLabel + (FEED.updatedAt ? " · " + FEED.updatedAt.slice(11,16) + " 갱신" : "");
+    var note = "기준일 " + FEED.dateLabel + (FEED.updatedAt ? " · " + FEED.updatedAt.slice(11,16) + " 갱신" : "") + " · Macro " + MACRO.asOfTime;
     $("feedNote").replaceChildren();
     $("feedNote").appendChild(document.createTextNode("수치의 기준 시각·출처는 각 카드 하단과 원래 앱에서 확인하세요. "));
     $("feedNote").appendChild(el("b", "", note));
@@ -1240,7 +1534,9 @@
     if (t && t.getAttribute && t.getAttribute("data-close")) closeModal();
   });
   document.addEventListener("keydown", function(e){
-    if (e.key === "Escape" && !modal.hidden) closeModal();
+    if (e.key !== "Escape") return;
+    if (!$("dmodal").hidden) closeDetail();
+    else if (!modal.hidden) closeModal();
   });
   mText.addEventListener("input", function(){ mLen.textContent = mText.value.length + "/80"; });
 
@@ -1315,6 +1611,9 @@
   }
 
   var APPS = [
+    {g:"IV",n:"Invest Command",h:"../invest-command/",c:"invest",b:"통합 투자 지휘실"},
+    {g:"AW",n:"Audit & Work Desk",h:"../audit-work-desk/",c:"invest",b:"감사 5인 통합"},
+    {g:"ED",n:"English Daily Studio",h:"../english-daily/",c:"english",b:"매일 3문장"},
     {g:"MD",n:"Macro Desk",h:"../macro-desk/",c:"invest",b:"매일 06:20"},
     {g:"SR",n:"S-RIM Valuation Lab",h:"../valuation-lab/",c:"invest",b:"매일 06:10"},
     {g:"MV",n:"Moat & Value Desk",h:"../stock-lab/",c:"invest",b:"매일 06:25"},
@@ -1434,11 +1733,11 @@
     switchTab(savedTab, true);
 
     /* 상단 기준일 */
-    $("asofDate").textContent = FEED.dateLabel || FEED.date;
-    $("asofNote").textContent = (FEED.updatedAt ? FEED.updatedAt.slice(11,16) : "") + " 갱신 · " + CARDS.length + "종";
-    $("footMeta").textContent = "v1.0 · today-feed.json " + FEED.date + " · Macro Desk " + MACRO.asOf + " · Firebase quick_todo";
+    paintAsOf();
 
     pull(true);
+    fetchMacro();
+    fetchSpike();
     setInterval(function(){ if (!document.hidden) pull(); }, SYNC.pollMs);
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) pull(true); });
     window.addEventListener("online", function(){ pull(true); });
@@ -1453,9 +1752,7 @@
           FEED = d;
           buildCards(); renderFilters(); renderCards();
           saveRead();
-          $("asofDate").textContent = FEED.dateLabel || FEED.date;
-          $("asofNote").textContent = (FEED.updatedAt ? FEED.updatedAt.slice(11,16) : "") + " 갱신 · " + CARDS.length + "종";
-          $("footMeta").textContent = "v1.0 · today-feed.json " + FEED.date + " · Macro Desk " + MACRO.asOf + " · Firebase quick_todo";
+          paintAsOf();
         })
         .catch(function(){});
     } catch(e){}
