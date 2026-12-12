@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-12T05:59:44+09:00",
- "asOfDate": "2026-12-12",
+ "generatedAt": "2026-12-13T06:01:35+09:00",
+ "asOfDate": "2026-12-13",
  "title": "S-RIM Valuation Lab",
  "rates": {
   "kr": {
@@ -45,25 +45,25 @@
   {
    "id": "SPX",
    "name": "S&P 500",
-   "value": 7066.54,
-   "changePct": 0.283,
-   "asOf": "2026-12-11 15:57 ET",
+   "value": 7066.17,
+   "changePct": 0.278,
+   "asOf": "2026-12-11 16:39 ET",
    "source": "Yahoo Finance"
   },
   {
    "id": "NDX",
    "name": "NASDAQ 100",
-   "value": 26306.787,
-   "changePct": 1.257,
-   "asOf": "2026-12-11 15:57 ET",
+   "value": 26312.846,
+   "changePct": 1.281,
+   "asOf": "2026-12-11 17:15 ET",
    "source": "Yahoo Finance"
   },
   {
    "id": "SOX",
    "name": "SOX(반도체)",
-   "value": 9160.34,
-   "changePct": 4.154,
-   "asOf": "2026-12-11 15:57 ET",
+   "value": 9167.838,
+   "changePct": 4.24,
+   "asOf": "2026-12-11 17:15 ET",
    "source": "Yahoo Finance"
   }
  ],
@@ -123,7 +123,7 @@
    "per": 4.56,
    "pbr": 2.75,
    "shares": 706799093,
-   "treasury": 14289519,
+   "treasury": 14989519,
    "roe": {
     "y1": 44.15,
     "y0": 100.0,
@@ -542,7 +542,7 @@
    "per": 7.47,
    "pbr": 0.67,
    "shares": 462911723,
-   "treasury": 1860000,
+   "treasury": 1930000,
    "roe": {
     "y1": 8.72,
     "y0": 9.81,
@@ -1015,7 +1015,7 @@
    "per": 19.23,
    "pbr": 0.38,
    "shares": 79241527,
-   "treasury": 3904748,
+   "treasury": 3974748,
    "roe": {
     "y1": 1.18,
     "y0": 2.99,
@@ -1085,7 +1085,7 @@
    "per": 34.25,
    "pbr": 2.14,
    "shares": 77350186,
-   "treasury": 53614,
+   "treasury": 56864,
    "roe": {
     "y1": 7.89,
     "y0": 6.6,
@@ -1120,7 +1120,7 @@
    "per": 9.5,
    "pbr": 1.76,
    "shares": 167347273,
-   "treasury": 10694622,
+   "treasury": 10722622,
    "roe": {
     "y1": 22.53,
     "y0": 21.58,
@@ -1182,8 +1182,8 @@
    "name": "Apple Inc.",
    "currency": "USD",
    "marketCap": 4961141612980.0,
-   "price": 339.03,
-   "changePct": -0.7,
+   "price": 338.45,
+   "changePct": -0.87,
    "sector": "Technology",
    "warnings": [],
    "equity": 112093000000.0,
@@ -1191,8 +1191,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 123.37,
-    "yn": 135.9,
+    "y0": 123.58,
+    "yn": 136.13,
     "y1": 117.92
    },
    "roeLabels": {
@@ -1201,8 +1201,8 @@
     "y1": "2026.09 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:58 PM ET",
-   "shares": 14633341041,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 14658418121,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1231,8 +1231,8 @@
    "name": "Alphabet Inc.",
    "currency": "USD",
    "marketCap": 3342738600000.0,
-   "price": 268.895,
-   "changePct": -1.13,
+   "price": 268.765,
+   "changePct": -1.18,
    "sector": "Technology",
    "warnings": [],
    "equity": 677549000000.0,
@@ -1240,8 +1240,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 36.18,
-    "yn": 27.28,
+    "y0": 36.2,
+    "yn": 27.3,
     "y1": 19.51
    },
    "roeLabels": {
@@ -1250,8 +1250,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:58 PM ET",
-   "shares": 12431389948,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 12437402936,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1280,8 +1280,8 @@
    "name": "Microsoft Corporation",
    "currency": "USD",
    "marketCap": 3277031131907.0,
-   "price": 440.18,
-   "changePct": -0.32,
+   "price": 439.86,
+   "changePct": -0.39,
    "sector": "Technology",
    "warnings": [],
    "equity": 470509000000.0,
@@ -1289,8 +1289,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 31.5,
-    "yn": 37.67,
+    "y0": 31.53,
+    "yn": 37.7,
     "y1": 28.43
    },
    "roeLabels": {
@@ -1299,8 +1299,8 @@
     "y1": "2026.06 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:58 PM ET",
-   "shares": 7444752447,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 7450168535,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1329,8 +1329,8 @@
    "name": "NVIDIA Corporation",
    "currency": "USD",
    "marketCap": 3012240000000.0,
-   "price": 127.6,
-   "changePct": 1.62,
+   "price": 127.41,
+   "changePct": 1.47,
    "sector": "Technology",
    "warnings": [],
    "equity": 266666000000.0,
@@ -1338,8 +1338,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 84.99,
-    "yn": 144.39,
+    "y0": 85.11,
+    "yn": 144.6,
     "y1": 45.03
    },
    "roeLabels": {
@@ -1348,8 +1348,8 @@
     "y1": "2026.01 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:58 PM ET",
-   "shares": 23606896552,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 23642100306,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1378,8 +1378,8 @@
    "name": "Amazon.com Inc.",
    "currency": "USD",
    "marketCap": 2702203262669.0,
-   "price": 252.43,
-   "changePct": 1.02,
+   "price": 252.22,
+   "changePct": 0.93,
    "sector": "Consumer Discretionary",
    "warnings": [],
    "equity": 613601000000.0,
@@ -1387,8 +1387,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 13.59,
-    "yn": 18.79,
+    "y0": 13.6,
+    "yn": 18.8,
     "y1": 12.66
    },
    "roeLabels": {
@@ -1397,8 +1397,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:58 PM ET",
-   "shares": 10704762757,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 10713675611,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1427,8 +1427,8 @@
    "name": "Space Exploration Technologies Corp.",
    "currency": "USD",
    "marketCap": 1890076636382.0,
-   "price": 144.73,
-   "changePct": 3.96,
+   "price": 144.88,
+   "changePct": 4.07,
    "sector": "Technology",
    "warnings": [
     "나스닥 재무상태표 없음: 'NoneType' object is not subscriptable",
@@ -1442,7 +1442,7 @@
    "treasury": 0,
    "roe": {
     "y0": 1.7,
-    "yn": 32.58,
+    "yn": 32.55,
     "y1": 1.02
    },
    "roeLabels": {
@@ -1451,8 +1451,8 @@
     "y1": "2026.09 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:58 PM ET",
-   "shares": 13059328656,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 13045807816,
    "equitySource": "SEC XBRL(10-Q, USD→USD 환산)",
    "equityLocal": {
     "value": 176768000000.0,
@@ -1486,7 +1486,7 @@
    "name": "Meta Platforms Inc.",
    "currency": "USD",
    "marketCap": 1659946382461.0,
-   "price": 687.62,
+   "price": 687.68,
    "changePct": 5.9,
    "sector": "Technology",
    "warnings": [],
@@ -1496,7 +1496,7 @@
    "treasury": 0,
    "roe": {
     "y0": 25.67,
-    "yn": 29.4,
+    "yn": 29.39,
     "y1": 22.2
    },
    "roeLabels": {
@@ -1505,8 +1505,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:58 PM ET",
-   "shares": 2414046105,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 2413835479,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1535,8 +1535,8 @@
    "name": "Broadcom Inc.",
    "currency": "USD",
    "marketCap": 1538254487698.0,
-   "price": 352.21,
-   "changePct": 9.16,
+   "price": 350.705,
+   "changePct": 8.69,
    "sector": "Technology",
    "warnings": [],
    "equity": 99690000000.0,
@@ -1544,8 +1544,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 75.84,
-    "yn": 119.34,
+    "y0": 76.16,
+    "yn": 119.85,
     "y1": 23.2
    },
    "roeLabels": {
@@ -1554,8 +1554,8 @@
     "y1": "2025.11 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:58 PM ET",
-   "shares": 4367435586,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 4386177807,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1580,8 +1580,8 @@
    "name": "Anthropic PBC",
    "currency": "USD",
    "marketCap": 1534271682553.0,
-   "price": 121.785,
-   "changePct": 4.81,
+   "price": 121.6817,
+   "changePct": 4.72,
    "sector": "Technology",
    "warnings": [
     "나스닥 재무상태표 없음: 'NoneType' object is not subscriptable",
@@ -1599,8 +1599,8 @@
    },
    "roeLabels": {},
    "dataMissing": true,
-   "quoteTime": "Dec 11, 2026 3:58 PM ET",
-   "shares": 12598199142,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 12608894210,
    "roeSource": "TTM(재무제표)",
    "ke": 9.88,
    "fiscalYear": 2026,
@@ -1612,8 +1612,8 @@
    "name": "Tesla Inc.",
    "currency": "USD",
    "marketCap": 1374769213619.0,
-   "price": 349.445,
-   "changePct": 0.45,
+   "price": 349.08,
+   "changePct": 0.35,
    "sector": "Industrials",
    "warnings": [],
    "equity": 89289000000.0,
@@ -1621,8 +1621,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 2.86,
-    "yn": 4.58,
+    "y0": 2.87,
+    "yn": 4.59,
     "y1": 4.25
    },
    "roeLabels": {
@@ -1631,8 +1631,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 3934150478,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 3938264047,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1661,8 +1661,8 @@
    "name": "Eli Lilly and Company",
    "currency": "USD",
    "marketCap": 1288613728563.0,
-   "price": 1373.705,
-   "changePct": 0.27,
+   "price": 1374.24,
+   "changePct": 0.31,
    "sector": "Health Care",
    "warnings": [],
    "equity": 40271000000.0,
@@ -1670,8 +1670,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 83.09,
-    "yn": 117.91,
+    "y0": 83.06,
+    "yn": 117.87,
     "y1": 51.25
    },
    "roeLabels": {
@@ -1680,8 +1680,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 938057100,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 937691909,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1710,8 +1710,8 @@
    "name": "Berkshire Hathaway Inc.",
    "currency": "USD",
    "marketCap": 1243115176828.0,
-   "price": 560.511371,
-   "changePct": -0.54,
+   "price": 560.75,
+   "changePct": -0.5,
    "sector": "",
    "warnings": [],
    "equity": 761368000000.0,
@@ -1728,8 +1728,8 @@
     "y0": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 2217823297,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 2216879495,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "TTM(재무제표)",
    "per": 18.56,
@@ -1744,8 +1744,8 @@
    "name": "Walmart Inc.",
    "currency": "USD",
    "marketCap": 986878903388.0,
-   "price": 124.23,
-   "changePct": -0.11,
+   "price": 124.18,
+   "changePct": -0.15,
    "sector": "Consumer Discretionary",
    "warnings": [],
    "equity": 100223000000.0,
@@ -1753,8 +1753,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 22.91,
-    "yn": 25.52,
+    "y0": 22.92,
+    "yn": 25.53,
     "y1": 21.84
    },
    "roeLabels": {
@@ -1763,8 +1763,8 @@
     "y1": "2026.01 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 7943966058,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 7947164627,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1793,8 +1793,8 @@
    "name": "JP Morgan Chase & Co.",
    "currency": "USD",
    "marketCap": 805074578748.0,
-   "price": 303.21,
-   "changePct": 0.01,
+   "price": 302.915,
+   "changePct": -0.09,
    "sector": "Finance",
    "warnings": [],
    "equity": 372368000000.0,
@@ -1802,8 +1802,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 17.06,
-    "yn": 18.43,
+    "y0": 17.07,
+    "yn": 18.45,
     "y1": 14.95
    },
    "roeLabels": {
@@ -1812,8 +1812,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 2655171593,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 2657757387,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1842,8 +1842,8 @@
    "name": "Micron Technology Inc.",
    "currency": "USD",
    "marketCap": 803062373774.0,
-   "price": 759.14,
-   "changePct": 6.96,
+   "price": 756.45,
+   "changePct": 6.58,
    "sector": "Technology",
    "warnings": [],
    "equity": 138378000000.0,
@@ -1851,8 +1851,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 133.52,
-    "yn": 164.82,
+    "y0": 134.0,
+    "yn": 165.41,
     "y1": 61.4
    },
    "roeLabels": {
@@ -1861,8 +1861,8 @@
     "y1": "2026.09 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 1057858068,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 1061619901,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1891,8 +1891,8 @@
    "name": "Visa Inc.",
    "currency": "USD",
    "marketCap": 775736970840.0,
-   "price": 429.2999,
-   "changePct": -0.28,
+   "price": 429.23,
+   "changePct": -0.3,
    "sector": "Consumer Discretionary",
    "warnings": [],
    "equity": 36111000000.0,
@@ -1900,8 +1900,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 75.11,
-    "yn": 85.27,
+    "y0": 75.12,
+    "yn": 85.28,
     "y1": 65.09
    },
    "roeLabels": {
@@ -1910,8 +1910,8 @@
     "y1": "2026.09 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 1806981485,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 1807275752,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1940,8 +1940,8 @@
    "name": "Advanced Micro Devices Inc.",
    "currency": "USD",
    "marketCap": 674154352513.0,
-   "price": 421.18,
-   "changePct": 3.37,
+   "price": 420.4,
+   "changePct": 3.18,
    "sector": "Technology",
    "warnings": [],
    "equity": 68389000000.0,
@@ -1949,8 +1949,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 16.17,
-    "yn": 37.45,
+    "y0": 16.2,
+    "yn": 37.52,
     "y1": 6.34
    },
    "roeLabels": {
@@ -1959,8 +1959,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 1600632396,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 1603602171,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -1989,8 +1989,8 @@
    "name": "ExxonMobil Holdings Corporation",
    "currency": "USD",
    "marketCap": 656795605708.0,
-   "price": 152.44,
-   "changePct": -5.32,
+   "price": 152.53,
+   "changePct": -5.27,
    "sector": "Energy",
    "warnings": [
     "나스닥 재무상태표 없음: 'NoneType' object is not subscriptable",
@@ -2003,8 +2003,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 21.66,
-    "yn": 21.97,
+    "y0": 21.64,
+    "yn": 21.95,
     "y1": 16.77
    },
    "roeLabels": {
@@ -2013,8 +2013,8 @@
     "y1": "2026.09 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 4308551599,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 4306009347,
    "equitySource": "SEC XBRL(10-Q, USD→USD 환산)",
    "equityLocal": {
     "value": 265789000000.0,
@@ -2048,8 +2048,8 @@
    "name": "Johnson & Johnson",
    "currency": "USD",
    "marketCap": 619027798351.0,
-   "price": 258.6,
-   "changePct": 0.55,
+   "price": 258.51,
+   "changePct": 0.51,
    "sector": "Health Care",
    "warnings": [],
    "equity": 81529000000.0,
@@ -2057,8 +2057,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 30.62,
-    "yn": 32.53,
+    "y0": 30.63,
+    "yn": 32.54,
     "y1": 32.88
    },
    "roeLabels": {
@@ -2067,8 +2067,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 2393765655,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 2394599042,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -2097,8 +2097,8 @@
    "name": "Mastercard Incorporated",
    "currency": "USD",
    "marketCap": 577981792833.0,
-   "price": 661.025,
-   "changePct": -0.35,
+   "price": 661.2,
+   "changePct": -0.32,
    "sector": "Consumer Discretionary",
    "warnings": [],
    "equity": 6753000000.0,
@@ -2106,8 +2106,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 259.35,
-    "yn": 299.87,
+    "y0": 259.28,
+    "yn": 299.79,
     "y1": 221.65
    },
    "roeLabels": {
@@ -2116,8 +2116,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 874372063,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 874140643,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -2146,8 +2146,8 @@
    "name": "AbbVie Inc.",
    "currency": "USD",
    "marketCap": 517805520680.0,
-   "price": 290.67,
-   "changePct": -0.81,
+   "price": 290.7747,
+   "changePct": -0.77,
    "sector": "Health Care",
    "warnings": [],
    "equity": -4583000000.0,
@@ -2155,8 +2155,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": -543.79,
-    "yn": -625.81,
+    "y0": -543.6,
+    "yn": -625.58,
     "y1": -92.21
    },
    "roeLabels": {
@@ -2165,8 +2165,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 1781420582,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 1780779142,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -2195,8 +2195,8 @@
    "name": "Costco Wholesale Corporation",
    "currency": "USD",
    "marketCap": 473636171736.0,
-   "price": 1050.12,
-   "changePct": -1.52,
+   "price": 1048.15,
+   "changePct": -1.7,
    "sector": "Consumer Discretionary",
    "warnings": [],
    "equity": 35803000000.0,
@@ -2204,8 +2204,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 28.61,
-    "yn": 31.49,
+    "y0": 28.66,
+    "yn": 31.55,
     "y1": 25.77
    },
    "roeLabels": {
@@ -2214,8 +2214,8 @@
     "y1": "2026.08 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 451030522,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 451878235,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -2244,8 +2244,8 @@
    "name": "Cisco Systems Inc. Common Stock (DE)",
    "currency": "USD",
    "marketCap": 457678809681.0,
-   "price": 117.655,
-   "changePct": 1.36,
+   "price": 117.59,
+   "changePct": 1.3,
    "sector": "Telecommunications",
    "warnings": [],
    "equity": 51607000000.0,
@@ -2253,8 +2253,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 36.03,
-    "yn": 38.52,
+    "y0": 36.05,
+    "yn": 38.54,
     "y1": 25.71
    },
    "roeLabels": {
@@ -2263,8 +2263,8 @@
     "y1": "2026.07 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 3890007307,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 3892157579,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -2293,8 +2293,8 @@
    "name": "Palantir Technologies Inc.",
    "currency": "USD",
    "marketCap": 435444383501.0,
-   "price": 179.905,
-   "changePct": -0.53,
+   "price": 179.82,
+   "changePct": -0.58,
    "sector": "Technology",
    "warnings": [],
    "equity": 11227981000.0,
@@ -2302,8 +2302,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 29.32,
-    "yn": 42.68,
+    "y0": 29.33,
+    "yn": 42.7,
     "y1": 14.47
    },
    "roeLabels": {
@@ -2312,8 +2312,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 2420412904,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 2421557021,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -2342,8 +2342,8 @@
    "name": "Chevron Corporation",
    "currency": "USD",
    "marketCap": 412836825144.0,
-   "price": 198.43,
-   "changePct": -5.55,
+   "price": 198.4,
+   "changePct": -5.56,
    "sector": "Energy",
    "warnings": [],
    "equity": 194327000000.0,
@@ -2361,8 +2361,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 2080516178,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 2080830772,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -2391,8 +2391,8 @@
    "name": "Coca-Cola Company (The)",
    "currency": "USD",
    "marketCap": 409412045222.0,
-   "price": 94.176,
-   "changePct": -1.05,
+   "price": 94.17,
+   "changePct": -1.06,
    "sector": "Consumer Staples",
    "warnings": [],
    "equity": 37372000000.0,
@@ -2400,7 +2400,7 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 38.85,
+    "y0": 38.86,
     "yn": 41.18,
     "y1": 35.07
    },
@@ -2410,8 +2410,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 4347307650,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 4347584637,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -2440,8 +2440,8 @@
    "name": "Procter & Gamble Company (The)",
    "currency": "USD",
    "marketCap": 402645287602.0,
-   "price": 173.08,
-   "changePct": -0.37,
+   "price": 173.0771,
+   "changePct": -0.38,
    "sector": "Consumer Discretionary",
    "warnings": [],
    "equity": 55097000000.0,
@@ -2459,8 +2459,8 @@
     "y1": "2026.06 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 2326353638,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 2326392617,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -2489,7 +2489,7 @@
    "name": "Palo Alto Networks Inc.",
    "currency": "USD",
    "marketCap": 360377950000.0,
-   "price": 439.78,
+   "price": 439.77,
    "changePct": 0.15,
    "sector": "Technology",
    "warnings": [],
@@ -2508,8 +2508,8 @@
     "y1": "2026.07 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 819450521,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 819469154,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -2538,8 +2538,8 @@
    "name": "GE Aerospace",
    "currency": "USD",
    "marketCap": 346224561131.0,
-   "price": 346.06,
-   "changePct": 3.3,
+   "price": 346.18,
+   "changePct": 3.34,
    "sector": "Technology",
    "warnings": [],
    "equity": 17522000000.0,
@@ -2547,8 +2547,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 46.59,
-    "yn": 53.04,
+    "y0": 46.58,
+    "yn": 53.03,
     "y1": 49.67
    },
    "roeLabels": {
@@ -2557,8 +2557,8 @@
     "y1": "2025.12 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 1000475528,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 1000128722,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
@@ -2587,8 +2587,8 @@
    "name": "Home Depot Inc. (The)",
    "currency": "USD",
    "marketCap": 344458595664.0,
-   "price": 346.045,
-   "changePct": 0.26,
+   "price": 346.02,
+   "changePct": 0.25,
    "sector": "Consumer Discretionary",
    "warnings": [],
    "equity": 18134000000.0,
@@ -2597,7 +2597,7 @@
    "treasury": 0,
    "roe": {
     "y0": 82.23,
-    "yn": 86.18,
+    "yn": 86.19,
     "y1": 78.06
    },
    "roeLabels": {
@@ -2606,8 +2606,8 @@
     "y1": "2026.02 실적"
    },
    "dataMissing": false,
-   "quoteTime": "Dec 11, 2026 3:59 PM ET",
-   "shares": 995415613,
+   "quoteTime": "Dec 11, 2026",
+   "shares": 995487532,
    "equitySource": "나스닥 분기 재무상태표",
    "roeSource": "컨센서스 EPS÷BPS(나스닥)",
    "epsEst": [
