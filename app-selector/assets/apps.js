@@ -1,4 +1,4 @@
-/* App Council — 보유 앱 인벤토리 (2026-12-07 기준 31종)
+/* App Council — 보유 앱 인벤토리 (2026-12-12 기준 36종)
    repo: teri7425/daily-radar (Family Desk만 별도 family 저장소, Portfolio Desk는 피클 비공개 미니앱)
    모두 단일 HTML + localStorage, 390px 모바일 PWA
    url   = 실제 라이브 주소( https://teri7425.github.io/daily-radar/... )
@@ -26,6 +26,15 @@ window.AC_APPS = [
   { name: 'Audit Council', path: '/audit-council/', url: 'https://teri7425.github.io/daily-radar/audit-council/', domain: '투자·시장', auto: '없음 (Gemini 호출)',
     role: '감사 주제를 5인 위원이 검토해 팀장 권고안과 실무 산출물 5종(체크리스트·질의서·보고서 등)을 낸다. Gemini 키 필요.',
     tags: ['내부감사', '규제', '감사보고서', 'Gemini'] },
+  { name: 'S-RIM Valuation Lab', path: '/valuation-lab/', url: 'https://teri7425.github.io/daily-radar/valuation-lab/', domain: '투자·시장', auto: '매일 06:10 자동',
+    role: '한·미 시총 30+30 종목의 S-RIM 적정주가·Gap% 스크리닝. 기본 지속계수 0.8, 종목 계산식과 가정을 화면에 남긴다.',
+    tags: ['적정주가', 'S-RIM', '스크리닝', '자동갱신'] },
+  { name: 'Invest Command', path: '/invest-command/', url: 'https://teri7425.github.io/daily-radar/invest-command/', domain: '투자·시장', auto: '매일 06:35 자동 연동',
+    role: '거시·S-RIM·해자·기술적 분석·5인 위원회를 한 화면으로 묶은 투자 지휘실. 한·미 154종목, 관심종목 별표 필터, 개인 보유 수량·금액은 넣지 않는다.',
+    tags: ['통합', '거시', '적정가', '해자', '기술적분석', '위원회', '관심종목'] },
+  { name: 'Audit & Work Desk', path: '/audit-work-desk/', url: 'https://teri7425.github.io/daily-radar/audit-work-desk/', domain: '투자·시장', auto: '없음 (연동형)',
+    role: '5인 감사 위원회에 투두 안건 연동·보고 도표·규정/약관 개정 비교를 붙인 업무 통합 데스크(규제동향·리스크 매트릭스·우선순위 표).',
+    tags: ['감사', '규제', '투두연동', '리포트', '규정비교', '통합'] },
 
   /* ---- 생활·관리 ---- */
   { name: 'Daily Radar Hub', path: '/apps/', url: 'https://teri7425.github.io/daily-radar/apps/', domain: '생활·관리', auto: '없음 (정적 런처)',
@@ -43,6 +52,9 @@ window.AC_APPS = [
   { name: 'Family Desk', path: 'family 저장소 /family-desk/', url: 'https://teri7425.github.io/family/family-desk/', domain: '생활·관리', auto: '공휴일 매주 월 08:30 자동',
     role: '가족 공유 일정표. Firebase 실시간 동기화, 한국 공휴일 반영. 가족이 같이 쓰는 앱이라 외부 저장소(family)에 있다.',
     tags: ['가족일정', '공유', 'Firebase', '공휴일'] },
+  { name: 'Morning Command', path: '/morning-command/', url: 'https://teri7425.github.io/daily-radar/morning-command/', domain: '생활·관리', auto: '브리핑 6종 실시간 동기화',
+    role: '아침에 여는 통합 데스크 — 브리핑 6종·투자·규제 동향을 요약/전체 2단계로 읽고, 퀵 투두 루틴과 실시간으로 연동한다.',
+    tags: ['모닝', '브리핑통합', '2단계읽기', '투두루틴', '규제동향'] },
   { name: 'App Council', path: '/app-selector/', url: 'https://teri7425.github.io/daily-radar/app-selector/', domain: '생활·관리', auto: '없음 (Gemini 호출)',
     role: '만들 앱을 5인 위원이 토론해 신규 구축·기존 수정·보류를 판정하고 권고안 1개와 대안 2개를 낸다. 이 앱 자신.',
     tags: ['앱기획', '토론', '중복판정', 'Gemini'] },
@@ -76,6 +88,9 @@ window.AC_APPS = [
     tags: ['여행일정', '항공', '엑셀'] },
 
   /* ---- 영어 학습 ---- */
+  { name: 'English Daily Studio', path: '/english-daily/', url: 'https://teri7425.github.io/daily-radar/english-daily/', domain: '영어 학습', auto: '매일 3문장 · 루틴 연동',
+    role: '매일 3문장 반복 훈련에 4개국 억양을 붙이고, 다 끝내면 퀵 투두·Morning Command의 영어 루틴을 자동 완료 처리한다.',
+    tags: ['매일3문장', '억양', '루틴연동', '반복'] },
   { name: '유창한 영어회화 1', path: '/fluent-english/', url: 'https://teri7425.github.io/daily-radar/fluent-english/', domain: '영어 학습', auto: '없음 (콘텐츠 내장)',
     role: '교재 6 PART·107장·1,107문장, 3모드·4개국 억양, 107장 전체 공식 대입 567세트.',
     tags: ['교재', '문장훈련', '억양'] },
