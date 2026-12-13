@@ -615,7 +615,10 @@ function floorMeta(id){ for(var i=0;i<FLOORS.length;i++) if(FLOORS[i].id===id) r
 function appById(id){ for(var i=0;i<CAT.length;i++) if(CAT[i].id===id) return CAT[i]; return null; }
 function boardApps(){ return CAT.filter(function(a){ return !a.hide; }); }
 function approvals(){ return arr(data().approvals).sort(function(a,b){ return (a.no||0)-(b.no||0); }); }
-function pending(){ return approvals().filter(function(a){ return a.status !== "approved" && a.status !== "hold"; }); }
+function pending(){ return approvals().filter(function(a){ return a.status !== "approved" && a.status !== "hold" && a.status !== "done"; }); }
+function isDecided(a){ return a.status==="approved" || a.status==="hold" || a.status==="done"; }
+function statusLabel(a){ return a.status==="done" ? "완료됨" : (a.status==="approved" ? "승인됨" : (a.status==="hold" ? "보류됨" : "대기 중")); }
+function decidedWord(a){ return a.status==="done" ? "완료" : (a.status==="approved" ? "승인" : "보류"); }
 function apById(id){ var l=approvals(); for(var i=0;i<l.length;i++) if(l[i].id===id) return l[i]; return null; }
 function feedItem(id){
   var f = state.feed; if(!f || !f.items) return null;
@@ -1168,10 +1171,10 @@ function queueHTML(){
   h.push("<p class=\"qhint\">승인·보류는 누르는 즉시 Firebase <span class=\"mono\">/ai_office</span>에 기록되고, 급한 건은 지시문을 복사해 피클 채팅에 붙여넣으면 바로 실행됩니다.</p>");
   for(var i=0;i<list.length;i++){
     var a = list[i];
-    var decided = (a.status==="approved"||a.status==="hold");
+    var decided = isDecided(a);
     var cls = a.risk==="긴급" ? "high" : a.risk==="낮음" ? "low" : "";
     h.push("<article class=\"apcard "+cls+(decided?" decided":"")+"\">");
-    if(decided) h.push("<span class=\"stamp\">"+(a.status==="approved"?"승인됨":"보류됨")+"</span>");
+    if(decided) h.push("<span class=\"stamp\">"+statusLabel(a)+"</span>");
     h.push("<div class=\"aprow\">");
     h.push("<span class=\"apno\">"+pad2(a.no||i+1)+"</span>");
     h.push("<div class=\"aptx\"><h4>"+esc(a.title)+"</h4><p>"+esc(a.dept)+" · "+esc(a.owner)+"</p></div>");
@@ -1342,7 +1345,7 @@ function sheetHTML(){
   var panel = $("sheetPanel");
   if(!a){ $("sheet").className = "sheet"; return; }
   var cls = a.risk==="긴급" ? "high" : a.risk==="낮음" ? "low" : "";
-  var decided = (a.status==="approved"||a.status==="hold");
+  var decided = isDecided(a);
   var h = [];
   h.push("<div class=\"grab\"></div>");
   h.push("<div class=\"ph\"><div style=\"min-width:0\"><h3>"+esc(a.title)+"</h3><p>"+esc(a.dept)+" · "+esc(a.owner)+"</p></div>"
@@ -1351,7 +1354,7 @@ function sheetHTML(){
     + "<span class=\"chip "+cls+"\">"+esc(a.risk||"보통")+"</span>"
     + "<span class=\"chip\">"+esc(a.floor||"")+"</span>"
     + "<span class=\"chip\">기한 "+esc(a.due||"—")+"</span>"
-    + "<span class=\"chip "+(decided?"em":"")+"\">"+(decided?(a.status==="approved"?"승인됨":"보류됨"):"대기 중")+"</span>"
+    + "<span class=\"chip "+(decided?"em":"")+"\">"+statusLabel(a)+"</span>"
     + "</div>");
   h.push("<div class=\"block\"><h4>무엇을 결정하나요</h4><p>"+esc(a.summary)+"</p></div>");
   if(a.checks && a.checks.length){
@@ -1362,7 +1365,7 @@ function sheetHTML(){
   h.push("<div class=\"block\"><h4>지시문 (복사해서 피클에 붙여넣기)</h4><p style=\"color:#BBD3C6\">"+esc(a.prompt)+"</p></div>");
   h.push("<div class=\"block\"><h4>메모</h4><textarea class=\"memo\" id=\"memoBox\" placeholder=\"결재와 함께 남길 메모 (비우고 승인해도 됩니다)\">"+esc(a.memo||"")+"</textarea></div>");
   if(decided){
-    h.push("<div class=\"block\"><h4>결정 기록</h4><p class=\"hist\"><b>"+(a.status==="approved"?"승인":"보류")+"</b> · "+esc(String(a.decidedAt||"").replace("T"," ").slice(0,16))+"<br>Firebase <span class=\"mono\">/ai_office/approvals/"+esc(a.id)+"</span></p></div>");
+    h.push("<div class=\"block\"><h4>결정 기록</h4><p class=\"hist\"><b>"+decidedWord(a)+"</b> · "+esc(String(a.decidedAt||a.doneAt||"").replace("T"," ").slice(0,16))+"<br>Firebase <span class=\"mono\">/ai_office/approvals/"+esc(a.id)+"</span></p>"+(a.doneNote ? "<p class=\"hist\">"+esc(a.doneNote)+"</p>" : "")+"</div>");
   }
   h.push("<div class=\"sheetacts\">");
   h.push("<button class=\"btn appr\" data-act=\"approve\" data-id=\""+esc(a.id)+"\">"+(a.status==="approved"?"승인 유지":"승인")+"</button>");
