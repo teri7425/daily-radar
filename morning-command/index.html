@@ -188,6 +188,7 @@
   .ns-a li{font-size:12.5px;line-height:1.5;color:var(--text2);word-break:keep-all;overflow-wrap:anywhere}
   .ns-a li::marker{color:var(--green-txt);font-family:var(--mono);font-weight:800;font-size:11px}
   .ns-a li b{color:#fff;font-weight:800}
+  .numsense.no-m .ns-a{border-top:0;margin-top:6px;padding-top:0}
   .cfoot{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
   .clink{
     flex:1 1 auto;min-width:0;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--green-txt);
@@ -1156,7 +1157,7 @@
     });
     var items = applyItems(card.action);
     if (!rows.length && !items.length) return null;
-    var wrap = el("div", "numsense");
+    var wrap = el("div", rows.length ? "numsense" : "numsense no-m");
     var h = el("div", "ns-h");
     h.appendChild(el("i"));
     h.appendChild(document.createTextNode("수치 의미 · 적용 포인트"));

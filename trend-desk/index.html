@@ -222,6 +222,8 @@ ul.list li:last-child{margin-bottom:0}
 .numsense .ns-a li b{font-weight:820}
 .mtile .tm{margin-top:3px;padding-top:3px;border-top:1px dotted var(--line2);font-size:11.2px;line-height:1.5;color:var(--tx2);word-break:keep-all}
 .mtile .tm b{color:var(--accent);font-weight:800}
+.numsense.no-m .ns-a{border-top:0;margin-top:6px;padding-top:0}
+
 
 /* ---------- footer ---------- */
 .foot{margin:26px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
@@ -1163,7 +1165,7 @@ setTimeout(s,600);})();</script><!-- asofbar:end -->
     if (!rows.length && !ap.length) return;
 
     var box = document.createElement("div");
-    box.className = "numsense";
+    box.className = "numsense" + (rows.length ? "" : " no-m");
     var h = document.createElement("div");
     h.className = "ns-h";
     h.innerHTML = "<i></i>수치 의미 · 적용 포인트";

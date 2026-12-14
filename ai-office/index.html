@@ -181,6 +181,8 @@ h1 em{font-style:normal; color:var(--em)}
 .numsense .ns-a li{font-size:12.2px;line-height:1.5;color:var(--ink2);word-break:keep-all;overflow-wrap:anywhere}
 .numsense .ns-a li::marker{color:var(--em);font-weight:800}
 .numsense .ns-a li b{color:var(--ink);font-weight:800}
+.numsense.no-m .ns-a{border-top:0;margin-top:6px;padding-top:0}
+
 .feed .fsense{margin:5px 0 0;padding:6px 8px;border-radius:8px;background:rgba(52,224,161,.07);border:1px solid rgba(52,224,161,.2);font-size:11.4px;line-height:1.5;color:var(--ink2);word-break:keep-all}
 .feed .fsense b{color:var(--em);font-weight:800;margin-right:4px}
 .feed .fstat{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
@@ -1564,7 +1566,7 @@ function floorSense(f){
   }
   var ap = FLOOR_APPLY[f.id] || [];
   if (!rows.length && !ap.length) return "";
-  var h = '<div class="numsense"><div class="ns-h"><i></i>수치 의미 · 적용 포인트</div>';
+  var h = '<div class="numsense' + (rows.length ? '' : ' no-m') + '"><div class="ns-h"><i></i>수치 의미 · 적용 포인트</div>';
   if (rows.length){
     h += '<ul class="ns-m">';
     for (var k = 0; k < rows.length; k++){
