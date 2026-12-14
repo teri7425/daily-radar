@@ -565,6 +565,7 @@
     renderBook();
     renderWeek();
     renderArchive();
+    if(state.en){ state.enPicks = pickEnglish(state.en, iss.date); renderEnglish(); }
     persist();
   }
   function loadIssue(date){
