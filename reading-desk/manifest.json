@@ -1,0 +1,19 @@
+{
+  "name": "Growth & Reading Desk · 성장·독서 데스크",
+  "short_name": "Reading Desk",
+  "description": "매일 의미 있는 3문장, 영어 3문장, 요일별 도서 칼럼(최신·신규·고전)을 한 화면에서 보는 3F 개인·성장부 데스크.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071015",
+  "theme_color": "#071015",
+  "categories": ["books", "education", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

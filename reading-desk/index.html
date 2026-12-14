@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../lock.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071015">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Growth &amp; Reading Desk · 성장·독서 데스크</title>
+<meta name="description" content="매일 의미 있는 3문장, 영어 3문장, 요일별 도서 칼럼(최신·신규·고전)을 한 화면에서 보는 3F 개인·성장부 데스크.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  :root{
+    --bg:#071015; --card:#0B141A; --card2:#0E1C23;
+    --line:rgba(52,224,161,.18); --line2:rgba(232,234,231,.09);
+    --tx:#E8EAE7; --tx2:#AEB9B5; --tx3:#7E8C88;
+    --grn:#34E0A1; --grn2:#7BF0C4;
+    --amber:#E8C87A; --blue:#7FD1FF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 420px at 50% -180px, rgba(52,224,161,.10), transparent 70%),
+      var(--bg);
+    color:var(--tx);
+    font-family:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+    overflow-x:hidden; padding-bottom:28px;
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .wrap{max-width:430px;margin:0 auto;padding:0 14px}
+  a{color:var(--grn);text-decoration:none}
+
+  /* ---- header ---- */
+  .top{padding-top:18px;padding-bottom:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:10.5px;letter-spacing:.26em;color:var(--grn);text-transform:uppercase}
+  .brand .dot{width:6px;height:6px;border-radius:2px;background:var(--grn);box-shadow:0 0 10px rgba(52,224,161,.8)}
+  h1{font-size:21px;line-height:1.35;letter-spacing:-.02em;margin:10px 0 4px;font-weight:700}
+  .lede{margin:0;font-size:12.5px;color:var(--tx3);letter-spacing:-.01em}
+  .lede b{color:var(--grn2);font-weight:600}
+
+  /* ---- asof ---- */
+  .asof{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:7px;
+    padding:7px 14px;background:rgba(7,16,21,.94);backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(52,224,161,.28);max-width:430px;margin:0 auto}
+  .asof .lbl{font-size:9.5px;letter-spacing:.14em;color:var(--tx3);font-weight:600}
+  .asof b{font-size:13px;color:var(--grn);font-weight:800;letter-spacing:.01em}
+  .asof .note{font-size:10px;color:var(--tx3);font-weight:500}
+
+  /* ---- weekday strip ---- */
+  .wk{display:flex;gap:6px;overflow-x:auto;padding:12px 14px 4px;max-width:430px;margin:0 auto;scrollbar-width:none}
+  .wk::-webkit-scrollbar{display:none}
+  .wk .d{flex:0 0 auto;min-width:64px;padding:7px 8px;border-radius:10px;border:1px solid var(--line2);
+    background:var(--card);text-align:center;transition:background .15s,border-color .15s}
+  .wk .d .wd{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;
+    letter-spacing:.12em;color:var(--tx3)}
+  .wk .d .th{display:block;font-size:10.5px;color:var(--tx2);margin-top:3px;letter-spacing:-.01em}
+  .wk .d.on{border-color:rgba(52,224,161,.55);background:rgba(52,224,161,.10)}
+  .wk .d.on .wd{color:var(--grn);font-weight:700}
+  .wk .d.on .th{color:var(--grn2);font-weight:700}
+
+  /* ---- tabs ---- */
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 14px 0;max-width:402px;
+    background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:4px}
+  .tabs button{appearance:none;border:0;background:transparent;color:var(--tx3);font:inherit;font-size:11px;
+    letter-spacing:-.02em;padding:9px 2px;border-radius:9px;cursor:pointer;line-height:1.2}
+  .tabs button[aria-selected="true"]{background:rgba(52,224,161,.14);color:var(--grn2);font-weight:700}
+  .tabs button:focus-visible{outline:2px solid rgba(52,224,161,.6);outline-offset:1px}
+
+  /* ---- panels ---- */
+  main{padding-top:14px}
+  .panel[hidden]{display:none}
+  .phead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .phead h2{font-size:15px;margin:0;letter-spacing:-.02em;font-weight:700}
+  .phead .cnt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--tx3);letter-spacing:.1em}
+  .pnote{font-size:11.5px;color:var(--tx3);margin:0 0 12px;line-height:1.55}
+
+  .card{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:15px 15px 13px;margin-bottom:10px}
+  .card.tight{padding:13px}
+
+  /* ---- quotes ---- */
+  .q .qtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .qnum{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.16em;color:var(--grn)}
+  .qen{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:16.5px;line-height:1.52;
+    color:#F4F6F4;margin:0 0 9px;letter-spacing:-.005em;overflow-wrap:anywhere}
+  .qko{margin:0 0 10px;font-size:14px;line-height:1.72;color:var(--tx2);letter-spacing:-.01em;word-break:keep-all}
+  .qsrc{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;line-height:1.55;color:var(--tx3);
+    letter-spacing:-.005em;margin:0 0 11px}
+  .qsrc b{color:var(--tx2);font-weight:600}
+  .insight{border-left:2px solid var(--grn);padding:2px 0 2px 10px;font-size:13px;line-height:1.7;
+    color:#CFE8DE;margin:0;word-break:keep-all}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .btn{appearance:none;border:1px solid rgba(52,224,161,.38);background:transparent;color:var(--grn);
+    font:inherit;font-size:11.5px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer;
+    letter-spacing:-.01em;line-height:1}
+  .btn:active{background:rgba(52,224,161,.12)}
+  .btn.on{background:rgba(52,224,161,.16);border-color:rgba(52,224,161,.65);color:var(--grn2)}
+  .btn.ghost{border-color:rgba(232,234,231,.16);color:var(--tx2)}
+  .btn.wide{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;
+    border-radius:12px;font-size:12.5px;text-align:left}
+  .btn.wide .go{color:var(--grn);font-size:15px;margin-left:8px}
+
+  /* ---- english ---- */
+  .en .en-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .en .tagpill{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;letter-spacing:.1em;
+    color:var(--tx3);border:1px solid var(--line2);border-radius:6px;padding:3px 7px}
+  .en .sen{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:17px;line-height:1.5;
+    margin:0 0 8px;color:#F4F6F4;overflow-wrap:anywhere}
+  .en .ko{margin:0 0 9px;font-size:13.5px;line-height:1.7;color:var(--tx2);word-break:keep-all}
+  .en .tip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;color:var(--tx3);margin:0 0 10px}
+  .en-status{font-size:11.5px;line-height:1.6;color:var(--amber);background:rgba(232,200,122,.07);
+    border:1px solid rgba(232,200,122,.28);border-radius:10px;padding:10px 12px;margin:0 0 10px;word-break:keep-all}
+
+  /* ---- book ---- */
+  .tag{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;
+    letter-spacing:.1em;padding:3px 8px;border-radius:6px;border:1px solid;line-height:1.3}
+  .tag.t-고전{color:var(--amber);border-color:rgba(232,200,122,.45);background:rgba(232,200,122,.08)}
+  .tag.t-최신서적{color:var(--blue);border-color:rgba(127,209,255,.45);background:rgba(127,209,255,.08)}
+  .tag.t-신규서적{color:var(--grn);border-color:rgba(52,224,161,.45);background:rgba(52,224,161,.09)}
+  .bk-title{font-size:20px;line-height:1.35;letter-spacing:-.03em;margin:10px 0 3px;font-weight:700}
+  .bk-sub{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--tx3);
+    margin:0 0 10px;letter-spacing:-.005em;overflow-wrap:anywhere}
+  .bk-meta{font-size:11.5px;color:var(--tx2);line-height:1.6;margin:0 0 3px;word-break:keep-all}
+  .bk-meta span{color:var(--tx3)}
+  .core{margin:13px 0 0;padding:12px 13px;background:rgba(52,224,161,.06);
+    border:1px solid rgba(52,224,161,.22);border-radius:12px}
+  .core ul{list-style:none;margin:0;padding:0}
+  .core li{position:relative;padding-left:14px;font-size:13px;line-height:1.72;color:#D7E6E0;
+    margin-bottom:7px;word-break:keep-all}
+  .core li:last-child{margin-bottom:0}
+  .core li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:1px;background:var(--grn)}
+  .core .ch{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;
+    letter-spacing:.14em;color:var(--grn);margin-bottom:2px}
+  .sec-h{font-size:13px;font-weight:700;color:var(--grn);letter-spacing:-.01em;margin:20px 0 6px}
+  .sec-p{font-size:14.5px;line-height:1.82;color:#C9D5D0;margin:0;letter-spacing:-.012em;word-break:keep-all}
+  .qbox{margin:18px 0 0;padding:13px 14px;border:1px dashed rgba(52,224,161,.42);border-radius:12px;
+    background:rgba(52,224,161,.045)}
+  .qbox .lbl{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;letter-spacing:.16em;
+    color:var(--grn);display:block;margin-bottom:5px}
+  .qbox p{margin:0;font-size:13.5px;line-height:1.75;color:#DCEAE4;word-break:keep-all}
+  .connect{margin:12px 0 0;font-size:13.5px;line-height:1.78;color:#C9D5D0;word-break:keep-all;
+    border-left:2px solid rgba(52,224,161,.4);padding-left:11px}
+  .why{font-size:12px;color:var(--tx3);line-height:1.65;margin:11px 0 0;word-break:keep-all}
+
+  /* ---- archive ---- */
+  .datesw{display:flex;align-items:center;gap:6px;margin:0 0 11px}
+  .datesw .cur{flex:1;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:12px;color:var(--tx);letter-spacing:.02em}
+  .chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;margin:0 0 12px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;appearance:none;border:1px solid var(--line2);background:var(--card);color:var(--tx3);
+    font:inherit;font-size:11px;padding:6px 11px;border-radius:999px;cursor:pointer;letter-spacing:-.01em}
+  .chip[aria-pressed="true"]{border-color:rgba(52,224,161,.55);background:rgba(52,224,161,.12);color:var(--grn2);font-weight:700}
+  .iss{display:block;width:100%;text-align:left;appearance:none;background:var(--card);
+    border:1px solid var(--line2);border-radius:12px;padding:11px 13px;margin-bottom:7px;cursor:pointer;
+    color:var(--tx);font:inherit}
+  .iss[aria-current="true"]{border-color:rgba(52,224,161,.45);background:rgba(52,224,161,.06)}
+  .iss .l1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
+  .iss .dt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--grn);letter-spacing:.04em}
+  .iss .tt{font-size:13.5px;font-weight:600;letter-spacing:-.02em;word-break:keep-all}
+  .iss .mt{font-size:11px;color:var(--tx3);margin-top:2px;letter-spacing:-.01em}
+  .sched{margin:16px 0 0;border-top:1px solid var(--line2);padding-top:12px}
+  .sched table{width:100%;border-collapse:collapse}
+  .sched td{padding:6px 0;font-size:12px;border-bottom:1px solid rgba(232,234,231,.05);vertical-align:top}
+  .sched td:first-child{width:34px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--grn);font-size:11px}
+  .sched td:nth-child(2){font-weight:600;letter-spacing:-.01em;padding-right:8px;word-break:keep-all}
+  .sched td:nth-child(3){color:var(--tx3);font-size:10.5px;text-align:right;word-break:keep-all}
+  .sched tr.on td:nth-child(2){color:var(--grn2)}
+
+  /* ---- saved ---- */
+  .saved-empty{font-size:12.5px;color:var(--tx3);line-height:1.8;margin:0;word-break:keep-all}
+  .sv{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1px solid rgba(232,234,231,.06)}
+  .sv:last-child{border-bottom:0}
+  .sv .svt{flex:1;min-width:0}
+  .sv .svk{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;letter-spacing:.14em;color:var(--grn)}
+  .sv .sve{font-size:12.5px;line-height:1.55;color:var(--tx);margin:3px 0 0;word-break:keep-all}
+  .sv .svm{font-size:10px;color:var(--tx3);margin-top:3px}
+  .x{appearance:none;border:1px solid rgba(232,234,231,.18);background:transparent;color:var(--tx3);
+    width:24px;height:24px;border-radius:999px;font-size:13px;line-height:1;cursor:pointer;flex:0 0 auto}
+
+  footer{margin:26px auto 0;max-width:430px;padding:0 14px}
+  footer p{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9.5px;line-height:1.8;
+    color:var(--tx3);letter-spacing:-.005em;margin:0;word-break:keep-all}
+  footer a{color:var(--tx2)}
+  .loading{font-size:12px;color:var(--tx3);padding:18px 0}
+</style>
+</head>
+<body>
+
+<div class="wrap top">
+  <div class="brand"><span class="dot"></span>GROWTH &amp; READING DESK</div>
+  <h1>성장 · 독서 데스크</h1>
+  <p class="lede">매일 3문장 · 영어 3문장 · 한 권의 칼럼 — <b>3F 개인·성장부</b></p>
+</div>
+
+<div class="asof" role="note" aria-label="데이터 기준일">
+  <span class="lbl">기준일</span><b id="asOfDate">—</b>
+  <span class="note" id="asOfNote">불러오는 중</span>
+</div>
+
+<nav class="wk" id="wkStrip" aria-label="요일별 분야 로테이션"></nav>
+
+<nav class="tabs" role="tablist" aria-label="화면 선택">
+  <button role="tab" id="tab-quote" aria-controls="p-quote" aria-selected="true" tabindex="0">3문장</button>
+  <button role="tab" id="tab-en" aria-controls="p-en" aria-selected="false" tabindex="-1">영어 3문장</button>
+  <button role="tab" id="tab-book" aria-controls="p-book" aria-selected="false" tabindex="-1">도서 칼럼</button>
+  <button role="tab" id="tab-arc" aria-controls="p-arc" aria-selected="false" tabindex="-1">아카이브</button>
+  <button role="tab" id="tab-mark" aria-controls="p-mark" aria-selected="false" tabindex="-1">보관함</button>
+</nav>
+
+<main class="wrap">
+  <section class="panel" id="p-quote" role="tabpanel" aria-labelledby="tab-quote">
+    <div class="phead"><h2>오늘의 의미 있는 3문장</h2><span class="cnt" id="qMeta">—</span></div>
+    <p class="pnote" id="qTheme"></p>
+    <div id="quoteList"><p class="loading">불러오는 중…</p></div>
+  </section>
+
+  <section class="panel" id="p-en" role="tabpanel" aria-labelledby="tab-en" hidden>
+    <div class="phead"><h2>오늘의 영어 3문장</h2><span class="cnt">EN · 3</span></div>
+    <p class="pnote">English Daily Studio 데이터에서 오늘 날짜로 고정 선정 — 소리튠·유창한 영어회화 1·Echo &amp; Recall 풀에서 한 문장씩.</p>
+    <div id="enStatus"></div>
+    <div id="enList"><p class="loading">불러오는 중…</p></div>
+    <a class="btn wide" id="enGo" href="../english-daily/?v=1">4개국 억양 · 5회 반복 · 루틴 완료<span class="go">›</span></a>
+  </section>
+
+  <section class="panel" id="p-book" role="tabpanel" aria-labelledby="tab-book" hidden>
+    <div class="phead"><h2>도서 칼럼</h2><span class="cnt" id="bkMeta">—</span></div>
+    <p class="pnote" id="bkTheme"></p>
+    <article class="card" id="mainBook"></article>
+    <article class="card" id="pairBook"></article>
+  </section>
+
+  <section class="panel" id="p-arc" role="tabpanel" aria-labelledby="tab-arc" hidden>
+    <div class="phead"><h2>아카이브</h2><span class="cnt" id="arcCount">—</span></div>
+    <div class="datesw">
+      <button class="btn ghost" id="dPrev" type="button" aria-label="이전 날짜">◀</button>
+      <span class="cur" id="dCur">—</span>
+      <button class="btn ghost" id="dNext" type="button" aria-label="다음 날짜">▶</button>
+      <button class="btn" id="dToday" type="button">오늘</button>
+    </div>
+    <div class="chips" id="catChips" role="group" aria-label="구분 필터"></div>
+    <div id="arcList"><p class="loading">불러오는 중…</p></div>
+    <div class="sched" id="sched"></div>
+  </section>
+
+  <section class="panel" id="p-mark" role="tabpanel" aria-labelledby="tab-mark" hidden>
+    <div class="phead"><h2>보관함</h2><span class="cnt" id="mkCount">0</span></div>
+    <p class="pnote">문장과 책을 저장해 두면 이 기기에 남습니다. 저장한 문장은 나중에 다시 읽을 때 그대로 꺼내 볼 수 있습니다.</p>
+    <div class="card" id="savedList"></div>
+    <div class="row" style="margin-top:4px">
+      <button class="btn ghost" id="mkClear" type="button">보관함 비우기</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><b style="color:#AEB9B5">Growth &amp; Reading Desk</b> — 3F 개인·성장부 · 월~일 요일 로테이션 · 모든 판단은 대표님이 합니다.<br>
+  문장 출처: 오크트리 캐피털 메모 · 웨스코 연차보고서 · 세네카. 도서 정보: 국일증권경제연구소 · 서삼독.<br>
+  <a href="../apps/">Daily Radar Hub</a> · <a href="../english-daily/?v=1">English Daily Studio</a> · <a href="../ai-office/">AI 오피스</a></p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 상태 ================= */
+  var ST_KEY = "reading_desk_v1";
+  var state = {
+    index:null, issue:null, date:null,
+    tab:"quote", cat:"전체",
+    saved:{}, lastDate:null,
+    en:null, enErr:null, enPicks:[]
+  };
+  var CATS = ["전체","최신서적","신규서적","고전"];
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function p2(n){ return (n<10?"0":"")+n; }
+  function ymd(d){ return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()); }
+  function pretty(iso){ return String(iso||"").replace(/-/g,"."); }
+  function hash32(str){
+    var h = 2166136261>>>0;
+    for(var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h,16777619)>>>0; }
+    return h>>>0;
+  }
+
+  /* ================= 저장 ================= */
+  function loadStore(){
+    try{
+      var raw = localStorage.getItem(ST_KEY);
+      if(!raw) return;
+      var d = JSON.parse(raw);
+      if(d && typeof d === "object"){
+        if(d.saved && typeof d.saved === "object") state.saved = d.saved;
+        if(typeof d.lastDate === "string") state.lastDate = d.lastDate;
+      }
+    }catch(e){}
+  }
+  function persist(){
+    try{
+      localStorage.setItem(ST_KEY, JSON.stringify({v:1, saved:state.saved, lastDate:state.date}));
+      state.lastDate = state.date;
+    }catch(e){}
+  }
+
+  /* ================= 탭 ================= */
+  var TABS = ["quote","en","book","arc","mark"];
+  function setTab(name){
+    if(TABS.indexOf(name)<0) return;
+    state.tab = name;
+    TABS.forEach(function(t){
+      var btn = $("tab-"+t), pan = $("p-"+t);
+      var on = (t===name);
+      btn.setAttribute("aria-selected", on?"true":"false");
+      btn.tabIndex = on?0:-1;
+      if(on) pan.removeAttribute("hidden"); else pan.setAttribute("hidden","");
+    });
+    if(name==="mark") renderSaved();
+    if(name==="arc") renderArchive();
+  }
+
+  /* ================= 요일 스트립 ================= */
+  function renderWeek(){
+    var host = $("wkStrip");
+    if(!state.index || !state.index.rotation){ host.innerHTML=""; return; }
+    var day = state.issue ? state.issue.weekday : null;
+    host.innerHTML = state.index.rotation.map(function(r){
+      return '<div class="d'+(r.day===day?" on":"")+'"><span class="wd">'+esc(r.day)+'</span>'
+        + '<span class="th">'+esc(r.short)+'</span></div>';
+    }).join("");
+  }
+
+  /* ================= 3문장 ================= */
+  function renderQuotes(){
+    var iss = state.issue;
+    if(!iss){ return; }
+    $("asOfDate").textContent = pretty(iss.asOf || iss.date);
+    $("asOfNote").textContent = "· " + (iss.weekdayFull||"") + " · " + (iss.theme||"")
+      + " · " + (iss.main && iss.main.tag ? iss.main.tag : "");
+    $("qMeta").textContent = String((iss.quotes||[]).length) + " SENTENCES";
+    $("qTheme").textContent = iss.quoteTheme || "";
+
+    var host = $("quoteList");
+    host.innerHTML = (iss.quotes||[]).map(function(q, i){
+      var on = !!state.saved[q.id];
+      return '<article class="card q">'
+        + '<div class="qtop"><span class="qnum">'+p2(i+1)+'</span>'
+        + '<button class="btn bm'+(on?" on":"")+'" type="button" data-bm="'+esc(q.id)+'" '
+        + 'aria-pressed="'+(on?"true":"false")+'">'+(on?"★ 저장됨":"☆ 저장")+'</button></div>'
+        + '<p class="qen">“'+esc(q.en)+'”</p>'
+        + '<p class="qko">'+esc(q.ko)+'</p>'
+        + '<p class="qsrc"><b>'+esc(q.author)+'</b> · '+esc(q.source)+'</p>'
+        + '<p class="insight">'+esc(q.insight)+'</p>'
+        + '</article>';
+    }).join("");
+  }
+
+  /* ================= 영어 3문장 ================= */
+  function pickEnglish(data, key){
+    var slots = ["sori","flu","echo"], pools = (data && data.pools) || {}, out = [];
+    slots.forEach(function(k, i){
+      var pool = pools[k] || [];
+      if(!pool.length) return;
+      var idx = hash32(key + "|" + k + "|" + i) % pool.length;
+      out.push({pool:k, item:pool[idx]});
+    });
+    return out;
+  }
+  var POOL_NAME = {sori:"소리튠", flu:"유창한 영어회화", echo:"Echo & Recall"};
+  function renderEnglish(){
+    var host = $("enList"), st = $("enStatus");
+    if(state.enErr){
+      st.innerHTML = '<p class="en-status">English Daily Studio 데이터를 불러오지 못했습니다('+esc(state.enErr)+'). '
+        + '오프라인이거나 잠시 문제가 있을 수 있어요. 아래 버튼으로 앱에서 바로 확인할 수 있습니다.</p>';
+      host.innerHTML = "";
+      return;
+    }
+    if(!state.en){ host.innerHTML = '<p class="loading">불러오는 중…</p>'; return; }
+    st.innerHTML = "";
+    if(!state.enPicks.length){
+      host.innerHTML = '<p class="en-status">오늘 문장을 고르지 못했습니다. English Daily Studio에서 직접 확인해 주세요.</p>';
+      return;
+    }
+    host.innerHTML = state.enPicks.map(function(pick, i){
+      var s = pick.item || pick, tip = s.tip || s.kl || "";
+      var meta = [s.tag, tip].filter(Boolean).join(" · ");
+      return '<article class="card en">'
+        + '<div class="en-top"><span class="qnum">'+p2(i+1)+'</span>'
+        + '<span class="tagpill">'+esc(POOL_NAME[pick.pool] || "문장")+'</span></div>'
+        + '<p class="sen">'+esc(s.en)+'</p>'
+        + '<p class="ko">'+esc(s.ko)+'</p>'
+        + (meta?'<p class="tip">'+esc(meta)+'</p>':'')
+        + '<div class="row">'
+        + '<button class="btn" type="button" data-tts="'+i+'" data-lang="en-US">▶ US</button>'
+        + '<button class="btn" type="button" data-tts="'+i+'" data-lang="en-GB">▶ UK</button>'
+        + '</div></article>';
+    }).join("");
+  }
+  function loadEnglish(){
+    if(!("fetch" in window)){ state.enErr = "fetch 미지원"; renderEnglish(); return; }
+    fetch("../english-daily/data.json", {cache:"no-cache"})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+      .then(function(d){
+        state.en = d;
+        state.enPicks = pickEnglish(d, state.date || ymd(new Date()));
+        renderEnglish();
+      })
+      .catch(function(e){
+        state.enErr = (e && e.message) ? e.message : "network";
+        renderEnglish();
+      });
+  }
+  function speak(text, lang){
+    if(!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined"){
+      $("enStatus").innerHTML = '<p class="en-status">이 브라우저는 음성 재생을 지원하지 않습니다. English Daily Studio에서 재생해 주세요.</p>';
+      return;
+    }
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = lang; u.rate = 0.95; u.pitch = 1;
+      var vs = window.speechSynthesis.getVoices() || [];
+      var prefix = lang.slice(0,5).toLowerCase();
+      for(var i=0;i<vs.length;i++){
+        if(String(vs[i].lang||"").toLowerCase().replace(/_/g,"-").indexOf(prefix)===0){ u.voice = vs[i]; break; }
+      }
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ================= 도서 칼럼 ================= */
+  function bookCard(b, key, kind){
+    var on = !!state.saved[key];
+    var core = (b.core||[]).map(function(c){
+      return '<li>'+esc(c)+'</li>';
+    }).join("");
+    var body = "";
+    if(kind==="main" && b.body){
+      body = b.body.map(function(s){
+        return '<h3 class="sec-h">'+esc(s.h)+'</h3><p class="sec-p">'+esc(s.p)+'</p>';
+      }).join("");
+    }
+    return '<div class="qtop" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">'
+      + '<span class="tag t-'+esc(b.tag)+'">'+esc(b.tag)+'</span>'
+      + '<button class="btn bm'+(on?" on":"")+'" type="button" data-bm-book="'+esc(key)+'" '
+      + 'aria-pressed="'+(on?"true":"false")+'">'+(on?"★ 저장됨":"☆ 저장")+'</button></div>'
+      + '<h2 class="bk-title">'+esc(b.title)+'</h2>'
+      + '<p class="bk-sub">'+esc(b.sub||"")+'</p>'
+      + '<p class="bk-meta">'+esc(b.author)+(b.trans?' · '+esc(b.trans):'')+'</p>'
+      + '<p class="bk-meta"><span>'+esc(b.pub||"")+'</span>'+(b.isbn?' · ISBN '+esc(b.isbn):'')+'</p>'
+      + '<div class="core"><span class="ch">CORE MESSAGE · 3줄</span><ul>'+core+'</ul></div>'
+      + (b.whyToday?'<p class="why">'+esc(b.whyToday)+'</p>':'')
+      + body
+      + (b.question?'<div class="qbox"><span class="lbl">DISCUSSION QUESTION</span><p>'+esc(b.question)+'</p></div>':'')
+      + (b.connect?'<p class="connect">'+esc(b.connect)+'</p>':'');
+  }
+  function renderBook(){
+    var iss = state.issue;
+    if(!iss || !iss.main){ return; }
+    $("bkMeta").textContent = pretty(iss.date) + " · " + (iss.weekday||"");
+    $("bkTheme").textContent = (iss.theme||"") + (iss.themeNote?" — "+iss.themeNote:"");
+    var m = $("mainBook"), p = $("pairBook");
+    m.innerHTML = bookCard(iss.main, "bk:"+iss.date+":main", "main");
+    if(iss.pair){
+      p.innerHTML = bookCard(iss.pair, "bk:"+iss.date+":pair", "pair");
+      p.removeAttribute("hidden");
+    }else{
+      p.innerHTML = ""; p.setAttribute("hidden","");
+    }
+  }
+
+  /* ================= 아카이브 ================= */
+  function issuesSorted(){
+    var arr = (state.index && state.index.issues) ? state.index.issues.slice() : [];
+    arr.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+    return arr;
+  }
+  function renderArchive(){
+    if(!state.index) return;
+    var all = issuesSorted();
+    $("arcCount").textContent = all.length + " ISSUE" + (all.length>1?"S":"");
+    $("dCur").textContent = state.date ? pretty(state.date) : "—";
+    var pos = -1;
+    for(var i=0;i<all.length;i++){ if(all[i].date===state.date){ pos=i; break; } }
+    $("dPrev").disabled = (pos<0 || pos>=all.length-1);
+    $("dNext").disabled = (pos<=0);
+    $("dPrev").style.opacity = $("dPrev").disabled? ".35":"1";
+    $("dNext").style.opacity = $("dNext").disabled? ".35":"1";
+
+    $("catChips").innerHTML = CATS.map(function(c){
+      return '<button class="chip" type="button" data-cat="'+esc(c)+'" aria-pressed="'
+        + (state.cat===c?"true":"false")+'">'+esc(c)+'</button>';
+    }).join("");
+
+    var list = all.filter(function(it){ return state.cat==="전체" || it.tag===state.cat; });
+    $("arcList").innerHTML = list.length ? list.map(function(it){
+      return '<button class="iss" type="button" data-date="'+esc(it.date)+'" aria-current="'
+        + (it.date===state.date?"true":"false")+'">'
+        + '<span class="l1"><span class="dt">'+esc(pretty(it.date))+' <span style="color:#7E8C88">('+esc(it.weekday)+')</span></span>'
+        + '<span class="tag t-'+esc(it.tag)+'">'+esc(it.tag)+'</span></span>'
+        + '<span class="tt">'+esc(it.mainTitle)+'</span>'
+        + '<span class="mt">'+esc(it.theme)+' · 짝꿍 '+esc(it.pairTitle||"—")+'</span>'
+        + '</button>';
+    }).join("") : '<p class="saved-empty">이 구분의 회차가 아직 없습니다. 요일 로테이션에 따라 채워집니다.</p>';
+
+    if(state.index.rotation){
+      $("sched").innerHTML = '<div class="phead" style="margin-bottom:6px"><h2 style="font-size:12.5px">요일별 분야 로테이션</h2>'
+        + '<span class="cnt">MON–SUN</span></div><table>'
+        + state.index.rotation.map(function(r){
+            return '<tr'+(state.issue && r.day===state.issue.weekday?' class="on"':'')+'>'
+              + '<td>'+esc(r.day)+'</td><td>'+esc(r.theme)+'</td><td>'+esc(r.desc)+'</td></tr>';
+          }).join("")
+        + '</table>';
+    }
+  }
+
+  /* ================= 보관함 ================= */
+  function renderSaved(){
+    var keys = Object.keys(state.saved);
+    $("mkCount").textContent = keys.length + " SAVED";
+    var host = $("savedList");
+    if(!keys.length){
+      host.innerHTML = '<p class="saved-empty">아직 저장한 것이 없습니다. 3문장 카드나 도서 칼럼의 <b>☆ 저장</b>을 누르면 여기에 모입니다.</p>';
+      return;
+    }
+    keys.sort(function(a,b){
+      var da=state.saved[a].at||"", db=state.saved[b].at||"";
+      return da<db?1:(da>db?-1:0);
+    });
+    host.innerHTML = keys.map(function(k){
+      var it = state.saved[k] || {};
+      var label = it.type==="book" ? "BOOK" : "SENTENCE";
+      var main = it.type==="book" ? (it.title||"") : (it.en||"");
+      var meta = [it.meta||"", it.date?pretty(it.date):""].filter(Boolean).join(" · ");
+      return '<div class="sv"><div class="svt"><span class="svk">'+label+'</span>'
+        + '<p class="sve">'+esc(main)+'</p>'
+        + (meta?'<p class="svm">'+esc(meta)+'</p>':'')
+        + '</div><button class="x" type="button" data-rm="'+esc(k)+'" aria-label="삭제">×</button></div>';
+    }).join("");
+  }
+  function toggleSave(id, meta){
+    if(state.saved[id]){ delete state.saved[id]; }
+    else { meta.at = new Date().toISOString(); state.saved[id] = meta; }
+    persist();
+    renderSaved();
+    renderQuotes();
+    renderBook();
+  }
+
+  /* ================= 데이터 로드 ================= */
+  function applyIssue(iss){
+    state.issue = iss;
+    state.date = iss.date;
+    document.title = "Growth & Reading Desk · " + pretty(iss.date) + " (" + iss.weekday + ")";
+    renderQuotes();
+    renderBook();
+    renderWeek();
+    renderArchive();
+    persist();
+  }
+  function loadIssue(date){
+    return fetch("data/"+date+".json", {cache:"no-cache"})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+      .then(function(d){ applyIssue(d); return d; })
+      .catch(function(e){
+        $("quoteList").innerHTML = '<p class="en-status">회차 데이터('+esc(date)+'.json)를 불러오지 못했습니다 — '
+          + esc(e && e.message ? e.message : "network") + '</p>';
+      });
+  }
+
+  function init(){
+    loadStore();
+    bind();
+    if(!("fetch" in window)){
+      $("quoteList").innerHTML = '<p class="en-status">이 브라우저에서는 데이터를 불러올 수 없습니다.</p>';
+      return;
+    }
+    fetch("data/index.json", {cache:"no-cache"})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+      .then(function(idx){
+        state.index = idx;
+        renderWeek();
+        var dates = issuesSorted().map(function(x){ return x.date; });
+        var today = ymd(new Date());
+        var pick = null;
+        if(state.lastDate && dates.indexOf(state.lastDate)>=0) pick = state.lastDate;
+        else if(dates.indexOf(today)>=0) pick = today;
+        else pick = dates[0] || null;
+        if(!pick){
+          $("quoteList").innerHTML = '<p class="en-status">아직 발행된 회차가 없습니다.</p>';
+          return;
+        }
+        return loadIssue(pick).then(function(){ loadEnglish(); });
+      })
+      .catch(function(e){
+        $("asOfNote").textContent = "· 데이터 로드 실패";
+        $("quoteList").innerHTML = '<p class="en-status">data/index.json을 불러오지 못했습니다 — '
+          + esc(e && e.message ? e.message : "network") + '</p>';
+        loadEnglish();
+      });
+  }
+
+  /* ================= 이벤트 ================= */
+  function bind(){
+    TABS.forEach(function(t){
+      var btn = $("tab-"+t);
+      btn.addEventListener("click", function(){ setTab(t); });
+    });
+    var tabsHost = document.querySelector(".tabs");
+    tabsHost.addEventListener("keydown", function(ev){
+      var i = TABS.indexOf(state.tab), n = -1;
+      if(ev.key==="ArrowRight") n = (i+1)%TABS.length;
+      else if(ev.key==="ArrowLeft") n = (i-1+TABS.length)%TABS.length;
+      else if(ev.key==="Home") n = 0;
+      else if(ev.key==="End") n = TABS.length-1;
+      if(n>=0){ ev.preventDefault(); setTab(TABS[n]); $("tab-"+TABS[n]).focus(); }
+    });
+
+    document.addEventListener("click", function(ev){
+      var t = ev.target;
+      if(!t || !t.closest) return;
+
+      var bm = t.closest("[data-bm]");
+      if(bm){
+        var id = bm.getAttribute("data-bm");
+        var q = null;
+        (state.issue && state.issue.quotes || []).forEach(function(x){ if(x.id===id) q = x; });
+        if(q) toggleSave(id, {type:"sentence", en:q.en, meta:q.author, date:state.date});
+        return;
+      }
+      var bb = t.closest("[data-bm-book]");
+      if(bb && state.issue){
+        var k = bb.getAttribute("data-bm-book");
+        var part = /:pair$/.test(k) ? state.issue.pair : state.issue.main;
+        if(part) toggleSave(k, {type:"book", title:part.title, meta:part.author + " · " + part.tag, date:state.date});
+        return;
+      }
+      var tts = t.closest("[data-tts]");
+      if(tts){
+        var i = parseInt(tts.getAttribute("data-tts"),10);
+        var lang = tts.getAttribute("data-lang") || "en-US";
+        var item = state.enPicks[i];
+        if(item) speak((item.item||item).en, lang);
+        return;
+      }
+      var rm = t.closest("[data-rm]");
+      if(rm){
+        delete state.saved[rm.getAttribute("data-rm")];
+        persist(); renderSaved(); renderQuotes(); renderBook();
+        return;
+      }
+      var chip = t.closest("[data-cat]");
+      if(chip){ state.cat = chip.getAttribute("data-cat"); renderArchive(); return; }
+      var iss = t.closest("[data-date]");
+      if(iss){
+        var d = iss.getAttribute("data-date");
+        if(d && d!==state.date){ loadIssue(d); setTab("book"); }
+        return;
+      }
+    });
+
+    $("dPrev").addEventListener("click", function(){ step(1); });
+    $("dNext").addEventListener("click", function(){ step(-1); });
+    $("dToday").addEventListener("click", function(){
+      var dates = issuesSorted().map(function(x){ return x.date; });
+      var today = ymd(new Date());
+      if(dates.indexOf(today)>=0) loadIssue(today);
+      else if(dates.length) loadIssue(dates[0]);
+      setTab("book");
+    });
+    $("mkClear").addEventListener("click", function(){
+      state.saved = {}; persist(); renderSaved(); renderQuotes(); renderBook();
+    });
+    $("enGo").addEventListener("click", function(){
+      try{ localStorage.setItem("reading_desk_from", state.date || ""); }catch(e){}
+    });
+  }
+  function step(dir){
+    var all = issuesSorted();
+    var pos = -1;
+    for(var i=0;i<all.length;i++){ if(all[i].date===state.date){ pos=i; break; } }
+    var next = pos + dir;
+    if(next<0 || next>=all.length) return;
+    loadIssue(all[next].date);
+    setTab("book");
+  }
+
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>

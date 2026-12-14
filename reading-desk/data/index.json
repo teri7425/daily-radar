@@ -1,0 +1,26 @@
+{
+  "app": "Growth & Reading Desk",
+  "updated": "2026-12-14",
+  "rotation": [
+    { "wd": 1, "day": "월", "short": "투자", "theme": "투자·거시경제", "desc": "최신 베스트셀러 · 투자 고전" },
+    { "wd": 2, "day": "화", "short": "AI·테크", "theme": "AI·테크·미래변화", "desc": "최신 트렌드 신간" },
+    { "wd": 3, "day": "수", "short": "감사·경영", "theme": "감사·경영·의사결정", "desc": "신규 실무·전략서" },
+    { "wd": 4, "day": "목", "short": "인문·고전", "theme": "인문·철학·역사", "desc": "동서양 고전" },
+    { "wd": 5, "day": "금", "short": "심리·대화", "theme": "심리·대화·가족소통", "desc": "신규·에세이" },
+    { "wd": 6, "day": "토", "short": "인물·기업", "theme": "인물·기업 케이스", "desc": "평전·기업사" },
+    { "wd": 0, "day": "일", "short": "주간 회고", "theme": "주간 사색 & 6일 문장 회고", "desc": "고전·에세이" }
+  ],
+  "issues": [
+    {
+      "date": "2026-12-14",
+      "weekday": "월",
+      "theme": "투자·거시경제",
+      "tag": "고전",
+      "mainTitle": "현명한 투자자",
+      "mainAuthor": "벤저민 그레이엄",
+      "pairTitle": "돈의 방정식",
+      "pairTag": "신규서적",
+      "quoteCount": 3
+    }
+  ]
+}

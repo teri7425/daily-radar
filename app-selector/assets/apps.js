@@ -1,4 +1,4 @@
-/* App Council — 보유 앱 인벤토리 (2026-12-12 기준 36종)
+/* App Council — 보유 앱 인벤토리 (2026-12-14 기준 37종)
    repo: teri7425/daily-radar (Family Desk만 별도 family 저장소, Portfolio Desk는 피클 비공개 미니앱)
    모두 단일 HTML + localStorage, 390px 모바일 PWA
    url   = 실제 라이브 주소( https://teri7425.github.io/daily-radar/... )
@@ -88,6 +88,9 @@ window.AC_APPS = [
     tags: ['여행일정', '항공', '엑셀'] },
 
   /* ---- 영어 학습 ---- */
+  { name: 'Growth & Reading Desk', path: '/reading-desk/', url: 'https://teri7425.github.io/daily-radar/reading-desk/', domain: '영어 학습', auto: '매일 1칼럼·3문장 (발행은 사람이)',
+    role: '3F 성장부 통합 데스크 — 오늘의 의미 있는 3문장, English Daily 데이터 연동 영어 3문장, 요일별 도서 칼럼(최신·신규·고전)과 짝꿍 책. 아카이브·구분 필터·북마크.',
+    tags: ['독서', '3문장', '도서칼럼', '고전', '요일로테이션', '북마크'] },
   { name: 'English Daily Studio', path: '/english-daily/', url: 'https://teri7425.github.io/daily-radar/english-daily/', domain: '영어 학습', auto: '매일 3문장 · 루틴 연동',
     role: '매일 3문장 반복 훈련에 4개국 억양을 붙이고, 다 끝내면 퀵 투두·Morning Command의 영어 루틴을 자동 완료 처리한다.',
     tags: ['매일3문장', '억양', '루틴연동', '반복'] },

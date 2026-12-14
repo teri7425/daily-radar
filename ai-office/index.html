@@ -553,6 +553,7 @@ var CAT = [
   {id:"w5", g:"W5", n:"AI Weekly 5min", u:"../ai-weekly/", k:"auto", s:"매주 일 10:00"},
   {id:"yt", g:"YT", n:"유튜브 데스크", u:"../youtube-desk/", k:"auto", s:"매일 06:00"},
   {id:"ed", g:"ED", n:"English Daily Studio", u:"../english-daily/", k:"auto", s:"루틴 연동"},
+  {id:"rd", g:"RD", n:"Growth & Reading Desk", u:"../reading-desk/", k:"input", s:"매일 3문장·도서 칼럼"},
   {id:"fe", g:"FE", n:"유창한 영어회화 1", u:"../fluent-english/", k:"build", s:"107장 내장"},
   {id:"cm", g:"CM", n:"Chunk Map Studio", u:"../english-map/", k:"build", s:"청크 조립"},
   {id:"er", g:"ER", n:"Echo & Recall", u:"../echo-recall/", k:"build", s:"SRS 회상"},
@@ -571,7 +572,7 @@ var CAT = [
   {id:"sb", g:"SB", n:"Spot Brief.", u:"../spot-brief/", k:"auto", s:"월 2회 점검"},
   {id:"tr", g:"TR", n:"Travel Desk", u:"../travel-desk/", k:"input", s:"스페인 8박 9일"},
   {id:"ap", g:"AP", n:"App Council", u:"../app-selector/", k:"ai", s:"주간 아이디어 토론"},
-  {id:"hub", g:"DH", n:"Daily Radar Hub", u:"../apps/", k:"auto", s:"34종 입구", hide:true},
+  {id:"hub", g:"DH", n:"Daily Radar Hub", u:"../apps/", k:"auto", s:"36종 입구", hide:true},
   {id:"reg", g:"RG", n:"규제동향 브리핑", u:"../audit-council/", k:"auto", s:"매일 07:00", hide:true},
   {id:"pf", g:"PF", n:"Portfolio Desk", u:"", k:"input", s:"비공개 미니앱 · 앱에서 열기", hide:true}
 ];
@@ -580,7 +581,7 @@ var FLOOR_APPS = {
   f6:["mc"],
   f5:["iv","md","sr","mv","ta","ic","pf"],
   f4:["as","aw","ac","reg"],
-  f3:["ed","s1","yt","am","w5","td","ht"],
+  f3:["ed","rd","s1","yt","am","w5","td","ht"],
   f2:["fd","bd","tr","qt","ld"],
   f1:["ao","hub","ap","sb"]
 };
@@ -593,11 +594,11 @@ var FLOORS = [
   {id:"f4", code:"4F", name:"업무 · 감사부", short:"감사부", lead:"감사부장", kind:"audit",
    desc:"착안점 → 리스크 → 증적 → 질의서 → 보고서, 5단계 게이트를 통과해야 다음 단계가 열립니다. 대표님 최종 통과만 6F 결재 줄로 올라옵니다."},
   {id:"f3", code:"3F", name:"개인 · 성장부", short:"성장부", lead:"학습·트렌드 팀장", kind:"growth",
-   desc:"매일 3문장 영어 루틴과 트렌드 3종을 오전에 끝내고, 그 위에 AI 매거진의 오늘 기획과 트렌드 3각도 아이디어를 세웁니다. 앱은 기록을 쌓고, 무엇을 읽고 버릴지는 대표님이 정합니다."},
+   desc:"매일 3문장(의미 있는 문장·영어)과 요일별 도서 칼럼, 트렌드 3종을 오전에 끝내고, 그 위에 AI 매거진의 오늘 기획과 트렌드 3각도 아이디어를 세웁니다. 앱은 기록을 쌓고, 무엇을 읽고 버릴지는 대표님이 정합니다."},
   {id:"f2", code:"2F", name:"가족 · 생활부", short:"생활부", lead:"생활·일정 매니저", kind:"life",
    desc:"가족 일정·예산·여행·연차·투두를 한 층에서 봅니다. 여행 D-Day와 미완료 투두는 매일 아침 다시 계산되고, 중1 자녀의 진로·마음·취향을 공개 조사로 정리한 부모 리포트도 이 층에 같이 섭니다."},
   {id:"f1", code:"1F", name:"로비 · AI 연구소", short:"로비", lead:"AI 연구소", kind:"lab",
-   desc:"35종 앱의 입구와 상태를 한 판에 걸고, AI 연구소가 App Council·GitHub에서 온 기획 후보를 함께 세웁니다. 자동 갱신 앱은 스케줄대로, 직접 입력 앱은 열었을 때가 최신입니다."}
+   desc:"36종 앱의 입구와 상태를 한 판에 걸고, AI 연구소가 App Council·GitHub에서 온 기획 후보를 함께 세웁니다. 자동 갱신 앱은 스케줄대로, 직접 입력 앱은 열었을 때가 최신입니다."}
 ];
 
 /* ── 초기 상태 (Firebase가 비어 있을 때 화면을 채우는 시드) ──────── */
@@ -621,7 +622,7 @@ var SEED = {
     f4:{state:"DONE", note:"감사 1건 2단계 검토 · 규제동향 갱신", at:"08:10"},
     f3:{state:"DONE", note:"트렌드 2종 갱신 · AI 매거진 09:00 대기", at:"08:00"},
     f2:{state:"DONE", note:"이월 투두 7건 · 여행 D-12 · 자녀 리포트 4축", at:"08:30"},
-    f1:{state:"DONE", note:"35종 기준일 점검 · 4대 축·아이디어 반영", at:"08:30"}
+    f1:{state:"DONE", note:"36종 기준일 점검 · 4대 축·아이디어 반영", at:"08:30"}
   },
   approvals:{
     a1:{id:"a1", no:1, title:"《Valuation Engine 2.0.2》 수정본 제작", dept:"5F 투자부", floor:"5F",
@@ -660,7 +661,7 @@ var SEED = {
     l0800:{t:"08:00", f:"3F", s:"DONE", x:"실시간 트렌드 갱신", d:"에스트라 25,400원 1위 교체 · 아이디어 3각도 8건"},
     l0801:{t:"08:00", f:"2F", s:"DONE", x:"3초 퀵 투두 → 구글일정 동기화", d:"8시 회차 · 이월 7건 유지"},
     l0900:{t:"08:30", f:"1F", s:"DONE", x:"아이디어 추천 정리", d:"App Council 10건 · GitHub 급상승 5·인기 5"},
-    l0930:{t:"08:30", f:"1F", s:"DONE", x:"35종 앱 기준일 점검", d:"자동 갱신 스케줄 정상"},
+    l0930:{t:"08:30", f:"1F", s:"DONE", x:"36종 앱 기준일 점검", d:"자동 갱신 스케줄 정상"},
     l0955:{t:"08:30", f:"6F", s:"WAIT", x:"비서실 — 5F 4대 축·2F 자녀 리포트 보고", d:"결재 줄 새 안건 없음"}
   }
 };
@@ -1405,11 +1406,11 @@ function obj2(){
 /* 1F — 로비·AI 연구소 */
 function obj1(){
   var o = [], i, j;
-  var b = boardR(2.55,8.25,20,74,'APP WALL · 35');
+  var b = boardR(2.55,8.25,20,74,'APP WALL · 36');
   for(i=0;i<9;i++){
     for(j=0;j<4;j++){
       var ax = 2.7 + i*0.6, az = 52 - j*8.4;
-      var on = (j*9+i) < 35;
+      var on = (j*9+i) < 36;
       b += poly([[ax,0,az],[ax+0.46,0,az],[ax+0.46,0,az+6.2],[ax,0,az+6.2]], on ? 'fill="rgba(52,224,161,'+(0.26+((i+j)%3)*0.11)+')" stroke="rgba(52,224,161,.6)" stroke-width=".35"' : 'fill="rgba(139,175,196,.1)" stroke="rgba(139,175,196,.22)" stroke-width=".35"');
     }
   }
@@ -1424,13 +1425,13 @@ function obj1(){
   o.push({z:8.8, s:box(3.3,4.55,2.95,0.9,18,{t:'#2E4150',f:'#1D2C38',r:'#17232D',st:'rgba(52,224,161,.38)'})
     + slab(3.24,4.52,3.07,0.98,18,22,{t:'#3A5265',f:'#243644',r:'#1D2A35',st:'rgba(52,224,161,.6)'})
     + monitor(3.65,4.6,0.68,22)});
-  o.push({z:10.1, s:person(4.85,4.1,{c:'#34E0A1', live:true}) + bubble(px(4.85,4.1,0)[0]+24, px(4.85,4.1,0)[1]-32, '35종 정상') });
+  o.push({z:10.1, s:person(4.85,4.1,{c:'#34E0A1', live:true}) + bubble(px(4.85,4.1,0)[0]+24, px(4.85,4.1,0)[1]-32, '36종 정상') });
   o.push({z:11.4, s:person(7.5,3.05,{c:'#8FD3FF'})});
   o.push({z:3.2, s:plant(0.65,3.05)});
   o.push({z:12, s:plant(8.35,5.45)});
   o.push({z:13, s:zoneLabel(1.22,2.75,0,'엘리베이터')});
   o.push({z:19, s:zoneLabel(4.85,6.0,0,'프런트')});
-  o.push({z:20, s:tagBox(px(5.4,0.34,0)[0], 30, '35 APPS', 'done')});
+  o.push({z:20, s:tagBox(px(5.4,0.34,0)[0], 30, '36 APPS', 'done')});
   return o;
 }
 
