@@ -343,9 +343,11 @@
   function renderQuotes(){
     var iss = state.issue;
     if(!iss){ return; }
+    var todayStr = ymd(new Date());
     $("asOfDate").textContent = pretty(iss.asOf || iss.date);
     $("asOfNote").textContent = "· " + (iss.weekdayFull||"") + " · " + (iss.theme||"")
-      + " · " + (iss.main && iss.main.tag ? iss.main.tag : "");
+      + " · " + (iss.main && iss.main.tag ? iss.main.tag : "")
+      + (iss.date !== todayStr ? " · 최근 회차" : "");
     $("qMeta").textContent = String((iss.quotes||[]).length) + " SENTENCES";
     $("qTheme").textContent = iss.quoteTheme || "";
 
