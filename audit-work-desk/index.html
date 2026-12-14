@@ -500,6 +500,25 @@
   .flow .fn.on{border-color:var(--green-line);background:var(--green-soft)}
   .flow .fn.on span{color:var(--green)}
 
+
+  /* ── 수치 의미 · 점검 적용 포인트 ─────────────────────── */
+  .numsense{margin-top:10px;padding:10px 11px 11px;border-radius:12px;background:var(--green-soft);border:1px solid var(--green-line)}
+  .numsense .ns-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:850;color:var(--green);letter-spacing:.02em}
+  .numsense .ns-h i{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:var(--green);font-style:normal}
+  .numsense .ns-flow{margin:6px 0 0;font-size:12.2px;line-height:1.55;color:var(--text2);word-break:keep-all}
+  .numsense .ns-flow b{color:#fff;font-weight:800}
+  .numsense .ns-m{margin:7px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .numsense .ns-m li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:start}
+  .numsense .ns-m li>b{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--green);white-space:nowrap;padding-top:1px}
+  .numsense .ns-m li>span{font-size:12.2px;line-height:1.5;color:var(--text2);word-break:keep-all;overflow-wrap:anywhere}
+  .numsense .ns-a{margin-top:9px;padding-top:8px;border-top:1px dashed var(--green-line)}
+  .numsense .ns-a .k{display:block;font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.03em;color:var(--green)}
+  .numsense .ns-a ol{margin:5px 0 0;padding:0 0 0 17px;display:flex;flex-direction:column;gap:5px}
+  .numsense .ns-a li{font-size:12.3px;line-height:1.5;color:var(--text2);word-break:keep-all;overflow-wrap:anywhere}
+  .numsense .ns-a li::marker{color:var(--green);font-family:var(--mono);font-weight:800;font-size:11px}
+  .numsense .ns-a li b{color:#fff;font-weight:800}
+  .numsense .ns-a li em{font-style:normal;color:var(--green);font-weight:800}
+  .ns-proc{display:block;margin-top:3px;font-size:11.8px;line-height:1.5;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -689,6 +708,8 @@
       </div>
       <div id="ptabBox"></div>
     </div>
+
+    <div id="senseBox"></div>
 
     <div class="card">
       <div class="row-between">
@@ -1191,6 +1212,84 @@
   function feedSource(){
     return S.feedDoc || null;
   }
+
+  /* ══════════════════════════════════════════════════════════
+     수치 의미 · 점검 적용 포인트
+     규제 수치와 리스크 점수를 '감사인이 무엇을 확인하는가'로 번역합니다.
+     실사·회사명·개인정보는 쓰지 않습니다(공개 저장소).
+     ══════════════════════════════════════════════════════════ */
+  var AU_RULES = [
+    [/사잇돌|중금리|인정금리/,
+      "중금리 상품은 조달금리와 인정금리 상한 사이에서 공급 여력이 갈립니다. 금리 상한 준수와 중신용 배정 이행을 같은 표본에서 확인해야 합니다."],
+    [/여전채|조달|크레딧라인|스프레드|스와프/,
+      "여전채 금리는 카드·캐피탈의 원가입니다. 미인출 한도·약정 수수료를 빼고 표시하면 실질 조달금리가 낮아 보이므로, 공시와 실제 약정을 대조합니다."],
+    [/주담대|가계|RWA|위험가중|가계부채/,
+      "주담대 금리·위험가중치는 가계부채 규제의 강도입니다. 위험가중치 상향은 자본비용 상향이라 잔액 재분류가 전산에 반영됐는지가 점검 대상입니다."],
+    [/연체율|대손|충당금|고정이하/,
+      "연체율은 경기보다 1~2분기 늦게 움직입니다. 총량보다 중신용·중금리 상품별로 쪼개고, 대손 적립이 실제 상각 흐름과 맞는지 봅니다."],
+    [/유출|침해|무단이체|건수|건\b|만건/,
+      "건수는 규모가 아니라 모집단 대비 비율입니다. 중복 제거 기준·통보 대상·사고에서 차단까지 걸린 시간을 함께 봐야 실제 위험도가 나옵니다."],
+    [/D-|시행|마감|시행일|적용/,
+      "시행일은 ‘공포일’이 아니라 ‘적용일’입니다. 신규·기존 계약에 각각 언제 적용되는지, 전산 반영일과 약관 개정일이 같은지 확인합니다."],
+    [/조항|약관|시정|불공정/,
+      "시정 요청은 유형(귀책 면제·일방 변경·환불 거부)으로 묶어 봅니다. 한 상품에서 고친 조항이 다른 상품 약관에 복제됐는지가 실제 점검 포인트입니다."],
+    [/자체점검|모의해킹|모의훈련|탐지|로그/,
+      "점검 ‘건수’보다 발견→개선의 폐쇄율과 소요일이 중요합니다. 미흡 0건이 개선 0건을 뜻하지는 않습니다."],
+    [/금리|bp|%/, "금리·비율은 기준(전년·전월·상한)과 비교해야 의미가 서고, 소수점 한 자리가 민원·과징금으로 이어질 수 있습니다."],
+    [/억원|조원|억|조/, "금액은 모집단 대비 비중으로 환산합니다. 같은 60억도 자금 규모 대비 몇 %인지에 따라 등급이 달라집니다."]
+  ];
+  var AU_UNIT = [
+    [/\d\s*조/, "1조=1,000억×10 — 회사 자금 규모와 견줘 위험도를 매깁니다.", "u조"],
+    [/\d\s*억/, "억 단위는 자본·충당금 규모와 비교해야 크기가 잡힙니다.", "u억"],
+    [/\d+(\.\d+)?\s*%/, "비율은 기준선(전년·전월·상한)이 무엇인지에 따라 의미가 달라집니다.", "u%"],
+    [/\d[\d,]*\s*건/, "건수는 발생률(모집단 대비)로 환산해 비교합니다.", "u건"]
+  ];
+  function auMeaning(v, k, used){
+    var t = String(k || "") + " " + String(v || ""), i;
+    used = used || {};
+    for (i = 0; i < AU_RULES.length; i++) if (AU_RULES[i][0].test(t) && !used[AU_RULES[i][1]]) return { t: AU_RULES[i][1], k: "r" + i };
+    for (i = 0; i < AU_UNIT.length; i++) if (AU_UNIT[i][0].test(String(v || "")) && !used[AU_UNIT[i][2]]) return { t: AU_UNIT[i][1], k: AU_UNIT[i][2] };
+    return null;
+  }
+  function splitSteps(t){
+    return String(t || "").replace(/\s+/g, " ").split(/\s+·\s+|\s*→\s*/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 4);
+  }
+  /* 점수 밴드 — 영향도·발생가능성 1~5의 뜻과 요구 조치 */
+  var IMPACT = { 5: "재무·규제 제재(과징금·환수)·평판까지 번지는 손실", 4: "핵심 프로세스 중단·재작업", 3: "일부 고객·부서 영향", 2: "현업 불편·정정으로 종결", 1: "기록 오류 수준" };
+  var LIKELY = { 5: "이미 반복 발생(통제 미비 증적 있음)", 4: "1년 내 1회 이상", 3: "2~3년 내 1회", 2: "예외적 상황에서만", 1: "거의 없음" };
+  function band(score){
+    if (score >= 16) return { n: "심각", a: "즉시 이행점검(설계·운영) + 경영진 보고 + 3개월 내 보완계획 확정", cls: "r" };
+    if (score >= 10) return { n: "높음", a: "이번 분기 표본점검 + 통제 서술·한도 재확인", cls: "a" };
+    if (score >= 5) return { n: "보통", a: "연간 점검에 포함 + 자동화 통제 전환 검토", cls: "g" };
+    return { n: "낮음", a: "모니터링만, 다음 주기 재평가", cls: "g" };
+  }
+  function renderSense(){
+    var box = $("senseBox");
+    if (!box) return;
+    var items = sortedItems();
+    if (!items.length){ box.innerHTML = ""; return; }
+    var cnt = { hi: 0, mid: 0, low: 0, min: 0 };
+    items.forEach(function(it){ if (it.score >= 16) cnt.hi++; else if (it.score >= 10) cnt.mid++; else if (it.score >= 5) cnt.low++; else cnt.min++; });
+    var top = items[0], bd = band(top.score);
+    var h = "";
+    h += '<div class="numsense">';
+    h += '<div class="ns-h"><i></i>감사 수치의 의미 · 점검 적용 포인트</div>';
+    h += '<p class="ns-flow">점수 <b>' + top.score + '점</b> = 영향도 <b>' + top.i + '</b> × 발생가능성 <b>' + top.l + '</b>. '
+       + '16↑ <b>' + cnt.hi + '건</b> · 10~15 <b>' + cnt.mid + '건</b> · 5~9 <b>' + cnt.low + '건</b> · 4↓ <b>' + cnt.min + '건</b> — '
+       + '점수는 손실액이 아니라 <b>먼저 볼 순서</b>입니다.</p>';
+    h += '<ul class="ns-m">';
+    h += '<li><b>영향 ' + top.i + '</b><span>' + esc(IMPACT[top.i] || "") + ' — ‘이 통제가 없을 때 무엇이 막히는가’로 판단합니다.</span></li>';
+    h += '<li><b>발생 ' + top.l + '</b><span>' + esc(LIKELY[top.l] || "") + ' — 과거 발생 이력·자체점검 결과로 뒷받침합니다.</span></li>';
+    h += '</ul>';
+    h += '<div class="ns-a"><span class="k">1순위 ‘' + esc(String(top.t || "항목").slice(0, 40)) + '’ 점검 절차</span><ol>';
+    h += '<li><b>설계</b> — 규정·권한·한도가 문서로 있는지, 최신 개정이 반영됐는지 확인합니다.</li>';
+    h += '<li><b>운영</b> — 표본 <b>' + (5 * top.i) + '건 이상</b>에서 승인·증적·예외 처리를 확인합니다(영향도가 높을수록 표본을 늘립니다).</li>';
+    h += '<li><b>재발</b> — 같은 유형의 모니터링 지표와 경보 기준을 정하고 <b>' + (top.score >= 16 ? "월간" : "분기") + '</b> 보고에 올립니다.</li>';
+    h += '<li><b>보고</b> — ' + esc(bd.n) + ' 등급: ' + esc(bd.a) + '.</li>';
+    h += '</ol></div></div>';
+    box.innerHTML = h;
+  }
+
   function renderFeed(){
     var f = S.feed || FEED_FALLBACK;
     $("feedTag").textContent = "규제동향 · " + (f.time || "07:00");
@@ -1208,13 +1307,48 @@
     });
     var oldAct = $("feedCard").querySelector(".actbox");
     if(oldAct && oldAct.parentNode) oldAct.parentNode.removeChild(oldAct);
-    if(f.action){
-      var ab = el("div","actbox");
-      var t = document.createElement("b"); t.textContent = "감사·준법 포인트";
-      ab.appendChild(t);
-      ab.appendChild(document.createTextNode(f.action));
+    var oldSense = $("feedCard").querySelector(".numsense");
+    if(oldSense && oldSense.parentNode) oldSense.parentNode.removeChild(oldSense);
+    /* 규제 수치 → 의미 → 점검 포인트 */
+    var used = {}, rows = [];
+    (f.stats || []).slice(0, 4).forEach(function(st){
+      if (rows.length >= 3) return;
+      var m = auMeaning(st.v, st.k, used);
+      if (m){ used[m.k] = 1; rows.push({ v: st.v, m: m.t }); }
+    });
+    var steps = splitSteps(f.action);
+    if (rows.length || steps.length){
+      var box = el("div", "numsense");
+      var hh = el("div", "ns-h");
+      hh.appendChild(el("i"));
+      hh.appendChild(document.createTextNode("규제 수치의 의미 · 점검 적용 포인트"));
+      box.appendChild(hh);
+      if (rows.length){
+        var ul = document.createElement("ul");
+        ul.className = "ns-m";
+        rows.forEach(function(r){
+          var li = document.createElement("li");
+          var b = document.createElement("b"); b.textContent = r.v;
+          var sp = document.createElement("span"); sp.textContent = r.m;
+          li.appendChild(b); li.appendChild(sp);
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      }
+      if (steps.length){
+        var ab = el("div", "ns-a");
+        ab.appendChild(el("span", "k", "감사·준법 점검 · 현업 적용"));
+        var ol = document.createElement("ol");
+        steps.forEach(function(t){
+          var li = document.createElement("li");
+          li.textContent = t;
+          ol.appendChild(li);
+        });
+        ab.appendChild(ol);
+        box.appendChild(ab);
+      }
       var br = $("feedCard").querySelector(".btnrow");
-      if(br) $("feedCard").insertBefore(ab, br); else $("feedCard").appendChild(ab);
+      if (br) $("feedCard").insertBefore(box, br); else $("feedCard").appendChild(box);
     }
     $("feedMeta").textContent = (f.time || "07:00") + " · " + (f.name || "규제동향");
     if(f.dateLabel) $("asofDate").textContent = String(f.dateLabel).slice(0,10);
@@ -1969,7 +2103,7 @@
     $("reportOut").value = reportText("md");
   }
   function refreshViews(){
-    renderMatrix(); renderTable(); renderReport();
+    renderMatrix(); renderTable(); renderReport(); renderSense();
     $("itemSrc").textContent = "출처: " + ((S.itemSrc === "result" || S.itemSrc === "stage2") && S.result ? ("2단계 예상 리스크 · " + S.result.topic) : "직접 입력");
   }
   function renderTab2(){

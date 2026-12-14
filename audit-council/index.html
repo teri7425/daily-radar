@@ -15,7 +15,25 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Audit Council">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="./assets/app.css?v=1">
+<link rel="stylesheet" href="./assets/app.css?v=2">
+<style>
+/* ── 수치 의미 · 점검 적용 포인트 (감사 팀장 카드 아래) ───────── */
+.numsense{margin-top:10px;padding:10px 11px 11px;border-radius:12px;background:rgba(52,224,161,.055);border:1px solid rgba(52,224,161,.28)}
+.numsense .ns-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:850;color:#34E0A1;letter-spacing:.02em}
+.numsense .ns-h i{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:#34E0A1;font-style:normal}
+.numsense .ns-flow{margin:6px 0 0;font-size:12.2px;line-height:1.55;color:#C9D8CF;word-break:keep-all}
+.numsense .ns-flow b{color:#EAF4EF;font-weight:800}
+.numsense .ns-m{margin:7px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.numsense .ns-m li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:start}
+.numsense .ns-m li>b{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;font-weight:800;color:#34E0A1;white-space:nowrap;padding-top:1px}
+.numsense .ns-m li>span{font-size:12.2px;line-height:1.5;color:#C9D8CF;word-break:keep-all;overflow-wrap:anywhere}
+.numsense .ns-a{margin-top:9px;padding-top:8px;border-top:1px dashed rgba(52,224,161,.30)}
+.numsense .ns-a .k{display:block;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:11.5px;font-weight:800;letter-spacing:.03em;color:#34E0A1}
+.numsense .ns-a ol{margin:5px 0 0;padding:0 0 0 17px;display:flex;flex-direction:column;gap:5px}
+.numsense .ns-a li{font-size:12.3px;line-height:1.5;color:#C9D8CF;word-break:keep-all;overflow-wrap:anywhere}
+.numsense .ns-a li::marker{color:#34E0A1;font-weight:800;font-size:11px}
+.numsense .ns-a li b{color:#EAF4EF;font-weight:800}
+</style>
 </head>
 <body>
 <!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">기준일</span><b id="asofBarDate">2026.12.07</b><span class="note" id="asofBarNote">· 위원회 프롬프트·사례 기준</span></div><!-- asofbar:end -->
@@ -124,6 +142,8 @@
         <div id="optList"></div>
         <p class="hint" id="mgrNext"></p>
       </div>
+
+      <div class="hidden" id="reportWrap"></div>
 
       <div class="hidden" id="delivWrap">
         <div class="delivh"><h3>실무 산출물 5종</h3><small>눌러서 펼치기</small></div>
@@ -255,6 +275,127 @@
 <div id="printDoc"></div>
 
 <script src="./assets/presets.js?v=1"></script>
-<script src="./assets/app.js?v=1"></script>
+<script src="./assets/app.js?v=2"></script>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   수치 의미 · 점검 적용 포인트
+   팀장 카드의 숫자(쟁점 수·리스크 상·평균 우선순위)를
+   '감사인이 무엇을 확인하는가'로 번역합니다. 실사·회사명 없음.
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  var HOST_ID = 'mgrStats';
+
+  function num(s){ var m = String(s || '').match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null; }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function collect(){
+    var host = document.getElementById(HOST_ID);
+    var card = document.getElementById('mgrCard');
+    if (!host || !card || card.classList.contains('hidden')) return null;
+    var stats = {}, nodes = host.querySelectorAll('.stat');
+    for (var i = 0; i < nodes.length; i++){
+      var b = nodes[i].querySelector('b'), sp = nodes[i].querySelector('span');
+      if (b && sp) stats[sp.textContent.trim()] = b.textContent.trim();
+    }
+    var grade = { '상': 0, '중': 0, '하': 0 };
+    var chips = card.querySelectorAll('.rchip');
+    for (var j = 0; j < chips.length; j++){
+      var t = chips[j].textContent.replace('리스크', '').trim().charAt(0);
+      if (grade[t] != null) grade[t]++;
+    }
+    var prio = [];
+    var spans = card.querySelectorAll('.ascore span');
+    for (var k = 0; k < spans.length; k++){
+      var v = num(spans[k].textContent);
+      if (v != null) prio.push(v);
+    }
+    var next = (document.getElementById('mgrNext') || {}).textContent || '';
+    return { stats: stats, grade: grade, prio: prio, next: next.trim() };
+  }
+
+  function build(d){
+    var issues = num(d.stats['감사 쟁점']);
+    var hi = num(d.stats['리스크 상']);
+    var avg = num(d.stats['평균 우선순위']);
+    if (avg == null && d.prio.length){
+      avg = d.prio.reduce(function(a, b){ return a + b; }, 0) / d.prio.length;
+    }
+    var rows = [];
+    if (issues != null) rows.push({
+      v: issues + '',
+      m: issues <= 5
+        ? '검토 쟁점 ' + issues + '개 — 한 번의 착수 검토로 다룰 수 있는 크기입니다. 각 쟁점마다 증적 1종을 짝지어 두면 범위가 흔들리지 않습니다.'
+        : '검토 쟁점 ' + issues + '개 — 한 번에 다루기엔 넓습니다. 2~3개 묶음으로 나눠 1차 착수 범위를 좁히는 편이 안전합니다.'
+    });
+    if (hi != null) rows.push({
+      v: '상 ' + hi,
+      m: hi >= 2
+        ? '5인 중 ' + hi + '명이 ‘상’으로 본 영역 — 서로 다른 쟁점이 같은 통제(권한·로그·승인)에서 비롯됐는지 겹침부터 확인합니다.'
+        : (hi === 1
+          ? '‘상’ 1건 — 이 영역만 이행점검(설계·운영) 대상으로 올리고, 나머지는 표본 확인으로 남깁니다.'
+          : '‘상’ 0건 — 판단이 낮은 것이 아니라 증적이 부족한 경우가 많습니다. 2라운드 반박을 한 번 돌려 보세요.')
+    });
+    if (avg != null) rows.push({
+      v: avg.toFixed(1),
+      m: avg >= 4
+        ? '평균 우선순위 ' + avg.toFixed(1) + '/5 — 이번 분기 착수 대상입니다. 우선순위 5를 준 위원의 근거를 질의서 첫 항목으로 옮깁니다.'
+        : (avg >= 3
+          ? '평균 우선순위 ' + avg.toFixed(1) + '/5 — 다음 주기 계획에 넣고, 이번 분기는 증적 확보만 해 둡니다.'
+          : '평균 우선순위 ' + avg.toFixed(1) + '/5 — 아직 시급하지 않습니다. 대신 ‘왜 낮게 봤는지’를 기록해 두면 다음 판단이 빨라집니다.')
+    });
+    if (!rows.length) return '';
+
+    var h = '<div class="numsense" id="acSense">';
+    h += '<div class="ns-h"><i></i>감사 수치의 의미 · 점검 적용 포인트</div>';
+    var line = '리스크 등급 <b>상</b> = 통제 미작동·규제 제재 가능, <b>중</b> = 통제는 있으나 예외·수동 처리 의존, <b>하</b> = 문서·정비 수준.';
+    if (d.grade['상'] + d.grade['중'] + d.grade['하'] > 0){
+      line += ' 이번 검토는 <b>상 ' + d.grade['상'] + ' · 중 ' + d.grade['중'] + ' · 하 ' + d.grade['하'] + '</b>입니다.';
+    }
+    h += '<p class="ns-flow">' + line + '</p>';
+    h += '<ul class="ns-m">';
+    rows.forEach(function(r){ h += '<li><b>' + esc(r.v) + '</b><span>' + esc(r.m) + '</span></li>'; });
+    h += '</ul>';
+
+    var steps = [];
+    if (hi != null && hi > 0) steps.push('<b>이행점검</b> — ‘상’ 영역은 설계(규정·권한)와 운영(표본 <b>' + (10 + 5 * Math.min(4, hi)) + '건 이상</b>)을 나눠 확인합니다.');
+    else steps.push('<b>증적 보강</b> — ‘상’이 없으면 먼저 증적 목록을 채우고 2라운드 반박으로 등급을 다시 받습니다.');
+    if (avg != null && avg >= 4) steps.push('<b>질의서</b> — 우선순위 5를 준 위원의 근거를 첫 질문으로, 답변 기한을 함께 적습니다.');
+    steps.push('<b>반대 근거</b> — ‘유지·보류’를 고른 위원의 반론을 반증 조건으로 남겨, 결과가 나왔을 때 판단이 흔들리지 않게 합니다.');
+    if (d.next) steps.push('<b>다음 확인</b> — ' + esc(d.next.replace(/^다음 확인:\s*/, '')));
+    h += '<div class="ns-a"><span class="k">점검 적용 포인트</span><ol>';
+    steps.forEach(function(t){ h += '<li>' + t + '</li>'; });
+    h += '</ol></div></div>';
+    return h;
+  }
+
+  var last = '';
+  function render(){
+    var d = collect();
+    var host = document.getElementById(HOST_ID);
+    if (!d || !host) return;
+    var html = build(d);
+    if (!html) return;
+    if (html === last && document.getElementById('acSense')) return;
+    last = html;
+    var old = document.getElementById('acSense');
+    if (old) old.parentNode.removeChild(old);
+    var wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    var node = wrap.firstChild;
+    host.parentNode.insertBefore(node, host.nextSibling);
+  }
+
+  var t = null;
+  function schedule(){ clearTimeout(t); t = setTimeout(render, 120); }
+  var target = document.getElementById('dbMain');
+  if (target && window.MutationObserver){
+    new MutationObserver(schedule).observe(target, { childList: true, subtree: true });
+  }
+  window.addEventListener('load', schedule);
+  document.addEventListener('click', function(){ setTimeout(schedule, 260); }, true);
+  schedule();
+})();
+</script>
 </body>
 </html>

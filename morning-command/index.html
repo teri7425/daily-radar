@@ -171,6 +171,23 @@
     font-size:12.5px;line-height:1.46;color:var(--text2);word-break:keep-all;
   }
   .act b{display:block;margin-bottom:2px;font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--green-txt)}
+
+  /* ── 수치 의미 · 적용 포인트 ─────────────────────────── */
+  .numsense{margin-top:9px;padding:9px 10px 10px;border-radius:11px;background:rgba(52,224,161,.055);border:1px solid rgba(52,224,161,.20)}
+  .ns-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--green-txt)}
+  .ns-h i{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:var(--green);font-style:normal}
+  .ns-flow{margin-top:5px;font-size:12px;line-height:1.5;color:var(--text2);word-break:keep-all}
+  .ns-flow b{color:#fff;font-weight:800}
+  .ns-m{margin:7px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .ns-m li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:start}
+  .ns-m li>b{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--green-txt);white-space:nowrap;padding-top:1px}
+  .ns-m li>span{font-size:12.2px;line-height:1.5;color:var(--text2);word-break:keep-all;overflow-wrap:anywhere}
+  .ns-a{margin-top:9px;padding-top:8px;border-top:1px dashed rgba(52,224,161,.26)}
+  .ns-a .k{display:block;font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--green-txt)}
+  .ns-a ol{margin:5px 0 0;padding:0 0 0 17px;display:flex;flex-direction:column;gap:4px}
+  .ns-a li{font-size:12.5px;line-height:1.5;color:var(--text2);word-break:keep-all;overflow-wrap:anywhere}
+  .ns-a li::marker{color:var(--green-txt);font-family:var(--mono);font-weight:800;font-size:11px}
+  .ns-a li b{color:#fff;font-weight:800}
   .cfoot{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
   .clink{
     flex:1 1 auto;min-width:0;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--green-txt);
@@ -1037,6 +1054,148 @@
     return b;
   }
 
+  /* ══════════════════════════════════════════════════════════
+     4-b. 수치 의미 · 적용 포인트 (수치 → 왜 중요한가 → 오늘 무엇을 확인하나)
+     ══════════════════════════════════════════════════════════ */
+  /* 수치 해석 사전 — 라벨(k)에 걸리는 도메인 규칙. 데이터가 매일 바뀌어도
+     규칙은 라벨·단위에 걸리므로 해석 문장이 어긋나지 않습니다. */
+  var NUM_RULES = [
+    [/야간선물/,
+      "야간선물은 시초가의 예고일 뿐 종가의 예고가 아닙니다 — 갭업이 종가까지 유지되는지가 기준입니다."],
+    [/코스피|KOSPI|코스닥/i,
+      "지수는 등락률보다 ‘누가 팔았나’입니다. 외국인 순매도가 조 단위면 낙폭은 수급 사건으로 읽습니다."],
+    [/나스닥|S&P|SOX|다우|필라델피아/i,
+      "미장은 SOX(반도체)와 지수의 온도 차이로 봅니다 — SOX만 뜨거우면 AI 자금은 살아 있고 지수의 동행이 지속성 조건입니다."],
+    [/WTI|브렌트|유가/,
+      "유가는 정유·운송·물가에 2~3개월 늦게 옮습니다. 4개월 최저는 물가 부담 완화 신호입니다."],
+    [/비트코인|BTC|김프|도미넌스|업비트/i,
+      "가상자산은 위험선호 온도계입니다. 김프는 국내 쏠림, 도미넌스는 ‘비트코인으로 몰리는가’를 봅니다."],
+    [/원\/달러|환율/,
+      "원/달러 1원은 수출 결제와 외국인 환차에 동시에 작용합니다. 1,320원 아래가 외국인 복귀 구간입니다."],
+    [/국고|금리차|10Y|3Y|bp|금통위/,
+      "1bp=0.01%p. 장단기 금리차 평탄화는 ‘성장은 꺾이는데 단기 고금리는 남는다’는 신호입니다."],
+    [/사잇돌|중금리|인정금리/,
+      "중금리 상품은 조달금리와 인정금리 상한(14%대) 사이에서 공급 여력이 갈립니다 — 금리 산정 근거와 중신용 배정 이행이 점검 대상입니다."],
+    [/여전채|조달|크레딧|스프레드/,
+      "여전채 금리는 카드·캐피탈의 원가입니다. 조달은 오르고 인정금리 상한(14%대)은 내려가면 공급이 줄고 금리상한 준수가 쟁점이 됩니다."],
+    [/주담대|가계|RWA|위험가중|가계부채/,
+      "주담대 금리·위험가중치는 가계부채 규제의 강도입니다. 상향은 곧 자본비용 — 잔액 재분류의 전산 반영이 점검 대상입니다."],
+    [/연체율|대손|충당금/,
+      "연체율은 경기보다 1~2분기 늦게 움직입니다. 상승 초입은 총량보다 중신용·중금리 상품별로 봐야 합니다."],
+    [/유출|침해|무단이체|건수|만건/,
+      "건수는 ‘모집단 대비 비율’로 읽습니다. 중복 제거 기준과 통보 대상 범위를 함께 봐야 노출 크기가 잡힙니다."],
+    [/GW|MW|TWh|전력|데이터센터|SMR/,
+      "1GW는 원전 1기 규모입니다. 전력 인입이 확정되지 않은 계약은 매출이 아니므로 ‘언제 전기를 받나’를 봅니다."],
+    [/검색지수|언급|검색|잔존/,
+      "검색지수 100은 최대 관심 시점입니다. 확산 속도보다 4주 뒤 잔존율이 매출로 남는지를 가릅니다."],
+    [/D-|마감|수령/,
+      "마감은 ‘주문일’이 아니라 ‘수령일’에서 역산합니다. 수령 구간이 지나면 선택지 자체가 사라집니다."],
+    [/\d\s*명|인원|직원|조직|회계사/,
+      "인원은 규모일 뿐입니다. ‘몇 명이 만들었나’보다 ‘몇 건이 실무에 붙었나’가 성과입니다."],
+    [/화면|표본|검사|정확도|사용 모델/,
+      "표본 수는 정확도의 신뢰구간입니다. 표본이 작으면 오류율은 방향만 말해 주므로 표본·기간·대조 대상을 함께 적습니다."],
+    [/℃|날씨|미세먼지|강수|적설|한파|폭염/,
+      "기온은 체감·강수확률과 함께 읽습니다. 같은 5도라도 바람·비가 붙으면 준비물이 달라집니다."],
+    [/탐욕|VIX|변동성|공포|VKOSPI/i,
+      "공포탐욕·VIX는 심리 온도입니다. 극단 공포는 바닥 후보일 뿐, 확인은 수급 전환과 함께 합니다."],
+    [/수주잔고|RPO|CAPEX|영업이익|매출|FCF/i,
+      "수주잔고·CAPEX는 ‘계획’이고 매출·현금흐름은 ‘집행’입니다. 둘이 벌어지면 다음 분기에 조정이 옵니다."],
+    [/위원|점수|우선순위/,
+      "점수는 손실액이 아니라 ‘먼저 볼 순서’입니다. 판단 근거는 증적에서 채웁니다."]
+  ];
+  /* 단위만 보고 쓰는 보조 해석 — 사전에 걸리지 않는 수치의 최소 안내 */
+  var UNIT_RULES = [
+    [/\d\s*조/, "1조=1,000억×10입니다. 자사주·수급 공백처럼 같은 규모의 사건과 견줘 체감합니다."],
+    [/\d\s*억/, "억 단위는 하루 거래대금·기관 수급과 비교하면 크기가 잡힙니다."],
+    [/\d\s*%|%\s*$/, "비율은 기준선(전일·전년·전월)이 무엇인지에 따라 의미가 달라집니다."],
+    [/\d\s*(원|달러|\$)/, "금액은 ‘무엇과 비교해 싼가’입니다 — 낱장·100ml당·1회당 단가로 환산합니다."],
+    [/\d\s*배/, "배수는 분모(전년·경쟁사·평균)가 무엇인지 함께 봐야 의미가 섭니다."],
+    [/\d\s*p\b/, "지수 포인트(p)는 %와 함께 봅니다 — 같은 p라도 지수 수준에 따라 %가 달라집니다."]
+  ];
+  function statMeaning(v, k, used){
+    var s = String(k || "") + " " + String(v || "");
+    used = used || {};
+    var i;
+    for (i = 0; i < NUM_RULES.length; i++) {
+      if (NUM_RULES[i][0].test(s) && !used[NUM_RULES[i][1]]) return NUM_RULES[i][1];
+    }
+    for (i = 0; i < UNIT_RULES.length; i++) {
+      if (UNIT_RULES[i][0].test(String(v || "")) && !used[UNIT_RULES[i][1]]) return UNIT_RULES[i][1];
+    }
+    return "";
+  }
+  /* 방향 집계 — 같은 방향 숫자는 추세, 어긋난 하나는 변수로 읽습니다 */
+  function flowLine(stats){
+    var up = 0, dn = 0, tot = 0;
+    stats.forEach(function(s){
+      var t = String(s.v || "") + " " + String(s.k || "");
+      var U = /▲|\+\d|상승|증가|늘/.test(t), D = /▼|−\d|하락|감소|줄/.test(t) || /-\d/.test(String(s.v || ""));
+      if (U && !D) up++;
+      else if (D && !U) dn++;
+      if (/[\d]/.test(String(s.v || ""))) tot++;
+    });
+    if (tot < 2 || up + dn < 2) return "";
+    if (up && dn) return "숫자 <b>" + up + "개 상승 · " + dn + "개 하락</b> — 방향이 갈렸습니다. 같은 방향끼리는 추세, 반대 방향 하나가 오늘의 변수입니다.";
+    if (dn >= 2) return "숫자 <b>" + dn + "개가 하락 방향</b> — 한 방향으로 쏠렸습니다. 낙폭이 가장 큰 숫자의 원인을 먼저 확인합니다.";
+    return "숫자 <b>" + up + "개가 상승 방향</b> — 반등의 지속성은 거래대금과 수급 전환에서 확인합니다.";
+  }
+  /* 실행 문장을 ‘확인 항목’으로 쪼갭니다 (·, →, ①~ 기준) */
+  function applyItems(action){
+    var t = String(action || "").replace(/\s+/g, " ").trim();
+    if (!t) return [];
+    var parts = t.split(/\s+·\s+|\s*→\s*|\s*\|\s*/).map(function(x){ return x.trim(); }).filter(Boolean);
+    if (parts.length > 4) parts = parts.slice(0, 3).concat([parts.slice(3).join(" · ")]);
+    return parts;
+  }
+  function senseBlock(card){
+    var stats = card.stats || [];
+    var rows = [], used = {};
+    stats.forEach(function(s){
+      var m = statMeaning(s.v, s.k, used);
+      if (m) { used[m] = 1; rows.push({ v: s.v, m: m }); }
+    });
+    var items = applyItems(card.action);
+    if (!rows.length && !items.length) return null;
+    var wrap = el("div", "numsense");
+    var h = el("div", "ns-h");
+    h.appendChild(el("i"));
+    h.appendChild(document.createTextNode("수치 의미 · 적용 포인트"));
+    wrap.appendChild(h);
+    var fl = flowLine(stats);
+    if (fl) { var fp = el("p", "ns-flow"); fp.innerHTML = fl; wrap.appendChild(fp); }
+    if (rows.length) {
+      var ul = el("ul", "ns-m");
+      rows.slice(0, 3).forEach(function(r){
+        var li = el("li");
+        li.appendChild(el("b", "", r.v));
+        li.appendChild(el("span", "", r.m));
+        ul.appendChild(li);
+      });
+      wrap.appendChild(ul);
+    }
+    if (items.length) {
+      var ab = el("div", "ns-a");
+      ab.appendChild(el("span", "k", (card.actionLabel || "오늘의 실행") + " · 체크"));
+      var ol = el("ol");
+      items.forEach(function(t){
+        var li = el("li");
+        // 굵게: 숫자·퍼센트가 든 구간
+        var txt = String(t);
+        var re = /([0-9][0-9,\.%p조억원달러~\-]*|[0-9]\/[0-9]{1,2})/g, last = 0, m;
+        while ((m = re.exec(txt)) !== null) {
+          if (m.index > last) li.appendChild(document.createTextNode(txt.slice(last, m.index)));
+          li.appendChild(el("b", "", m[0]));
+          last = m.index + m[0].length;
+        }
+        if (last < txt.length) li.appendChild(document.createTextNode(txt.slice(last)));
+        ol.appendChild(li);
+      });
+      ab.appendChild(ol);
+      wrap.appendChild(ab);
+    }
+    return wrap;
+  }
+
   function cardNode(card){
     var c = READ.checks[card.id] || {};
     var art = el("article", "card" + (card.lead ? " lead" : ""));
@@ -1063,12 +1222,8 @@
       art.appendChild(box);
     }
 
-    if (card.action) {
-      var act = el("p", "act");
-      act.appendChild(el("b", "", card.actionLabel || "오늘의 실행"));
-      act.appendChild(document.createTextNode(card.action));
-      art.appendChild(act);
-    }
+    var sense = senseBlock(card);
+    if (sense) art.appendChild(sense);
 
     var foot = el("div", "cfoot");
     var dbtn = el("button", "clink", "상세 보기");

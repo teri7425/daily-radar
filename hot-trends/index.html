@@ -259,6 +259,21 @@ details.foot li{font-size:11.8px;line-height:1.7;color:var(--tx3);margin-bottom:
   .tab{font-size:11.5px}
   .sig b{font-size:13.5px}
 }
+
+/* ---------- 수치 의미 · 적용 포인트 ---------- */
+.nsm{margin:7px 0 0;font-size:12.2px;line-height:1.55;color:var(--tx2);word-break:keep-all;overflow-wrap:anywhere}
+.nsm b{color:var(--accent);font-weight:850;margin-right:5px}
+.sig .nsm{margin-top:4px;font-size:11px;line-height:1.45}
+.sig .nsm b{display:inline;font-size:10.5px;margin-right:3px}
+.pcard .nsm{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin-top:8px}
+.bcard .nsm,.wcard .nsm{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin-top:8px}
+.numsense2{margin:10px 0 4px;padding:11px 12px 12px;border-radius:13px;background:var(--card);border:1px solid var(--line2)}
+.numsense2 .ns-h{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:850;color:var(--accent);letter-spacing:.03em}
+.numsense2 .ns-h i{width:5px;height:5px;border-radius:50%;background:var(--accent);font-style:normal;flex:0 0 auto}
+.numsense2 ul{margin:6px 0 0;padding:0 0 0 15px;display:flex;flex-direction:column;gap:4px}
+.numsense2 li{font-size:12.5px;line-height:1.55;color:var(--tx);word-break:keep-all;overflow-wrap:anywhere}
+.numsense2 li::marker{color:var(--accent);font-weight:850}
+.numsense2 li b{font-weight:820}
 </style>
 </head>
 <body id="top">
@@ -1193,6 +1208,35 @@ const DATA = {
   function esc(s){ return String(s).replace(/&(?![a-z#]+;)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function badge(b){ return '<span class="badge '+b.c+'">'+esc(b.t)+'</span>'; }
 
+
+  /* ── 수치 의미: 값·라벨을 '왜 중요한가'로 번역 ───────────────── */
+  var NS_RULES = [
+    [/리뷰|평점|만족도/, "리뷰 수는 수요의 누적, 평점은 만족도입니다. 둘이 같이 높아야 재구매로 이어집니다.", "리뷰"],
+    [/순위|위\b|1위|교체/, "순위는 ‘교체 속도’가 정보입니다. 1위가 자주 바뀌면 기획·재고 경쟁이 센 카테고리라는 뜻입니다.", "순위"],
+    [/검색|언급|조회|스레드|해시/, "검색·언급량은 관심이지 구매가 아닙니다. 4주 뒤에도 남는지(잔존율)를 봐야 매출이 됩니다.", "관심"],
+    [/할인|%|프로모션|특가/, "할인율은 원가 대비입니다. 20% 할인은 다섯 사면 하나 값 — 필요한 수량과 견줘 판단합니다.", "할인"],
+    [/마감|D-|까지|예약|출시일|수령/, "마감은 ‘주문일’이 아니라 ‘수령일’에서 역산합니다. 수령 구간이 지나면 선택지가 사라집니다.", "마감"],
+    [/배송|재고|품절|오픈런|줄/, "재고·줄은 ‘그 시각에 갈 수 있나’가 핵심입니다. 오픈런은 첫 물량과 재입고 일정을 함께 봅니다.", "재고"],
+    [/용량|ml|mL|매|입|개입/, "용량·매수는 단가로 환산해야 비교됩니다(100ml당·낱장당·1회당).", "단가"],
+    [/명|가구|세대|참여/, "인원·세대 수는 규모입니다. ‘몇 명이 샀나’보다 ‘누가 다시 샀나’가 남는 수요입니다.", "규모"],
+    [/무신사|올리브영|다이소|세븐일레븐|CU|이마트|쿠팡|배라|배스킨/, "채널별 행사는 마감 시각이 겹칩니다. 같은 시간대에 열리고 닫히는지 확인해 순서를 정합니다.", "채널"]
+  ];
+  var NS_UNIT = [
+    [/\d[\d,]*\s*원/, "가격은 낱장·100ml·1인분 단가로 환산하면 비교가 됩니다.", "u원"],
+    [/\d+(\.\d+)?\s*%/, "비율은 기준(정가·전주·전월)이 무엇인지에 따라 의미가 달라집니다.", "u%"],
+    [/\d[\d,]*\s*(건|개|매|입)/, "개수는 규모일 뿐 — 판매 비중(%)과 함께 봐야 인기가 보입니다.", "u개"]
+  ];
+  function nsMatch(text, val, used){
+    var t = String(text || "") + " " + String(val || ""), i;
+    for (i = 0; i < NS_RULES.length; i++) if (NS_RULES[i][0].test(t) && !used[NS_RULES[i][2]]) return { t: NS_RULES[i][1], k: NS_RULES[i][2] };
+    for (i = 0; i < NS_UNIT.length; i++) if (NS_UNIT[i][0].test(String(val || "")) && !used[NS_UNIT[i][2]]) return { t: NS_UNIT[i][1], k: NS_UNIT[i][2] };
+    return null;
+  }
+  function nsLine(text, val){
+    var m = nsMatch(text, val, {});
+    return m ? m.t : "";
+  }
+
   var m = DATA.meta;
   $('#dateBadge').textContent = m.date + ' · ' + m.asof + ' · ' + m.mode;
   $('#brandSub').textContent = '소비 · 행동 · 아이디어 · ' + m.mode;
@@ -1200,7 +1244,10 @@ const DATA = {
   $('#kwRow').innerHTML = DATA.keywords.map(function(k){ return '<span class="kw">#'+esc(k)+'</span>'; }).join('');
   $('#oneline').innerHTML = DATA.summary.lead + '<span class="sub">'+DATA.summary.sub+'</span>';
   $('#sigRow').innerHTML = DATA.signals.map(function(s){
-    return '<div class="sig"><b>'+esc(s.k)+'</b><span>'+esc(s.v)+'</span></div>';
+    var nm = nsLine(s.v, s.k);
+    if (nm){ nm = nm.split('. ')[0]; if (nm.length > 40) nm = nm.slice(0, 39) + '…'; }
+    return '<div class="sig"><b>'+esc(s.k)+'</b><span>'+esc(s.v)+'</span>'
+      + (nm ? '<p class="nsm"><b>의미</b>'+esc(nm)+'</p>' : '') + '</div>';
   }).join('');
 
   $('#listProducts').innerHTML = DATA.products.map(function(p){
@@ -1214,6 +1261,14 @@ const DATA = {
       +   '<p>'+p.line+'</p>'
       +   '<p class="why"><b>왜 뜨는가</b>'+p.why+'</p>'
       +   (nums ? '<div class="nums">'+nums+'</div>' : '')
+      +   (function(){
+            var used = {}, out = [];
+            (p.nums||[]).forEach(function(n){
+              var nm = nsMatch(n.k + ' ' + n.v, n.v, used);
+              if (nm && out.length < 2){ used[nm.k] = 1; out.push(nm.t); }
+            });
+            return out.length ? '<p class="nsm"><b>수치 의미</b>'+esc(out.join(' '))+'</p>' : '';
+          })()
       +   '<a class="srca" href="'+p.src.url+'" target="_blank" rel="noopener">'+esc(p.src.label)+' <span class="ar">↗</span></a>'
       + '</div></article>';
   }).join('');
@@ -1227,6 +1282,7 @@ const DATA = {
       + '<p class="line">'+b.line+'</p>'
       + '<ul class="bl">'+b.bullets.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>'
       + '<div class="bigstat"><b>'+esc(b.big.k)+'</b><span>'+esc(b.big.v)+'</span></div>'
+      + (function(){ var nm = nsLine(b.big.v, b.big.k); return nm ? '<p class="nsm"><b>수치 의미</b>'+esc(nm)+'</p>' : ''; })()
       + '<a class="srca" href="'+b.src.url+'" target="_blank" rel="noopener">'+esc(b.src.label)+' <span class="ar">↗</span></a>'
       + '</article>';
   }).join('');
@@ -1258,6 +1314,14 @@ const DATA = {
       return '<article class="wcard">'
         + '<div class="wtop"><div class="wrank">'+p.rank+'</div><div><h3>'+esc(p.title)+'</h3><div class="wsub">'+esc(p.sub)+'</div></div></div>'
         + '<div class="wstats">'+p.stats.map(function(s){ return '<div><b>'+esc(s.k)+'</b><span>'+esc(s.v)+'</span></div>'; }).join('')+'</div>'
+        + (function(){
+            var used = {}, out = [];
+            (p.stats||[]).forEach(function(st){
+              var nm = nsMatch(st.k + ' ' + st.v, st.v, used);
+              if (nm && out.length < 2){ used[nm.k] = 1; out.push(nm.t); }
+            });
+            return out.length ? '<p class="nsm"><b>수치 의미</b>'+esc(out.join(' '))+'</p>' : '';
+          })()
         + '<p>'+p.line+'</p>'
         + '<a class="srca" href="'+p.src.url+'" target="_blank" rel="noopener">'+esc(p.src.label)+' <span class="ar">↗</span></a>'
         + '</article>';
@@ -1289,6 +1353,29 @@ const DATA = {
     + '<li>이 화면은 <b>'+esc(m.mode)+'</b>입니다. 08:00 정기 실행에서는 <code>DATA</code> 객체만 갱신하면 됩니다.</li></ul>';
 
   $('#footMeta').innerHTML = esc(m.date)+' '+esc(m.asof)+' 작성 · '+esc(m.version)+' · 모든 수치는 위 출처에서 확인 가능합니다.';
+
+  /* ── 패널마다 ‘적용 포인트’ 한 칸 ───────────────────────────── */
+  var PANEL_APPLY = {
+    products: ["가격은 <b>단가로 환산</b>(낱장·100ml·1인분)해 비교합니다.",
+               "마감은 <b>수령일 기준</b>으로 역산하고, 오늘 살 것은 <b>1개</b>로 정합니다."],
+    behavior: ["이 패턴이 <b>내 지출·시간에 나타났는지</b> 3일만 기록해 봅니다.",
+               "광고가 만든 유행인지 <b>실사용 후기</b>인지 구분해 봅니다."],
+    ideas: ["세 각도 중 <b>1개만</b> 골라 10분 안에 첫 행동을 합니다.",
+            "사업 각도는 <b>내가 이미 가진 것</b>(시간·기술·접근)에서만 잡습니다."],
+    weekly: ["이번 주 패턴 3개 중 <b>1개만</b> 다음 주 실행으로 옮깁니다.",
+             "마감 항목은 <b>오늘 달력</b>에 날짜로 넣어 둡니다."]
+  };
+  Object.keys(PANEL_APPLY).forEach(function(k){
+    var pane = document.getElementById('pane-' + k);
+    if (!pane || pane.querySelector('.numsense2')) return;
+    var lis = PANEL_APPLY[k].map(function(t){ return '<li>'+t+'</li>'; }).join('');
+    var box = document.createElement('div');
+    box.className = 'numsense2';
+    box.innerHTML = '<div class="ns-h"><i></i>수치 의미 · 적용 포인트</div><ul>'+lis+'</ul>';
+    var anchor = pane.querySelector('details.mini') || pane.querySelector('.wcal') || pane.querySelector('.action');
+    if (anchor && anchor.parentNode === pane) pane.insertBefore(box, anchor.nextSibling);
+    else pane.appendChild(box);
+  });
 
   // tabs
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
