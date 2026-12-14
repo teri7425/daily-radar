@@ -260,7 +260,7 @@ details.foot li{font-size:11.8px;line-height:1.7;color:var(--tx3);margin-bottom:
   .sig b{font-size:13.5px}
 }
 
-/* ---------- 수치 의미 · 적용 포인트 ---------- */
+/* ---------- 수치의 의미 · 적용 포인트 ---------- */
 .nsm{margin:7px 0 0;font-size:12.2px;line-height:1.55;color:var(--tx2);word-break:keep-all;overflow-wrap:anywhere}
 .nsm b{color:var(--accent);font-weight:850;margin-right:5px}
 .sig .nsm{margin-top:4px;font-size:11px;line-height:1.45}
@@ -1209,7 +1209,7 @@ const DATA = {
   function badge(b){ return '<span class="badge '+b.c+'">'+esc(b.t)+'</span>'; }
 
 
-  /* ── 수치 의미: 값·라벨을 '왜 중요한가'로 번역 ───────────────── */
+  /* ── 수치의 의미: 값·라벨을 '왜 중요한가'로 번역 ───────────────── */
   var NS_RULES = [
     [/리뷰|평점|만족도/, "리뷰 수는 수요의 누적, 평점은 만족도입니다. 둘이 같이 높아야 재구매로 이어집니다.", "리뷰"],
     [/순위|위\b|1위|교체/, "순위는 ‘교체 속도’가 정보입니다. 1위가 자주 바뀌면 기획·재고 경쟁이 센 카테고리라는 뜻입니다.", "순위"],
@@ -1267,7 +1267,7 @@ const DATA = {
               var nm = nsMatch(n.k + ' ' + n.v, n.v, used);
               if (nm && out.length < 2){ used[nm.k] = 1; out.push(nm.t); }
             });
-            return out.length ? '<p class="nsm"><b>수치 의미</b>'+esc(out.join(' '))+'</p>' : '';
+            return out.length ? '<p class="nsm"><b>수치의 의미</b>'+esc(out.join(' '))+'</p>' : '';
           })()
       +   '<a class="srca" href="'+p.src.url+'" target="_blank" rel="noopener">'+esc(p.src.label)+' <span class="ar">↗</span></a>'
       + '</div></article>';
@@ -1282,7 +1282,7 @@ const DATA = {
       + '<p class="line">'+b.line+'</p>'
       + '<ul class="bl">'+b.bullets.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>'
       + '<div class="bigstat"><b>'+esc(b.big.k)+'</b><span>'+esc(b.big.v)+'</span></div>'
-      + (function(){ var nm = nsLine(b.big.v, b.big.k); return nm ? '<p class="nsm"><b>수치 의미</b>'+esc(nm)+'</p>' : ''; })()
+      + (function(){ var nm = nsLine(b.big.v, b.big.k); return nm ? '<p class="nsm"><b>수치의 의미</b>'+esc(nm)+'</p>' : ''; })()
       + '<a class="srca" href="'+b.src.url+'" target="_blank" rel="noopener">'+esc(b.src.label)+' <span class="ar">↗</span></a>'
       + '</article>';
   }).join('');
@@ -1320,7 +1320,7 @@ const DATA = {
               var nm = nsMatch(st.k + ' ' + st.v, st.v, used);
               if (nm && out.length < 2){ used[nm.k] = 1; out.push(nm.t); }
             });
-            return out.length ? '<p class="nsm"><b>수치 의미</b>'+esc(out.join(' '))+'</p>' : '';
+            return out.length ? '<p class="nsm"><b>수치의 의미</b>'+esc(out.join(' '))+'</p>' : '';
           })()
         + '<p>'+p.line+'</p>'
         + '<a class="srca" href="'+p.src.url+'" target="_blank" rel="noopener">'+esc(p.src.label)+' <span class="ar">↗</span></a>'
@@ -1371,7 +1371,7 @@ const DATA = {
     var lis = PANEL_APPLY[k].map(function(t){ return '<li>'+t+'</li>'; }).join('');
     var box = document.createElement('div');
     box.className = 'numsense2';
-    box.innerHTML = '<div class="ns-h"><i></i>수치 의미 · 적용 포인트</div><ul>'+lis+'</ul>';
+    box.innerHTML = '<div class="ns-h"><i></i>수치의 의미 · 적용 포인트</div><ul>'+lis+'</ul>';
     var anchor = pane.querySelector('details.mini') || pane.querySelector('.wcal') || pane.querySelector('.action');
     if (anchor && anchor.parentNode === pane) pane.insertBefore(box, anchor.nextSibling);
     else pane.appendChild(box);

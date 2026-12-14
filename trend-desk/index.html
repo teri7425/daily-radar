@@ -204,7 +204,7 @@ ul.list li:last-child{margin-bottom:0}
 .formula span{color:var(--accent);font-weight:850}
 
 
-/* ---------- 수치 의미 · 적용 포인트 ---------- */
+/* ---------- 수치의 의미 · 적용 포인트 ---------- */
 .numsense{margin:8px 0 2px;padding:11px 12px 12px;border-radius:13px;
   background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 9%,var(--card)),var(--card));
   border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
@@ -1019,7 +1019,7 @@ setTimeout(s,600);})();</script><!-- asofbar:end -->
   });
 })();
 /* ══════════════════════════════════════════════════════════
-   수치 의미 · 적용 포인트
+   수치의 의미 · 적용 포인트
    숫자(단위·라벨)를 '왜 중요한가 → 오늘 무엇을 확인하나'로 번역합니다.
    데이터가 매일 바뀌어도 규칙은 라벨·단위·섹션 주제에 걸리므로 문장이 어긋나지 않습니다.
    ══════════════════════════════════════════════════════════ */
@@ -1145,7 +1145,7 @@ setTimeout(s,600);})();</script><!-- asofbar:end -->
       tile.appendChild(d);
     });
 
-    /* 2) 섹션 끝에 수치 의미 + 적용 포인트 */
+    /* 2) 섹션 끝에 수치의 의미 + 적용 포인트 */
     var used = {}, rows = [], cands = keyNumbers(sec);
     /* 1) 주제가 걸리는 숫자만 먼저 — 없을 때만 단위 안내를 1줄 */
     cands.forEach(function(k){
@@ -1168,7 +1168,7 @@ setTimeout(s,600);})();</script><!-- asofbar:end -->
     box.className = "numsense" + (rows.length ? "" : " no-m");
     var h = document.createElement("div");
     h.className = "ns-h";
-    h.innerHTML = "<i></i>수치 의미 · 적용 포인트";
+    h.innerHTML = "<i></i>수치의 의미 · 적용 포인트";
     box.appendChild(h);
     if (rows.length){
       var ul = document.createElement("ul");

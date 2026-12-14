@@ -172,7 +172,7 @@
   }
   .act b{display:block;margin-bottom:2px;font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--green-txt)}
 
-  /* ── 수치 의미 · 적용 포인트 ─────────────────────────── */
+  /* ── 수치의 의미 · 적용 포인트 ─────────────────────────── */
   .numsense{margin-top:9px;padding:9px 10px 10px;border-radius:11px;background:rgba(52,224,161,.055);border:1px solid rgba(52,224,161,.20)}
   .ns-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--green-txt)}
   .ns-h i{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:var(--green);font-style:normal}
@@ -1056,7 +1056,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     4-b. 수치 의미 · 적용 포인트 (수치 → 왜 중요한가 → 오늘 무엇을 확인하나)
+     4-b. 수치의 의미 · 적용 포인트 (수치 → 왜 중요한가 → 오늘 무엇을 확인하나)
      ══════════════════════════════════════════════════════════ */
   /* 수치 해석 사전 — 라벨(k)에 걸리는 도메인 규칙. 데이터가 매일 바뀌어도
      규칙은 라벨·단위에 걸리므로 해석 문장이 어긋나지 않습니다. */
@@ -1160,7 +1160,7 @@
     var wrap = el("div", rows.length ? "numsense" : "numsense no-m");
     var h = el("div", "ns-h");
     h.appendChild(el("i"));
-    h.appendChild(document.createTextNode("수치 의미 · 적용 포인트"));
+    h.appendChild(document.createTextNode("수치의 의미 · 적용 포인트"));
     wrap.appendChild(h);
     var fl = flowLine(stats);
     if (fl) { var fp = el("p", "ns-flow"); fp.innerHTML = fl; wrap.appendChild(fp); }

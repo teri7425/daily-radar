@@ -165,7 +165,7 @@ h1 em{font-style:normal; color:var(--em)}
 .kpi.up b{color:var(--em)} .kpi.dn b{color:var(--rose)}
 
 
-/* ── 수치 의미 · 적용 포인트 ───────────────── */
+/* ── 수치의 의미 · 적용 포인트 ───────────────── */
 .numsense{margin-top:9px;padding:10px 11px 11px;border-radius:12px;
   background:linear-gradient(160deg,rgba(52,224,161,.09),rgba(52,224,161,.025));
   border:1px solid rgba(52,224,161,.26)}
@@ -1508,7 +1508,7 @@ function renderSidebar(){
 
 
 /* ══════════════════════════════════════════════════════════
-   수치 의미 · 적용 포인트
+   수치의 의미 · 적용 포인트
    층별 요약 숫자를 '무엇을 뜻하는가 → 오늘 무엇을 하나'로 번역합니다.
    ══════════════════════════════════════════════════════════ */
 var NS_RULES = [
@@ -1566,7 +1566,7 @@ function floorSense(f){
   }
   var ap = FLOOR_APPLY[f.id] || [];
   if (!rows.length && !ap.length) return "";
-  var h = '<div class="numsense' + (rows.length ? '' : ' no-m') + '"><div class="ns-h"><i></i>수치 의미 · 적용 포인트</div>';
+  var h = '<div class="numsense' + (rows.length ? '' : ' no-m') + '"><div class="ns-h"><i></i>수치의 의미 · 적용 포인트</div>';
   if (rows.length){
     h += '<ul class="ns-m">';
     for (var k = 0; k < rows.length; k++){
@@ -1596,7 +1596,7 @@ function feedSense(it){
     h += '<span><b>' + esc(st[j].v) + '</b>' + esc(String(st[j].k || "").slice(0, 34)) + '</span>';
   }
   h += '</div>';
-  h += '<p class="fsense"><b>수치 의미</b>' + esc(rows[0].m) + '</p>';
+  h += '<p class="fsense"><b>수치의 의미</b>' + esc(rows[0].m) + '</p>';
   return h;
 }
 
