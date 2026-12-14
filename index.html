@@ -278,6 +278,23 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .tile.hl{background:color-mix(in srgb,var(--accent) 10%,var(--card2));border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
 .tile.hl .v{color:var(--accent)}
 
+/* ---------- 수치의 의미 · 적용 포인트 ---------- */
+.rin{margin:10px 0 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--accent) 38%,var(--line));
+  border-radius:12px;background:color-mix(in srgb,var(--accent) 6%,var(--card2))}
+.rin .rhd{font-size:12px;font-weight:900;letter-spacing:-.01em;color:var(--tx);display:flex;align-items:center;gap:6px}
+.rin .rhd em{font-style:normal;font-size:10px;font-weight:800;color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:5px;padding:0 5px}
+.rin .rr{margin-top:7px;padding-top:7px;border-top:1px dashed color-mix(in srgb,var(--accent) 22%,var(--line))}
+.rin .rr:first-of-type{border-top:0;padding-top:5px;margin-top:4px}
+.rin .rk{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.02em;color:#03130f;
+  background:var(--accent);border-radius:4px;padding:0 4px;margin-right:5px;vertical-align:1px}
+.rin .rm{font-size:12px;line-height:1.6;color:var(--tx2)}
+.rin .rm b{color:var(--tx)}
+.rin .ra{font-size:12px;line-height:1.55;color:color-mix(in srgb,var(--accent) 75%,var(--tx));font-weight:700;margin-top:2px}
+.rin .ra .rk{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+
+
 /* pension table */
 .num-input{
   width:100%;background:var(--card2);border:1px solid var(--line2);border-radius:10px;
@@ -1540,5 +1557,193 @@ setTimeout(s,600);})();</script><!-- asofbar:end -->
   };
 })();
 </script>
+
+<!-- insight: 수치의 의미 · 적용 포인트 (매일 갱신되는 숫자를 그대로 읽어 문장을 만든다) -->
+<script>
+(function(){
+  function txt(el){ return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function num(t){
+    var m = String(t || '').replace(/[\u2212\u2013\u2014]/g, '-').match(/-?\d[\d,]*(?:\.\d+)?/);
+    if (!m) return null;
+    var v = Number(m[0].replace(/,/g, ''));
+    return isFinite(v) ? v : null;
+  }
+  function chg(t){
+    var s = String(t || '');
+    var m = s.match(/(\d[\d,]*(?:\.\d+)?)\s*%/);
+    if (!m) return null;
+    var v = Number(m[1].replace(/,/g, ''));
+    if (/[\u25bc\u25bd\u2193\-]/.test(s.slice(0, s.indexOf(m[0])))) v = -Math.abs(v);
+    return isFinite(v) ? v : null;
+  }
+  function f1(v){ return (v==null||!isFinite(v)) ? '—' : Number(v).toFixed(1); }
+  function pct(v, d){ return (v==null||!isFinite(v)) ? '—' : (v>0?'+':'') + Number(v).toFixed(d==null?1:d) + '%'; }
+
+  var R = {};
+  R.fg = function(v, kr){
+    if (v==null) return null;
+    if (kr) {
+      if (v<=25) return {m:f1(v)+'점 — 극단적 공포, 투매가 몰린 자리', a:'분할 1회차만, 반등 확인 전 레버리지 금지'};
+      if (v<=50) return {m:f1(v)+'점 — 공포 우위, 위험회피가 지배', a:'현금 버퍼 유지, 우량주 위주 분할'};
+      if (v<=60) return {m:f1(v)+'점 — 중립', a:'지수보다 종목별 적정가·해자로 선별'};
+      if (v<=80) return {m:f1(v)+'점 — 탐욕 우위, 신규 매수 매력 낮음', a:'추격 자제, 이익 실현 규칙 점검'};
+      return {m:f1(v)+'점 — 극단적 탐욕', a:'신규 진입 축소, 손절선 상향'};
+    }
+    if (v<=25) return {m:f1(v)+'점 — 극단적 공포(CNN)', a:'1/3씩 분할, 추세 확인 전 레버리지 금지'};
+    if (v<=45) return {m:f1(v)+'점 — 공포', a:'현금 여력 남기고 우량주만 분할'};
+    if (v<=55) return {m:f1(v)+'점 — 중립', a:'종목별 적정가·해자로 선별'};
+    if (v<=75) return {m:f1(v)+'점 — 탐욕', a:'추격 자제, 적정가 상단 종목 비중 축소'};
+    return {m:f1(v)+'점 — 극단적 탐욕', a:'신규 진입 축소, 이익 실현'};
+  };
+  R.vix = function(v){
+    if (v==null) return null;
+    if (v<15) return {m:f1(v)+' — 변동성 잠잠(자만)', a:'헤지 비용 싼 구간: 보호 포지션 점검'};
+    if (v<20) return {m:f1(v)+' — 평온, 정상 범위', a:'평소 계획대로 집행'};
+    if (v<25) return {m:f1(v)+' — 경계, 변동성 확대', a:'신규 매수 속도 조절, 손절 폭 넓게'};
+    if (v<30) return {m:f1(v)+' — 불안, 하루 2% 변동', a:'분할만, 레버리지·신용 정리'};
+    return {m:f1(v)+' — 공포, 급락·패닉', a:'현금 확보, 역발상은 반등 확인 뒤'};
+  };
+  R.vk = function(v){
+    if (v==null) return null;
+    if (v<45) return {m:f1(v)+' — 코스피200 기대변동성 보통', a:'평소 계획대로'};
+    if (v<60) return {m:f1(v)+' — 높음, 단기 급변동 경계', a:'신규 진입 축소, 손절 폭 넓게'};
+    return {m:f1(v)+' — 매우 높음, 패닉성 변동', a:'포지션 축소·현금 확보'};
+  };
+  R.idx = function(v, name){
+    if (v==null) return null;
+    if (v<=-3) return {m:(name||'지수')+' '+pct(v,2)+' — 패닉성 급락', a:'반등 확인 전 추격 금지, 레버리지 정리'};
+    if (v<=-1) return {m:(name||'지수')+' '+pct(v,2)+' — 정상 조정', a:'보유 유지, 악재 성격만 확인'};
+    if (v<1) return {m:(name||'지수')+' '+pct(v,2)+' — 보합', a:'지수보다 종목 재료로 판단'};
+    if (v<3) return {m:(name||'지수')+' '+pct(v,2)+' — 완만한 상승', a:'추격 대신 눌림목 분할'};
+    return {m:(name||'지수')+' '+pct(v,2)+' — 강한 상승', a:'추격 자제, 보유분 이익 실현 검토'};
+  };
+
+  function card(rows, host, title){
+    if (!rows || !rows.length || !host) return;
+    var d = document.createElement('div');
+    d.className = 'rin';
+    d.innerHTML = '<div class="rhd">수치의 의미 · 적용 포인트 <em>' + (title || '기준일 값') + '</em></div>' +
+      rows.map(function(r){
+        return '<div class="rr"><div class="rm"><span class="rk">의미</span>' + r.m + '</div>' +
+          '<div class="ra"><span class="rk">적용</span>' + r.a + '</div></div>';
+      }).join('');
+    host.parentNode.insertBefore(d, host.nextSibling);
+  }
+
+  /* 1) 타일 그룹 아래 한 줄 해석 */
+  Array.prototype.forEach.call(document.querySelectorAll('.tiles'), function(g){
+    var lab = {}, keys = Array.prototype.map.call(g.querySelectorAll('.tile'), function(t){
+      var k = txt(t.querySelector('.k')), v = txt(t.querySelector('.v'));
+      lab[k] = {v: v, el: t}; return k;
+    });
+    var rows = [];
+    keys.forEach(function(k){
+      if (/CNN\s*공포탐욕/.test(k)) { var r = R.fg(num(lab[k].v)); if (r) rows.push({m:'<b>CNN 공포탐욕</b> ' + r.m, a:r.a}); }
+      else if (/한국.*공포탐욕|SIGLENS/.test(k)) { var r2 = R.fg(num(lab[k].v), true); if (r2) rows.push({m:'<b>한국 공포탐욕</b> ' + r2.m, a:r2.a}); }
+      else if (/^VIX/.test(k)) { var r3 = R.vix(num(lab[k].v)); if (r3) rows.push({m:'<b>VIX</b> ' + r3.m, a:r3.a}); }
+      else if (/VKOSPI/.test(k)) { var r4 = R.vk(num(lab[k].v)); if (r4) rows.push({m:'<b>VKOSPI</b> ' + r4.m, a:r4.a}); }
+      else if (/비트코인/.test(k)) rows.push({m:'<b>비트코인</b> ' + txt(lab[k].v) + ' — 위험자산 선호의 온도계(주식과 같은 방향으로 움직이는 날이 많다)', a:'코인 급락·김치 프리미엄 확대는 국내 위험선호 위축 신호: 주식 비중 확대는 한 박자 늦게'});
+    });
+    /* 지수 타일 그룹은 대표 지수 하나로 판정 */
+    if (!rows.length) {
+      var idxK = keys.filter(function(k){ return /다우|S&P|나스닥/.test(k); });
+      if (idxK.length) {
+        var k0 = idxK[0], r5 = R.idx(chg(lab[k0].v), k0.replace(/&amp;/g,'&'));
+        if (r5) rows.push({m:'<b>' + k0 + '</b> ' + r5.m + ' · 나머지 지수는 ' + idxK.slice(1).map(function(x){ return x.replace(/&amp;/g,'&') + ' ' + (chg(lab[x].v) > 0 ? '+' : '') + chg(lab[x].v).toFixed(2) + '%'; }).join(' · '),
+          a:r5.a + ' — 지수 방향이 갈리면 업종(반도체·에너지) 재료가 더 중요해진다'});
+      }
+    }
+    if (rows.length) card(rows, g, txt(g.closest('.card') ? g.closest('.card').querySelector('h3') : null).split(' ')[0]);
+  });
+
+  /* 2) 패널 머리말 아래 요약 카드 */
+  function panel(id){ return document.getElementById(id); }
+  function tc(el){ return el ? el.textContent : ''; }
+
+  var m = panel('panel-market');
+  if (m) {
+    var t = tc(m);
+    var kchg = (t.match(/코스피[\s\S]{0,60}?\(([\u2212\u2013\u2014-]?\d+\.\d+)%\)/) || [])[1];
+    var kchgN = kchg == null ? null : Number(kchg.replace(/[\u2212\u2013\u2014]/, '-'));
+    var fgv = Number((t.match(/CNN\s*공포탐욕\s*([\d.]+)/) || [])[1]);
+    var vixv = Number((t.match(/\bVIX\s*([\d.]+)/) || [])[1]);
+    var vkv = Number((t.match(/VKOSPI\s*([\d.]+)/) || [])[1]);
+    var fxm = t.match(/원\/달러[\s\S]{0,20}?서울\s*종가\s*([\d,]+\.\d{1,2})/) || t.match(/원\/달러[^0-9]{0,6}([\d,]+\.\d{1,2})/);
+    var fx = fxm ? fxm[1] : null;
+    var rows = [];
+    if (isFinite(kchgN)) rows.push({m:'<b>코스피 ' + pct(kchgN, 2) + '</b> — ' + (kchgN <= -3 ? '연 1~2회 나오는 패닉성 급락, 5,000선이 심리 지지' : kchgN <= -1 ? '정상 범위의 조정' : '방향성 확인 구간'), a:'오늘은 갭 유지 여부가 관건: 5,000 지지·외국인 순매수 전환·원/달러 1,320원 아래 3개가 확인되기 전에는 추격 매수 금지'});
+    if (isFinite(fgv) || isFinite(vixv)) {
+      var r1 = R.fg(isFinite(fgv) ? fgv : null), r2 = R.vix(isFinite(vixv) ? vixv : null);
+      rows.push({m:'미국 심리 — ' + (r1 ? '공포탐욕 ' + r1.m : '') + (r2 ? ' · VIX ' + r2.m : '') + (isFinite(vkv) ? ' · VKOSPI ' + f1(vkv) + (vkv >= 45 ? '(한국 기대변동성 높음)' : '') : ''), a:'심리가 바닥권이면 지수 반등 하루로 추세를 단정하지 않는다: 분할 1회차 + 현금 버퍼 유지'});
+    }
+    if (fx) rows.push({m:'<b>원/달러 ' + fx + '원</b> — 수출 기업 원화 매출에 유리한 레벨이지만, 급등은 외국인 이탈과 같이 온다', a:'환율과 외국인 수급을 함께 보고 비중 결정: 환율이 내려가며 외국인이 돌아오는 날이 진짜 신호'});
+    card(rows, m.querySelector('.phead'), '12/11 종가 기준');
+  }
+
+  var bt = panel('panel-bigtech');
+  if (bt) {
+    var nm = function(t){ return Number(String(t||'').replace(/[\u2212\u2013\u2014]/g,'-').replace(/[^0-9.\-]/g,'')); };
+    /* 첫 번째 밸류에이션 표의 첫 데이터 행을 그대로 읽는다 */
+    var vt = null;
+    Array.prototype.slice.call(bt.querySelectorAll('table')).forEach(function(tb){
+      if (!vt && /PEG/.test(tb.textContent)) vt = tb;
+    });
+    var first = vt ? (vt.querySelector('tbody tr') || vt.querySelectorAll('tr')[1]) : null;
+    var cells = first ? Array.prototype.map.call(first.children, function(td){ return txt(td); }) : [];
+    var roe = cells.length > 3 ? nm(cells[1]) : NaN;
+    var peg = cells.length > 3 ? nm(cells[4]) : NaN;
+    var vname = cells.length ? cells[0] : '';
+    var moat = null, moatName = '';
+    Array.prototype.slice.call(bt.querySelectorAll('.card')).forEach(function(cd){
+      if (moat != null) return;
+      var h = cd.querySelector('h3');
+      if (!h || !/Wide Moat/.test(h.textContent)) return;
+      var r0 = cd.querySelector('.rows .row');
+      if (!r0) return;
+      var kk = r0.querySelector('.k'), vv = r0.querySelector('.v');
+      if (vv && /%/.test(vv.textContent)) { moat = vv.textContent.trim(); moatName = txt(kk.childNodes[0] || kk); }
+    });
+    var moatN = moat != null ? nm(moat) : NaN;
+    var rows2 = [];
+    if (isFinite(roe) || isFinite(peg)) rows2.push({
+      m:'<b>' + (vname ? vname + ' — ' : '') + 'ROE ' + (isFinite(roe) ? f1(roe) + '%' : '—') + ' · PEG ' + (isFinite(peg) ? peg.toFixed(2) : '—') + '</b> — ' + (isFinite(peg) ? (peg >= 0.8 && peg <= 1.2 ? 'PEG 1 안팎: 성장 대비 적정한 가격 ' : peg < 0.8 ? '성장 대비 저렴 ' : '성장 대비 비싼 가격 ') : '') + (isFinite(roe) ? (roe >= 15 ? '· ROE 15% 기준 충족' : '· ROE 15% 미달') : ''),
+      a:isFinite(peg) && peg >= 0.8 && peg <= 1.2 ? '두 조건을 함께 통과: 성장 가이던스가 유지되는지 확인하며 분할' : '조건 미달: 성장률이 꺾이면 급격히 비싸진다 — 추격 매수 금지'
+    });
+    if (moat != null && isFinite(moatN)) rows2.push({m:(moatName ? '<b>' + moatName + '</b> 등 ' : '') + '모닝스타 <b>Wide Moat</b> 종목이 공정가치 대비 ' + moat + ' — ' + (moatN <= -20 ? '할인(안전마진) 구간' : moatN < 20 ? '적정 범위' : '프리미엄 구간'), a:moatN <= -20 ? '해자 + 할인 조합: 조정 원인이 해소됐는지 확인한 뒤 1회분부터 분할' : '해자가 있어도 가격이 비싸면 기다린다: 공정가치 대비 -20% 이상 조정 시 접근'});
+    rows2.push({m:'데이터센터 자금·전력 리스크 — ERCOT 18건(11GW) 탈락·고객 미확보 67%·빅테크 30년물 7.5%', a:'AI 인프라 관련주는 계약(본계약 비율)과 조달비용을 먼저 확인: 기대만으로 오른 종목은 변동성 확대 시 먼저 빠진다'});
+    card(rows2, bt.querySelector('.phead'), '12/11 종가 기준');
+  }
+
+  var au = panel('panel-audit');
+  if (au) {
+    var ta = tc(au);
+    var yj = (ta.match(/여전채\s*금리\s*AA\+\s*3년\s*([\d.]+)%/) || [])[1];
+    var rwa = (ta.match(/RWA\s*([\d~]+배)/) || [])[1];
+    var rows3 = [];
+    if (yj) rows3.push({m:'<b>여전채 AA+ 3년 ' + yj + '%</b> — 조달비용이 4%대에 고착되면 카드·캐피탈의 이자비용이 이익을 잠식한다', a:'금리 산정 근거·차환 계획·크레딧라인 약정을 감사 포인트로: 조달이 은행으로 옮겨가는지(예금은행 금융·보험업 대출)를 함께 본다'});
+    if (rwa) rows3.push({m:'고위험 주담대 <b>RWA ' + rwa + '</b> — 같은 대출도 위험가중치가 2~4배면 자본비율이 그만큼 빨리 소모된다', a:'잔액 재분류·고지·예외승인 통제를 확인: 자본비율 여유가 줄면 배당·대출 성장 여력이 함께 줄어든다'});
+    rows3.push({m:'차환 만기 집중 — 4분기 만기도래 여전채 21조원', a:'만기 구조와 유동성 버퍼를 먼저 확인: 조달 격차(사모 6% vs 공모 다변화)가 신용도 차이를 만든다'});
+    card(rows3, au.querySelector('.phead'), '12/4·9월말 기준');
+  }
+
+  var gr = panel('panel-growth');
+  if (gr) {
+    var tg = tc(gr);
+    var per = (tg.match(/PER\s*(\d+)배/) || [])[1];
+    var roe2 = (tg.match(/ROE\s*(\d+\.\d+)%/) || [])[1];
+    var rows4 = [{
+      m:'<b>본계약 4건 / 협력 12건</b> — 8건은 예약·기본협약·지분투자: 계약의 질이 매출 전환을 결정한다',
+      a:'수주 뉴스보다 본계약 전환·선급금 유입을 확인: 확인 지표 4개(본계약 전환·두산스코다 예약계약·하트풀 착공·PUCT 12/17)를 체크'
+    }];
+    if (per || roe2) rows4.push({
+      m:'두산에너빌리티 <b>PER ' + (per || '—') + '배 · ROE ' + (roe2 || '—') + '%</b> — 실적이 아니라 기대(수주 모멘텀)로 오른 가격',
+      a:'실적 확인 전 변동성 큼: 위성 3~5% 이하로, 개별 종목보다 기자재·설계·연료 바스켓으로 접근'
+    });
+    rows4.push({m:'서구 상업운전 SMR <b>0기</b> — 시장 규모 추정은 기관별로 2026년 13억~81.8억 달러로 갈린다', a:'전망치를 실적으로 착각하지 않기: 매출이 확인되는 기자재·설계부터, 발전사업은 착공 이후'});
+    card(rows4, gr.querySelector('.phead'), '12/14 기준');
+  }
+})();
+</script>
+
 </body>
 </html>

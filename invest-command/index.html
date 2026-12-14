@@ -279,12 +279,34 @@ a{color:var(--green); text-decoration:none}
   font-size:15px; border:1px solid rgba(52,224,161,.32); background:rgba(52,224,161,.09); color:var(--green)}
 .applink .tx{flex:1 1 auto; min-width:0}
 .applink .tx b{display:block; font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.row.crow{display:block; padding:0}
+.row.crow .rl{display:flex; align-items:center; gap:8px; padding:9px 0 3px}
+.row.crow .rm{display:block; padding:0 0 9px; font-size:12px; line-height:1.5; color:var(--dim)}
 .applink .tx i{font-style:normal; font-size:12px; color:var(--muted); display:block; line-height:1.5}
 .applink .go{flex:0 0 auto; font-size:12.5px; font-weight:800; color:var(--green)}
 .errbox{border:1px solid rgba(255,138,148,.4); background:rgba(255,138,148,.08); border-radius:12px;
   padding:11px 12px; font-size:12.5px; line-height:1.6; color:#FFD9DC; margin:10px 0 0}
 .warnbox{border:1px solid rgba(243,201,123,.38); background:rgba(243,201,123,.08); border-radius:12px;
   padding:10px 12px; font-size:12.5px; line-height:1.6; color:#F7E2B8; margin:9px 0 0}
+
+/* ---------- 수치의 의미 · 적용 포인트 ---------- */
+.ins{margin-top:7px; padding-top:6px; border-top:1px dashed rgba(52,224,161,.22); display:grid; gap:4px}
+.ins .ir{display:flex; gap:6px; align-items:flex-start; font-size:12px; line-height:1.5}
+.ins .ik{flex:0 0 auto; font-size:12px; font-weight:800; letter-spacing:.02em; color:#06231A;
+  background:var(--green); border-radius:5px; padding:0 5px; line-height:18px}
+.ins .it{flex:1 1 auto; min-width:0; color:var(--txt2); word-break:keep-all}
+.ins .ir.act .ik{background:var(--amber); color:#2A1E06}
+.ins .ir.act .it{color:#EFDDBB}
+.ins.solo{margin:8px 0 0; padding:8px 9px; border:1px solid rgba(52,224,161,.26); border-radius:10px;
+  background:rgba(52,224,161,.05); border-top:1px solid rgba(52,224,161,.26)}
+.cio .ins{margin-top:9px; border-top:1px dashed rgba(52,224,161,.28)}
+.rowline{padding:9px 0; border-bottom:1px solid #15221C}
+.rowline:last-child{border-bottom:0}
+.rowline .rl{display:flex; align-items:baseline; gap:8px}
+.rowline .rl .nm{font-weight:700; color:var(--txt2); font-size:13px; min-width:0}
+.rowline .rl .v{margin-left:auto; font-weight:800; font-size:14px; white-space:nowrap}
+.rowline .rl .sub{font-size:12px; color:var(--dim); white-space:nowrap}
+.rowline .ins{margin-top:5px; border-top:0; padding-top:0}
 
 /* ---------- bottom tabs ---------- */
 .tabbar{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex; max-width:430px; margin:0 auto;
@@ -349,6 +371,7 @@ a{color:var(--green); text-decoration:none}
 
     <div class="sech"><h3>미장 3대 지수</h3><small id="us3Note"></small></div>
     <div class="card" id="us3Card"></div>
+    <div id="us3Ins" style="margin:0 14px 2px"></div>
 
     <div class="sech"><h3>심리 · 신용 리스크</h3><small id="riskNote"></small></div>
     <div class="kpi" id="riskGrid"></div>
@@ -770,6 +793,204 @@ a{color:var(--green); text-decoration:none}
     return '극단적 탐욕';
   }
 
+  /* =====================================================================
+    3.5 수치 해석 — "이 숫자가 무슨 뜻이고, 그래서 무엇을 하나"
+    모든 문구는 위에서 읽은 당일 실측값으로 구간을 판정해 만든다(고정 문구 없음).
+  ===================================================================== */
+  function insHTML(mean, act, extra) {
+    if (!mean && !act) return '';
+    return '<div class="ins' + (extra ? ' ' + extra : '') + '">' +
+      (mean ? '<div class="ir"><span class="ik">의미</span><span class="it">' + esc(mean) + '</span></div>' : '') +
+      (act ? '<div class="ir act"><span class="ik">적용</span><span class="it">' + esc(act) + '</span></div>' : '') +
+      '</div>';
+  }
+  function n1(v) { return isNum(v) ? Number(v).toFixed(1) : '—'; }
+
+  /* 심리지수: CNN(≤25·≤45·≤55·≤75) / 한국 SIGLENS(≤25·≤50·≤60·≤80) */
+  function readFG(v, kr) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    if (kr) {
+      if (n <= 25) return { m: n1(n) + '점 — 극단적 공포, 투매가 몰린 자리', a: '분할 1회차만. 반등 확인 전 추격·레버리지 금지' };
+      if (n <= 50) return { m: n1(n) + '점 — 공포 우위, 위험회피가 지배', a: '현금 버퍼 유지, 우량주 위주로 분할 접근' };
+      if (n <= 60) return { m: n1(n) + '점 — 중립, 방향성 없음', a: '지수보다 종목별 적정가·해자로 선별' };
+      if (n <= 80) return { m: n1(n) + '점 — 탐욕 우위, 신규 매수 매력 낮음', a: '추격 매수 자제, 이익 실현 규칙 점검' };
+      return { m: n1(n) + '점 — 극단적 탐욕, 과열 구간', a: '신규 진입 축소, 손절선을 위로 올려 잠근다' };
+    }
+    if (n <= 25) return { m: n1(n) + '점 — 극단적 공포, 저가 매수 탐색권', a: '한 번에 사지 말고 1/3씩 분할, 추세 확인 전 레버리지 금지' };
+    if (n <= 45) return { m: n1(n) + '점 — 공포, 지수 하방 압력 우세', a: '현금 여력 남기고 우량주만 분할 매수' };
+    if (n <= 55) return { m: n1(n) + '점 — 중립, 방향성 없음', a: '지수 베팅보다 종목별 적정가와 해자로 선별' };
+    if (n <= 75) return { m: n1(n) + '점 — 탐욕, 낙관 우세', a: '추격 매수 자제, 적정가 상단 이탈 종목은 비중 축소' };
+    return { m: n1(n) + '점 — 극단적 탐욕, 과열', a: '신규 진입 축소, 이익 실현과 손절선 점검' };
+  }
+  function readVix(v) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    if (n < 15) return { m: n1(n) + ' — 변동성 잠잠(자만 구간)', a: '헤지 비용이 싼 때: 보호 포지션·손절선 점검' };
+    if (n < 20) return { m: n1(n) + ' — 평온, 정상 범위', a: '평소 계획대로 집행' };
+    if (n < 25) return { m: n1(n) + ' — 경계, 변동성 확대 시작', a: '신규 매수 속도 조절, 손절 폭은 넓게' };
+    if (n < 30) return { m: n1(n) + ' — 불안, 하루 2% 변동이 흔한 구간', a: '분할 매수만, 레버리지·신용은 정리' };
+    return { m: n1(n) + ' — 공포, 급락·패닉 국면', a: '현금 확보 우선, 역발상은 지수 반등 확인 뒤' };
+  }
+  function readHy(v) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    if (n < 2.5) return { m: n + ' — 신용 스프레드 매우 좁음, 리스크 프리미엄 거의 없음', a: '하이일드·회사채 추격 금지, 듀레이션 점검' };
+    if (n < 3.5) return { m: n + ' — 신용 안정 구간', a: '리스크 자산 보유 유지, 부실 기업만 걸러내기' };
+    if (n < 4.5) return { m: n + ' — 완만한 확대, 신용 경계', a: '재무 약한 기업·고금리 회사채 비중 축소' };
+    return { m: n + ' — 스트레스, 자금 조달 경색 신호', a: '위험자산 비중 축소, 현금·국채로 대피' };
+  }
+  function readCds(v) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    if (n < 20) return { m: n.toFixed(2) + 'bp — 국가 신용 매우 안정', a: '환율·외국인 수급은 다른 지표로 따로 확인' };
+    if (n < 30) return { m: n.toFixed(2) + 'bp — 국가 신용 안정', a: '한국 자산 리스크 프리미엄은 낮은 편, 유지' };
+    if (n < 40) return { m: n.toFixed(2) + 'bp — 보통, 경계선 아래', a: '외국인 이탈 조짐과 함께 보며 비중 조절' };
+    if (n < 60) return { m: n.toFixed(2) + 'bp — 경계, 대외 신인도 경고', a: '원화·외국인 수급 악화 시 주식 비중 축소' };
+    return { m: n.toFixed(2) + 'bp — 위험, 국가 리스크 부각', a: '환헤지·현금 비중 확대, 신규 위험자산 중단' };
+  }
+  function readVkospi(v) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    if (n < 15) return { m: n1(n) + ' — 코스피200 기대변동성 낮음', a: '옵션 매수(헤지) 비용이 싼 구간' };
+    if (n < 25) return { m: n1(n) + ' — 보통 수준의 기대변동성', a: '평소 계획대로, 급등락 종목만 주의' };
+    if (n < 40) return { m: n1(n) + ' — 높음, 단기 급변동 경계', a: '신규 진입 축소, 손절 폭 넓게 잡기' };
+    return { m: n1(n) + ' — 매우 높음, 패닉성 변동', a: '포지션 축소·현금 확보, 역발상은 분할로만' };
+  }
+  function readChg(chg, name) {
+    var n = Number(chg);
+    if (!isNum(chg)) return { m: '', a: '' };
+    if (n <= -3) return { m: (name || '지수') + ' ' + pct(n, 2) + ' — 연 1~2회 나오는 패닉성 급락', a: '저가 매수는 지수 반등 확인 후, 신규 레버리지 금지' };
+    if (n <= -1) return { m: (name || '지수') + ' ' + pct(n, 2) + ' — 정상 범위 조정', a: '보유 유지, 급락 종목의 악재 성격만 확인' };
+    if (n < 1) return { m: (name || '지수') + ' ' + pct(n, 2) + ' — 보합, 방향성 없음', a: '지수보다 종목 재료로 판단' };
+    if (n < 3) return { m: (name || '지수') + ' ' + pct(n, 2) + ' — 완만한 상승', a: '추격 대신 눌림목에서 분할' };
+    return { m: (name || '지수') + ' ' + pct(n, 2) + ' — 강한 상승, 단기 과열 가능', a: '추격 매수 자제, 보유분 이익 실현 검토' };
+  }
+  function readSpreadKr(v) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    if (n < 0) return { m: n.toFixed(3) + '%p — 장단기 역전, 경기 둔화 선행 신호', a: '금융주·경기민감주 비중 점검, 방어주 비중 확대 검토' };
+    if (n < 0.25) return { m: n.toFixed(3) + '%p — 평탄화, 긴축 장기화 신호', a: '성장주 밸류에이션 부담 인지, 금리 민감도 점검' };
+    if (n < 0.7) return { m: n.toFixed(3) + '%p — 정상 범위의 우상향 곡선', a: '경기 확장 전제 유지, 은행·경기민감주 우호적' };
+    return { m: n.toFixed(3) + '%p — 가파른 정상 곡선', a: '장기금리 상승 부담: 장기 성장주 할인율 재점검' };
+  }
+  function readSpreadUs(v) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    if (n < 0) return { m: n.toFixed(3) + '%p — 미 10Y−2Y 역전', a: '경기 둔화 베팅이 시장에 이미 반영, 방어적 비중' };
+    if (n < 0.25) return { m: n.toFixed(3) + '%p — 평탄, 1년래 최저권', a: '인상보다 이후 성장 둔화를 먼저 반영: 듀레이션 긴 자산 주의' };
+    if (n < 1) return { m: n.toFixed(3) + '%p — 정상 곡선', a: '특이 신호 없음, 지표는 유지 관찰' };
+    return { m: n.toFixed(3) + '%p — 가파른 곡선, 장기금리 상승', a: '할인율 상승: 고PER 성장주 밸류에이션 재점검' };
+  }
+  function readBaseRate(br) {
+    if (!br || !isNum(br.value)) return { m: '', a: '' };
+    var up = isNum(br.prev) ? Number(br.value) - Number(br.prev) : null;
+    if (up > 0) return { m: '기준금리 ' + Number(br.value).toFixed(2) + '% — 직전 대비 +' + up.toFixed(2) + 'p 인상', a: '예금·CMA로 현금 수익률 확보, 부채 이자비용 상승 대비' };
+    if (up < 0) return { m: '기준금리 ' + Number(br.value).toFixed(2) + '% — ' + Math.abs(up).toFixed(2) + 'p 인하', a: '성장주·장기채 우호적, 금리 민감 자산 비중 검토' };
+    return { m: '기준금리 ' + Number(br.value).toFixed(2) + '% — 동결', a: '방향 전환 신호(물가·환율) 나올 때까지 기존 계획 유지' };
+  }
+  function readCli(v) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    if (n >= 101) return { m: n1(n) + ' — 추세선(100) 위, 경기 확장', a: '경기민감·수출주 우호적, 위험자산 비중 유지' };
+    if (n >= 100) return { m: n1(n) + ' — 추세선 부근, 확장 초입', a: '확장 지속 여부는 다음 발표로 확인하며 분할' };
+    if (n >= 99) return { m: n1(n) + ' — 추세선 아래, 둔화 경계', a: '소비재·방어주로 무게 이동 검토' };
+    return { m: n1(n) + ' — 수축, 경기 하강 신호', a: '현금 비중 확대, 신규 경기민감 투자 유보' };
+  }
+  function readExport(v, prev) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    var mom = isNum(prev) && Number(prev) > 0 ? (n / Number(prev) - 1) * 100 : null;
+    if (mom == null) return { m: '일평균 수출 ' + n1(n) + '억$ — 수출 모멘텀 지표', a: '반도체·자동차 등 주력 업종 실적과 함께 해석' };
+    if (mom >= 3) return { m: '일평균 수출 ' + n1(n) + '억$ (전월 ' + pct(mom, 1) + ') — 수출 모멘텀 개선', a: '수출주 실적 상향 여지, 보유 수출주 홀드' };
+    if (mom >= -3) return { m: '일평균 수출 ' + n1(n) + '억$ (전월 ' + pct(mom, 1) + ') — 보합', a: '환율·단가 효과인지 물량인지 구분해 판단' };
+    return { m: '일평균 수출 ' + n1(n) + '억$ (전월 ' + pct(mom, 1) + ') — 수출 둔화', a: '수출주 이익 추정 하향 가능성, 비중 점검' };
+  }
+  function readNsi(v) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    if (n >= 110) return { m: 'NSI ' + n.toFixed(2) + ' — 뉴스 심리 낙관(100=장기평균)', a: '낙관 과열 주의, 뉴스 기반 추격 매수 자제' };
+    if (n >= 100) return { m: 'NSI ' + n.toFixed(2) + ' — 심리 중립 이상', a: '심리 지표는 유지, 실적 확인 중심으로 판단' };
+    if (n >= 90) return { m: 'NSI ' + n.toFixed(2) + ' — 심리 위축(100 미만)', a: '비관이 가격에 반영되는 구간: 우량주 분할 매수 후보' };
+    return { m: 'NSI ' + n.toFixed(2) + ' — 심리 크게 위축', a: '역발상 관점 유효하나 추세 확인 전 소액만' };
+  }
+  function readGap(gap, weak, roe) {
+    var n = Number(gap);
+    if (!isNum(gap)) return { m: 'S-RIM 재무데이터 부족 — 적정가 산출 불가', a: 'PER·PBR·추세로 대체 판단, 적정가 갭은 쓰지 않기' };
+    var tail = weak ? ' (가정 취약: ' + 'B₀·ROE 극단값' + ')' : '';
+    if (n >= 50) return { m: '적정가 대비 ' + pct(n, 1) + ' 저평가 — 이례적 안전마진' + tail, a: '실적 훼손·회계 이슈부터 확인. 문제 없으면 3회 분할 1차' };
+    if (n >= 25) return { m: '적정가 대비 ' + pct(n, 1) + ' 저평가 — 안전마진 확보 구간' + tail, a: '실적 훼손 여부 확인 후 관심종목으로 분할 접근' };
+    if (n >= 5) return { m: '적정가 대비 ' + pct(n, 1) + ' — 저평가 시작 구간' + tail, a: '한 번에 들어가지 말고 실적 확인하며 소액부터' };
+    if (n > -5) return { m: '적정가 부근(' + pct(n, 1) + ') — 적정 범위' + tail, a: '가격 메리트 없음: 해자·성장이 더 좋은 종목과 비교' };
+    if (n > -25) return { m: '적정가 대비 ' + pct(n, 1) + ' 고평가' + tail, a: '추격 매수 금지, 보유자는 목표가·손절선 재점검' };
+    return { m: '적정가 대비 ' + pct(n, 1) + ' — 큰 폭 고평가' + tail, a: '신규 진입 보류, 보유분 비중 축소 검토' };
+  }
+  function readRsi(v) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    if (n < 30) return { m: 'RSI ' + n1(n) + ' — 과매도, 반등 후보', a: '하락 추세가 끝났는지 확인 후 소액, 칼날 잡기 금지' };
+    if (n < 45) return { m: 'RSI ' + n1(n) + ' — 약세 구간', a: '반등 신호(거래량·MA 회복) 확인 후 접근' };
+    if (n <= 60) return { m: 'RSI ' + n1(n) + ' — 중립, 과열 아님', a: '추세 방향과 적정가 갭을 함께 보고 분할' };
+    if (n <= 70) return { m: 'RSI ' + n1(n) + ' — 강세, 과열 직전', a: '보유 유지, 신규는 눌림목 대기' };
+    return { m: 'RSI ' + n1(n) + ' — 과열', a: '추격 대신 눌림목 대기, 보유분 이익 실현 검토' };
+  }
+  function readMoat(grade) {
+    var g = String(grade || '');
+    if (!g) return { m: '모닝스타 해자 분석 미수록', a: '해자 없이 가격·실적으로만 판단(장기 보유는 신중)' };
+    if (g.indexOf('Wide') === 0) return { m: 'Wide — 가격 결정력이 20년 지속된다는 평가', a: '장기 보유 적합: 조정 시 분할 매수 1순위' };
+    if (g.indexOf('Narrow') === 0) return { m: 'Narrow — 경쟁 우위 10년 수준', a: '보유는 가능하나 밸류에이션 상단에서 비중 조절' };
+    return { m: '없음 — 지속 초과이익을 인정받지 못함', a: '장기 보유 부적합: 단기 트레이딩·이벤트 위주로' };
+  }
+  function readScore(v) {
+    var n = Number(v);
+    if (!isNum(v)) return { m: '', a: '' };
+    if (n >= 80) return { m: '셋업 ' + n + '/100 — 진입 신호 우위', a: '비중 있는 진입 검토, 단 손절선 먼저 정한다' };
+    if (n >= 68) return { m: '셋업 ' + n + '/100 — 조건 대체로 충족', a: '3회 분할로 접근, 1차만 먼저' };
+    if (n >= 50) return { m: '셋업 ' + n + '/100 — 애매한 자리', a: '관망하며 트리거(실적·수급) 확인' };
+    return { m: '셋업 ' + n + '/100 — 신호 미달', a: '신규 진입 보류, 보유자는 비중 점검' };
+  }
+  function readPer(v) {
+    var n = Number(v);
+    if (!isNum(v) || n <= 0) return { m: '', a: '' };
+    if (n < 8) return { m: 'PER ' + n1(n) + '배 — 이익 대비 매우 싼 가격', a: '저평가인지 실적 하락 우려인지 원인 확인' };
+    if (n < 15) return { m: 'PER ' + n1(n) + '배 — 시장 평균 수준', a: '성장률이 받쳐주면 무난, 이익 추정 변화 확인' };
+    if (n < 30) return { m: 'PER ' + n1(n) + '배 — 성장 기대 반영', a: '성장 둔화 시 급격히 비싸진다: 가이던스 확인' };
+    return { m: 'PER ' + n1(n) + '배 — 높은 성장 프리미엄', a: '금리 상승·실적 미달에 취약, 비중 확대 신중' };
+  }
+  function read52(pos, hiGap) {
+    if (!isNum(pos)) return { m: '', a: '' };
+    var n = Number(pos);
+    if (n >= 90) return { m: '52주 범위 ' + n.toFixed(0) + '% — 고점 부근', a: '신규 매수 여지 작음, 되돌림 시 지지 확인 후' };
+    if (n >= 60) return { m: '52주 범위 ' + n.toFixed(0) + '% — 상단권', a: '보유 유지, 추격은 자제' };
+    if (n >= 30) return { m: '52주 범위 ' + n.toFixed(0) + '% — 중간', a: '방향 확인 중: 추세 지표와 같이 판단' };
+    return { m: '52주 범위 ' + n.toFixed(0) + '% — 저점 부근', a: '낙폭과대 후보: 악재 소화 여부 확인 후 분할' };
+  }
+  /* 종목 카드용 한 줄 해석 */
+  function stockIns(s) {
+    var g = s._gap;
+    var mo = '';
+    var raw = String(s._moat || '');
+    if (raw.indexOf('Wide') >= 0) mo = '해자 Wide';
+    else if (raw.indexOf('Narrow') >= 0) mo = '해자 Narrow';
+    else if (raw) mo = '해자 없음';
+    var head = [];
+    if (g != null) head.push('Gap ' + pct(g, 0));
+    if (isNum((s.tech || {}).rsi)) head.push('RSI ' + n1(s.tech.rsi));
+    if (mo) head.push(mo);
+    if (!head.length) return { m: '', a: '' };
+    var view = (s._view || {}).v || '';
+    var judge = g == null ? '적정가 미산출' : g >= 25 ? '안전마진 구간' : g >= 5 ? '저평가 시작' : g > -5 ? '적정가 부근' : g > -25 ? '고평가' : '큰 폭 고평가';
+    var mean = head.join(' · ') + ' — ' + judge +
+      (isNum((s.tech || {}).rsi) && s.tech.rsi >= 70 ? ', 단기 과열' : '') +
+      (s.srim && s.srim.weak ? ' · 적정가 가정 취약' : '');
+    var act = view === '진입' ? '비중 있는 1차 진입 검토, 손절선 먼저' :
+      view === '분할매수' ? '3회 분할 중 1차만, 실적 확인 후 추가' :
+      view === '관망' ? '지금은 관망, 트리거 확인 후 접근' : '신규 진입 보류, 보유분 비중 축소 검토';
+    if (g != null && g >= 25 && !(s.srim && s.srim.weak)) act += ' · 실적 훼손 여부 먼저 확인';
+    if (g != null && g <= -25) act = '신규 진입 보류, 보유자는 비중 축소·목표가 재점검';
+    return { m: mean, a: act };
+  }
+
   function computeRegime() {
     var cnn = nOr(rLatest('cnnFg').value, null);
     var kr = nOr(rLatest('krFg').value, null);
@@ -863,17 +1084,26 @@ a{color:var(--green); text-decoration:none}
     /* --- KPI --- */
     var k = [];
     if (isNum(kospiMeta.value)) {
+      var rdK = readChg(kospiMeta.chgPct, '코스피');
       k.push('<div class="k wide"><i>코스피 · ' + esc(mdOf(kospiMeta.date) + ' 종가') + '</i><b>' + num(kospiMeta.value) +
-        '</b><em class="' + chgCls(kospiMeta.chgPct) + '">' + pct(kospiMeta.chgPct, 2) + ' · 전일 ' + num(kospiMeta.prev) + '</em></div>');
+        '</b><em class="' + chgCls(kospiMeta.chgPct) + '">' + pct(kospiMeta.chgPct, 2) + ' · 전일 ' + num(kospiMeta.prev) + '</em>' +
+        insHTML(rdK.m, rdK.a) + '</div>');
     } else {
       var kr = macroRow('코스피');
       if (kr) k.push('<div class="k wide"><i>코스피</i><b>' + esc(kr.v) + '</b><em class="' + chgCls(kr.c) + '">' + esc(kr.c) + ' · ' + esc(kr.n) + '</em></div>');
     }
-    if (spx) k.push(kpiCard('S&P 500', num(spx.value), pct(spx.chgPct, 2), chgCls(spx.chgPct), 'YTD ' + pct(spx.ytdPct, 1) + ' · ' + mdOf(spx.date) + ' 종가'));
-    if (ndx) k.push(kpiCard('나스닥', num(ndx.value), pct(ndx.chgPct, 2), chgCls(ndx.chgPct), 'YTD ' + pct(ndx.ytdPct, 1) + ' · ' + mdOf(ndx.date) + ' 종가'));
-    if (dji) k.push(kpiCard('다우', num(dji.value), pct(dji.chgPct, 2), chgCls(dji.chgPct), 'YTD ' + pct(dji.ytdPct, 1) + ' · ' + mdOf(dji.date) + ' 종가'));
+    if (spx) { var rs = readChg(spx.chgPct, 'S&P 500'); k.push(kpiCard('S&P 500', num(spx.value), pct(spx.chgPct, 2), chgCls(spx.chgPct), 'YTD ' + pct(spx.ytdPct, 1) + ' · ' + mdOf(spx.date) + ' 종가', insHTML(rs.m, rs.a))); }
+    if (ndx) { var rn = readChg(ndx.chgPct, '나스닥'); k.push(kpiCard('나스닥', num(ndx.value), pct(ndx.chgPct, 2), chgCls(ndx.chgPct), 'YTD ' + pct(ndx.ytdPct, 1) + ' · ' + mdOf(ndx.date) + ' 종가', insHTML(rn.m, rn.a))); }
+    if (dji) { var rd2 = readChg(dji.chgPct, '다우'); k.push(kpiCard('다우', num(dji.value), pct(dji.chgPct, 2), chgCls(dji.chgPct), 'YTD ' + pct(dji.ytdPct, 1) + ' · ' + mdOf(dji.date) + ' 종가', insHTML(rd2.m, rd2.a))); }
     var mkt = movers.filter(function (s) { return s.market === 'KR'; }).length;
-    k.push(kpiCard('급등락 ±5%', movers.length + '종목', 'KR ' + mkt + ' · US ' + (movers.length - mkt), 'flat', '전일 종가 대비'));
+    var mIns = movers.length >= 30
+      ? { m: '전 종목의 20% 이상이 ±5% — 시장 전체 변동성 확대', a: '급등주 추격 매수 금지, 급락주는 악재 성격 확인' }
+      : movers.length >= 8
+        ? { m: movers.length + '종목 — 개별 재료(실적·수주)가 지수를 앞선 날', a: '재료 소멸 여부 확인, 다음 날 추격 자제' }
+        : movers.length > 0
+          ? { m: movers.length + '종목만 ±5% — 변동성이 종목에 국한', a: '지수보다 해당 종목 뉴스·공시 확인' }
+          : { m: '±5% 종목 없음 — 변동성이 잠잠한 장', a: '조용한 날: 계획한 분할·리밸런싱 집행 적기' };
+    k.push(kpiCard('급등락 ±5%', movers.length + '종목', 'KR ' + mkt + ' · US ' + (movers.length - mkt), 'flat', '전일 종가 대비', insHTML(mIns.m, mIns.a)));
     $('kpi').innerHTML = k.join('');
     $('snapNote').textContent = ((D.risk || {}).meta || {}).asOfLabel || '';
 
@@ -888,34 +1118,54 @@ a{color:var(--green); text-decoration:none}
     $('us3Note').textContent = (spx && spx.date)
       ? mdOf(spx.date) + ' 종가 · 2026 고점 대비 ' + (isNum(spx.high2026) ? pct((spx.value / spx.high2026 - 1) * 100, 1) : '—')
       : '';
+    /* 지수의 52주 위치 = 고점에서 얼마나 멀어졌는가 → 되돌림 여지와 손절 기준 */
+    var r52s = [];
+    [spx, ndx, dji].filter(Boolean).forEach(function (x) {
+      if (isNum(x.high2026) && isNum(x.low2026) && x.high2026 > x.low2026) {
+        r52s.push(x.name.split(' ')[0] + ' ' + clamp((x.value - x.low2026) / (x.high2026 - x.low2026) * 100, 0, 100).toFixed(0) + '%');
+      }
+    });
+    if (r52s.length) {
+      var p52 = clamp((spx.value - spx.low2026) / (spx.high2026 - spx.low2026) * 100, 0, 100);
+      $('us3Ins').innerHTML = insHTML(
+        '52주 범위 위치 ' + r52s.join(' · ') + ' — 지수가 고점에서 얼마나 내려왔는지를 0(저점)~100(고점)으로 표시',
+        p52 >= 85 ? '신규 매수 여지가 작다: 지수 ETF는 분할, 개별 종목은 적정가 갭 기준' : p52 >= 50 ? '고점 대비 조정 국면: 지지 여부를 확인하며 분할' : '낙폭과대 국면: 반등 확인 전 지수 추격 매수는 금지' );
+    } else { $('us3Ins').innerHTML = ''; }
 
     /* --- 심리·리스크 --- */
     var rk = [];
-    if (isNum(cnn.value)) rk.push(kpiCard('CNN 공포탐욕', Number(cnn.value).toFixed(0), fgBand(cnn.value), Number(cnn.value) <= 25 ? 'down' : 'flat', mdOf(cnn.date) + ' · 0~100'));
-    if (isNum(krfg.value)) rk.push(kpiCard('한국 공포탐욕', Number(krfg.value).toFixed(0), fgBandKr(krfg.value), 'flat', mdOf(krfg.date) + ' · SIGLENS 등'));
-    if (isNum(vix.value)) rk.push(kpiCard('VIX', Number(vix.value).toFixed(2), '변동성 지수', 'flat', mdOf(vix.date) + ' 종가'));
-    if (isNum(hy.value)) rk.push(kpiCard('하이일드 OAS', Number(hy.value).toFixed(2) + '%p', '신용 스프레드', 'flat', mdOf(hy.date) + ' · FRED'));
-    if (isNum(cds.value)) rk.push(kpiCard('한국 CDS 5Y', Number(cds.value).toFixed(2) + 'bp', '국가 신용', 'flat', mdOf(cds.date)));
+    var rCnn = readFG(cnn.value), rKr = readFG(krfg.value, true), rVix = readVix(vix.value);
+    var rHy = readHy(hy.value), rCds = readCds(cds.value);
+    if (isNum(cnn.value)) rk.push(kpiCard('CNN 공포탐욕', Number(cnn.value).toFixed(0), fgBand(cnn.value), Number(cnn.value) <= 25 ? 'down' : 'flat', mdOf(cnn.date) + ' · 0~100', insHTML(rCnn.m, rCnn.a)));
+    if (isNum(krfg.value)) rk.push(kpiCard('한국 공포탐욕', Number(krfg.value).toFixed(0), fgBandKr(krfg.value), 'flat', mdOf(krfg.date) + ' · SIGLENS 등', insHTML(rKr.m, rKr.a)));
+    if (isNum(vix.value)) rk.push(kpiCard('VIX', Number(vix.value).toFixed(2), '변동성 지수', 'flat', mdOf(vix.date) + ' 종가', insHTML(rVix.m, rVix.a)));
+    if (isNum(hy.value)) rk.push(kpiCard('하이일드 OAS', Number(hy.value).toFixed(2) + '%p', '신용 스프레드', 'flat', mdOf(hy.date) + ' · FRED', insHTML(rHy.m, rHy.a)));
+    if (isNum(cds.value)) rk.push(kpiCard('한국 CDS 5Y', Number(cds.value).toFixed(2) + 'bp', '국가 신용', 'flat', mdOf(cds.date), insHTML(rCds.m, rCds.a)));
     var vk = rLatest('vkospi');
-    if (isNum(vk.value)) rk.push(kpiCard('VKOSPI', Number(vk.value).toFixed(2), '코스피200 변동성', 'flat', mdOf(vk.date)));
+    if (isNum(vk.value)) { var rVk = readVkospi(vk.value); rk.push(kpiCard('VKOSPI', Number(vk.value).toFixed(2), '코스피200 변동성', 'flat', mdOf(vk.date), insHTML(rVk.m, rVk.a))); }
     $('riskGrid').innerHTML = rk.join('') || '<div class="k wide"><i>리스크 데이터 없음</i><b>—</b></div>';
     $('riskNote').textContent = ((D.risk || {}).meta || {}).asOfLabel || '';
 
     /* --- 금리·선행지표 --- */
     var rows = [];
     var br = ((D.macro || {}).meta || {}).baseRate;
-    if (br) rows.push(rowLine('한국 기준금리', num(br.value) + '%', '', 'r', '시행 ' + esc(br.effective || '') + ' · 직전 ' + num(br.prev) + '%'));
+    if (br) rows.push(rowIns('한국 기준금리', num(br.value) + '%', '시행 ' + (br.effective || '') + ' · 직전 ' + num(br.prev) + '%', readBaseRate(br)));
     var cli = lastMonthly('cli');
-    if (cli) rows.push(rowLine('경기선행지수 순환변동치', cli.cli.toFixed(1), '', 'r', (cli.month || '') + ' · ' + (cli.cliStatus === 'final' ? '확정' : '잠정')));
+    if (cli) rows.push(rowIns('경기선행지수 순환변동치', cli.cli.toFixed(1), (cli.month || '') + ' · ' + (cli.cliStatus === 'final' ? '확정' : '잠정') + ' · 100=추세', readCli(cli.cli)));
     var ex = lastMonthly('exportAvg');
-    if (ex) rows.push(rowLine('일평균 수출', ex.exportAvg.toFixed(1) + '억$', '', 'r', (ex.month || '') + ' · ' + (ex.exportStatus === 'final' ? '확정' : '잠정')));
+    if (ex) {
+      var exPrev = null;
+      var mrows = ((D.macro || {}).monthly) || [];
+      for (var ei = mrows.length - 1; ei >= 0; ei--) { if (mrows[ei] !== ex && mrows[ei].exportAvg != null) { exPrev = mrows[ei].exportAvg; break; } }
+      rows.push(rowIns('일평균 수출', ex.exportAvg.toFixed(1) + '억$', (ex.month || '') + ' · ' + (ex.exportStatus === 'final' ? '확정' : '잠정'), readExport(ex.exportAvg, exPrev)));
+    }
     var nsi = lastMonthly('nsi');
-    if (nsi) rows.push(rowLine('뉴스심리지수(NSI)', nsi.nsi.toFixed(2), '', 'r', (nsi.month || '') + ' · 100 기준'));
+    if (nsi) rows.push(rowIns('뉴스심리지수(NSI)', nsi.nsi.toFixed(2), (nsi.month || '') + ' · 100 기준', readNsi(nsi.nsi)));
     if (isNum(kospiMeta.value) === false && D.macro) { /* noop */ }
     var sp = lastMonthly('spread');
-    if (sp && isNum(sp.spread)) rows.push(rowLine('한 10Y−3Y 금리차', sp.spread.toFixed(3) + '%p', '', 'r', (sp.month || '') + ' 월평균'));
+    if (sp && isNum(sp.spread)) rows.push(rowIns('한 10Y−3Y 금리차', sp.spread.toFixed(3) + '%p', (sp.month || '') + ' 월평균', readSpreadKr(sp.spread)));
     var usCurve = ((D.us3 || {}).latest || {}).t10y2y;
-    if (usCurve && isNum(usCurve.value)) rows.push(rowLine('미 10Y−2Y 금리차', Number(usCurve.value).toFixed(3) + '%p', '', 'r', mdOf(usCurve.date) + ' · 11월 평균 ' + Number(usCurve.novAvg || 0).toFixed(3)));
+    if (usCurve && isNum(usCurve.value)) rows.push(rowIns('미 10Y−2Y 금리차', Number(usCurve.value).toFixed(3) + '%p', mdOf(usCurve.date) + ' · 11월 평균 ' + Number(usCurve.novAvg || 0).toFixed(3), readSpreadUs(usCurve.value)));
     $('rateCard').innerHTML = rows.join('') || '<div class="row"><span class="nm">금리 데이터 없음</span></div>';
     $('rateNote').textContent = '한은·금투협·FRED';
 
@@ -926,11 +1176,10 @@ a{color:var(--green); text-decoration:none}
     var mv = movers.slice().sort(function (a, b) { return Math.abs(b.chg) - Math.abs(a.chg); });
     var top = mv.slice(0, 6);
     $('moversCard').innerHTML = top.length ? top.map(function (s) {
-      return '<button class="row" data-key="' + esc(s.key) + '" style="width:100%;text-align:left;border-bottom:1px solid #15221C">' +
-        '<span class="mkt ' + (s.market === 'US' ? 'us' : '') + '">' + s.market + '</span>' +
-        '<span class="nm">' + esc(s.name) + '</span>' +
-        '<span class="v num">' + esc(shortPrice(s, s.price)) + '</span>' +
-        '<span class="p num ' + chgCls(s.chg) + '">' + pct(s.chg, 2) + '</span></button>';
+      var mean = Math.abs(Number(s.chg)) >= 8
+        ? '±8% 이상 이상급 — 재료(실적·공시) 확인 전 추격 금지'
+        : '±5% 이상 — 다음 날 되돌림 빈번: 추격 대신 눌림목';
+      return rowBtn(s, shortPrice(s, s.price), pct(s.chg, 2), chgCls(s.chg), mean);
     }).join('') + (mv.length > 6 ? '<button class="row" id="moreMovers" style="width:100%;justify-content:center"><span class="nm" style="color:var(--green)">+' + (mv.length - 6) + '종목 더 보기 →</span></button>' : '')
       : '<div class="row"><span class="nm">오늘 ±5% 이상 종목이 없습니다.</span></div>';
     $('moversNote').textContent = '전일 종가 대비 · ' + mv.length + '종목';
@@ -938,11 +1187,10 @@ a{color:var(--green); text-decoration:none}
     /* --- S-RIM 저평가 --- */
     var cand = deep.slice().sort(function (a, b) { return b._gap - a._gap; }).slice(0, 6);
     $('srimCard').innerHTML = cand.length ? cand.map(function (s) {
-      return '<button class="row" data-key="' + esc(s.key) + '" style="width:100%;text-align:left;border-bottom:1px solid #15221C">' +
-        '<span class="mkt ' + (s.market === 'US' ? 'us' : '') + '">' + s.market + '</span>' +
-        '<span class="nm">' + esc(s.name) + '</span>' +
-        '<span class="v num">' + esc(priceStr(s, s.srim.fair)) + '</span>' +
-        '<span class="p num up">' + pct(s._gap, 1) + '</span></button>';
+      var mean = s._gap >= 50
+        ? 'Gap ' + pct(s._gap, 0) + ' — 이례적 안전마진: 회계·실적 훼손 여부 먼저 확인'
+        : 'Gap ' + pct(s._gap, 0) + ' — 안전마진 구간: 실적 확인 후 분할 접근';
+      return rowBtn(s, priceStr(s, s.srim.fair), pct(s._gap, 1), 'up', mean);
     }).join('') + '<button class="row" id="moreSrim" style="width:100%;justify-content:center"><span class="nm" style="color:var(--green)">저평가 ' + deep.length + '종목 전체 보기 →</span></button>'
       : '<div class="row"><span class="nm">Gap +25% 이상 저평가 종목이 없습니다.</span></div>';
     $('srimNote').textContent = 'Gap +25% 이상 · 가정 취약 제외';
@@ -951,16 +1199,34 @@ a{color:var(--green); text-decoration:none}
       '<b>국면 점수·TA 셋업 점수·IC 5관점 요약</b>은 이 앱이 공개된 산식 규칙으로 계산한 참고값이고, 정식 5인 토론·CIO 결정은 <a href="../invest-council/">Invest Council</a>에서 Gemini로 실행합니다.';
   }
 
-  function kpiCard(label, value, sub, cls, foot) {
+  function kpiCard(label, value, sub, cls, foot, ins) {
     return '<div class="k"><i>' + esc(label) + '</i><b class="num">' + esc(value) + '</b>' +
       '<em class="' + (cls || 'flat') + '">' + esc(sub) + '</em>' +
-      (foot ? '<em style="font-weight:600;color:var(--dim)">' + esc(foot) + '</em>' : '') + '</div>';
+      (foot ? '<em style="font-weight:600;color:var(--dim)">' + esc(foot) + '</em>' : '') +
+      (ins || '') + '</div>';
   }
   function rowLine(label, value, extra, kind, foot) {
     return '<div class="row"><div style="min-width:0"><div class="nm">' + esc(label) + '</div>' +
       (foot ? '<div class="sub">' + esc(foot) + '</div>' : '') + '</div>' +
       '<span class="v num">' + esc(value) + '</span>' +
       (extra ? '<span class="p num">' + esc(extra) + '</span>' : '') + '</div>';
+  }
+  /* 지표 한 줄 + 그 숫자의 의미·적용 포인트 */
+  function rowIns(label, value, foot, rd) {
+    rd = rd || {};
+    return '<div class="rowline"><div class="rl"><span class="nm">' + esc(label) + '</span>' +
+      '<span class="v num">' + esc(value) + '</span></div>' +
+      (foot ? '<div class="sub">' + esc(foot) + '</div>' : '') +
+      insHTML(rd.m, rd.a) + '</div>';
+  }
+  /* 급등락·저평가 목록 한 줄 + 의미 */
+  function rowBtn(s, vTxt, pTxt, pCls, mean) {
+    return '<button class="row crow" data-key="' + esc(s.key) + '" style="width:100%;text-align:left;border-bottom:1px solid #15221C">' +
+      '<span class="rl"><span class="mkt ' + (s.market === 'US' ? 'us' : '') + '">' + s.market + '</span>' +
+      '<span class="nm">' + esc(s.name) + '</span>' +
+      '<span class="v num">' + esc(vTxt) + '</span>' +
+      '<span class="p num ' + pCls + '">' + esc(pTxt) + '</span></span>' +
+      (mean ? '<span class="rm">' + esc(mean) + '</span>' : '') + '</button>';
   }
 
   function cioHTML(movers, deep) {
@@ -987,6 +1253,12 @@ a{color:var(--green); text-decoration:none}
       cond(c2, 'S-RIM 저평가 후보', c2 ? deep.length + '종목 — ' + c2top : 'Gap +25% 이상 후보 없음') +
       cond(c3, '±5% 급등락', c3 ? movers.length + '종목 — ' + c3top : '해당 종목 없음') +
       '</div>' +
+      insHTML(
+        '조건 ' + hit + '/3 충족 — ' + (REGIME || {}).label + ' ' + ((REGIME || {}).score || '—') + '/100 국면에서 ' +
+        (c3 ? '급변 ' + movers.length + '종목의 원인(뉴스·공시)' : '변동이 큰 종목 없음') + '이 오늘 판단의 출발점입니다',
+        hit >= 2 ? '오늘 할 일 1가지: 후보 종목의 실적 훼손 여부만 확인하고, 확인되면 3회 분할 중 1차만 집행' :
+          hit === 1 ? '오늘 할 일 1가지: 조건에 걸린 그 1건만 확인. 나머지는 손대지 않는다' :
+            '신규 매매 없이 기존 계획·손절선만 점검하고 넘기기', 'solo') +
       '<p class="note" style="color:var(--muted)">거시 국면 <b>' + esc((REGIME || {}).label || '—') + ' ' + ((REGIME || {}).score || '—') + '/100</b> · ' +
       '정식 CIO 스팟 보고(06:35 자동화)의 판정 기준을 이 화면에서 다시 계산한 참고값입니다.</p></div>';
   }
@@ -1057,7 +1329,7 @@ a{color:var(--green); text-decoration:none}
       '<div class="scell"><i>경제적 해자</i><b>' + esc(moatVal) + '</b><em>' + esc(moatSub) + '</em></div>' +
       '<div class="scell"><i>TA 셋업</i><b class="num">' + (s._score == null ? '—' : s._score) + '<span style="font-size:12px;color:var(--dim);font-weight:700">/100</span></b><em class="num">RSI ' + (isNum(s.tech.rsi) ? Number(s.tech.rsi).toFixed(1) : '—') + '</em></div>' +
       '<div class="scell"><i>IC 판정</i><b><span class="vbadge ' + v.cls + '">' + v.v + '</span></b><em>5관점 규칙 요약</em></div>' +
-      '</div></div>';
+      '</div>' + (function () { var si = stockIns(s); return insHTML(si.m, si.a); })() + '</div>';
   }
 
   /* =====================================================================
@@ -1088,6 +1360,11 @@ a{color:var(--green); text-decoration:none}
         '<span class="' + chgCls(s.chg) + '" style="font-size:13px">' + pct(s.chg, 2) + '</span></b><em class="num">RSI ' + (isNum(s.tech.rsi) ? Number(s.tech.rsi).toFixed(1) : '—') + '</em></div>' +
       '<div class="gl"><i>IC</i><b><span class="vbadge ' + v.cls + '">CIO ' + v.v + '</span></b><em>거시·밸류·기술·리스크·ROI</em></div>' +
       ((s.srim && s.srim.weak) ? '<p class="srcline" style="margin-top:6px">* S-RIM 가정 취약(' + esc(s.srim.weakWhy || 'B0·ROE 극단값') + ') — 적정가는 방향만 참고</p>' : '') +
+      (function () {
+        var si = stockIns(s);
+        var rg2 = REGIME || {};
+        return insHTML(si.m + (rg2.label ? ' · 국면 ' + rg2.label : ''), si.a, 'solo');
+      })() +
       '</div>';
 
     /* --- S-RIM --- */
@@ -1105,6 +1382,8 @@ a{color:var(--green); text-decoration:none}
     } else {
       h += '<p class="mnote">이 종목은 S-RIM 산출에 필요한 재무데이터(B₀·ROE)가 없습니다. 현재가·시총만 참고하세요.</p>';
     }
+    var rGap = readGap(s._gap, sr.weak);
+    h += insHTML(rGap.m, rGap.a);
     h += '</div>';
 
     /* --- Moat --- */
@@ -1121,6 +1400,8 @@ a{color:var(--green); text-decoration:none}
     } else {
       h += '<p class="mnote">모닝스타 해자 정밀 분석은 <b>6종목</b>(NVDA·AVGO·GOOGL·META·TSM·삼성전자)만 제공됩니다. 이 종목은 <b>Moat &amp; Value Desk</b>에서 확인하세요.</p>';
     }
+    var rMoat = readMoat(s.ms ? s.ms.moat : '');
+    h += insHTML(rMoat.m, rMoat.a);
     h += '</div>';
 
     /* --- TradingAgents --- */
@@ -1141,7 +1422,13 @@ a{color:var(--green); text-decoration:none}
       (isNum(val.target) ? '<dt>증권사 목표가</dt><dd class="num">' + esc(priceStr(s, val.target)) + ' <small>(' + pct((val.target / s.price - 1) * 100, 1) + ')</small></dd>' : '') +
       (val.rec ? '<dt>투자의견</dt><dd>' + esc(val.rec) + '</dd>' : '') +
       (val.mcap ? '<dt>시가총액</dt><dd class="num">' + esc(val.mcap) + '</dd>' : '') +
-      '</dl><p class="srcline">TA 셋업 점수는 적정가 갭·추세(MA200·RSI)·재무(ROE·PBR)·목표가 여력을 0~100으로 합산한 이 앱의 규칙 값입니다.</p></div>';
+      '</dl>' + (function () {
+        var rr = readRsi(t.rsi), r52 = read52(pos), rc = readScore(s._score);
+        return insHTML(
+          [rr.m, r52.m, rc.m].filter(Boolean).join(' · '),
+          [r52.a, rc.a].filter(Boolean).join(' · ') || rr.a);
+      })() +
+      '<p class="srcline">TA 셋업 점수는 적정가 갭·추세(MA200·RSI)·재무(ROE·PBR)·목표가 여력을 0~100으로 합산한 이 앱의 규칙 값입니다.</p></div>';
 
     /* --- Invest Council 5관점 --- */
     h += '<div class="blk" style="border-color:rgba(52,224,161,.32)"><div class="blkh"><b>Invest Council 5관점</b><span class="vbadge ' + v.cls + '">CIO ' + v.v + '</span></div>' + vRows(s) + '</div>';

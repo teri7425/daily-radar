@@ -145,6 +145,18 @@ html[data-theme="light"] .lead b{color:var(--accent-d)}
   padding:14px 15px;margin:0 0 12px;box-shadow:var(--shadow);
 }
 .card h3{margin:0 0 4px;font-size:15px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:7px;line-height:1.4}
+.ibox{background:var(--card2);border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius:var(--r);padding:13px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
+.ibox .ihd{font-size:12.5px;font-weight:900;letter-spacing:-0.01em;color:var(--tx);display:flex;align-items:center;gap:6px}
+.ibox .ihd em{font-style:normal;font-size:10px;font-weight:800;color:var(--accent);border:1px solid rgba(47,224,196,.4);
+  border-radius:5px;padding:0 5px;letter-spacing:.02em}
+.ibox .irw{padding:7px 0 0;margin-top:7px;border-top:1px solid color-mix(in srgb, var(--accent) 22%, var(--line))}
+.ibox .irw .ik{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.02em;color:#04120d;
+  background:linear-gradient(180deg,#7ff0dc,#2fe0c4);border-radius:4px;padding:0 4px;margin-right:5px;vertical-align:1px}
+.ibox .irw .im{font-size:12.5px;line-height:1.6;color:var(--tx2)}
+.ibox .irw .im b{color:var(--tx);font-weight:800}
+.ibox .irw .ia{display:block;margin-top:3px;font-size:12px;line-height:1.55;font-weight:700;color:var(--amber)}
+.ibox .irw .ia::before{content:"→ ";font-weight:900}
 .card h3 .n{
   flex:0 0 auto;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
   background:var(--card2);border:1px solid var(--line2);color:var(--accent);
@@ -2428,6 +2440,67 @@ RSI = 100 − 100 ÷ (1 + RS)
       '<button class="btn" type="button" id="ibPreviewOnly">👁 미리보기만</button></div></div>';
   }
 
+  /* 수치의 의미 · 적용 포인트 — 이 종목의 실제 수치로 구간을 판정해 만든다 */
+  function readScoreBand(t){
+    if(t>=8) return {m:'비중 확대 검토 · 해자·성장·안전마진이 함께 성립', a:'3회 이상 분할 진입 전제, 첫 회차만 먼저'};
+    if(t>=7) return {m:'관찰 후 분할 · 핵심 조건 일부 미충족', a:'확인 신호(실적·가이던스)가 나온 뒤 분할'};
+    if(t>=6) return {m:'보류 · 조건 확인 · 감점이 핵심 항목에 걸림', a:'감점 항목이 개선되는지 다음 분기까지 관찰'};
+    return {m:'회피 · 기준 미달 항목이 구조적', a:'신규 진입 보류, 보유자는 비중 축소 검토'};
+  }
+  function readMoatBand(g, stars){
+    const g2=String(g||'');
+    if(g2==='Wide') return {m:`모닝스타 Wide — 가격 결정력 20년 지속 평가${stars?` (${stars}★)`:''}`, a:'장기 보유 적합: 조정 시 분할 매수 1순위'};
+    if(g2==='Narrow') return {m:`모닝스타 Narrow — 경쟁 우위 10년 수준${stars?` (${stars}★)`:''}`, a:'보유 가능하나 밸류에이션 상단에서 비중 조절'};
+    return {m:`모닝스타 해자 없음 — 지속 초과이익 미인정${stars?` (${stars}★)`:''}`, a:'장기 보유 부적합: 이벤트·실적 트레이딩 위주로'};
+  }
+  function readRoeBand(v){
+    if(v==null||!isFinite(v)) return {m:'ROE 없음 — 자본 효율 판단 불가', a:'ROE 공시 전까지 PER·FCF 중심으로 판단'};
+    const n=Number(v);
+    if(n>=20) return {m:`ROE ${n.toFixed(1)}% — 자본 효율 최상위(15% 기준 크게 상회)`, a:'고ROE 지속 여부가 관건: 다음 분기 ROE 하락 여부 확인'};
+    if(n>=15) return {m:`ROE ${n.toFixed(1)}% — 15% 기준 충족`, a:'조건 충족: 이익의 현금 전환(FCF)이 같이 좋은지 확인'};
+    if(n>=10) return {m:`ROE ${n.toFixed(1)}% — 15% 기준 미달, 자본 효율 양호`, a:'조건 미달: 성장·주주환원으로 보완되는지 확인'};
+    if(n>0) return {m:`ROE ${n.toFixed(1)}% — 낮은 자본 효율`, a:'비중 확대 신중, 개선 추세(분기 ROE) 확인'};
+    return {m:`ROE ${n.toFixed(1)}% — 적자`, a:'밸류트랩 위험: 흑자 전환 확인 전 신규 진입 보류'};
+  }
+  function readMsBand(disc, fv){
+    if(disc==null||!isFinite(disc)) return {m:'모닝스타 공정가치 비교 불가', a:'공정가치 기준 판단은 생략, 다른 지표 중심'};
+    const d=Number(disc);
+    if(d<=-40) return {m:`공정가치 ${fv} 대비 ${signPct(d)} — 시장이 큰 폭 할인`, a:'할인 이유(성장 둔화·규제)가 해소됐는지 먼저 확인 후 분할'};
+    if(d<=-20) return {m:`공정가치 ${fv} 대비 ${signPct(d)} — 안전마진 확보 구간`, a:'이벤트 확인 뒤 1회분, 수익성 유지되면 2·3회분'};
+    if(d<20) return {m:`공정가치 ${fv} 대비 ${signPct(d)} — 적정 범위`, a:'가격 메리트 작음: 확인 신호 없으면 관망'};
+    return {m:`공정가치 ${fv} 대비 ${signPct(d)} — 프리미엄`, a:'추격 매수 금지, 보유자는 목표가 상향 여부 점검'};
+  }
+  function readTechBand(rsi, b50, b200){
+    if(rsi==null||!isFinite(rsi)) return {m:'RSI 없음 — 단기 과열 판단 불가', a:'추세는 MA50·MA200 배열로만 확인'};
+    const r=Number(rsi), tail = (b50&&b200)?' · MA50·MA200 아래':((b50||b200)?' · MA 한 개 아래':'');
+    if(r>=70) return {m:`RSI ${r.toFixed(1)} — 단기 과열${tail}`, a:'추격 대신 눌림목 대기, 보유분 이익 실현 검토'};
+    if(r>=45) return {m:`RSI ${r.toFixed(1)} — 중립~강세${tail}`, a:'추세 유지 여부를 MA200으로 확인하며 분할'};
+    if(r>=30) return {m:`RSI ${r.toFixed(1)} — 약세 구간${tail}`, a:'반등 신호(거래량·MA 회복) 전에는 소액만'};
+    return {m:`RSI ${r.toFixed(1)} — 과매도${tail}`, a:'하락 추세 종료 확인 전 진입 금지, 칼날 잡기 주의'};
+  }
+  function readPegBand(peg, pe, fpe){
+    if(peg==null||!isFinite(peg)) return {m:`PEG 확인 불가(트레일링 PER ${pe||'—'} · 선행 ${fpe||'—'})`, a:'성장률 컨센서스가 확인되면 PEG 기준으로 재판단, 신규 진입은 소액'};
+    const p=Number(peg);
+    if(p>=0.8&&p<=1.2) return {m:`PEG ${p.toFixed(2)} — 성장 대비 적정한 가격(1 안팎)`, a:'조건 충족: 성장이 유지되는 한 보유 근거 유지'};
+    if(p<0.8) return {m:`PEG ${p.toFixed(2)} — 성장 대비 저렴`, a:'성장 지속 여부 확인 후 분할, 가치함정 여부 점검'};
+    return {m:`PEG ${p.toFixed(2)} — 성장 대비 비싼 가격`, a:'추격 매수 금지: 성장률 하향 시 급격히 비싸진다'};
+  }
+  function insCardHTML(c, s){
+    const b=readScoreBand(s.total), mo=readMoatBand(c.ms&&c.ms.moat, c.ms&&c.ms.stars);
+    const ro=readRoeBand(c.roe&&c.roe.v), ms=readMsBand(c.ms&&c.ms.disc, c.ms&&c.ms.fv);
+    const te=readTechBand(c.tech&&c.tech.rsi, c.tech&&c.tech.below50, c.tech&&c.tech.below200);
+    const pg=readPegBand(c.val&&c.val.pegNum, c.val&&c.val.pe, c.val&&c.val.fpe);
+    const rows=[[b,`종합 ${s.total.toFixed(1)}/10`],[mo,null],[ro,null],[ms,null],[pg,null],[te,null]];
+    return '<div class="ibox">' +
+      '<div class="ihd">수치의 의미 · 적용 포인트 <em>' + c.ticker + '</em></div>' +
+      rows.map(r=>{
+        const m=r[0].m, a=r[0].a, head=r[1];
+        return '<div class="irw"><div class="im"><span class="ik">의미</span>' + (head? '<b>'+head+'</b> — ':'') + m + '</div>' +
+          '<div class="ia">' + a + '</div></div>';
+      }).join('') +
+      '</div>';
+  }
+
   function bodyHTML(c, s) {
     var h = [];
 
@@ -2724,7 +2797,7 @@ RSI = 100 − 100 ÷ (1 + RS)
     var cur = current(), c = cur.c, s = cur.s;
     var body = document.getElementById("ovBody");
     if (!body) return;
-    body.innerHTML = heroHTML(c, s) + scoreCardHTML(c, s) + ibCTAHTML(c) + bodyHTML(c, s);
+    body.innerHTML = heroHTML(c, s) + scoreCardHTML(c, s) + insCardHTML(c, s) + ibCTAHTML(c) + bodyHTML(c, s);
     paintSelect();
     var mk = document.getElementById("ibMake");
     if (mk) mk.addEventListener("click", function () { openOverlay(c, s); download(c, s); });

@@ -96,6 +96,16 @@
   .kpi-value{font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .kpi-value small{font-size:15px;font-weight:700;margin-left:2px;color:var(--ink-2)}
   .kpi-sub{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.42}
+
+  /* ---------- 수치의 의미 · 적용 포인트 ---------- */
+  .insbox{margin:9px 0 0;padding:8px 0 0;border-top:1px dashed rgba(52,211,153,.24);display:grid;gap:5px}
+  .insbox .ir{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.5}
+  .insbox .ik{flex:0 0 auto;font-size:12px;font-weight:800;letter-spacing:.02em;color:#04120C;background:#34E0A1;border-radius:5px;padding:0 5px;line-height:18px}
+  .insbox .it{flex:1 1 auto;min-width:0;color:var(--ink-2);word-break:keep-all}
+  .insbox .ir.act .ik{background:var(--amber);color:#221806}
+  .insbox .ir.act .it{color:#E7D3AC}
+  .rline + .insbox{margin:0 0 11px}
+  .kpi .insbox{margin-top:9px;padding-top:7px}
   .up{color:var(--em-2);font-weight:700}
   .dn{color:var(--rose);font-weight:700}
   .flat{color:var(--muted);font-weight:700}
@@ -1198,13 +1208,149 @@ setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
   }
 
   /* ---------- KPI ---------- */
+  /* =====================================================================
+     수치 해석 모듈 — 모든 문구는 당일 실측값으로 구간을 판정해 생성(고정 문구 없음)
+     다른 패널 스크립트(심리·리스크, 미국지수)도 window.MDI로 같은 규칙을 씁니다.
+  ===================================================================== */
+  window.MDI = (function () {
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function f1(v) { return (v == null || !isFinite(v)) ? '—' : Number(v).toFixed(1); }
+    function pctS(v, d) { return (v == null || !isFinite(v)) ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(d == null ? 1 : d) + '%'; }
+    function box(m, a) {
+      if (!m && !a) return '';
+      return '<div class="insbox">' +
+        (m ? '<div class="ir"><span class="ik">의미</span><span class="it">' + esc(m) + '</span></div>' : '') +
+        (a ? '<div class="ir act"><span class="ik">적용</span><span class="it">' + esc(a) + '</span></div>' : '') +
+        '</div>';
+    }
+    function fg(v, kr) {
+      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var n = Number(v);
+      if (kr) {
+        if (n <= 25) return { m: f1(n) + '점 — 극단적 공포, 투매가 몰린 자리', a: '분할 1회차만. 반등 확인 전 추격·레버리지 금지' };
+        if (n <= 50) return { m: f1(n) + '점 — 공포 우위, 위험회피가 지배', a: '현금 버퍼 유지, 우량주 위주 분할 접근' };
+        if (n <= 60) return { m: f1(n) + '점 — 중립, 방향성 없음', a: '지수보다 종목별 적정가·해자로 선별' };
+        if (n <= 80) return { m: f1(n) + '점 — 탐욕 우위, 신규 매수 매력 낮음', a: '추격 매수 자제, 이익 실현 규칙 점검' };
+        return { m: f1(n) + '점 — 극단적 탐욕, 과열', a: '신규 진입 축소, 손절선을 위로 올려 잠근다' };
+      }
+      if (n <= 25) return { m: f1(n) + '점 — 극단적 공포, 저가 매수 탐색권', a: '한 번에 사지 말고 1/3씩 분할, 추세 확인 전 레버리지 금지' };
+      if (n <= 45) return { m: f1(n) + '점 — 공포, 지수 하방 압력 우세', a: '현금 여력 남기고 우량주만 분할 매수' };
+      if (n <= 55) return { m: f1(n) + '점 — 중립, 방향성 없음', a: '지수 베팅보다 종목별 적정가와 해자로 선별' };
+      if (n <= 75) return { m: f1(n) + '점 — 탐욕, 낙관 우세', a: '추격 매수 자제, 적정가 상단 이탈 종목은 비중 축소' };
+      return { m: f1(n) + '점 — 극단적 탐욕, 과열', a: '신규 진입 축소, 이익 실현과 손절선 점검' };
+    }
+    function vix(v) {
+      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var n = Number(v);
+      if (n < 15) return { m: f1(n) + ' — 변동성 잠잠(자만 구간)', a: '헤지 비용이 싼 때: 보호 포지션·손절선 점검' };
+      if (n < 20) return { m: f1(n) + ' — 평온, 정상 범위', a: '평소 계획대로 집행' };
+      if (n < 25) return { m: f1(n) + ' — 경계, 변동성 확대 시작', a: '신규 매수 속도 조절, 손절 폭은 넓게' };
+      if (n < 30) return { m: f1(n) + ' — 불안, 하루 2% 변동이 흔한 구간', a: '분할 매수만, 레버리지·신용은 정리' };
+      return { m: f1(n) + ' — 공포, 급락·패닉 국면', a: '현금 확보 우선, 역발상은 지수 반등 확인 뒤' };
+    }
+    function vkospi(v) {
+      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var n = Number(v);
+      if (n < 20) return { m: f1(n) + ' — 코스피200 기대변동성 낮음', a: '옵션 매수(헤지) 비용이 싼 구간' };
+      if (n < 45) return { m: f1(n) + ' — 보통~다소 높음', a: '평소 계획대로, 급등락 종목만 주의' };
+      if (n < 60) return { m: f1(n) + ' — 높음, 단기 급변동 경계', a: '신규 진입 축소, 손절 폭 넓게 잡기' };
+      return { m: f1(n) + ' — 매우 높음, 패닉성 변동', a: '포지션 축소·현금 확보, 역발상은 분할로만' };
+    }
+    function hy(v) {
+      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var n = Number(v);
+      if (n < 2.5) return { m: n.toFixed(2) + '%p — 신용 스프레드 매우 좁음, 리스크 프리미엄 거의 없음', a: '하이일드·회사채 추격 금지, 듀레이션 점검' };
+      if (n < 3.5) return { m: n.toFixed(2) + '%p — 신용 안정 구간', a: '리스크 자산 보유 유지, 부실 기업만 걸러내기' };
+      if (n < 4.5) return { m: n.toFixed(2) + '%p — 완만한 확대, 신용 경계', a: '재무 약한 기업·고금리 회사채 비중 축소' };
+      return { m: n.toFixed(2) + '%p — 스트레스, 자금 조달 경색 신호', a: '위험자산 비중 축소, 현금·국채로 대피' };
+    }
+    function cds(v) {
+      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var n = Number(v);
+      if (n < 20) return { m: n.toFixed(2) + 'bp — 국가 신용 매우 안정', a: '환율·외국인 수급은 다른 지표로 따로 확인' };
+      if (n < 30) return { m: n.toFixed(2) + 'bp — 국가 신용 안정', a: '한국 자산 리스크 프리미엄은 낮은 편, 유지' };
+      if (n < 40) return { m: n.toFixed(2) + 'bp — 보통, 경계선 아래', a: '외국인 이탈 조짐과 함께 보며 비중 조절' };
+      if (n < 60) return { m: n.toFixed(2) + 'bp — 경계, 대외 신인도 경고', a: '원화·외국인 수급 악화 시 주식 비중 축소' };
+      return { m: n.toFixed(2) + 'bp — 위험, 국가 리스크 부각', a: '환헤지·현금 비중 확대, 신규 위험자산 중단' };
+    }
+    function t2(v) {
+      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var n = Number(v);
+      if (n < 0) return { m: n.toFixed(3) + '%p — 10년이 2년보다 낮은 역전, 경기둔화 선행 신호', a: '경기민감·금융주 비중 점검, 방어주 비중 확대 검토' };
+      if (n < 0.25) return { m: n.toFixed(3) + '%p — 평탄화, 1년래 최저권', a: '인상보다 이후 성장 둔화를 먼저 반영: 듀레이션 긴 자산 주의' };
+      if (n < 1) return { m: n.toFixed(3) + '%p — 정상 곡선', a: '특이 신호 없음, 지표는 유지 관찰' };
+      return { m: n.toFixed(3) + '%p — 가파른 곡선, 장기금리 상승', a: '할인율 상승: 고PER 성장주 밸류에이션 재점검' };
+    }
+    function spreadKr(v) {
+      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var n = Number(v);
+      if (n < 0) return { m: n.toFixed(3) + '%p — 장단기 역전', a: '금융주·경기민감주 비중 점검, 방어주 검토' };
+      if (n < 0.25) return { m: n.toFixed(3) + '%p — 평탄화, 긴축 장기화 신호', a: '성장주 할인율 부담 인지, 금리 민감도 점검' };
+      if (n < 0.7) return { m: n.toFixed(3) + '%p — 정상 범위의 우상향 곡선', a: '경기 확장 전제 유지, 은행·경기민감주 우호적' };
+      return { m: n.toFixed(3) + '%p — 가파른 정상 곡선', a: '장기금리 상승 부담: 장기 성장주 할인율 재점검' };
+    }
+    function cli(v) {
+      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var n = Number(v);
+      if (n >= 101) return { m: f1(n) + ' — 추세선(100) 위, 경기 확장', a: '경기민감·수출주 우호적, 위험자산 비중 유지' };
+      if (n >= 100) return { m: f1(n) + ' — 추세선 부근, 확장 초입', a: '확장 지속 여부는 다음 발표로 확인하며 분할' };
+      if (n >= 99) return { m: f1(n) + ' — 추세선 아래, 둔화 경계', a: '소비재·방어주로 무게 이동 검토' };
+      return { m: f1(n) + ' — 수축, 경기 하강 신호', a: '현금 비중 확대, 신규 경기민감 투자 유보' };
+    }
+    function nsi(v) {
+      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var n = Number(v);
+      if (n >= 110) return { m: 'NSI ' + n.toFixed(1) + ' — 뉴스 심리 낙관(100=장기평균)', a: '낙관 과열 주의, 뉴스 기반 추격 매수 자제' };
+      if (n >= 100) return { m: 'NSI ' + n.toFixed(1) + ' — 심리 중립 이상', a: '심리 지표는 유지, 실적 확인 중심으로 판단' };
+      if (n >= 90) return { m: 'NSI ' + n.toFixed(1) + ' — 심리 위축(100 미만)', a: '비관이 가격에 반영되는 구간: 우량주 분할 매수 후보' };
+      return { m: 'NSI ' + n.toFixed(1) + ' — 심리 크게 위축', a: '역발상 관점 유효하나 추세 확인 전 소액만' };
+    }
+    function expo(v, prev) {
+      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var mom = (prev != null && isFinite(prev) && prev > 0) ? (Number(v) / Number(prev) - 1) * 100 : null;
+      if (mom == null) return { m: '일평균 수출 ' + f1(v) + '억$ — 수출 모멘텀 지표', a: '반도체·자동차 등 주력 업종 실적과 함께 해석' };
+      if (mom >= 3) return { m: '일평균 수출 ' + f1(v) + '억$ (전월 ' + pctS(mom) + ') — 수출 모멘텀 개선', a: '수출주 실적 상향 여지, 보유 수출주 홀드' };
+      if (mom >= -3) return { m: '일평균 수출 ' + f1(v) + '억$ (전월 ' + pctS(mom) + ') — 보합', a: '환율·단가 효과인지 물량인지 구분해 판단' };
+      return { m: '일평균 수출 ' + f1(v) + '억$ (전월 ' + pctS(mom) + ') — 수출 둔화', a: '수출주 이익 추정 하향 가능성, 비중 점검' };
+    }
+    function chg(v, name) {
+      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var n = Number(v);
+      if (n <= -3) return { m: (name || '지수') + ' ' + pctS(n, 2) + ' — 연 1~2회 나오는 패닉성 급락', a: '저가 매수는 지수 반등 확인 후, 신규 레버리지 금지' };
+      if (n <= -1) return { m: (name || '지수') + ' ' + pctS(n, 2) + ' — 정상 범위 조정', a: '보유 유지, 급락 종목의 악재 성격만 확인' };
+      if (n < 1) return { m: (name || '지수') + ' ' + pctS(n, 2) + ' — 보합, 방향성 없음', a: '지수보다 종목 재료로 판단' };
+      if (n < 3) return { m: (name || '지수') + ' ' + pctS(n, 2) + ' — 완만한 상승', a: '추격 대신 눌림목에서 분할' };
+      return { m: (name || '지수') + ' ' + pctS(n, 2) + ' — 강한 상승, 단기 과열 가능', a: '추격 매수 자제, 보유분 이익 실현 검토' };
+    }
+    function rate(v, prev) {      if (v == null || !isFinite(v)) return { m: '', a: '' };
+      var d = (prev != null && isFinite(prev)) ? Number(v) - Number(prev) : null;
+      if (d > 0) return { m: '기준금리 ' + Number(v).toFixed(2) + '% — 직전 대비 +' + d.toFixed(2) + 'p 인상', a: '예금·CMA로 현금 수익률 확보, 부채 이자비용 상승 대비' };
+      if (d < 0) return { m: '기준금리 ' + Number(v).toFixed(2) + '% — ' + Math.abs(d).toFixed(2) + 'p 인하', a: '성장주·장기채 우호적, 금리 민감 자산 비중 검토' };
+      return { m: '기준금리 ' + Number(v).toFixed(2) + '% — 동결', a: '방향 전환 신호(물가·환율) 나올 때까지 기존 계획 유지' };
+    }
+    return { box: box, fg: fg, vix: vix, vkospi: vkospi, hy: hy, cds: cds, t2: t2, spreadKr: spreadKr, cli: cli, nsi: nsi, expo: expo, rate: rate, chg: chg, f1: f1 };
+  })();
+
   function kpiCard(o) {
     return '<div class="kpi">' +
       '<div class="kpi-label"><span class="kpi-name">' + o.label + '</span>' +
       '<span class="kpi-badge' + (o.badgePrev ? ' prev' : '') + '">' + o.badge + '</span></div>' +
       '<div class="kpi-value">' + o.value + '</div>' +
-      '<div class="kpi-sub">' + o.sub + '</div></div>';
+      '<div class="kpi-sub">' + o.sub + '</div>' + (o.ins || '') + '</div>';
   }
+  /* 지표 카드 안 지정 위치(anchor) 앞에 의미·적용 블록을 넣는다(재렌더 시 교체) */
+  window.setIB = function (anchorId, m, a) {
+    var anchor = document.getElementById(anchorId);
+    if (!anchor) return;
+    var id = 'ib-' + anchorId;
+    var el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = id;
+      anchor.parentNode.insertBefore(el, anchor);
+    }
+    el.innerHTML = window.MDI.box(m, a);
+  };
   function renderKpis() {
     var ks = seriesOf('kospi'), sp = seriesOf('spread'), nsi = seriesOf('nsi');
     var mr = meta.marketRates || { rows: [] };
@@ -1225,11 +1371,13 @@ setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
     if (hasLiveRate && rateRow) spPrev = spreadOf(rateRow);
     var spBadge = hasLiveRate ? '11/27 최저서 확대' : (spNow !== null && spMax !== null && spNow <= spMax - 0.3) ? '2025.3 이후 최저' : '축소 국면';
     var cards = [];
+    var iSpread = window.MDI.spreadKr(spNow);
     cards.push(kpiCard({
       label: '장단기 금리차', badge: spBadge, badgePrev: false,
       value: (spNow === null ? '—' : signed(spNow, 2)) + '<small>%p</small>',
       sub: '국고10Y−3Y · ' + (mr.asOf ? mr.asOf.slice(5).split('-').map(Number).join('/') + ' 종가' : (rateRow ? monthLabel(rateRow.month) : '—')) + ' · 전월 <span class="dn">' +
-        signed(spPrev === null || spNow === null ? null : spNow - spPrev, 2) + '%p</span> · 최대 ' + fmt(spMax, 2) + '%p(' + monthLabel(spMaxMonth) + ')'
+        signed(spPrev === null || spNow === null ? null : spNow - spPrev, 2) + '%p</span> · 최대 ' + fmt(spMax, 2) + '%p(' + monthLabel(spMaxMonth) + ')',
+      ins: window.MDI.box(iSpread.m, iSpread.a)
     }));
     var mrow = {};
     (mr.rows || []).forEach(function (x) { mrow[x.key] = x.value; });
@@ -1241,7 +1389,10 @@ setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
       label: '시장금리 (국고3년)', badge: '기준금리 ' + signed(t3 === null ? null : t3 - pol, 2) + '%p', badgePrev: false,
       value: (t3 === null ? '—' : fmt(t3, 3)) + '<small>%</small>',
       sub: '10Y ' + fmt(t10, 3) + ' · 회사채AA- ' + fmt(corp, 3) + ' · 신용스프레드 <span class="' +
-        (corp !== null && t3 !== null ? 'flat' : 'flat') + '">' + fmt(corp === null || t3 === null ? null : corp - t3, 2) + '%p</span>'
+        (corp !== null && t3 !== null ? 'flat' : 'flat') + '">' + fmt(corp === null || t3 === null ? null : corp - t3, 2) + '%p</span>',
+      ins: window.MDI.box(
+        '국고3년 ' + (t3 === null ? '—' : fmt(t3, 3)) + '% — 기준금리(' + fmt(pol, 2) + '%) 대비 ' + signed(t3 === null ? null : t3 - pol, 2) + '%p, 회사채 AA- 가산 ' + fmt(corp === null || t3 === null ? null : corp - t3, 2) + '%p',
+        (t3 !== null && corp !== null && corp - t3 >= 1) ? '신용스프레드가 1%p 이상: 약한 기업의 조달비용 부담 — 회사채·여전채 투자 시 등급 확인' : (t3 !== null && t3 - pol > 0.4) ? '시장금리가 기준금리를 크게 웃돌아 긴축 기대 반영: 대출·회사채 조달 계획 점검' : '금리 환경은 중립: 듀레이션·차입 만기 구조만 점검')
     }));
     var nsiRow = lastBy('nsi'), nsiNow = nsiRow ? nsiRow.nsi : null;
     var nsiPeak = null, nsiPeakMonth = '';
@@ -1250,10 +1401,12 @@ setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
     }
     var below100 = 0;
     for (var b = monthly.length - 1; b >= 0; b--) { if (nsi[b] !== null && nsi[b] < 100) below100++; else break; }
+    var iNsi = window.MDI.nsi(nsiNow);
     cards.push(kpiCard({
       label: '한은 뉴스심리지수', badge: below100 + '개월 연속 100↓', badgePrev: below100 > 0,
       value: fmt(nsiNow, 2),
-      sub: monthLabel(nsiPeakMonth) + ' 정점 ' + fmt(nsiPeak, 2) + ' → <span class="dn">' + signed(nsiNow === null || nsiPeak === null ? null : nsiNow - nsiPeak, 1) + 'p</span> · 100=장기평균'
+      sub: monthLabel(nsiPeakMonth) + ' 정점 ' + fmt(nsiPeak, 2) + ' → <span class="dn">' + signed(nsiNow === null || nsiPeak === null ? null : nsiNow - nsiPeak, 1) + 'p</span> · 100=장기평균',
+      ins: window.MDI.box(iNsi.m, iNsi.a)
     }));
     var ki2 = meta.kospiIntraday || {};
     var ksNow = (ki2.value !== undefined && ki2.value !== null) ? ki2.value : ks[ks.length - 1], ksPeak = null, ksPeakMonth = '';
@@ -1266,7 +1419,10 @@ setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
       value: fmt(ksNow, 2) + '<small>pt</small>',
       sub: 'NSI r ' + (bestNsi && bestNsi.res.r !== null ? bestNsi.res.r.toFixed(2) : '—') + ' · 금리차 ' +
         (bestSp ? (bestSp.k > 0 ? '+' : '') + bestSp.k + 'M ' + bestSp.res.r.toFixed(2) : '—') + ' · ' +
-        monthLabel(ksPeakMonth) + ' 고점 <span class="dn">' + signed(ksNow === null || ksPeak === null ? null : (ksNow / ksPeak - 1) * 100, 1) + '%</span>'
+        monthLabel(ksPeakMonth) + ' 고점 <span class="dn">' + signed(ksNow === null || ksPeak === null ? null : (ksNow / ksPeak - 1) * 100, 1) + '%</span>',
+      ins: window.MDI.box(
+        '코스피 ' + fmt(ksNow, 0) + ' — 월평균 최고 ' + fmt(ksPeak, 0) + '(' + monthLabel(ksPeakMonth) + ') 대비 ' + signed(ksNow === null || ksPeak === null ? null : (ksNow / ksPeak - 1) * 100, 1) + '%',
+        (ksNow != null && ksPeak != null && ksNow / ksPeak - 1 <= -0.2) ? '지수가 고점 대비 20% 이상 내려온 국면: 추세 반전 확인 전 지수 추격 매수 금지, 현금 비중 유지' : '지수가 고점 근처: 신규 매수보다 보유분 목표가·손절선 점검')
     }));
     document.getElementById('kpiGrid').innerHTML = cards.join('');
 
@@ -1280,32 +1436,45 @@ setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
     var cliDiff = (cliRow && cliPrev) ? cliRow.cli - cliPrev.cli : null;
     var expFinal = monthly.filter(function (r) { return r.exportStatus === 'final' && num(r.exportAvg) !== null; }).pop();
     var expPrev = monthly.filter(function (r) { return r.exportStatus === 'prev' && num(r.exportAvg) !== null; }).pop();
+    if (!expPrev && expFinal) {   /* 잠정치가 없으면 직전 월 확정치를 비교 기준으로 쓴다 */
+      var ei = monthly.indexOf(expFinal);
+      for (var ez = ei - 1; ez >= 0; ez--) { if (num(monthly[ez].exportAvg) !== null) { expPrev = monthly[ez]; break; } }
+    }
     var gdp = (meta.gdp && meta.gdp.actual) ? meta.gdp.actual[meta.gdp.actual.length - 1] : null;
     var fc = (meta.gdp && meta.gdp.forecast) ? meta.gdp.forecast[0] : null;
     var cards2 = [];
+    var iRate = window.MDI.rate(br.value, br.prev);
     cards2.push(kpiCard({
       label: '기준금리', badge: '발표', badgePrev: false,
       value: fmt(br.value, 2) + '<small>%</small>',
       sub: (br.effective || '').slice(0, 7).replace('-', '.') + ' 인상 · 하반기 3회 <span class="up">+' +
-        fmt((br.value - ((br.history && br.history[0]) ? br.history[0].value : 2.5)), 2) + 'p</span>'
+        fmt((br.value - ((br.history && br.history[0]) ? br.history[0].value : 2.5)), 2) + 'p</span>',
+      ins: window.MDI.box(iRate.m, iRate.a)
     }));
+    var iCli = window.MDI.cli(cliRow ? cliRow.cli : null);
     cards2.push(kpiCard({
       label: '선행지수', badge: '발표', badgePrev: false,
       value: fmt(cliRow ? cliRow.cli : null, 1),
       sub: '순환변동치 ' + (cliRow ? cliRow.month.replace('-', '.') : '—') + ' · 전월 <span class="' +
-        (cliDiff < 0 ? 'dn' : cliDiff > 0 ? 'up' : 'flat') + '">' + signed(cliDiff, 1) + 'p</span> · 100=추세'
+        (cliDiff < 0 ? 'dn' : cliDiff > 0 ? 'up' : 'flat') + '">' + signed(cliDiff, 1) + 'p</span> · 100=추세',
+      ins: window.MDI.box(iCli.m, iCli.a)
     }));
+    var iExp = window.MDI.expo(expFinal ? expFinal.exportAvg : null, expPrev ? expPrev.exportAvg : null);
     cards2.push(kpiCard({
       label: '일평균 수출액', badge: '확정', badgePrev: false,
       value: fmt(expFinal ? expFinal.exportAvg : null, 1) + '<small>억$</small>',
       sub: (expFinal ? expFinal.month.replace('-', '.') : '—') + ' 확정' +
-        (expPrev ? ' · ' + expPrev.month.replace('-', '.').slice(5) + '월 잠정 <span class="up">' + fmt(expPrev.exportAvg, 1) + '억$</span>' : '')
+        (expPrev ? ' · ' + expPrev.month.replace('-', '.').slice(5) + '월 잠정 <span class="up">' + fmt(expPrev.exportAvg, 1) + '억$</span>' : ''),
+      ins: window.MDI.box(iExp.m, iExp.a)
     }));
     cards2.push(kpiCard({
       label: '실질 GDP 성장률', badge: '속보', badgePrev: true,
       value: fmt(gdp ? gdp.yoy : null, 1) + '<small>%</small>',
       sub: (gdp ? gdp.period.replace(/^20(\d\d)Q(\d)$/, "$1.$2Q") : '—') + ' y/y · 2026 전망 <span class="up">' +
-        fmt(fc ? fc.yoy : null, 1) + '%</span>'
+        fmt(fc ? fc.yoy : null, 1) + '%</span>',
+      ins: window.MDI.box(
+        '전년동기 대비 ' + fmt(gdp ? gdp.yoy : null, 1) + '% — 잠재성장률(2% 안팎)을 크게 웃도는 확장',
+        '이 성장률은 금리 인상이 이어지는 이유: 내수·소비재보다 수출·설비투자 쪽 실적이 먼저 따라온다')
     }));
     document.getElementById('kpiGrid2').innerHTML = cards2.join('');
   }
@@ -2901,6 +3070,23 @@ setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
       'CDS가 낮아질 때 코스피가 높은 <b>역상관(−0.46)</b>이 가장 뚜렷합니다. 다만 월평균이라 하루 단위 신호는 아닙니다.');
     document.getElementById('r4Cap').innerHTML = '한국 국채(외평채 5년물) CDS 프리미엄의 <b>월평균</b>입니다. 2025년 1월 <b>37bp</b> → 2026년 3월 중동전쟁 <b>30bp</b> → 10월 <b>24bp</b> → 12/3 23.0 → 12/4 23.47 → 12/7 23.53 → 12/8 23.60 → 12/9 <b>23.63bp</b> → 12/10 23.49 → <b>12/11 23.75bp(+0.26bp</b>, 재정경제부 일일경제지표)로 다시 올랐습니다. 외평채 30년 가산금리는 <b>13.0bp 보합</b>이었고, 외국인 채권은 −6,067억에서 <b>+3,425억 순매수로 전환</b>했습니다(주식 −2.69조와 대조). 23bp대는 2025.01(37bp)·2026.03(30bp)보다 낮아 대외신용 자체는 아직 깨끗합니다. 한국은행이 월평균만 공표하므로 <b>일별 보기에서는 월별 추세로 고정</b>됩니다(보간한 달 없음).';
 
+    /* --- 수치의 의미 · 적용 포인트 --- */
+    var iR1 = MDI.fg(us.value), iR1k = MDI.fg(kr.value, true);
+    window.setIB('r1Stat',
+      '미 CNN ' + MDI.f1(us.value) + '(극단적 공포 경계 25) · 한 SIGLENS ' + MDI.f1(kr.value) + '(공포 경계 50) — ' +
+      (Number(kr.value) - 50 < Number(us.value) - 25 ? '한국이 자기 기준선에서 더 아래' : '미국이 자기 기준선에서 더 아래') +
+      ' = 지금 심리는 양쪽 다 공포권, 반등해도 심리는 늦게 따라온다',
+      iR1.a + ' · 한국 기준으로는 ' + iR1k.a);
+    var iR2 = MDI.vkospi(vk.value);
+    window.setIB('r2Stat',
+      'VIX ' + (vix.value == null ? '—' : fmt(vix.value, 2)) + ' · VKOSPI ' + (vk.value == null ? '—' : fmt(vk.value, 2)) + ' — ' +
+      (Number(vk.value) > Number(vix.value) ? '한국 기대변동성이 미국보다 높게 유지됨' : '미국 기대변동성이 더 높음') + ' (VKOSPI 기준선이 구조적으로 높아 절대 비교 주의)',
+      iR2.a + ' — 미국이 진정되고 한국이 올라가는 엇갈림이면 국내 수급·정책 이벤트를 먼저 본다');
+    var iR3 = MDI.hy(hy.value);
+    window.setIB('r3Stat', iR3.m, iR3.a + ' — 하이일드 스프레드는 주가보다 늦게 반응해 급락 뒤 확인용으로 쓰인다');
+    var iR4 = MDI.cds(cds.value);
+    window.setIB('r4Stat', iR4.m, iR4.a + ' — CDS가 1bp씩만 올라도 주식 급락이 국가 신용으로 번지는지는 따로 봐야 한다');
+
     document.getElementById('riskModeCap').innerHTML = daily
       ? '최근 90일(2026.09.01~12.11) 일별 실측값입니다. 공포탐욕은 발표일 기준 종가 점수, VIX·HY OAS는 미국 거래일, VKOSPI·코스피는 한국 거래일이라 없는 날은 선이 끊깁니다. 하이일드는 12/10(3.76%p)까지 반영했고(12/11치는 12/14 발표), 한국 공포탐욕은 SIGLENS 12/11 41까지 반영돼 선이 12/11에서 끝납니다(12/12~13 휴장).'
       : '2025.01~2026.11 월평균(일별 값의 단순평균)으로 코스피와 같은 타임라인에 놓았습니다. 0에 가까울수록 공포, 100에 가까울수록 탐욕입니다.';
@@ -2923,9 +3109,44 @@ setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
 
   /* ---------- summary ---------- */
   function kpi(label, badge, value, sub) {
-    return '<div class="kpi"><div class="kpi-label"><span class="kpi-name">' + label + '</span>' +
+    return '<div class="kpi" data-k="' + label.replace(/<[^>]*>/g, '') + '"><div class="kpi-label"><span class="kpi-name">' + label + '</span>' +
       '<span class="kpi-badge">' + badge + '</span></div>' +
       '<div class="kpi-value">' + value + '</div><div class="kpi-sub">' + sub + '</div></div>';
+  }
+  /* 요약 카드에 붙일 해석 규칙 — 카드 라벨과 실제 표시 숫자로 판정한다
+     (매일 자동 갱신이 숫자만 버꿔도 해석이 같이 움직이게 하려는 의도) */
+  function decorateSummary() {
+    var MD = window.MDI; if (!MD) return;
+    var cards = document.querySelectorAll('#sumKpis .kpi');
+    var pnum = function (s) {
+      var m = String(s || '').replace(/&amp;/g, '&').match(/[-+]?\d[\d,]*\.?\d*/);
+      if (!m) return null;
+      var v = Number(m[0].replace(/,/g, ''));
+      return isFinite(v) ? v : null;
+    };
+    Array.prototype.forEach.call(cards, function (c) {
+      var k = c.getAttribute('data-k') || '';
+      var vEl = c.querySelector('.kpi-value'), bEl = c.querySelector('.kpi-badge');
+      var v = pnum(vEl && vEl.textContent);
+      var bnum = null;
+      if (bEl) { var bt = bEl.textContent.replace(/[\u2212\u2013\u2014]/g, '-'); var mm = bt.match(/([-+]?\d+(?:\.\d+)?)\s*%/); if (mm) bnum = Number(mm[1]); }
+      var r = null;
+      if (/코스피/.test(k)) r = MD.chg(bnum, '코스피');
+      else if (/경기선행지수/.test(k)) r = MD.cli(v);
+      else if (/장단기/.test(k)) r = MD.spreadKr(v);
+      else if (/NSI/.test(k)) r = MD.nsi(v);
+      else if (/한국.*공포탐욕/.test(k)) r = MD.fg(v, true);
+      else if (/공포탐욕/.test(k)) r = MD.fg(v);
+      else if (/VIX/.test(k)) r = MD.vix(v);
+      else if (/VKOSPI/.test(k)) r = MD.vkospi(v);
+      else if (/하이일드/.test(k)) r = MD.hy(v);
+      else if (/CDS/.test(k)) r = MD.cds(v);
+      else if (/10Y.*2Y/.test(k)) r = MD.t2(v);
+      else if (/S&P|나스닥|다우/.test(k)) r = MD.chg(bnum, k.replace(/\s+/g, ' '));
+      if (!r || (!r.m && !r.a)) return;
+      var old = c.querySelector('.insbox'); if (old) old.remove();
+      c.insertAdjacentHTML('beforeend', MD.box(r.m, r.a));
+    });
   }
   function renderSummary() {
     var g = document.getElementById('sumKpis');
@@ -2946,6 +3167,7 @@ setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
       kpi('다우존스', '12/11 −0.31%', '48,993.88', '8/5 고점 54,349.12 대비 <span class="dn">−9.9%</span> · 연초 +1.9%'),
       kpi('미국 10Y−2Y', '12/11 +0.14%p', '+0.14<small>%p</small>', '미 10년 4.88 · 2년 4.74 · <span class="dn">1년래 최저</span>(연장거래 0.126) · 11월 평균 +0.288'),
     ].join('');
+    decorateSummary();
   }
 
   /* ---------- tabs ---------- */
@@ -3334,6 +3556,29 @@ setTimeout(s,700);setTimeout(s,2000);})();</script><!-- asofbar:end -->
     document.getElementById('ucdsCorr').innerHTML = corrChips('cds5y');
     document.getElementById('ucdsCap').innerHTML = '미국 국채 5년 CDS 프리미엄입니다. 2025년 4월 관세 충격 때 <b>51.33bp</b>까지 벌어졌다가 2025년 12월 <b>26.54bp</b>로 축소됐고, 2026년 3월 37.73bp → 11월 <b>34.56bp</b>입니다. 52주 범위 26.09~39.15bp 안의 30bp대 중반입니다. ' +
       '무료 일별 시계열이 없어 <b>월별 종가만 실측</b>으로 쓰고, 90일 보기에서도 그 달 종가를 그대로 이어 그립니다(보간 없음). 월변화 r은 −0.44~−0.65로, CDS가 벌어지는 달 지수가 빠지는 관계가 VIX·하이일드보다는 약합니다. 상관계수도 월별 23개 관측 기준입니다.';
+
+    /* --- 수치의 의미 · 적용 포인트 (당일 실측값으로 구간 판정) --- */
+    var iUfg = MDI.fg(L.cnnFg && L.cnnFg.value);
+    window.setIB('ufgStat', iUfg.m,
+      iUfg.a + (ixMetaS && ixMetaS.chgPct >= 0 ? ' — 지수가 반등한 날에도 심리가 공포에 머물면 반등의 힘이 약하다는 뜻' : ''));
+    var iVix = MDI.vix(L.vix && L.vix.value);
+    window.setIB('uvixStat', iVix.m, iVix.a);
+    var iHy = MDI.hy(L.hyOas && L.hyOas.value);
+    window.setIB('uhyStat', iHy.m,
+      iHy.a + ' — 신용 스프레드가 주가 하락 뒤에 더 벌어지면 급락이 신용으로 번지는 신호');
+    var iT2 = MDI.t2(L.t10y2y && L.t10y2y.value);
+    window.setIB('ut2Stat', iT2.m, iT2.a);
+    var iCds = MDI.cds(L.cds5y && L.cds5y.value);
+    window.setIB('ucdsStat', iCds.m, iCds.a);
+    var hi = (ixMetaS && isFinite(ixMetaS.high2026) && isFinite(ixMetaS.value)) ? (ixMetaS.value / ixMetaS.high2026 - 1) * 100 : null;
+    window.setIB('ixStrip',
+      ixName + ' ' + (ixMetaS && isFinite(ixMetaS.value) ? Number(ixMetaS.value).toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—') +
+      ' — 2026 고점(' + (ixMetaS.highDate || '—') + ') 대비 ' + (hi == null ? '—' : (hi > 0 ? '+' : '') + hi.toFixed(1) + '%') + ', 연초 대비 ' + (ixMetaS && isFinite(ixMetaS.ytdPct) ? (ixMetaS.ytdPct > 0 ? '+' : '') + ixMetaS.ytdPct.toFixed(1) + '%' : '—') +
+      ' · 전일 ' + (ixMetaS && isFinite(ixMetaS.chgPct) ? (ixMetaS.chgPct > 0 ? '+' : '') + ixMetaS.chgPct.toFixed(2) + '%' : '—'),
+      hi == null ? '지수 방향은 상관계수와 함께 보고, 개별 판단은 종목 적정가로' :
+        hi <= -10 ? '고점 대비 10% 넘게 빠진 지수: 지수 ETF 신규 매수는 분할로만, 반등 확인이 먼저' :
+          hi <= -3 ? '고점 근처의 완만한 조정: 추세 유지 여부를 지지선으로 확인' :
+            '고점 부근: 신규 매수 여지가 작다 — 보유분 목표가 조정과 이익 실현 규칙 점검');
 
     document.getElementById('usModeCap').innerHTML = isD
       ? '최근 90일(2026.09.01~12.11) 일별 실측입니다. 지수는 미국 거래일, CNN·VIX·HY는 미국 발표일, 10Y−2Y는 미 재무부 par yield 기준(12/11은 10년 4.88·2년 4.74로 계산)이고 CDS만 월말 종가로 고정했습니다. 발표가 없는 날은 선이 끊깁니다(12/11 HY 미발표·12/14 공개).'

@@ -94,6 +94,20 @@ button{cursor:pointer; background:none; border:none; padding:0}
 .wsel{display:flex; gap:3px; flex:0 0 auto}
 .wsel .chip{padding:6px 5px; font-size:10.2px; min-width:30px; text-align:center}
 .listmeta{display:flex; justify-content:space-between; align-items:center; font-size:9.6px; color:var(--dim); padding:2px 2px 6px}
+/* ---------- 수치의 의미 · 적용 포인트 ---------- */
+.ins{margin-top:8px; padding-top:7px; border-top:1px dashed rgba(95,227,192,.26); display:grid; gap:4px}
+.ins .ir{display:flex; gap:6px; align-items:flex-start; font-size:12px; line-height:1.5}
+.ins .ik{flex:0 0 auto; font-size:11.5px; font-weight:800; letter-spacing:.02em; color:#06231d;
+  background:linear-gradient(180deg,#7df0d3,#46cfae); border-radius:5px; padding:0 5px; line-height:17px}
+.ins .it{flex:1 1 auto; min-width:0; color:var(--txt); word-break:keep-all}
+.ins .ir.act .ik{background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2a1f06}
+.ins .ir.act .it{color:#efdcb4}
+.ins.card{margin:10px 0 0; padding:10px 11px; border:1px solid rgba(95,227,192,.3); border-radius:12px;
+  background:rgba(95,227,192,.05); border-top:1px solid rgba(95,227,192,.3)}
+.row .rm{margin-top:6px; font-size:10.6px; line-height:1.5; color:var(--muted); word-break:keep-all}
+.row .rm b{color:var(--mint); font-weight:800}
+.row .rm i{font-style:normal; color:var(--gold2); font-weight:700}
+
 
 /* ---------- list ---------- */
 .list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px}
@@ -264,6 +278,7 @@ setTimeout(s,700);setTimeout(s,2500);})();</script><!-- asofbar:end -->
     </div>
     <div class="idxbar" id="idxbar"></div>
     <div class="ratebar" id="ratebar"></div>
+    <div id="keIns"></div>
   </header>
 
   <nav class="tabs" id="tabs">
@@ -435,6 +450,58 @@ function lgWEffect(w){
   const d = Math.round((1-w)*1000)/10;
   return 'w='+w.toFixed(1)+' → 초과이익이 매년 '+d+'%씩 감소한다고 가정';
 }
+/* ---------- 수치 해석: 이 숫자가 무슨 뜻이고 무엇을 하나 ---------- */
+function escV(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function insHTML(m, a, cls){
+  if(!m && !a) return '';
+  return `<div class="ins ${cls||''}">` +
+    (m?`<div class="ir"><span class="ik">의미</span><span class="it">${escV(m)}</span></div>`:'') +
+    (a?`<div class="ir act"><span class="ik">적용</span><span class="it">${escV(a)}</span></div>`:'') +
+  `</div>`;
+}
+function readGapV(gap, weak){
+  if(gap==null || !isFinite(gap)) return {m:'적정가를 계산할 수 없는 종목(B₀·ROE 없음) — 현재가만 있는 상태', a:'PER·PBR·추세로 대체 판단, 적정가 갭은 쓰지 않기'};
+  const g=Number(gap), tail = weak? ' (가정 취약: ROE·B₀ 극단값)':'';
+  if(g>=50) return {m:`적정가 대비 ${pct(g)} 저평가 — 이례적 안전마진${tail}`, a:'실적 훼손·회계 이슈부터 확인. 문제 없으면 3회 분할의 1차'};
+  if(g>=25) return {m:`적정가 대비 ${pct(g)} 저평가 — 안전마진 확보 구간${tail}`, a:'실적 훼손 여부 확인 후 관심종목으로 분할 접근'};
+  if(g>=5) return {m:`적정가 대비 ${pct(g)} — 저평가 시작 구간${tail}`, a:'한 번에 들어가지 말고 실적 확인하며 소액부터'};
+  if(g>-5) return {m:`적정가 부근(${pct(g)}) — 적정 범위${tail}`, a:'가격 메리트 없음: 해자·성장이 더 좋은 종목과 비교'};
+  if(g>-25) return {m:`적정가 대비 ${pct(g)} 고평가${tail}`, a:'추격 매수 금지, 보유자는 목표가·손절선 재점검'};
+  return {m:`적정가 대비 ${pct(g)} — 큰 폭 고평가${tail}`, a:'신규 진입 보류, 보유분 비중 축소 검토'};
+}
+function readRoeV(roe, ke){
+  if(roe==null || !isFinite(roe)) return {m:'ROE 없음 — 초과이익을 계산할 수 없음', a:'ROE가 공시되면 다시 판단하고, 그전엔 PER·PBR 중심'};
+  const r=Number(roe), spread=(ke==null||!isFinite(ke))? null : r-Number(ke);
+  if(r<=0) return {m:`ROE ${r.toFixed(1)}% — 적자로 자기자본을 까먹는 중`, a:'S-RIM 부적합: 밸류트랩 위험, 신규 진입 보류'};
+  if(spread!=null && spread<0) return {m:`ROE ${r.toFixed(1)}% < Ke ${Number(ke).toFixed(2)}% — 초과이익 마이너스`, a:'성장이 자본비용을 못 넘는 상태: 적정가 신뢰 낮음, 관망'};
+  if(r>=20) return {m:`ROE ${r.toFixed(1)}% — 자본 효율 최상위(초과이익 ${spread==null?'':('+' + spread.toFixed(1) + '%p')})`, a:'고ROE 지속 여부가 핵심: 다음 분기 ROE 하락 여부 확인'};
+  if(r>=12) return {m:`ROE ${r.toFixed(1)}% — 우수한 자본 효율`, a:'적정가 상승 여력의 근거: 실적 유지 확인하며 보유'};
+  if(r>=6) return {m:`ROE ${r.toFixed(1)}% — 보통 수준`, a:'성장·주주환원(배당·자사주)으로 보완되는지 확인'};
+  return {m:`ROE ${r.toFixed(1)}% — 낮은 자본 효율`, a:'적정가가 현재가를 밑돌기 쉬움: 비중 확대 신중'};
+}
+function rowRead(gap, roe, ke){
+  if(gap==null || !isFinite(gap)) return '적정가 산출 불가 — 현재가·시총만 참고';
+  const g=Number(gap);
+  let judge, act;
+  if(g>=50){ judge='이례적 안전마진'; act='실적 훼손 확인 후 3회 분할'; }
+  else if(g>=25){ judge='안전마진 구간'; act='실적 확인 후 분할 접근'; }
+  else if(g>=5){ judge='저평가 시작'; act='소액부터, 실적 확인하며'; }
+  else if(g>-5){ judge='적정가 부근'; act='메리트 없음 · 비교 후 판단'; }
+  else if(g>-25){ judge='고평가'; act='추격 금지 · 목표가 재점검'; }
+  else { judge='큰 폭 고평가'; act='신규 보류 · 비중 축소'; }
+  const roeN = (roe==null||!isFinite(roe)) ? null : Number(roe);
+  const rr = roeN==null ? '' : (roeN<=0 ? ' · ROE 적자' : (ke!=null && roeN<Number(ke) ? ` · ROE ${roeN.toFixed(1)}% &lt; Ke(초과이익 −)` : ` · ROE ${roeN.toFixed(1)}%`));
+  if(roeN!=null && roeN<=0) act='ROE 적자 · 적정가 신뢰 낮음, 관망';
+  else if(roeN!=null && ke!=null && roeN<Number(ke)) act='ROE가 Ke 미만 · 적정가 방향만 참고, 관망';
+  else if(g>=25) act='실적 확인 후 분할 접근';
+  return `<b>Gap ${pct(g)}</b> ${judge}${rr} <i>→ ${act}</i>`;
+}
+function readKeV(ke, market){
+  if(ke==null || !isFinite(ke)) return {m:'', a:''};
+  const k=Number(ke);
+  const base = market==='KR' ? '무보증 회사채 BBB- 5년' : '미 10년물 + ERP 5.0%p';
+  return {m:`Ke ${k.toFixed(2)}% — ${base} 기준 자기자본비용(할인율)`, a:`Ke가 1%p 오르면 적정가는 내려간다: 금리 상승기엔 목표가를 보수적으로`};
+}
 function logicHtml(s, kePct, roePct, m){
   const ccy = s.currency || 'KRW';
   const w = m.w;
@@ -531,6 +598,9 @@ function renderHeader(){
   document.getElementById('ratebar').innerHTML = `
     <div class="rate"><span class="t">${kr?kr.label:'KR'}</span><span class="n num">${kr?kr.valuePct.toFixed(2)+'%':'—'}</span></div>
     <div class="rate mint"><span class="t">${us?us.label:'US'}</span><span class="n num">${us?us.valuePct.toFixed(2)+'%':'—'}</span></div>`;
+  var keRd = readKeV(kr ? kr.valuePct : null, 'KR');
+  var kEl = document.getElementById('keIns');
+  if (kEl) kEl.innerHTML = insHTML(keRd.m, keRd.a);
 }
 
 /* ---------------- list ---------------- */
@@ -588,6 +658,7 @@ function renderList(){
         <span class="sep">·</span><span class="fair">ROE ${roe==null?'—':roe.toFixed(1)+'%'}</span>
       </div>
       <div class="bar"><i class="${bcls==='neg'?'neg':''}" style="width:${gap==null?0:gp.toFixed(1)}%"></i></div>
+      <div class="rm">${rowRead(gap, roe, s.ke)}</div>
     </li>`;
   }).join('');
   ul.querySelectorAll('.row').forEach(el=>{
@@ -661,6 +732,8 @@ function renderDetail(){
         <div class="s">Gap ${m.gap==null?'—':pct(m.gap)}</div></div>
     </div>
     ${warnHtml.join('')}
+    ${(()=>{ const g=readGapV(m.gap, false); const r=readRoeV(roe, ke);
+        return insHTML(g.m + ' / ' + r.m, g.a, 'card'); })()}
 
     <div class="seg" id="roeSeg">
       <button data-mode="y0" class="${S.roeMode==='y0'?'on':''}">컨센서스 ROE ${s.roeLabels?.y0? '('+s.roeLabels.y0+')':''}</button>

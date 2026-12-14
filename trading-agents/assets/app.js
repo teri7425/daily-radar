@@ -399,6 +399,9 @@
     }
     buildFacts(c).forEach(function (x) { f.appendChild(factCell(x)); });
     box.appendChild(f);
+    var sIns = el('div');
+    sIns.innerHTML = stockReadHTML(c);
+    if (sIns.innerHTML) box.appendChild(sIns);
 
     if (c.srim && c.srim.weak) {
       box.appendChild(el('p', 'hint', 'S-RIM 신뢰 낮음 — ' + (c.srim.weakWhy || '자본 왜곡') + '. 적정가보다 PER·PBR·추세를 우선 보세요.'));
@@ -415,6 +418,70 @@
 
     $('startBtn').disabled = state.busy;
     updateCta();
+  }
+
+  /* 선택 종목의 주요 수치 → 의미 / 적용 포인트 */
+  function stockReadHTML(c) {
+    if (!c || c.custom) return '';
+    var rows = [];
+    var fa = fairOf(c), g = gapOf(c);
+    if (g != null) {
+      var gm, ga;
+      if (g >= 50) { gm = 'S-RIM Gap +' + g.toFixed(1) + '% — 이례적 안전마진'; ga = '실적 훼손·회계 이슈 확인 후 3회 분할 1차'; }
+      else if (g >= 25) { gm = 'S-RIM Gap +' + g.toFixed(1) + '% — 안전마진 구간'; ga = '실적 확인 후 분할 접근'; }
+      else if (g >= 5) { gm = 'S-RIM Gap +' + g.toFixed(1) + '% — 저평가 시작'; ga = '소액부터, 실적 확인하며'; }
+      else if (g > -5) { gm = 'S-RIM Gap ' + g.toFixed(1) + '% — 적정가 부근'; ga = '가격 메리트 없음: 해자·성장 비교'; }
+      else if (g > -25) { gm = 'S-RIM Gap ' + g.toFixed(1) + '% — 고평가'; ga = '추격 금지, 목표가·손절선 재점검'; }
+      else { gm = 'S-RIM Gap ' + g.toFixed(1) + '% — 큰 폭 고평가'; ga = '신규 보류, 보유분 비중 축소 검토'; }
+      if (c.srim && c.srim.weak) gm += ' (가정 취약: 방향만 참고)';
+      rows.push({ m: gm, a: ga });
+    }
+    var rsi = (c.tech || {}).rsi;
+    if (rsi != null && isFinite(rsi)) {
+      var rm, ra;
+      if (rsi >= 70) { rm = 'RSI ' + Number(rsi).toFixed(1) + ' — 단기 과열'; ra = '추격 대신 눌림목 대기, 보유분 이익 실현 검토'; }
+      else if (rsi >= 45) { rm = 'RSI ' + Number(rsi).toFixed(1) + ' — 중립~강세'; ra = '추세 유지 여부를 MA200으로 확인하며 분할'; }
+      else if (rsi >= 30) { rm = 'RSI ' + Number(rsi).toFixed(1) + ' — 약세 구간'; ra = '반등 신호 전에는 소액만'; }
+      else { rm = 'RSI ' + Number(rsi).toFixed(1) + ' — 과매도'; ra = '하락 추세 종료 확인 전 진입 금지'; }
+      var b50 = (c.tech || {}).below50, b200 = (c.tech || {}).below200;
+      if (b50 && b200) rm += ' · MA50·MA200 아래(추세 하락)';
+      else if (b50 || b200) rm += ' · MA 한 개 아래';
+      rows.push({ m: rm, a: ra });
+    }
+    var pe = (c.val || {}).per, roe = (c.val || {}).roe;
+    if (pe != null && isFinite(pe) && pe > 0) {
+      var pm = pe < 8 ? 'PER ' + Number(pe).toFixed(1) + '배 — 이익 대비 매우 싼 가격' :
+        pe < 15 ? 'PER ' + Number(pe).toFixed(1) + '배 — 시장 평균 수준' :
+          pe < 30 ? 'PER ' + Number(pe).toFixed(1) + '배 — 성장 기대 반영' : 'PER ' + Number(pe).toFixed(1) + '배 — 높은 성장 프리미엄';
+      var pa = pe < 8 ? '저평가인지 실적 하락 우려인지 원인 확인' :
+        pe < 15 ? '성장률이 받쳐주면 무난, 이익 추정 변화 확인' :
+          pe < 30 ? '성장 둔화 시 급격히 비싸진다: 가이던스 확인' : '금리 상승·실적 미달에 취약, 비중 확대 신중';
+      if (roe != null && isFinite(roe)) {
+        pm += ' · ROE ' + Number(roe).toFixed(1) + '%' + (Number(roe) >= 15 ? '(15% 충족)' : '(15% 미달)');
+        if (Number(roe) >= 15) pa = '이익의 현금 전환(FCF)과 함께 보면 좋은 조합: 분할 유지';
+      }
+      rows.push({ m: pm, a: pa });
+    }
+    var moat = (c.ms || {}).moat;
+    if (moat) {
+      rows.push(moat === 'Wide'
+        ? { m: '모닝스타 해자 Wide — 가격 결정력 20년 지속 평가', a: '장기 보유 적합: 조정 시 분할 매수 1순위' }
+        : moat === 'Narrow'
+          ? { m: '모닝스타 해자 Narrow — 경쟁 우위 10년 수준', a: '보유 가능하나 밸류에이션 상단에서 비중 조절' }
+          : { m: '모닝스타 해자 없음 — 지속 초과이익 미인정', a: '장기 보유 부적합: 이벤트·실적 트레이딩 위주' });
+    }
+    var p52 = pos52(c);
+    if (p52 != null) {
+      rows.push(p52 >= 90 ? { m: '52주 범위 ' + Math.round(p52) + '% — 고점 부근', a: '신규 매수 여지 작음, 되돌림 시 지지 확인 후' }
+        : p52 >= 60 ? { m: '52주 범위 ' + Math.round(p52) + '% — 상단권', a: '보유 유지, 추격은 자제' }
+          : p52 >= 30 ? { m: '52주 범위 ' + Math.round(p52) + '% — 중간', a: '방향 확인 중: 추세 지표와 같이 판단' }
+            : { m: '52주 범위 ' + Math.round(p52) + '% — 저점 부근', a: '낙폭과대 후보: 악재 소화 여부 확인 후 분할' });
+    }
+    if (!rows.length) return '';
+    return '<div class="ins card">' + rows.map(function (r) {
+      return '<div class="ir"><span class="ik">의미</span><span class="it">' + esc(r.m) + '</span></div>' +
+        '<div class="ir act"><span class="ik">적용</span><span class="it">' + esc(r.a) + '</span></div>';
+    }).join('') + '</div>';
   }
 
   function updateCta() {
@@ -446,11 +513,81 @@
     });
   }
 
+  /* ---------- 수치 해석 (당일 실측값으로 구간 판정) ---------- */
+  function insHTML(m, a, cls) {
+    if (!m && !a) return '';
+    return '<div class="ins' + (cls ? ' ' + cls : '') + '">' +
+      (m ? '<div class="ir"><span class="ik">의미</span><span class="it">' + esc(m) + '</span></div>' : '') +
+      (a ? '<div class="ir act"><span class="ik">적용</span><span class="it">' + esc(a) + '</span></div>' : '') +
+      '</div>';
+  }
+  function macroRead(k, v, c) {
+    var key = String(k || ''), num1 = parseFloat(String(v || '').replace(/[^0-9.\-]/g, ''));
+    var chg = parseFloat(String(c || '').replace(/[^0-9.\-]/g, ''));
+    if (/공포탐욕|F&G/.test(key)) {
+      if (!isFinite(num1)) return null;
+      if (num1 <= 25) return { m: num1.toFixed(1) + '점 — 극단적 공포, 저가 매수 탐색권', a: '1/3씩 분할, 추세 확인 전 레버리지 금지' };
+      if (num1 <= 45) return { m: num1.toFixed(1) + '점 — 공포, 지수 하방 압력', a: '현금 여력 남기고 우량주만 분할' };
+      if (num1 <= 55) return { m: num1.toFixed(1) + '점 — 중립', a: '종목별 적정가·해자로 선별' };
+      if (num1 <= 75) return { m: num1.toFixed(1) + '점 — 탐욕, 낙관 우세', a: '추격 자제, 적정가 상단 종목 비중 축소' };
+      return { m: num1.toFixed(1) + '점 — 극단적 탐욕', a: '신규 진입 축소, 손절선 상향' };
+    }
+    if (/VIX/.test(key) && !/VKOSPI/.test(key)) {
+      if (!isFinite(num1)) return null;
+      if (num1 < 15) return { m: num1.toFixed(2) + ' — 변동성 잠잠(자만)', a: '헤지 비용 싼 구간: 보호 포지션 점검' };
+      if (num1 < 20) return { m: num1.toFixed(2) + ' — 평온, 정상 범위', a: '평소 계획대로' };
+      if (num1 < 25) return { m: num1.toFixed(2) + ' — 경계, 변동성 확대', a: '신규 매수 속도 조절, 손절 폭 넓게' };
+      if (num1 < 30) return { m: num1.toFixed(2) + ' — 불안, 하루 2% 변동', a: '분할만, 레버리지 정리' };
+      return { m: num1.toFixed(2) + ' — 공포, 급락·패닉', a: '현금 확보, 역발상은 반등 확인 뒤' };
+    }
+    if (/VKOSPI/.test(key)) {
+      if (!isFinite(num1)) return null;
+      return num1 < 45 ? { m: num1.toFixed(1) + ' — 코스피200 기대변동성 보통', a: '평소 계획대로' } :
+        num1 < 60 ? { m: num1.toFixed(1) + ' — 높음, 급변동 경계', a: '신규 진입 축소, 손절 폭 넓게' } :
+          { m: num1.toFixed(1) + ' — 매우 높음, 패닉성 변동', a: '포지션 축소·현금 확보' };
+    }
+    if (/CDS/.test(key)) {
+      if (!isFinite(num1)) return null;
+      return num1 < 30 ? { m: num1.toFixed(1) + 'bp — 국가 신용 안정', a: '리스크 프리미엄 낮음, 유지' } :
+        num1 < 60 ? { m: num1.toFixed(1) + 'bp — 경계', a: '외국인·환율 악화 시 비중 축소' } :
+          { m: num1.toFixed(1) + 'bp — 위험', a: '환헤지·현금 확대' };
+    }
+    if (/HY|하이일드/.test(key)) {
+      if (!isFinite(num1)) return null;
+      return num1 < 3.5 ? { m: num1.toFixed(2) + '%p — 신용 안정', a: '위험자산 유지, 부실 기업만 제외' } :
+        num1 < 4.5 ? { m: num1.toFixed(2) + '%p — 완만한 확대, 경계', a: '재무 약한 기업 비중 축소' } :
+          { m: num1.toFixed(2) + '%p — 스트레스', a: '위험자산 축소, 현금·국채로' };
+    }
+    if (/10.*2|10Y-2Y|10Y−2Y/.test(key)) {
+      if (!isFinite(num1)) return null;
+      return num1 < 0 ? { m: num1.toFixed(3) + '%p — 역전', a: '경기 둔화 선행: 방어주 비중 검토' } :
+        num1 < 0.25 ? { m: num1.toFixed(3) + '%p — 평탄화', a: '성장 둔화 먼저 반영: 듀레이션 긴 자산 주의' } :
+          { m: num1.toFixed(3) + '%p — 정상 곡선', a: '특이 신호 없음' };
+    }
+    if (/원\/달러|환율/.test(key)) {
+      if (!isFinite(num1)) return null;
+      return { m: '원/달러 ' + num1.toFixed(1) + '원 — 수출 기업 원화 환산 매출에 유리한 레벨', a: '환율 급등은 외국인 이탈 신호이기도 하다: 수급 함께 확인' };
+    }
+    if (/코스피|KOSPI/.test(key) && isFinite(chg)) {
+      if (chg <= -3) return { m: '코스피 ' + (chg > 0 ? '+' : '') + chg.toFixed(2) + '% — 패닉성 급락', a: '반등 확인 전 추격 금지, 레버리지 정리' };
+      if (chg <= -1) return { m: '코스피 ' + chg.toFixed(2) + '% — 정상 조정', a: '보유 유지, 악재 성격만 확인' };
+      if (chg < 1) return { m: '코스피 ' + (chg > 0 ? '+' : '') + chg.toFixed(2) + '% — 보합', a: '지수보다 종목 재료로 판단' };
+      return { m: '코스피 +' + chg.toFixed(2) + '% — 상승', a: '추격 대신 눌림목에서 분할' };
+    }
+    return null;
+  }
+
   function renderMacro() {
     var ul = $('macroList'); ul.innerHTML = '';
     (D.macro || []).forEach(function (r) {
       var li = el('li');
       li.innerHTML = '<b>' + esc(r.k) + '</b> ' + esc(r.v) + (r.c ? ' <span class="' + mvCls(r.c) + '">' + esc(r.c) + '</span>' : '') + ' — ' + esc(r.n);
+      var rd = macroRead(r.k, r.v, r.c);
+      if (rd) {
+        var ins = el('span', 'mins');
+        ins.innerHTML = '<b>의미</b>' + esc(rd.m) + ' <i>→ ' + esc(rd.a) + '</i>';
+        li.appendChild(ins);
+      }
       ul.appendChild(li);
     });
     $('macroAsOf').textContent = asofKrUs();

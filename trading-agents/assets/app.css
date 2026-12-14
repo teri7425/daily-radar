@@ -214,6 +214,20 @@ a{color:var(--green)}
 .facts span{display:block; font-size:11.5px; color:var(--muted); line-height:1.3}
 .facts b{display:block; font-size:13px; font-weight:800; margin-top:3px; color:#EFF9F3; letter-spacing:-.01em}
 .facts b.pos{color:var(--green)} .facts b.neg{color:var(--red)}
+/* ---------- 수치의 의미 · 적용 포인트 ---------- */
+.ins{margin-top:8px; padding-top:7px; border-top:1px dashed rgba(52,224,161,.22); display:grid; gap:4px}
+.ins .ir{display:flex; gap:6px; align-items:flex-start; font-size:12px; line-height:1.5}
+.ins .ik{flex:0 0 auto; font-size:12px; font-weight:800; letter-spacing:.02em; color:#06231A;
+  background:var(--green); border-radius:5px; padding:0 5px; line-height:18px}
+.ins .it{flex:1 1 auto; min-width:0; color:var(--txt2); word-break:keep-all}
+.ins .ir.act .ik{background:var(--amber); color:#2A1E06}
+.ins .ir.act .it{color:#EFDDBB}
+.ins.card{margin:10px 0 0; padding:10px 11px; border:1px solid rgba(52,224,161,.3); border-radius:12px;
+  background:rgba(52,224,161,.05); border-top:1px solid rgba(52,224,161,.3)}
+#macroList li .mins{display:block; margin-top:3px; font-size:12px; line-height:1.5; color:var(--txt2)}
+#macroList li .mins b{color:var(--dim); font-weight:800; margin-right:4px; font-size:11.5px}
+#macroList li .mins i{font-style:normal; color:var(--amber); font-weight:700}
+
 
 .agents{display:flex; flex-direction:column; gap:9px; margin-top:13px}
 .agent{border:1px solid var(--line); border-radius:var(--r); background:var(--card); overflow:hidden}

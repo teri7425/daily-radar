@@ -261,6 +261,20 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; co
 .rlist li em{flex:0 0 auto; font-style:normal; font-size:12px; font-weight:800; color:var(--green); min-width:56px}
 .mcard{margin-top:10px}
 .mrows{list-style:none; margin:8px 0 0; padding:0}
+/* ---------- 수치의 의미 · 적용 포인트 ---------- */
+.ins{margin-top:7px; padding-top:6px; border-top:1px dashed rgba(52,224,161,.22); display:grid; gap:4px}
+.ins .ir{display:flex; gap:6px; align-items:flex-start; font-size:12px; line-height:1.5}
+.ins .ik{flex:0 0 auto; font-size:12px; font-weight:800; letter-spacing:.02em; color:#06231A;
+  background:var(--green); border-radius:5px; padding:0 5px; line-height:18px}
+.ins .it{flex:1 1 auto; min-width:0; color:var(--txt2); word-break:keep-all}
+.ins .ir.act .ik{background:var(--amber); color:#2A1E06}
+.ins .ir.act .it{color:#EFDDBB}
+.ins.card{margin:9px 0 0; padding:9px 10px; border:1px solid rgba(52,224,161,.3); border-radius:12px;
+  background:rgba(52,224,161,.05); border-top:1px solid rgba(52,224,161,.3)}
+.scell .ins{margin-top:6px; padding-top:5px}
+.mrows li .mrow-ins{flex:1 1 100%; margin-top:3px; font-size:12px; line-height:1.5; color:var(--txt2)}
+.mrows li.wrap{flex-wrap:wrap}
+
 .mrows li{display:flex; gap:8px; border-top:1px solid var(--line); padding:7px 0; font-size:12.5px; line-height:1.45}
 .mrows li:first-child{border-top:0; padding-top:2px}
 .mrows li em{flex:0 0 84px; font-style:normal; color:var(--muted); font-weight:700}
