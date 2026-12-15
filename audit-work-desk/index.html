@@ -171,6 +171,7 @@
   .chips{display:flex;gap:6px;overflow-x:auto;padding:1px 0 3px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
     -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
   .chips::-webkit-scrollbar{display:none}
+  .chips.wrap{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
   .chip{
     flex:0 0 auto;padding:6px 9px;border-radius:999px;border:1px solid var(--line);
     background:rgba(242,240,233,.04);font-size:12px;font-weight:700;color:var(--text2);white-space:nowrap;
@@ -520,11 +521,106 @@
   .numsense .ns-a li em{font-style:normal;color:var(--green);font-weight:800}
   .ns-proc{display:block;margin-top:3px;font-size:11.8px;line-height:1.5;color:var(--muted)}
   .numsense.no-m .ns-a{border-top:0;margin-top:6px;padding-top:0}
+
+  /* ================= v2.1 : 5탭 · AI 통제 · 규제 캘린더 ================= */
+  .tabs .tab{height:47px;font-size:11.5px;gap:1px;padding:0 1px}
+  .tab .n{font-size:10.5px;opacity:.72;line-height:1.1}
+  .tab .tl{display:block;max-width:100%;font-size:11.5px;line-height:1.16;letter-spacing:-.04em;word-break:keep-all;text-align:center}
+
+  /* AI 통제 : 진행 바·범례 */
+  .aibar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:rgba(242,240,233,.09);margin-top:10px;gap:1px}
+  .aibar i{display:block;height:100%;min-width:0}
+  .aibar .pk{background:var(--green)}
+  .aibar .fl{background:var(--red)}
+  .aibar .na{background:rgba(242,240,233,.24)}
+  .aibar .no{background:rgba(242,240,233,.06)}
+  .ailegend{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .lg2{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--muted)}
+  .lg2 i{width:8px;height:8px;border-radius:2px;display:block;flex:0 0 auto}
+
+  /* AI 통제 : 분야 카드 */
+  .aiarea{margin-top:9px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(168deg,var(--panel2),var(--panel));padding:11px}
+  .aiarea > .ah{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .aiarea .ah b{font-size:13px;font-weight:800;letter-spacing:-.01em;word-break:keep-all;min-width:0}
+  .aiarea .ah .nm{font-family:var(--mono);font-size:11.5px;color:var(--dim);flex:0 0 auto}
+
+  /* AI 통제 : 항목 */
+  .aiitem{border:1px solid var(--line2);border-radius:11px;background:rgba(242,240,233,.028);padding:9px 10px}
+  .aiitem + .aiitem{margin-top:6px}
+  .aiitem.fail{border-color:rgba(255,138,148,.36);background:rgba(255,138,148,.06)}
+  .aiitem.pass{border-color:rgba(52,224,161,.26);background:rgba(52,224,161,.045)}
+  .aiitem.na{opacity:.8}
+  .aihead{display:flex;align-items:flex-start;gap:7px;width:100%;text-align:left}
+  .aihead .no{flex:0 0 auto;font-family:var(--mono);font-size:11px;font-weight:800;color:var(--green);padding-top:1px}
+  .aihead .tt{flex:1;min-width:0}
+  .aihead .tt b{display:block;font-size:12.8px;font-weight:800;color:var(--text);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+  .aihead .tt span{display:block;font-size:11.8px;color:var(--muted);line-height:1.45;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+  .aist{flex:0 0 auto;font-family:var(--mono);font-size:11px;font-weight:800;padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--dim)}
+  .aist.pass{color:var(--green);border-color:var(--green-line);background:var(--green-soft)}
+  .aist.fail{color:var(--red);border-color:rgba(255,138,148,.4);background:var(--red-soft)}
+  .aist.na{color:var(--muted);background:rgba(242,240,233,.07)}
+  .aibadges{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+  .bd{font-family:var(--mono);font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:5px;border:1px solid var(--line);color:var(--dim)}
+  .bd.new{color:var(--amber);border-color:rgba(243,201,123,.4);background:var(--amber-soft)}
+  .bd.self{color:var(--blue);border-color:rgba(143,199,255,.34);background:rgba(143,199,255,.1)}
+  .aiseg{display:flex;gap:4px;margin-top:7px}
+  .aiseg button{flex:1 1 0;min-width:0;height:34px;border-radius:8px;border:1px solid var(--line);background:rgba(242,240,233,.04);font-size:11.8px;font-weight:800;color:var(--muted)}
+  .aiseg button.on.pass{background:var(--green);border-color:var(--green);color:#05231A}
+  .aiseg button.on.fail{background:var(--red);border-color:var(--red);color:#3A070C}
+  .aiseg button.on.na{background:rgba(242,240,233,.18);border-color:rgba(242,240,233,.32);color:var(--text)}
+  .aibody{margin-top:7px;display:none}
+  .aibody.open{display:block}
+  .aibody label{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-top:5px}
+  .aibody input{height:36px;padding:0 9px;font-size:12.5px;border-radius:9px}
+  .aihint{font-size:11.5px;line-height:1.45;color:var(--dim);margin-top:6px;word-break:keep-all}
+  .aihint b{color:var(--blue);font-weight:700}
+
+  /* 자체 점검 : 호출 경로 */
+  .pathrow{display:flex;align-items:flex-start;gap:7px;padding:7px 8px;border-radius:9px;border:1px solid var(--line2);background:rgba(242,240,233,.03)}
+  .pathrow + .pathrow{margin-top:5px}
+  .pathrow input{margin:2px 0 0;width:16px;height:16px;accent-color:#34E0A1;flex:0 0 auto}
+  .pathrow .pt{flex:1;min-width:0}
+  .pathrow .pt b{display:block;font-size:12.3px;line-height:1.4;color:var(--text);word-break:keep-all}
+  .pathrow .pt span{display:block;font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:1px;word-break:keep-all}
+  .pathrow .pl{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;font-weight:800;color:var(--blue);border:1px solid rgba(143,199,255,.3);background:rgba(143,199,255,.08);border-radius:5px;padding:1px 4px}
+
+  /* 규제 캘린더 */
+  .evrow{display:flex;gap:9px;padding:9px;border-radius:11px;border:1px solid var(--line2);background:rgba(242,240,233,.028)}
+  .evrow + .evrow{margin-top:6px}
+  .evrow.past{opacity:.6}
+  .evrow.soon{border-color:var(--green-line);background:var(--green-soft)}
+  .evrow .dd{flex:0 0 54px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:9px;border:1px solid var(--line);background:rgba(7,11,9,.4)}
+  .evrow .dd b{font-family:var(--mono);font-size:12.5px;font-weight:800;line-height:1.15;color:var(--dim)}
+  .evrow .dd span{font-family:var(--mono);font-size:10.5px;color:var(--dim);line-height:1.15;text-align:center}
+  .dd.d7 b{color:var(--red)}
+  .dd.d30 b{color:var(--amber)}
+  .dd.d99 b{color:var(--green)}
+  .evrow .ev{flex:1;min-width:0}
+  .evrow .ev b{display:block;font-size:12.8px;font-weight:800;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+  .evrow .ev p{font-size:11.8px;color:var(--muted);line-height:1.45;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+  .evrow .ev .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .evrow .ev .tags .tag{font-size:10.5px;padding:2px 5px}
+  .calgrp{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:13px 2px 6px}
+  .calgrp b{font-size:12.5px;font-weight:800;color:var(--green);letter-spacing:.02em}
+  .calgrp span{font-family:var(--mono);font-size:11px;color:var(--dim)}
+
+  /* 조문 diff 4요소 */
+  .el4{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+  .elc{border:1px solid var(--line);border-radius:11px;background:var(--panel3);padding:9px 10px}
+  .elc h4{font-size:12px;font-weight:800;color:var(--green);letter-spacing:.01em;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+  .elc h4 span{font-family:var(--mono);font-size:10.5px;color:var(--dim);font-weight:700}
+  .elc ul{margin:6px 0 0;padding:0;list-style:none}
+  .elc li{font-size:12px;line-height:1.55;color:var(--text2);padding:5px 7px;border-radius:8px;background:rgba(242,240,233,.035);border:1px solid var(--line2);word-break:keep-all;overflow-wrap:anywhere}
+  .elc li + li{margin-top:4px}
+  .elc .none{font-size:11.8px;color:var(--dim);line-height:1.5;margin-top:5px}
+  .kw{font-style:normal;color:#05231A;background:var(--green);border-radius:3px;padding:0 2px;font-weight:800}
+  .d4grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .d4grid > div{min-width:0}
 </style>
 </head>
 <body>
 <div class="asofbar" role="note" aria-label="데이터 기준일">
-  <span class="lbl">기준일</span><b id="asofDate">2026.12.12</b>
+  <span class="lbl">기준일</span><b id="asofDate">2026.12.15</b>
   <span class="note" id="asofNote">· 규제동향 07:00 · 5단계 게이트 v2.0</span>
 </div>
 
@@ -533,15 +629,17 @@
     <img src="./icon-192.png" alt="" width="38" height="38" decoding="async">
     <div class="brand">
       <h1>Audit &amp; Work <em>Desk</em></h1>
-      <p>6좌석 · 5단계 통과 게이트 · 보고 도표 · 규정 비교</p>
+      <p>6좌석 · 5단계 게이트 · AI 통제 · 규제 캘린더</p>
     </div>
     <span class="modechip" id="modeChip">RULE</span>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="화면 선택">
-    <button class="tab" role="tab" id="tab-t1" aria-selected="true" aria-controls="pane-t1" data-tab="t1"><span class="n">01</span>위원회·안건</button>
-    <button class="tab" role="tab" id="tab-t2" aria-selected="false" aria-controls="pane-t2" data-tab="t2"><span class="n">02</span>보고 도표</button>
-    <button class="tab" role="tab" id="tab-t3" aria-selected="false" aria-controls="pane-t3" data-tab="t3"><span class="n">03</span>규정 비교</button>
+    <button class="tab" role="tab" id="tab-t1" aria-selected="true" aria-controls="pane-t1" data-tab="t1"><span class="n">01</span><span class="tl">위원회</span></button>
+    <button class="tab" role="tab" id="tab-t2" aria-selected="false" aria-controls="pane-t2" data-tab="t2"><span class="n">02</span><span class="tl">보고도표</span></button>
+    <button class="tab" role="tab" id="tab-t3" aria-selected="false" aria-controls="pane-t3" data-tab="t3"><span class="n">03</span><span class="tl">규정비교</span></button>
+    <button class="tab" role="tab" id="tab-t4" aria-selected="false" aria-controls="pane-t4" data-tab="t4"><span class="n">04</span><span class="tl">AI 통제</span></button>
+    <button class="tab" role="tab" id="tab-t5" aria-selected="false" aria-controls="pane-t5" data-tab="t5"><span class="n">05</span><span class="tl">규제 캘린더</span></button>
   </nav>
 
   <!-- ==================== 1탭 ==================== -->
@@ -667,7 +765,7 @@
 
     <footer>
       <p><b>이 화면은 착수 전 검토용입니다.</b> 위원·팀장의 판단은 초안이며, 규정 해석과 최종 판단은 감사인의 몫입니다. 확인되지 않은 조항 번호·수치는 “확인 필요”로 남깁니다.</p>
-      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v2.0 · 5단계 통과 게이트 · 기준일 <span id="footDate">2026.12.11</span> · Daily Radar</p>
+      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v2.0 · 5단계 통과 게이트 · 기준일 <span id="footDate">2026.12.15</span> · Daily Radar</p>
     </footer>
   </section>
 
@@ -727,7 +825,7 @@
 
     <footer>
       <p><b>영향도(1~5) × 발생가능성(1~5)</b>로 점수를 내고, 16 이상을 심각으로 봅니다. 점수는 상대 비교용이며 손실액 추정이 아닙니다.</p>
-      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v2.0 · 기준일 2026.12.11</p>
+      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v2.1 · 기준일 2026.12.15</p>
     </footer>
   </section>
 
@@ -796,7 +894,144 @@
 
     <footer>
       <p><b>Diff는 문구 단위로 비교합니다.</b> 조문 번호·수치가 바뀌면 그 부분만 색으로 표시하고, 감사 체크포인트는 변경 유형(신설 의무·기한·동의·요율·삭제)에 붙여 자동으로 뽑습니다.</p>
-      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v2.0 · 기준일 2026.12.11</p>
+      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v2.1 · 기준일 2026.12.15</p>
+    </footer>
+  </section>
+
+  <!-- ==================== 4탭 : AI 통제 ==================== -->
+  <section class="pane" id="pane-t4" role="tabpanel" aria-labelledby="tab-t4">
+    <div class="sech"><h2>AI 에이전트 <span>통제 점검</span></h2><span class="cnt" id="aiMeta">0 / 17</span></div>
+
+    <div class="card hl">
+      <div class="row-between">
+        <span class="tag a" id="aiBasis">요약 기준 · 원문 확인 전</span>
+        <span class="mono" id="aiSaved">이 기기에 자동 저장</span>
+      </div>
+      <h3 class="ttl" style="margin-top:7px">금융보안원 「AI 에이전트 보안 평가기준」 6분야 17항목</h3>
+      <p class="lbl" style="margin-top:4px">2026-10-08 발표, 2027년 정식 적용 예정입니다. <b>항목명은 보도자료 요약 기준</b>이라 원문 PDF의 분야·항목명과 다를 수 있습니다. 원문을 받으면 표의 항목명만 그대로 바꿔 넣으면 됩니다.</p>
+      <div class="aibar" id="aiBar" aria-hidden="true"></div>
+      <div class="ailegend" id="aiLegend"></div>
+      <div class="statgrid" id="aiStats"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <b style="font-size:13px">점검 모드</b>
+        <span class="tag" id="aiModeTag">감사 모드</span>
+      </div>
+      <div class="chips wrap" id="aiModeChips" style="margin-top:7px" aria-label="점검 모드"></div>
+      <p class="lbl" id="aiModeNote" style="margin-top:6px"></p>
+    </div>
+
+    <div id="aiPathBox"></div>
+
+    <div class="card">
+      <div class="row-between">
+        <b style="font-size:13px">항목 보기</b>
+        <span class="mono" id="aiFilterMeta">17항목</span>
+      </div>
+      <div class="chips wrap" id="aiFilterChips" style="margin-top:7px" aria-label="항목 필터"></div>
+      <div class="btnrow" style="margin-top:8px">
+        <button class="btn ghost" id="aiCopyFail" type="button">미흡만 보고서</button>
+        <button class="btn ghost" id="aiCopyAll" type="button">체크리스트 전체</button>
+      </div>
+      <div class="btnrow" style="margin-top:6px">
+        <button class="btn ghost danger" id="aiReset" type="button">점검 초기화</button>
+      </div>
+      <p class="note" id="aiCopyNote">미흡 항목만 골라 감사 보고서·체크리스트 형태로 복사합니다. 증적 메모와 링크도 함께 실립니다.</p>
+    </div>
+
+    <div id="aiAreas"></div>
+
+    <footer>
+      <p><b>이 표는 점검 틀입니다.</b> 17항목 중 우리 조직에 적용되는 범위는 감사인이 정하고, 적용하지 않는 항목은 ‘해당없음’과 사유를 남깁니다. 항목별 증적은 ‘제3자가 다시 확인할 수 있는 것’(로그·화면·서식·승인 기록)으로 적습니다.</p>
+      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v2.1 · AI 통제 6분야 17항목 · 기준일 <span id="aiFootDate">2026.12.15</span> · Daily Radar</p>
+    </footer>
+  </section>
+
+  <!-- ==================== 5탭 : 규제 캘린더 ==================== -->
+  <section class="pane" id="pane-t5" role="tabpanel" aria-labelledby="tab-t5">
+    <div class="sech"><h2>규제 <span>캘린더</span></h2><span class="cnt" id="calMeta">D-0</span></div>
+
+    <div class="card hl" id="calNextCard">
+      <div class="row-between">
+        <span class="tag g">다가오는 일정</span>
+        <span class="mono" id="calToday">2026.12.15</span>
+      </div>
+      <div id="calNext" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <b style="font-size:13px">필터</b>
+        <span class="mono" id="calCnt">0건</span>
+      </div>
+      <div class="fld" style="margin-top:7px">
+        <label>영향 부서</label>
+        <div class="chips wrap" id="calDeptChips" aria-label="영향 부서"></div>
+      </div>
+      <div class="fld" style="margin-top:8px">
+        <label>시점</label>
+        <div class="chips wrap" id="calHorChips" aria-label="시점"></div>
+      </div>
+      <div class="fld" style="margin-top:8px">
+        <label>유형</label>
+        <div class="chips wrap" id="calKindChips" aria-label="유형"></div>
+      </div>
+    </div>
+
+    <div id="calList"></div>
+
+    <div class="sech"><h2>조문 <span>diff</span> · 4요소 추출</h2><span class="cnt">대상·의무·기한·제재</span></div>
+
+    <div class="card">
+      <div class="pairbox">
+        <label for="d4Before">현행 조문 (Before)</label>
+        <textarea id="d4Before" rows="4" placeholder="현행 규정·약관 조문을 붙여넣으세요."></textarea>
+        <label for="d4After">개정 조문 (After)</label>
+        <textarea id="d4After" rows="4" placeholder="개정안 조문을 붙여넣으세요."></textarea>
+      </div>
+      <div class="btnrow" style="margin-top:9px">
+        <button class="btn pri" id="d4Run" type="button">변경점 추출</button>
+        <button class="btn" id="d4Sample" type="button">샘플</button>
+        <button class="btn ghost" id="d4Clear" type="button" style="flex:0 0 70px">지우기</button>
+      </div>
+      <div class="statrow" id="d4Stats"></div>
+    </div>
+
+    <div class="card" id="d4ElCard" style="display:none">
+      <div class="row-between">
+        <b style="font-size:13px">4요소 변경점</b>
+        <span class="tag a" id="d4ElMeta">0건</span>
+      </div>
+      <div class="el4" id="d4El"></div>
+      <p class="aihint">바뀐 문장에서 <b>대상·의무·기한·제재</b> 표현을 뽑아 칠했습니다. 뽑히지 않은 요소는 문구에 그 표현이 없다는 뜻이므로, 개정 취지를 사람이 한 번 더 읽어야 합니다.</p>
+    </div>
+
+    <div class="card" id="d4DiffCard" style="display:none">
+      <div class="row-between">
+        <b style="font-size:13px">인라인 Diff</b>
+        <span class="tag g">문구 단위</span>
+      </div>
+      <div class="diffbox" id="d4Diff"></div>
+      <div class="legend" style="margin-top:6px">
+        <span class="lg"><i style="background:#34E0A1"></i>추가</span>
+        <span class="lg"><i style="background:#FF8A94"></i>삭제</span>
+      </div>
+    </div>
+
+    <div class="card" id="d4CpCard" style="display:none">
+      <b style="font-size:13px">확인 체크리스트</b>
+      <ul class="chglist" id="d4Cp"></ul>
+      <div class="btnrow" style="margin-top:9px">
+        <button class="btn ghost" id="d4Copy" type="button">4요소 요약 복사</button>
+        <button class="btn ghost" id="d4ToTopic" type="button">1탭 점검으로</button>
+      </div>
+    </div>
+
+    <footer>
+      <p><b>일정은 공개 발표 기준입니다.</b> ‘예정’ 표시가 붙은 일정은 일자·내용이 확정되지 않았고(입법예고·규정변경예고 단계), 확정 고시문이 나오면 다시 확인해야 합니다. 조문 diff는 문구 비교 보조 도구이며, 최종 해석은 감사인의 몫입니다.</p>
+      <p class="mono" style="margin-top:6px">Audit &amp; Work Desk v2.1 · 규제 캘린더 · 기준일 <span id="calFootDate">2026.12.15</span> · Daily Radar</p>
     </footer>
   </section>
 </div>
@@ -1196,7 +1431,7 @@
   /* ================= 탭 ================= */
   function showTab(id){
     S.tab = id;
-    ["t1","t2","t3"].forEach(function(t){
+    ["t1","t2","t3","t4","t5"].forEach(function(t){
       var p = $("pane-" + t);
       if(p) p.classList.toggle("on", t === id);
       var b = $("tab-" + t);
@@ -1204,6 +1439,8 @@
     });
     window.scrollTo(0, 0);
     if(id === "t2") renderTab2();
+    if(id === "t4") renderAI();
+    if(id === "t5") renderCal();
   }
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){
     b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab")); });
@@ -2059,7 +2296,7 @@
     var src = (S.itemSrc === "result" || S.itemSrc === "stage2") && S.result
       ? "2단계 예상 리스크 · " + S.result.topic
       : "직접 입력";
-    var date = ($("asofDate").textContent || "2026.12.11");
+    var date = ($("asofDate").textContent || "2026.12.15");
     var L = [];
     if(kind === "md"){
       L.push("# 감사 보고용 리스크 매트릭스");
@@ -3976,6 +4213,776 @@
     toast("새 감사를 시작합니다");
   }
 
+  /* ══════════════════════════════════════════════════════════
+     v2.1 · AI 통제 (금융보안원 6분야 17항목) · 자체 점검 모드
+     항목명은 보도자료 요약 기준 — 원문 PDF 확인 전 배지를 함께 표시합니다.
+     ══════════════════════════════════════════════════════════ */
+  var LS_AI = "awd.ai.v1";
+  var AI_STATES = [ { id:"pass", label:"통과" }, { id:"fail", label:"미흡" }, { id:"na", label:"해당없음" } ];
+  var AI_AREAS = [
+    { id:"A", nm:"자산·구성 관리", items:[
+      { id:"AI-01", nm:"에이전트·도구 인벤토리", q:"호출할 수 있는 도구·API·플러그인 목록과 각 소유자가 문서로 관리되는가?", ev:"도구 목록표(이름·용도·소유자·최근 변경일)" },
+      { id:"AI-02", nm:"모델·프롬프트·버전 관리", q:"모델·프롬프트·권한 설정의 버전과 변경 승인 이력이 남는가?", ev:"프롬프트 diff 이력·배포 승인 기록" }
+    ]},
+    { id:"B", nm:"목표·계획 무결성", items:[
+      { id:"AI-03", nm:"목표 무결성(프롬프트 인젝션)", q:"외부 문서·웹·메일 내용이 에이전트의 목표를 바꾸거나 우회할 경로가 차단됐는가?", ev:"인젝션 시험 결과·시스템 지시 우선순위 규칙", neo:true, path:["AI-03"] },
+      { id:"AI-04", nm:"메모리 오염 방지·격리", q:"기억(메모리)에 잘못된 정보가 들어가도 다른 작업·사용자로 번지지 않는가?", ev:"메모리 저장 전 검증 규칙·세션 분리 설정", neo:true },
+      { id:"AI-05", nm:"연쇄적 실패 대비", q:"한 도구의 오류가 다음 단계 작업으로 확산되지 않도록 중단·재시도 한도가 있는가?", ev:"오류 주입 시험 결과·재시도 상한 설정", neo:true }
+    ]},
+    { id:"C", nm:"도구·권한 통제", items:[
+      { id:"AI-06", nm:"취약 도구 사용 금지", q:"알려진 취약점이 있는 도구·구버전 라이브러리를 쓰지 않는가, 예외는 승인됐는가?", ev:"구성요소 목록·취약점 점검 결과·예외 승인서", neo:true },
+      { id:"AI-07", nm:"도구 권한 제어(최소권한)", q:"도구별 권한이 업무에 필요한 최소 범위인가(읽기·쓰기·이체 구분)?", ev:"권한 매트릭스·계정 권한 대장", neo:true, path:["AI-07"] },
+      { id:"AI-08", nm:"샌드박스·격리 실행", q:"위험한 실행(코드·스크립트·외부 접속)이 격리된 환경에서 이뤄지는가?", ev:"샌드박스 구성도·차단 정책", neo:true }
+    ]},
+    { id:"D", nm:"인적 승인·개입", items:[
+      { id:"AI-09", nm:"인적 승인체계(실행 전 승인)", q:"돈·권한·외부 발송이 걸린 실행은 사람 승인 없이 이뤄지지 않는가?", ev:"승인 화면·승인 로그(누가·언제·무엇을)", neo:true, path:["AI-09"] },
+      { id:"AI-10", nm:"인적 개입 과부하 방지", q:"승인 요청이 몰려 형식적 클릭이 되지 않도록 위험도별 차등·요약 표시가 있는가?", ev:"승인 요청량·처리시간 통계·위험도 등급 규칙", neo:true, path:["AI-10"] },
+      { id:"AI-11", nm:"킬스위치·긴급 중단", q:"이상 동작 시 즉시 중단할 수단이 있고 실제로 시험했는가?", ev:"중단 절차서·모의 중단 결과", neo:true, path:["AI-11"] }
+    ]},
+    { id:"E", nm:"데이터·통신 보안", items:[
+      { id:"AI-12", nm:"데이터 유출 방지", q:"응답·로그·외부 전송에 개인정보·내부정보가 섞여 나가지 않는가?", ev:"마스킹 규칙·유출 탐지 룰·표본 점검 결과", neo:true, path:["AI-12"] },
+      { id:"AI-13", nm:"에이전트 간 통신 보안", q:"에이전트·외부 서비스 간 통신이 인증·암호화되고 상대를 검증하는가?", ev:"연동 목록·인증 방식·계약상 보안 조항", neo:true },
+      { id:"AI-14", nm:"개인정보 최소수집·국외이전", q:"업무 수행에 필요한 최소 개인정보만 접근하고, 국외 이전 근거를 문서화했는가?", ev:"수집 항목표·이전 근거(동의·계약)·보유기간", path:["AI-14"] }
+    ]},
+    { id:"F", nm:"모니터링·감사", items:[
+      { id:"AI-15", nm:"로깅·감사체계", q:"모든 판단·도구 호출·승인이 로그로 남고 사후 재현이 가능한가?", ev:"로그 표본·재현 시나리오 1건", neo:true, path:["AI-15"] },
+      { id:"AI-16", nm:"자원 고갈 방지", q:"반복 호출·대량 작업으로 비용·자원이 고갈되지 않도록 한도가 있는가?", ev:"호출 한도 설정·비용 알림", neo:true },
+      { id:"AI-17", nm:"취약점 점검·레드티밍", q:"정기 모의공격·취약점 점검을 하고 발견→개선 폐쇄율을 관리하는가?", ev:"점검 결과·개선 완료율(발견 대비)" }
+    ]}
+  ];
+  var AI_PATH = [
+    { id:"p1", stage:"입력", nm:"전송 전 개인정보 마스킹", d:"이름·계좌·연락처·식별번호를 프롬프트에서 지우거나 가린 뒤 보낸다", link:["AI-12","AI-14"] },
+    { id:"p2", stage:"입력", nm:"전송 범위 최소화", d:"업무에 필요한 필드만 보내고, 원문 문서·메일 전체를 그대로 붙이지 않는다", link:["AI-14"] },
+    { id:"p3", stage:"승인", nm:"실행 전 사람 승인", d:"전화·결제·로그인·발송은 승인 화면을 거친 뒤에만 실행한다", link:["AI-09"] },
+    { id:"p4", stage:"승인", nm:"승인 화면의 정보 충분성", d:"대상·내용·금액·부작용이 함께 보여 형식적 클릭이 되지 않는다", link:["AI-10"] },
+    { id:"p5", stage:"실행", nm:"도구별 최소 권한", d:"읽기·쓰기·전송 권한을 도구별로 나누고 필요 없는 권한은 주지 않는다", link:["AI-07"] },
+    { id:"p6", stage:"실행", nm:"자격증명 비노출", d:"비밀번호·키를 대화·프롬프트에 남기지 않고 저장소에서 직접 넣는다", link:["AI-12"] },
+    { id:"p7", stage:"실행", nm:"즉시 중단 수단", d:"이상 동작 시 진행 중인 작업을 멈출 수 있고 멈춘 기록이 남는다", link:["AI-11"] },
+    { id:"p8", stage:"로그", nm:"요청·응답·실행 로그", d:"무엇을 보내고 무엇을 실행했는지 사후에 재현할 수 있게 남긴다", link:["AI-15"] }
+  ];
+  var ai = { mode:"audit", filter:"all", st:{}, path:{}, open:{}, ts:0 };
+  var aiSaveTimer = null;
+
+  function aiAll(){
+    var out = [];
+    AI_AREAS.forEach(function(a){ a.items.forEach(function(it){ out.push(it); }); });
+    return out;
+  }
+  function aiAreaOf(id){
+    for(var i=0;i<AI_AREAS.length;i++){
+      var hit = AI_AREAS[i].items.filter(function(x){ return x.id === id; });
+      if(hit.length) return AI_AREAS[i];
+    }
+    return null;
+  }
+  function aiLoad(){
+    try {
+      var o = JSON.parse(localStorage.getItem(LS_AI) || "null");
+      if(!o || typeof o !== "object") return;
+      if(o.mode === "self" || o.mode === "audit") ai.mode = o.mode;
+      if(o.filter) ai.filter = o.filter;
+      if(o.st && typeof o.st === "object") ai.st = o.st;
+      if(o.path && typeof o.path === "object") ai.path = o.path;
+      if(o.ts) ai.ts = o.ts;
+    } catch(e){}
+  }
+  function aiSaveSoon(){
+    clearTimeout(aiSaveTimer);
+    aiSaveTimer = setTimeout(aiSave, 260);
+  }
+  function aiSave(){
+    ai.ts = Date.now();
+    try { localStorage.setItem(LS_AI, JSON.stringify({ mode:ai.mode, filter:ai.filter, st:ai.st, path:ai.path, ts:ai.ts })); } catch(e){}
+    var n = $("aiSaved");
+    if(n) n.textContent = "저장 " + nowText().slice(11);
+  }
+  function aiRec(id){ if(!ai.st[id]) ai.st[id] = { s:"", m:"", l:"" }; return ai.st[id]; }
+  function aiCounts(){
+    var c = { pass:0, fail:0, na:0, none:0, total:0 };
+    aiAll().forEach(function(it){
+      var s = (ai.st[it.id] || {}).s;
+      if(s === "pass") c.pass++; else if(s === "fail") c.fail++; else if(s === "na") c.na++; else c.none++;
+      c.total++;
+    });
+    return c;
+  }
+  function aiStateLabel(s){ return s === "pass" ? "통과" : s === "fail" ? "미흡" : s === "na" ? "해당없음" : "미점검"; }
+
+  function renderAI(){
+    var c = aiCounts();
+    var rate = (c.pass + c.fail) ? Math.round(c.pass * 100 / (c.pass + c.fail)) : 0;
+
+    var bar = $("aiBar");
+    if(bar){
+      bar.innerHTML = "";
+      [["pk", c.pass], ["fl", c.fail], ["na", c.na], ["no", c.none]].forEach(function(p){
+        if(!p[1]) return;
+        var i = el("i", p[0]);
+        i.style.width = (p[1] * 100 / c.total) + "%";
+        bar.appendChild(i);
+      });
+    }
+    var lg = $("aiLegend");
+    if(lg){
+      lg.innerHTML = "";
+      [["var(--green)", "통과 " + c.pass], ["var(--red)", "미흡 " + c.fail], ["rgba(242,240,233,.3)", "해당없음 " + c.na], ["rgba(242,240,233,.1)", "미점검 " + c.none]].forEach(function(p){
+        var w = el("span", "lg2");
+        var i = el("i"); i.style.background = p[0];
+        w.appendChild(i);
+        w.appendChild(document.createTextNode(p[1]));
+        lg.appendChild(w);
+      });
+    }
+    var st = $("aiStats");
+    if(st){
+      st.innerHTML = "";
+      [["준수율", (c.pass + c.fail) ? rate + "%" : "—", "통과 ÷ (통과+미흡)"],
+       ["미흡", c.fail + "건", "보고서로 모을 대상"],
+       ["미점검", c.none + "건", "오늘 안에 결정"],
+       ["해당없음", c.na + "건", "사유를 메모에"]].forEach(function(p){
+        var d = el("div", "stat");
+        d.appendChild(el("b", null, p[1]));
+        var t = el("span", null, p[0] + " · " + p[2]);
+        t.style.display = "block"; t.style.fontSize = "11px"; t.style.color = "var(--dim)"; t.style.lineHeight = "1.35";
+        d.appendChild(t);
+        st.appendChild(d);
+      });
+    }
+    $("aiMeta").textContent = "점검 " + (c.total - c.none) + " / " + c.total + (c.fail ? " · 미흡 " + c.fail : "");
+    $("aiModeTag").textContent = ai.mode === "self" ? "자체 점검" : "감사 모드";
+    $("aiModeTag").className = "tag " + (ai.mode === "self" ? "b" : "g");
+    $("aiModeNote").innerHTML = ai.mode === "self"
+      ? "우리 서비스의 AI 호출 경로(입력 → 마스킹 → 승인 → 실행 → 로그)를 8개 지점으로 스스로 확인합니다. 체크한 지점은 17항목의 관련 항목에 <b>‘통과’</b>로 반영할 수 있습니다."
+      : "감사 대상 서비스의 AI 에이전트를 17항목으로 점검합니다. 미흡 항목만 모아 보고서 문구로 복사할 수 있습니다.";
+
+    var mc = $("aiModeChips");
+    if(mc){
+      mc.innerHTML = "";
+      [["audit","감사 모드"],["self","우리 서비스 자체 점검"]].forEach(function(p){
+        var b = el("button", "chip" + (ai.mode === p[0] ? " on" : ""), p[1]);
+        b.type = "button";
+        b.setAttribute("aria-pressed", ai.mode === p[0] ? "true" : "false");
+        b.addEventListener("click", function(){
+          ai.mode = p[0]; aiSave(); renderAI();
+          toast(p[0] === "self" ? "자체 점검 모드 — 호출 경로 8지점부터 확인하세요" : "감사 모드로 돌아왔습니다");
+        });
+        mc.appendChild(b);
+      });
+    }
+
+    var fc = $("aiFilterChips");
+    if(fc){
+      fc.innerHTML = "";
+      [["all","전체 17"],["fail","미흡만"],["todo","미점검만"],["na","해당없음"]].forEach(function(p){
+        var b = el("button", "chip" + (ai.filter === p[0] ? " on" : ""), p[1]);
+        b.type = "button";
+        b.setAttribute("aria-pressed", ai.filter === p[0] ? "true" : "false");
+        b.addEventListener("click", function(){ ai.filter = p[0]; aiSave(); renderAI(); });
+        fc.appendChild(b);
+      });
+    }
+    renderAIPath();
+    renderAIAreas();
+  }
+
+  function renderAIPath(){
+    var box = $("aiPathBox");
+    if(!box) return;
+    if(ai.mode !== "self"){ box.innerHTML = ""; return; }
+    box.innerHTML = "";
+    var card = el("div", "card");
+    card.style.marginTop = "9px";
+    var head = el("div", "row-between");
+    var hb = el("b"); hb.style.fontSize = "13px"; hb.textContent = "AI 호출 경로 자체 점검";
+    var tag = el("span", "tag b", "5단계 · 8지점");
+    head.appendChild(hb); head.appendChild(tag);
+    card.appendChild(head);
+    var p = el("p", "lbl", "입력 → 마스킹 → 승인 → 실행 → 로그. 실제로 확인한 지점만 체크하세요. 체크는 저장되고 17항목과 연결됩니다.");
+    p.style.marginTop = "5px";
+    card.appendChild(p);
+
+    var list = el("div");
+    list.style.marginTop = "8px";
+    AI_PATH.forEach(function(pt){
+      var row = el("label", "pathrow");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!ai.path[pt.id];
+      cb.setAttribute("aria-label", pt.nm);
+      cb.addEventListener("change", function(){
+        ai.path[pt.id] = cb.checked;
+        aiSaveSoon();
+        var l = $("aiPathMeta");
+        if(l) l.textContent = aiPathDone() + " / " + AI_PATH.length + " 확인";
+      });
+      var t = el("span", "pt");
+      t.appendChild(el("b", null, pt.nm));
+      t.appendChild(el("span", null, pt.d));
+      var chip = el("span", "pl", pt.stage + " · " + pt.link.join(" "));
+      row.appendChild(cb); row.appendChild(t); row.appendChild(chip);
+      list.appendChild(row);
+    });
+    card.appendChild(list);
+
+    var meta = el("div", "row-between");
+    meta.style.marginTop = "8px";
+    var m = el("span", "mono", aiPathDone() + " / " + AI_PATH.length + " 확인");
+    m.id = "aiPathMeta";
+    var apply = el("button", "btn ghost", "체크한 지점 → 통과 반영");
+    apply.type = "button";
+    apply.addEventListener("click", function(){
+      var n = 0;
+      AI_PATH.forEach(function(pt){
+        if(!ai.path[pt.id]) return;
+        pt.link.forEach(function(id){
+          var r = aiRec(id);
+          if(r.s !== "pass"){ r.s = "pass"; n++; }
+          var note = "자체 점검: " + pt.nm;
+          if(r.m.indexOf(note) < 0) r.m = r.m ? r.m + " / " + note : note;
+        });
+      });
+      aiSave(); renderAI();
+      toast(n ? n + "개 항목을 통과로 반영했습니다" : "반영할 항목이 없습니다(이미 통과)");
+    });
+    meta.appendChild(m); meta.appendChild(apply);
+    card.appendChild(meta);
+    var foot = el("p", "aihint", "체크는 ‘확인했다’는 뜻이고, 17항목의 상태·증적 메모는 감사인이 최종으로 정합니다.");
+    card.appendChild(foot);
+    box.appendChild(card);
+  }
+  function aiPathDone(){
+    var n = 0;
+    AI_PATH.forEach(function(p){ if(ai.path[p.id]) n++; });
+    return n;
+  }
+
+  function renderAIAreas(){
+    var box = $("aiAreas");
+    if(!box) return;
+    box.innerHTML = "";
+    var shown = 0, total = 0;
+    AI_AREAS.forEach(function(a){
+      var items = a.items.filter(function(it){
+        var s = (ai.st[it.id] || {}).s || "";
+        total++;
+        if(ai.filter === "fail") return s === "fail";
+        if(ai.filter === "todo") return !s;
+        if(ai.filter === "na") return s === "na";
+        return true;
+      });
+      if(!items.length) return;
+      shown += items.length;
+      var card = el("div", "aiarea");
+      var h = el("div", "ah");
+      h.appendChild(el("b", null, a.nm));
+      var done = a.items.filter(function(it){ return !!(ai.st[it.id] || {}).s; }).length;
+      h.appendChild(el("span", "nm", done + " / " + a.items.length));
+      card.appendChild(h);
+      items.forEach(function(it){ card.appendChild(aiItemEl(it)); });
+      box.appendChild(card);
+    });
+    $("aiFilterMeta").textContent = ai.filter === "all" ? "17항목" : shown + "항목 표시";
+    if(!box.childNodes.length){
+      var e = el("div", "emptybox");
+      e.style.marginTop = "9px";
+      e.textContent = ai.filter === "fail" ? "미흡 항목이 없습니다. 미점검 항목을 먼저 결정하세요." : "해당 상태의 항목이 없습니다.";
+      box.appendChild(e);
+    }
+  }
+
+  function aiItemEl(it){
+    var r = ai.st[it.id] || {};
+    var s = r.s || "";
+    var d = el("div", "aiitem" + (s ? " " + s : ""));
+    var head = el("button", "aihead");
+    head.type = "button";
+    head.setAttribute("aria-expanded", ai.open[it.id] ? "true" : "false");
+    head.appendChild(el("span", "no", it.id));
+    var tt = el("span", "tt");
+    tt.appendChild(el("b", null, it.nm));
+    tt.appendChild(el("span", null, it.q));
+    head.appendChild(tt);
+    head.appendChild(el("span", "aist" + (s ? " " + s : ""), aiStateLabel(s)));
+    head.addEventListener("click", function(){
+      ai.open[it.id] = !ai.open[it.id];
+      renderAIAreas();
+    });
+    d.appendChild(head);
+
+    var bd = el("div", "aibadges");
+    if(it.neo) bd.appendChild(el("span", "bd new", "신규 위협"));
+    if(it.path) bd.appendChild(el("span", "bd", "자체점검 연계"));
+    if(r.m) bd.appendChild(el("span", "bd", "증적 메모"));
+    if(bd.childNodes.length) d.appendChild(bd);
+
+    var seg = el("div", "aiseg");
+    AI_STATES.forEach(function(x){
+      var b = el("button", s === x.id ? "on " + x.id : "", x.label);
+      b.type = "button";
+      b.setAttribute("aria-pressed", s === x.id ? "true" : "false");
+      b.setAttribute("aria-label", it.id + " " + x.label);
+      b.addEventListener("click", function(){
+        var rec = aiRec(it.id);
+        rec.s = (rec.s === x.id) ? "" : x.id;
+        if(rec.s === "fail") ai.open[it.id] = true;
+        aiSave(); renderAI();
+      });
+      seg.appendChild(b);
+    });
+    d.appendChild(seg);
+
+    var body = el("div", "aibody" + (ai.open[it.id] ? " open" : ""));
+    var l1 = el("label", null, "증적 메모");
+    var i1 = document.createElement("input");
+    i1.type = "text"; i1.maxLength = 200; i1.value = r.m || "";
+    i1.placeholder = "예: 승인 로그 12-14 10:22 · 게이트 규칙서 p.12";
+    i1.setAttribute("aria-label", it.id + " 증적 메모");
+    i1.addEventListener("input", function(){ aiRec(it.id).m = i1.value; aiSaveSoon(); });
+    var l2 = el("label", null, "증적 링크·파일명");
+    var i2 = document.createElement("input");
+    i2.type = "text"; i2.maxLength = 200; i2.value = r.l || "";
+    i2.placeholder = "예: /증적/AI-09_승인로그.xlsx";
+    i2.setAttribute("aria-label", it.id + " 증적 링크");
+    i2.addEventListener("input", function(){ aiRec(it.id).l = i2.value; aiSaveSoon(); });
+    body.appendChild(l1); body.appendChild(i1); body.appendChild(l2); body.appendChild(i2);
+    body.appendChild(el("p", "aihint", "증적 예: " + it.ev));
+    d.appendChild(body);
+    return d;
+  }
+
+  function aiReport(){
+    var c = aiCounts();
+    var L = [];
+    L.push("# AI 에이전트 통제 점검" + (ai.mode === "self" ? " (우리 서비스 자체 점검)" : ""));
+    L.push("기준: 금융보안원 「금융분야 AI 에이전트 보안 평가기준」 6분야 17항목 — 보도자료 요약 기준, 원문 PDF 항목명 확인 전");
+    L.push("점검일 " + calTodayText() + " · 통과 " + c.pass + " / 미흡 " + c.fail + " / 해당없음 " + c.na + " / 미점검 " + c.none);
+    var fails = aiAll().filter(function(it){ return (ai.st[it.id] || {}).s === "fail"; });
+    L.push("");
+    if(!fails.length){
+      L.push("## 미흡 항목");
+      L.push("- 없음 (미점검 " + c.none + "건은 이번 보고서에 포함되지 않았습니다)");
+    } else {
+      L.push("## 미흡 항목 (" + fails.length + "건)");
+      fails.forEach(function(it, i){
+        var r = ai.st[it.id] || {};
+        var a = aiAreaOf(it.id);
+        L.push("");
+        L.push((i + 1) + ". [" + (a ? a.nm : "") + "] " + it.id + " " + it.nm);
+        L.push("   - 점검 질문: " + it.q);
+        L.push("   - 현황·미흡 내용: " + (r.m || "(기재 필요)"));
+        L.push("   - 증적: " + (r.l || "(기재 필요) — 예: " + it.ev + ")"));
+        L.push("   - 필요한 증적 예시: " + it.ev);
+      });
+      L.push("");
+      L.push("## 공통 조치");
+      L.push("- 미흡 항목별 담당·완료기한을 정하고, 다음 점검에서 같은 항목을 다시 확인합니다.");
+      L.push("- ‘해당없음’은 사유를 함께 남깁니다(적용 범위 판단 근거).");
+    }
+    return L.join("\n");
+  }
+  function aiChecklist(){
+    var c = aiCounts();
+    var L = [];
+    L.push("AI 에이전트 통제 체크리스트 (6분야 17항목 · 요약 기준)");
+    L.push("점검일 " + calTodayText() + " · 통과 " + c.pass + " / 미흡 " + c.fail + " / 해당없음 " + c.na + " / 미점검 " + c.none);
+    AI_AREAS.forEach(function(a){
+      L.push("");
+      L.push("[" + a.nm + "]");
+      a.items.forEach(function(it){
+        var r = ai.st[it.id] || {};
+        var mark = r.s === "pass" ? "[O]" : r.s === "fail" ? "[X]" : r.s === "na" ? "[-]" : "[ ]";
+        L.push(mark + " " + it.id + " " + it.nm + (r.m ? " — " + r.m : ""));
+      });
+    });
+    return L.join("\n");
+  }
+
+  /* 이벤트 연결 */
+  if($("aiCopyFail")) $("aiCopyFail").addEventListener("click", function(){
+    var c = aiCounts();
+    copyText(aiReport()).then(function(ok){
+      toast(ok ? "미흡 " + c.fail + "건 보고서 문구를 복사했습니다" : "복사가 막혔습니다 — 길게 눌러 선택하세요");
+    });
+  });
+  if($("aiCopyAll")) $("aiCopyAll").addEventListener("click", function(){
+    copyText(aiChecklist()).then(function(ok){
+      toast(ok ? "체크리스트 17항목을 복사했습니다" : "복사가 막혔습니다");
+    });
+  });
+  var aiResetArm = 0;
+  if($("aiReset")) $("aiReset").addEventListener("click", function(){
+    var b = $("aiReset");
+    if(Date.now() - aiResetArm > 2600){
+      aiResetArm = Date.now();
+      b.textContent = "한 번 더 누르면 초기화";
+      setTimeout(function(){ if(b) b.textContent = "점검 초기화"; }, 2700);
+      return;
+    }
+    ai.st = {}; ai.path = {}; ai.open = {}; aiResetArm = 0;
+    b.textContent = "점검 초기화";
+    aiSave(); renderAI();
+    toast("점검 상태를 초기화했습니다(모드·필터는 유지)");
+  });
+
+  /* ══════════════════════════════════════════════════════════
+     v2.1 · 규제 캘린더 (시행일·마감일 D-Day, 영향부서·경과기간)
+     공개 발표 기준. est:true 는 일자·내용 미확정(예고 단계).
+     ══════════════════════════════════════════════════════════ */
+  var CAL_EVENTS = [
+    { d:"2026-07-02", k:"제출", t:"자산 5조 이상 여전사 책무구조도 제출 완료", dept:["감사","법무·준법"], note:"제출 이후 점검은 3유형(책무 집중·중복누락·포괄 기재)으로 봅니다.", src:"금감원 2026-06-22" },
+    { d:"2026-07-23", k:"시행", t:"상법 독립이사·감사위원 선임 합산 3%룰 시행", dept:["법무·준법","경영·재무"], note:"지배구조 관련 공시·의안 작성 기준 확인.", src:"법무부 2026-07-23" },
+    { d:"2026-09-10", k:"시행", t:"상법 감사위원 분리선출 2명·집중투표 의무화", dept:["법무·준법","경영·재무"], note:"정관·이사회 규정, 주총 의안 문구를 같은 날짜 기준으로 정비.", src:"상법 [시행 2026-09-10]" },
+    { d:"2026-11-01", k:"시행", t:"제3자 IT 리스크 관리 가이드라인 시행", dept:["IT·보안","법무·준법"], note:"계약 단계별 관리·이사회 책임 명확화. 디지털금융안전법 입법 예정.", src:"금융위 2026-12-10", est:true },
+    { d:"2026-12-01", k:"발표", t:"금융위 「금융권 AX 추진방안」 — AI 에이전트 거래 실행 전 이용자 승인 의무화 예고", dept:["IT·보안","법무·준법","감사"], note:"AI 권한·책임 기준, 상시점검 체크리스트(2027 상반기), 지급지시업 신설.", src:"금융위 2026-12-01" },
+    { d:"2026-12-10", k:"발표", t:"AI 보안테스트 1차 결과 — 취약점 후보 901건 중 유효 458건, 취약 유형 25개 공개", dept:["IT·보안","감사"], note:"취약 유형 25개는 소스·스크립트 자체 점검표로 전환 가능. 2·3차 진행.", src:"금융위 2026-12-10" },
+    { d:"2026-12-10", k:"시정", t:"공정위 여전업 약관 1,150개 심사 → 30개 조항(11개 유형) 시정 요청", dept:["법무·준법","감사"], note:"연회비 환불 거부·의제 동의·일방 변경 등. 약관 개정까지 통상 3개월(→2027-03경).", src:"공정위 2026-12-10" },
+    { d:"2026-12-15", k:"시행", t:"IIA 조직행태(Organizational Behavior) Topical Requirement 의무 적용", dept:["감사"], note:"감사 건마다 5개 TR의 적용 여부·제외 사유를 문서화. EQA가 이 부분을 봅니다.", src:"IIA 2025-12-15 발급" },
+    { d:"2026-12-20", k:"마감", t:"한국감사협회(IIA Korea) 2026년 CPE 보고 마감", dept:["감사"], note:"보고 기간 2026-10-12~12-20. 이수 시간·증빙을 먼저 확인.", src:"IIA Korea" },
+    { d:"2026-12-31", k:"예고", t:"개인정보위 AI 에이전트·스마트 안경 가이드라인 발표", dept:["IT·보안","법무·준법"], note:"최소 수집 원칙, 국외 이전 근거 명확화. 날짜 미확정.", src:"개보위 2026-12-14", est:true, loose:true, lb:"12월 중" },
+    { d:"2026-12-31", k:"마감", t:"전금업·온투업 침해사고 대응 가이드라인 마련", dept:["IT·보안"], note:"IP 화이트리스트·관리자 이중인증·영업시간 외 서비스 중단 지도 반영.", src:"금융위 2026-12-10", est:true, loose:true, lb:"연내" },
+    { d:"2027-01-01", k:"시행", t:"상법 전자주주총회 시행", dept:["법무·준법","경영·재무"], note:"전자투표·전자위임장 운영 방식과 시스템 통제 확인.", src:"상법 개정" },
+    { d:"2027-01-01", k:"시행", t:"지급지시업 샌드박스 1단계(본인계좌 간 이체·결제일 변경·권리행사)", dept:["IT·보안","법무·준법"], note:"전자금융거래법상 지급지시업 신설. 2단계(타인계좌)는 2027 하반기.", src:"금융위 2026-12-01", est:true, loose:true, lb:"1월 중" },
+    { d:"2027-01-02", k:"마감", t:"은행·지주 중대성 사전검토위원회 운영기간 종료(연장 여부 검토)", dept:["경영·재무","법무·준법"], note:"임원 제재 선례 0건. 연장 시 위원회 운영 실효성 점검.", src:"MTN 2026-12-14" },
+    { d:"2027-01-31", k:"예고", t:"전자금융감독규정 개정(AI 보안테스트 상시화) 추진", dept:["IT·보안"], note:"‘27.1분기까지 개정 추진. 3차 테스트 일정과 함께 확인.", src:"금융위 2026-12-10", est:true, loose:true, lb:"1분기" },
+    { d:"2027-04-01", k:"시행", t:"여전업감독규정 개정 — 부동산업·건설업 대출 각 30%, PF 포함 합산 50% 한도", dept:["여신·자산","법무·준법","감사"], note:"초과분은 3년 이내 감축. 규정변경예고(2026-10-23~12-02) 단계로 최종 고시문 확인 필요.", src:"금융위 규정변경예고", est:true },
+    { d:"2027-04-30", k:"시행", t:"IIA 조직 회복탄력성(Resilience) Topical Requirement 의무 적용", dept:["감사"], note:"발급 12개월 후 효력. 감사계획에 반영.", src:"IIA" },
+    { d:"2027-06-30", k:"예고", t:"AI 리스크 상시점검 체크리스트 마련", dept:["감사","IT·보안"], note:"금보원 17항목으로 미리 틀을 만들어 두면 재작업을 줄입니다.", src:"금융위 2026-12-01", est:true, loose:true, lb:"상반기" },
+    { d:"2027-07-01", k:"시행", t:"ISMS-P 인증 의무화", dept:["IT·보안","법무·준법"], note:"인증 범위·심사 인력 준비 기간을 역산해 착수.", src:"개보위", est:true },
+    { d:"2027-07-02", k:"제출", t:"자산 7천억 미만 저축은행 책무구조도 제출", dept:["감사","법무·준법"], note:"5조 이상 여전사(2026-07-02)에 이어 두 번째 구간.", src:"금감원" },
+    { d:"2027-11-23", k:"시행", t:"IIA 반부패(Anti-corruption) Topical Requirement 의무 적용", dept:["감사"], note:"부패 리스크 평가·이해충돌·제보 체계를 감사계획에 연결.", src:"IIA" },
+    { d:"2027-12-31", k:"예고", t:"지급지시업 2단계(한도 내 타인계좌 이체) 추진", dept:["IT·보안","법무·준법"], note:"한도·승인·사고 책임 배분을 먼저 정해야 합니다.", src:"금융위 2026-12-01", est:true, loose:true, lb:"하반기" }
+  ];
+  var CAL_DEPTS = ["전체","감사","법무·준법","여신·자산","IT·보안","경영·재무"];
+  var CAL_HORS = [ { id:"all", lb:"전체" }, { id:"d30", lb:"30일" }, { id:"d90", lb:"90일" }, { id:"y1", lb:"1년" }, { id:"past", lb:"지난" } ];
+  var CAL_KINDS = ["전체","시행","마감","제출","발표","시정","예고"];
+  var cal = { dept:"전체", hor:"all", kind:"전체" };
+
+  function calToday0(){ var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function calParse(s){ var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function calTodayText(){
+    var d = calToday0();
+    return d.getFullYear() + "." + p2(d.getMonth() + 1) + "." + p2(d.getDate());
+  }
+  function calDD(s){ return Math.round((calParse(s) - calToday0()) / 86400000); }
+  function calDateText(s){ var p = String(s).split("-"); return p[0] + "." + p[1] + "." + p[2]; }
+  function calMMDD(s){ var p = String(s).split("-"); return p[1] + "." + p[2]; }
+  function calDDBadge(n){
+    if(n === 0) return "D-DAY";
+    return n > 0 ? "D-" + n : "D+" + (-n);
+  }
+  function calCls(n){ return n < 0 ? "past" : n <= 7 ? "d7" : n <= 30 ? "d30" : "d99"; }
+
+  function calFiltered(){
+    return CAL_EVENTS.filter(function(e){
+      if(cal.dept !== "전체" && e.dept.indexOf(cal.dept) < 0) return false;
+      if(cal.kind !== "전체" && e.k !== cal.kind) return false;
+      var n = calDD(e.d);
+      if(cal.hor === "d30") return n >= 0 && n <= 30;
+      if(cal.hor === "d90") return n >= 0 && n <= 90;
+      if(cal.hor === "y1") return n >= 0 && n <= 365;
+      if(cal.hor === "past") return n < 0;
+      return true;
+    });
+  }
+  function calRow(e){
+    var n = calDD(e.d);
+    var row = el("div", "evrow" + (n < 0 ? " past" : n <= 30 ? " soon" : ""));
+    var dd = el("div", "dd " + (e.loose ? "d30" : calCls(n)));
+    dd.appendChild(el("b", null, e.loose ? "예정" : calDDBadge(n)));
+    dd.appendChild(el("span", null, e.loose ? (e.lb || "미정") : calMMDD(e.d)));
+    var ev = el("div", "ev");
+    ev.appendChild(el("b", null, e.t));
+    if(e.note) ev.appendChild(el("p", null, e.note));
+    var tg = el("div", "tags");
+    tg.appendChild(el("span", "tag " + (n < 0 ? "" : n <= 7 ? "r" : n <= 30 ? "a" : "g"), e.k));
+    e.dept.forEach(function(dp){ tg.appendChild(el("span", "tag", dp)); });
+    if(e.est) tg.appendChild(el("span", "tag a", "예정"));
+
+    ev.appendChild(tg);
+    row.appendChild(dd); row.appendChild(ev);
+    return row;
+  }
+  function renderCal(){
+    var today = calTodayText();
+    if($("calToday")) $("calToday").textContent = today;
+
+    var up = CAL_EVENTS.filter(function(e){ return calDD(e.d) >= 0; })
+      .sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    var nx = $("calNext");
+    if(nx){
+      nx.innerHTML = "";
+      var top = up.slice(0, 4);
+      if(!top.length){
+        nx.appendChild(el("p", "lbl", "예정된 일정이 없습니다."));
+      } else {
+        top.forEach(function(e){
+          var n = calDD(e.d);
+          var row = el("div", "evrow" + (n <= 30 ? " soon" : ""));
+          var dd = el("div", "dd " + (e.loose ? "d30" : calCls(n)));
+          dd.appendChild(el("b", null, e.loose ? "예정" : calDDBadge(n)));
+          dd.appendChild(el("span", null, e.loose ? (e.lb || "미정") : calMMDD(e.d)));
+          var ev = el("div", "ev");
+          ev.appendChild(el("b", null, e.t));
+          var tg = el("div", "tags");
+          tg.appendChild(el("span", "tag " + (n <= 7 ? "r" : n <= 30 ? "a" : "g"), e.k));
+          e.dept.slice(0, 2).forEach(function(dp){ tg.appendChild(el("span", "tag", dp)); });
+          ev.appendChild(tg);
+          row.appendChild(dd); row.appendChild(ev);
+          nx.appendChild(row);
+        });
+      }
+    }
+    if($("calMeta") && up.length) $("calMeta").textContent = calDDBadge(calDD(up[0].d)) + " · " + up[0].k;
+    else if($("calMeta")) $("calMeta").textContent = "예정 없음";
+
+    var dc = $("calDeptChips");
+    if(dc){
+      dc.innerHTML = "";
+      CAL_DEPTS.forEach(function(dp){
+        var b = el("button", "chip" + (cal.dept === dp ? " on" : ""), dp);
+        b.type = "button";
+        b.setAttribute("aria-pressed", cal.dept === dp ? "true" : "false");
+        b.addEventListener("click", function(){ cal.dept = dp; renderCal(); });
+        dc.appendChild(b);
+      });
+    }
+    var hc = $("calHorChips");
+    if(hc){
+      hc.innerHTML = "";
+      CAL_HORS.forEach(function(h){
+        var b = el("button", "chip" + (cal.hor === h.id ? " on" : ""), h.lb);
+        b.type = "button";
+        b.setAttribute("aria-pressed", cal.hor === h.id ? "true" : "false");
+        b.addEventListener("click", function(){ cal.hor = h.id; renderCal(); });
+        hc.appendChild(b);
+      });
+    }
+    var kc = $("calKindChips");
+    if(kc){
+      kc.innerHTML = "";
+      CAL_KINDS.forEach(function(k){
+        var b = el("button", "chip" + (cal.kind === k ? " on" : ""), k);
+        b.type = "button";
+        b.setAttribute("aria-pressed", cal.kind === k ? "true" : "false");
+        b.addEventListener("click", function(){ cal.kind = k; renderCal(); });
+        kc.appendChild(b);
+      });
+    }
+
+    var list = $("calList");
+    if(!list) return;
+    list.innerHTML = "";
+    var evs = calFiltered();
+    $("calCnt").textContent = evs.length + " / " + CAL_EVENTS.length + "건";
+    if(!evs.length){
+      var e = el("div", "emptybox");
+      e.style.marginTop = "9px";
+      e.textContent = "조건에 맞는 일정이 없습니다. 필터를 넓혀 보세요.";
+      list.appendChild(e);
+      return;
+    }
+    var upF = evs.filter(function(x){ return calDD(x.d) >= 0; }).sort(function(a, b){ return a.d < b.d ? -1 : 1; });
+    var pastF = evs.filter(function(x){ return calDD(x.d) < 0; }).sort(function(a, b){ return a.d > b.d ? -1 : 1; });
+    function group(arr, title){
+      if(!arr.length) return;
+      var g = el("div", "calgrp");
+      g.appendChild(el("b", null, title));
+      g.appendChild(el("span", null, arr.length + "건"));
+      list.appendChild(g);
+      var lastM = "";
+      arr.forEach(function(e){
+        var m = String(e.d).slice(0, 7);
+        if(m !== lastM){
+          lastM = m;
+          var mh = el("div", "calgrp");
+          mh.style.margin = "7px 2px 4px";
+          mh.appendChild(el("b", null, m.replace("-", ".")));
+          var mc2 = arr.filter(function(x){ return String(x.d).slice(0, 7) === m; }).length;
+          mh.appendChild(el("span", null, mc2 + "건"));
+          list.appendChild(mh);
+        }
+        list.appendChild(calRow(e));
+      });
+    }
+    group(upF, "다가오는 일정");
+    group(pastF, "지난 일정");
+  }
+
+  /* ── 조문 diff : 대상·의무·기한·제재 4요소 추출 ── */
+  var EL_DEFS = [
+    { id:"target", nm:"대상", re:/(적용\s*대상|대상|이용자|고객|차주|차입자|임직원|회원|개인사업자|법인|여신금융회사|금융회사|전자금융업자|에이전트|수탁자|제3자|업권|취급자|운영자)/ },
+    { id:"duty", nm:"의무", re:/(하여야|해야\s*한다|의무|금지|제한|동의|점검|평가|보관|고지|통지|안내|보고|관리|확인|기록|승인|산정|분류|감축)/ },
+    { id:"term", nm:"기한", re:/(\d+\s*(?:개월|년|일|영업일|주|시간)|기한|까지|이내|이후|이전|시행일|경과|매\s*(?:분기|월|년)|즉시)/ },
+    { id:"pen", nm:"제재", re:/(과태료|과징금|제재|벌칙|처분|시정|경고|주의|영업정지|인가|허가|취소|이행강제|손해배상)/ }
+  ];
+  function markHTML(text, re){
+    var s = String(text), out = "", last = 0, m;
+    var g = new RegExp(re.source, "g");
+    var guard = 0;
+    while((m = g.exec(s)) !== null && guard++ < 400){
+      if(m[0].length === 0){ g.lastIndex++; continue; }
+      if(m.index < last) continue;
+      out += esc(s.slice(last, m.index));
+      out += '<em class="kw">' + esc(m[0]) + "</em>";
+      last = m.index + m[0].length;
+    }
+    out += esc(s.slice(last));
+    return out;
+  }
+  function sents(s){
+    var out = [];
+    String(s || "").replace(/\r/g, "").split(/\n+/).forEach(function(line){
+      line.split(/(?<=[.。])\s+/).forEach(function(x){
+        x = x.trim();
+        if(x) out.push(x);
+      });
+    });
+    return out;
+  }
+  function clip(s, n){ s = String(s); return s.length > n ? s.slice(0, n) + "…" : s; }
+  function runEl4(){
+    var before = $("d4Before").value || "", after = $("d4After").value || "";
+    if(!before.trim() || !after.trim()){ toast("현행과 개정 조문을 모두 넣어 주세요"); return; }
+    var bS = sents(before), aS = sents(after);
+    var changed = aS.filter(function(x){ return bS.indexOf(x) < 0; });
+    var removed = bS.filter(function(x){ return aS.indexOf(x) < 0; });
+    var d = diffCalc(before, after);
+
+    $("d4Diff").innerHTML = diffHTML(d.ops);
+    $("d4DiffCard").style.display = "block";
+
+    var stats = $("d4Stats");
+    stats.innerHTML = "";
+    [["추가", d.addChars + "자", "g"], ["삭제", d.delChars + "자", "r"], ["변경", d.regions + "곳", "a"], ["바뀐 문장", (changed.length + removed.length) + "개", ""]].forEach(function(p){
+      stats.appendChild(el("span", "tag " + p[2], p[0] + " " + p[1]));
+    });
+    var pairs = numKeep(numPairs(before, after));
+    if(pairs.length) stats.appendChild(el("span", "tag a", "수치 " + pairs.length + "건"));
+
+    var box = $("d4El");
+    box.innerHTML = "";
+    var counts = [];
+    EL_DEFS.forEach(function(def){
+      var hits = [];
+      changed.forEach(function(x){ if(def.re.test(x)) hits.push(x); });
+      def.re.lastIndex = 0;
+      counts.push(def.nm + " " + hits.length);
+      var c = el("div", "elc");
+      var h = el("h4");
+      h.appendChild(document.createTextNode(def.nm));
+      h.appendChild(el("span", null, hits.length + "건"));
+      c.appendChild(h);
+      if(!hits.length){
+        var gone = removed.filter(function(x){ return def.re.test(x); });
+        def.re.lastIndex = 0;
+        c.appendChild(el("p", "none", gone.length ? "삭제된 문구에만 있습니다 — 삭제 사유·대체 규정 확인" : "바뀐 문장에서 이 표현을 찾지 못했습니다"));
+      } else {
+        var ul = el("ul");
+        hits.slice(0, 6).forEach(function(x){
+          var li = document.createElement("li");
+          li.innerHTML = markHTML(clip(x, 220), def.re);
+          ul.appendChild(li);
+        });
+        c.appendChild(ul);
+      }
+      box.appendChild(c);
+    });
+    if(pairs.length) box.appendChild(numCard(pairs));
+    $("d4ElMeta").textContent = counts.join(" · ");
+    $("d4ElCard").style.display = "block";
+
+    var cp = $("d4Cp");
+    cp.innerHTML = "";
+    el4Checklist(changed, removed, counts).forEach(function(x){
+      cp.appendChild(el("li", null, x));
+    });
+    $("d4CpCard").style.display = "block";
+    $("d4El").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+  function numKeep(list){
+    return (list || []).filter(function(p){
+      var after = String(p).split("→").pop();
+      return /[0-9]\s*(?:%|년|개월|일|영업일|주|시간|원|배|명|건)/.test(after);
+    });
+  }
+  function numCard(pairs){
+    var c = el("div", "elc");
+    var h = el("h4");
+    h.appendChild(document.createTextNode("수치 변경(단위 있는 값)"));
+    h.appendChild(el("span", null, pairs.length + "건"));
+    c.appendChild(h);
+    var ul = el("ul");
+    pairs.slice(0, 8).forEach(function(p){ ul.appendChild(el("li", null, p)); });
+    c.appendChild(ul);
+    return c;
+  }
+  function el4Checklist(changed, removed, counts){
+    var out = [];
+    var has = function(nm){ return counts.some(function(x){ return x.indexOf(nm) === 0 && !/ 0$/.test(x); }); };
+    if(has("대상")) out.push("변경 대상의 범위(신규·기존 계약, 업권, 적용 제외)를 확정하고 대상 목록을 뽑았는가");
+    if(has("의무")) out.push("신설·강화된 의무의 이행 절차·서식·로그가 실제로 있는가(말로만 있는 의무 구분)");
+    if(has("기한")) out.push("시행일·경과기간·전산 반영일이 서로 맞는가, 소급 적용되는 계약은 무엇인가");
+    if(has("제재")) out.push("위반 시 제재 수준이 내부 보고 기준(중대성)에 반영됐는가");
+    if(removed.length) out.push("삭제된 문구의 사유·승인 이력과 상위 규정·내규 정합성");
+    out.push("개정 이력(버전·시행일·승인자)과 경과조치를 문서에 남겼는가");
+    out.push("같은 내용이 다른 상품·약관·내규에 복제돼 있지 않은가");
+    return out;
+  }
+  function el4Summary(){
+    var before = $("d4Before").value || "", after = $("d4After").value || "";
+    var bS = sents(before), aS = sents(after);
+    var changed = aS.filter(function(x){ return bS.indexOf(x) < 0; });
+    var L = ["조문 개정 4요소 요약 (" + calTodayText() + ")"];
+    EL_DEFS.forEach(function(def){
+      L.push("");
+      L.push("[" + def.nm + "]");
+      var hits = changed.filter(function(x){ return def.re.test(x); });
+      def.re.lastIndex = 0;
+      if(!hits.length) L.push("- 해당 문구 없음");
+      else hits.slice(0, 5).forEach(function(x){ L.push("- " + clip(x, 180)); });
+    });
+    return L.join("\n");
+  }
+
+  var D4_SAMPLE_BEFORE =
+    "제24조(대출 한도) ① 여신금융회사는 개인사업자에 대한 대출을 취급할 때 담보와 보증 여부를 확인하여야 한다.\n" +
+    "② 여신금융회사는 대출 잔액을 매 분기 말 기준으로 산정하여야 한다.\n" +
+    "제32조(과태료) 제24조를 위반한 자에게는 1천만원 이하의 과태료를 부과한다.";
+  var D4_SAMPLE_AFTER =
+    "제24조(대출 한도) ① 여신금융회사는 개인사업자에 대한 대출을 취급할 때 담보와 보증 여부를 확인하여야 한다.\n" +
+    "② 여신금융회사는 부동산업 및 건설업 관련 대출 잔액이 각각 총대출 잔액의 30%를 초과하지 않도록 관리하여야 하며, 프로젝트금융을 포함한 합산 잔액이 50%를 초과하는 경우 초과분을 3년 이내에 감축하여야 한다.\n" +
+    "③ 여신금융회사는 제2항의 잔액을 매월 말 기준으로 산정하여 감독기관에 보고하여야 한다.\n" +
+    "제32조(과태료) 제24조를 위반한 자에게는 1억원 이하의 과태료를 부과한다.";
+
+  if($("d4Run")) $("d4Run").addEventListener("click", runEl4);
+  if($("d4Sample")) $("d4Sample").addEventListener("click", function(){
+    $("d4Before").value = D4_SAMPLE_BEFORE;
+    $("d4After").value = D4_SAMPLE_AFTER;
+    runEl4();
+    toast("예시 문구입니다 — 실제 고시문이 아닙니다");
+  });
+  if($("d4Clear")) $("d4Clear").addEventListener("click", function(){
+    $("d4Before").value = ""; $("d4After").value = "";
+    $("d4ElCard").style.display = "none";
+    $("d4DiffCard").style.display = "none";
+    $("d4CpCard").style.display = "none";
+    $("d4Stats").innerHTML = "";
+    $("d4El").innerHTML = "";
+  });
+  if($("d4Copy")) $("d4Copy").addEventListener("click", function(){
+    if(!$("d4ElCard").style.display || $("d4ElCard").style.display === "none"){ toast("먼저 변경점을 추출하세요"); return; }
+    copyText(el4Summary()).then(function(ok){ toast(ok ? "4요소 요약을 복사했습니다" : "복사가 막혔습니다"); });
+  });
+  if($("d4ToTopic")) $("d4ToTopic").addEventListener("click", function(){
+    var after = $("d4After").value || "";
+    if(!after.trim()){ toast("개정 조문이 비어 있습니다"); return; }
+    $("topic").value = "조문 개정 반영 점검: " + after.slice(0, 70).replace(/\s+/g, " ");
+    $("source").value = "[현행]\n" + ($("d4Before").value || "") + "\n\n[개정]\n" + after;
+    updateTopicCnt();
+    showTab("t1");
+    toast("개정안을 1탭 안건으로 옮겼습니다");
+  });
+
   /* ================= 부팅 ================= */
   function boot(){
     renderTopicChips();
@@ -3989,6 +4996,9 @@
     restoreCase();
     renderAll();
     renderTab2();
+    aiLoad();
+    renderAI();
+    renderCal();
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   })();
