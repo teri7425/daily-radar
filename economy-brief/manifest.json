@@ -1,0 +1,19 @@
+{
+  "name": "Economy & Insight Brief · 경제·인사이트 브리핑",
+  "short_name": "Economy Brief",
+  "description": "손에 잡히는 경제·교양이를 부탁해와 경제 유튜브 11채널을 P1~P3 우선순위로 정렬한 브리핑. 수치의 의미와 나에게 적용할 포인트, 유튜브 링크 즉시 요약.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071015",
+  "theme_color": "#071015",
+  "categories": ["news", "finance", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
