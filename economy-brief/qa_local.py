@@ -78,9 +78,21 @@ def main():
             pg.click("#tab-ins")
             pg.wait_for_timeout(250)
             out["checks"]["ins_cards"] = pg.eval_on_selector_all("#insList .rcard", "els => els.length")
+            out["checks"]["ins_chips"] = pg.eval_on_selector_all("#insChips .chip", "els => els.map(e => e.innerText.replace(/\\n/g,' '))")
             out["checks"]["ins_overflow"] = no_overflow()
             pg.screenshot(path=os.path.join(ROOT, "qa-3-insight.png"))
             pg.screenshot(path=os.path.join(ROOT, "qa-3-insight-full.png"), full_page=True)
+            # 분류 칩별 카드 수
+            counts = {}
+            for gid in ["lang", "health", "sci", "mind", "money", "tech", "all"]:
+                pg.click("[data-ig='%s']" % gid)
+                pg.wait_for_timeout(150)
+                counts[gid] = pg.eval_on_selector_all("#insList .rcard", "els => els.length")
+            out["checks"]["ins_by_group"] = counts
+            out["checks"]["ins_overflow_filtered"] = no_overflow()
+            pg.click("[data-ig='money']")
+            pg.wait_for_timeout(200)
+            pg.screenshot(path=os.path.join(ROOT, "qa-3-money.png"))
 
             # 탭4
             pg.click("#tab-sum")

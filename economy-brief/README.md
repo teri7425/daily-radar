@@ -7,7 +7,7 @@
 ## 4개 탭
 1. **우선순위** — 오늘의 핵심 3줄 + `전체/P1/P2/P3` 필터. 카드마다 ① 수치 ② 수치의 의미 ③ 나에게 적용할 포인트(APPLY) ④ 유튜브 링크.
 2. **TOP 10** — 손경제·교양이 상단 고정 + 구독자 순 9채널. 채널별 관점·최신 포커스·우선순위 배지·바로가기.
-3. **인사이트** — 경제 밖 채널(과학·인문·국제정치·건축·AI 실습)과 케인리 님 적용 포인트.
+3. **인사이트** — 경제 밖 17채널. 칩 7개(`전체 / 외국어 / 건강 / 과학·역사 / 심리·관계 / 법률·세금·연금 / AI·정세`)로 거르고, 채널별 핵심 포커스·최신 영상·케인리 님 적용 포인트·유튜브 링크.
 4. **링크 요약** — 유튜브 URL을 붙여넣으면 Gemini가 P1~P3 우선순위 브리핑 생성. 기존 앱 키(`ic.key.v1` → `ta.key.v1` → `appc.key.v1` → `deeptutor_v1.apiKey` → `native_note_ai_v1.key` → `AIza…` 스캔)를 자동 인식하고, 없으면 이 앱에 저장(`eb.key.v1`). 영상이 안 읽히면 설명·자막 붙여넣기 요약으로 대체.
 
 ## 데이터 (`data/briefing.json`)
@@ -21,7 +21,8 @@
 | `briefings` | `[{id,p,ch,handle,date,dur,guest,title,url,why,points:[{pp,t,v,m,a}]}]` | 탭1 카드. `p`는 카드 필터(P1~P3), `pp`는 개별 포인트 배지 |
 | `top10` | `[{name,handle,url,subs,pin,role,view,latest:{t,at,u}}]` | 탭2 채널. `pin`이 있으면 상단 고정, `latest`가 `null`이면 '최근 업로드는 링크 요약에서 확인' |
 | `top10_highlights` | `[{name,note,at,url}]` | 자동 갱신이 채우는 당일 하이라이트. `name`이 `top10[].name`과 일치하면 `latest` 자리에 우선 표시 |
-| `insights` | `[{name,handle,url,subs,field,view,latest,apply}]` | 탭3 채널 |
+| `insight_groups` | `[{id,label}]` | 탭3 분류 칩(기본 `all/lang/health/sci/mind/money/tech`) |
+| `insights` | `[{name,g,handle,url,subs,field,view,latest,apply}]` | 탭3 채널. `g`가 `insight_groups[].id`와 맞아야 칩에 잡힙니다 |
 | `insight_highlights` | `[{name,note,at,url}]` | 위와 같은 방식으로 인사이트 최신 표시 |
 | `top10_note` / `insight_note` | 문자열 | 탭 상단 안내문 |
 

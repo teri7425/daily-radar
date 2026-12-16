@@ -441,97 +441,284 @@
       "latest": null
     }
   ],
-  "insight_note": "경제 밖에서 시야를 넓히는 채널 — 케인리 님 적용 포인트(감사·투자·자녀교육·독서)를 붙였습니다.",
+  "insight_note": "경제 밖에서 시야를 넓히는 17채널 — 외국어·건강·과학·역사·심리·관계·법률·세금·연금·AI·정세. 케인리 님 적용 포인트를 붙였습니다.",
   "insights": [
     {
+      "name": "라이브 아카데미",
+      "g": "lang",
+      "field": "외국어 · 실전 회화",
+      "handle": "@lvacdmy",
+      "url": "https://www.youtube.com/@lvacdmy",
+      "subs": "105만",
+      "view": "'영어는 써야 는다' — 문장을 통째로 외워 입에 붙이는 '영어 뇌 만들기' 시리즈. 강의보다 반복이 중심이다.",
+      "latest": {
+        "t": "영어 뇌 만들기 PART 13 (대화체) · 7.7만",
+        "at": "2026-11-02",
+        "u": "https://www.youtube.com/@lvacdmy/videos"
+      },
+      "apply": "여행·출장 전에는 문장 3개만 골라 5회씩 소리 내어 반복(소리튠과 병행). 새 영상이 뜸하니 이미 있는 대화 가이드를 교재처럼 쓴다."
+    },
+    {
+      "name": "영알남YAN (영어 알려주는 남자)",
+      "g": "lang",
+      "field": "외국어 · 문화로 배우는 영어",
+      "handle": "@Youngalnam",
+      "url": "https://www.youtube.com/@Youngalnam",
+      "subs": "121만",
+      "view": "표현을 문화 차이로 설명한다. 원어민 발음보다 '왜 그렇게 말하는지'를 알려 주는 방식.",
+      "latest": {
+        "t": "한국과 전혀 다른 미국식 뷔페 — 42.6만",
+        "at": "2026-12-16",
+        "u": "https://www.youtube.com/@Youngalnam"
+      },
+      "apply": "자녀 영어 흥미용으로 한 편씩 같이 보고, 여행지에서 쓸 문화 차이 3개를 메모."
+    },
+    {
+      "name": "의학채널 비온뒤",
+      "g": "health",
+      "field": "건강 · 의학",
+      "handle": "@aftertherainkr",
+      "url": "https://www.youtube.com/@aftertherainkr",
+      "subs": "208만",
+      "view": "의학전문기자 홍혜걸이 분야별 최고 의사와 45~50분씩 깊게 다룬다. 하루 여러 편이 올라와 최신 의학 흐름을 잡기 좋다.",
+      "latest": {
+        "t": "건강검진 콜레스테롤, 정상이면 안심해도 될까 — LDL 목표치와 Lp(a) (노태호)",
+        "at": "2026-12-14",
+        "u": "https://www.youtube.com/@aftertherainkr/videos"
+      },
+      "apply": "49세 검진표에서 LDL·Lp(a)·혈압을 목표치로 다시 보고, 부모님 검진 항목은 '국가검진에서 가장 관리 안 되는 질환' 편으로 점검."
+    },
+    {
+      "name": "정세연의 라이프연구소",
+      "g": "health",
+      "field": "건강 · 식치·생활습관",
+      "handle": "@lifestyle_doctor",
+      "url": "https://www.youtube.com/@lifestyle_doctor",
+      "subs": "112만",
+      "view": "한의사 정세연의 '음식으로 치료하는 식치'. 40대 이후 대사·장 건강을 생활 습관으로 푼다.",
+      "latest": {
+        "t": "'잘못 받으면 죽을 수도?' 의사도 말리는 최악의 건강검진 (강형창 원장) · 3.6만",
+        "at": "2026-12-15",
+        "u": "https://www.youtube.com/@lifestyle_doctor/videos"
+      },
+      "apply": "점심 메뉴를 '단백질+채소' 기준으로 바꾸는 정도부터. 숏폼 1분짜리로 습관 하나만 정해 2주 지켜 본다."
+    },
+    {
       "name": "보다 BODA",
+      "g": "sci",
+      "field": "과학·역사",
       "handle": "@보다boda",
       "url": "https://www.youtube.com/@%EB%B3%B4%EB%8B%A4boda",
       "subs": "325만",
-      "field": "과학·역사 교양",
       "view": "과학자·역사학자와 40~60분 대담. 어려운 주제를 서사로 바꾸는 힘이 있어 자녀와 함께 보기 좋다.",
       "latest": {
-        "t": "전 세계 책방 경악시킨 AI 기업들의 수상한 행동들 (과학을 보다 EP.235)",
-        "at": "12/14",
+        "t": "전 세계 책방 경악시킨 AI 기업들의 수상한 행동들 (과학을 보다 EP.235) · 44.7만",
+        "at": "2026-12-14",
         "u": "https://www.youtube.com/@%EB%B3%B4%EB%8B%A4boda"
       },
-      "apply": "자녀와 주 1편 함께 보고 '근거가 어디까지인지'를 물어보는 독서·토론 소재로."
-    },
-    {
-      "name": "조승연의 탐구생활",
-      "handle": "@tamgu",
-      "url": "https://www.youtube.com/@tamgu",
-      "subs": "195만",
-      "field": "인문·언어·역사",
-      "view": "언어·역사·문화를 넘나들며 지식의 연결을 보여준다. 읽기의 배경지식을 넓히는 채널.",
-      "latest": null,
-      "apply": "독서 기록(3F 성장부)에 '배경지식' 칸을 두고 이 채널에서 얻은 연결을 적는다."
-    },
-    {
-      "name": "셜록현준",
-      "handle": "@sherlock_hj",
-      "url": "https://www.youtube.com/@sherlock_hj",
-      "subs": "146만",
-      "field": "건축·도시",
-      "view": "건축가 유현준이 공간으로 도시와 사람을 읽는다. 부동산을 '가격'이 아니라 '쓸모'로 보게 한다.",
-      "latest": {
-        "t": "도쿄에서 가장 많은 건축을 볼 수 있는 거리 — 오모테산도 (69.3만)",
-        "at": "12/5",
-        "u": "https://www.youtube.com/@sherlock_hj"
-      },
-      "apply": "부동산·상권 판단에 '동선·체류' 관점을 추가. 여행지에서도 도시 구조를 먼저 본다."
+      "apply": "자녀와 주 1편 같이 보고 '근거가 어디까지인지'를 물어보는 독서·토론 소재로."
     },
     {
       "name": "안될과학",
+      "g": "sci",
+      "field": "과학·기술",
       "handle": "@unrealscience",
       "url": "https://www.youtube.com/@unrealscience",
       "subs": "141만",
-      "field": "과학·기술",
       "view": "AI·반도체·양자까지 기술 변화의 실체를 실험과 인터뷰로 보여준다.",
       "latest": {
-        "t": "해커에게 AI를 쥐여줬더니 전 세계에서 벌어지고 있는 일 (12/16) · GPT-6.3 아스트라 24일 만의 변화 (9.6만)",
-        "at": "12/16",
+        "t": "해커에게 AI를 쥐여줬더니 전 세계에서 벌어지고 있는 일 (12/16) · GPT-6.3 아스트라의 24일 (9.6만)",
+        "at": "2026-12-16",
         "u": "https://www.youtube.com/@unrealscience"
       },
       "apply": "감사 업무의 IT 통제·AI 활용 점검에 '기술이 실제로 되는 것'과 '광고되는 것'을 구분하는 감각으로."
     },
     {
+      "name": "조승연의 탐구생활",
+      "g": "sci",
+      "field": "인문·역사",
+      "handle": "@tamgu",
+      "url": "https://www.youtube.com/@tamgu",
+      "subs": "195만",
+      "view": "언어·역사·문화를 넘나들며 지식의 연결을 보여준다. 읽기의 배경지식을 넓히는 채널.",
+      "latest": null,
+      "apply": "독서 기록(성장·독서 데스크)에 '배경지식' 칸을 두고 이 채널에서 얻은 연결을 적는다."
+    },
+    {
+      "name": "셜록현준",
+      "g": "sci",
+      "field": "공간·도시",
+      "handle": "@sherlock_hj",
+      "url": "https://www.youtube.com/@sherlock_hj",
+      "subs": "146만",
+      "view": "건축가 유현준이 공간으로 도시와 사람을 읽는다. 부동산을 '가격'이 아니라 '쓸모'로 보게 한다.",
+      "latest": {
+        "t": "도쿄의 청담동? 시끄러운 도쿄가 싫다면 가야 할 곳 (12/13) · 오모테산도 69.3만",
+        "at": "2026-12-13",
+        "u": "https://www.youtube.com/@sherlock_hj"
+      },
+      "apply": "부동산·상권 판단에 '동선·체류' 관점을 추가. 여행지에서도 도시 구조를 먼저 본다."
+    },
+    {
+      "name": "사피엔스 스튜디오",
+      "g": "mind",
+      "field": "심리·관계 · 인간 이해",
+      "handle": "@sapiens_studio",
+      "url": "https://www.youtube.com/@sapiens_studio",
+      "subs": "198만",
+      "view": "'인간을 이해하는 가장 유쾌한 방법' — 대화·관계·몰입을 다룬다. 사람 사이의 거리감을 다루는 콘텐츠가 강하다.",
+      "latest": {
+        "t": "적수다 EP.29 [몰입] — 이적·박정민·안다·원소윤",
+        "at": "2026-12-16",
+        "u": "https://www.youtube.com/@sapiens_studio"
+      },
+      "apply": "팀 내 갈등·면담 전에 한 편. 감정노동이 큰 감사 업무에서 '말의 온도'를 조절하는 참고로."
+    },
+    {
+      "name": "장동선의 궁금한 뇌",
+      "g": "mind",
+      "field": "심리·관계 · 뇌과학",
+      "handle": "@curiousbrainlab",
+      "url": "https://www.youtube.com/@CuriousBrainLab",
+      "subs": "76.2만",
+      "view": "뇌과학 박사 장동선이 습관·기억·집중·미래기술을 뇌의 작동 방식으로 설명한다.",
+      "latest": {
+        "t": "지금까지 쌓아온 것이 정말 쓸모없어질까? — 뇌과학 관점",
+        "at": "2026-12-13",
+        "u": "https://www.youtube.com/@CuriousBrainLab"
+      },
+      "apply": "자녀 학습 습관(간격 반복·수면)과 내 업무 집중 시간대 설계에 적용."
+    },
+    {
+      "name": "정신과의사 뇌부자들",
+      "g": "mind",
+      "field": "심리·관계 · 정신건강",
+      "handle": "@brainrich6",
+      "url": "https://www.youtube.com/@brainrich6",
+      "subs": "33.5만",
+      "view": "정신과 의사들이 ADHD·애착·우울을 20~30분씩 실제 사례로 푼다. 진단 이름보다 '어떻게 대응하나'에 강하다.",
+      "latest": {
+        "t": "별거 아닌 일에도 자기 탓으로 돌리는 ADHD의 심리 · 3.45만 (리플리 증후군 편 23만)",
+        "at": "2026-12-11",
+        "u": "https://www.youtube.com/@brainrich6/videos"
+      },
+      "apply": "중학생 자녀의 집중·자책 신호를 '성격'이 아니라 '패턴'으로 읽는 기준. 조직 내 관계 갈등 해석에도."
+    },
+    {
+      "name": "박곰희TV",
+      "g": "money",
+      "field": "연금·절세",
+      "handle": "@gomhee",
+      "url": "https://www.youtube.com/@gomhee",
+      "subs": "128만",
+      "view": "연금저축·IRP·ISA·ETF를 실무로 푼다. '내 돈은 내 손으로' — 세액공제와 인출 조건을 숫자로 정리해 준다.",
+      "latest": {
+        "t": "부모님 노후준비 어떻게 (12/13, 6.9만) · 연금저축·IRP·ISA 중도인출 (12/11, 6.8만) · 연금저축 세액공제 환급 (12/8, 15.2만)",
+        "at": "2026-12-13",
+        "u": "https://www.youtube.com/@gomhee"
+      },
+      "apply": "국민연금 자동조정(총 수령 17~20%↓ 추정) 대비 — 연금저축 600만+IRP 300만 세액공제 한도, 중도인출 조건을 올해 안에 확인."
+    },
+    {
+      "name": "미네르바올빼미 (김호용 세무사)",
+      "g": "money",
+      "field": "세금 · 양도·상속·증여",
+      "handle": "네이버 인플루언서 · 유튜브 휴면",
+      "url": "https://in.naver.com/khr1265",
+      "subs": "블로그 이웃 10.6만",
+      "view": "국세청·기재부 14년 실무 후 부동산세금 강의. 유튜브는 2023년 이후 새 영상이 없고, 최신 해설은 네이버 블로그에 올라온다.",
+      "latest": {
+        "t": "국세청 개발지역 탈세조사 84명 (12/9) · 상생임대 양도기한 유권해석 (12/9) · 대체주택 비과세",
+        "at": "2026-12-09",
+        "u": "https://in.naver.com/khr1265"
+      },
+      "apply": "부동산·상속 이슈는 유튜브가 아니라 이 블로그로 확인. 여전업 감사에서도 담보 부동산의 세금 리스크 설명에 참고."
+    },
+    {
+      "name": "채변봉투 · 상속전문 채애리",
+      "g": "money",
+      "field": "법률 · 상속·유류분",
+      "handle": "@_Lawyer",
+      "url": "https://www.youtube.com/@_Lawyer",
+      "subs": "1.75만",
+      "view": "상속재산분할·유류분·기여분·한정승인을 판례와 실제 사건으로 설명한다. 상속세·등기까지 한 흐름으로 다룬다.",
+      "latest": {
+        "t": "2026 상속법 개정 — 지금 준비하지 않으면 후회 (12/12) · 기여분 15%와 50%의 차이 (12/9)",
+        "at": "2026-12-12",
+        "u": "https://www.youtube.com/@_Lawyer"
+      },
+      "apply": "부모님 재산 정리는 '유언·기여분·한정승인' 세 단어로 미리 정리. 자녀에게 남길 때 증여 vs 상속 비교표를 만들어 둔다."
+    },
+    {
       "name": "김지윤의 지식Play",
+      "g": "tech",
+      "field": "국제정치·미국",
       "handle": "@kjy_play",
       "url": "https://www.youtube.com/@kjy_play",
       "subs": "140만",
-      "field": "국제정치·미국",
       "view": "미국 정치·역사·문화를 구조로 설명. 1월 의회 변화 같은 정치 이벤트의 배경을 잡는 데 유용.",
       "latest": null,
       "apply": "미국 규제·정치 뉴스를 볼 때 '제도가 실제로 움직이는 경로'를 확인하는 보조 채널로."
     },
     {
       "name": "EO 이오 (EO Korea)",
+      "g": "tech",
+      "field": "스타트업·AI 산업",
       "handle": "@eo_korea",
       "url": "https://www.youtube.com/@eo_korea",
       "subs": "77.1만",
-      "field": "스타트업·창업",
       "view": "창업자·투자자 인터뷰로 기업가치가 어떻게 만들어지는지 보여준다.",
       "latest": {
-        "t": "토스·배민·로블록스·크래프톤을 만든 30년 투자철학 (알토스벤처스)",
-        "at": "12/15",
+        "t": "토스·배민·로블록스·크래프톤을 만든 30년 투자철학 (알토스벤처스) · 8.7만",
+        "at": "2026-12-15",
         "u": "https://www.youtube.com/@eo_korea"
       },
       "apply": "기업 분석에서 재무제표 밖의 '의사결정 구조'를 보는 눈으로. 자녀 진로 탐색 자료로도."
     },
     {
       "name": "조코딩 JoCoding",
+      "g": "tech",
+      "field": "AI·코딩 실습",
       "handle": "@jocoding",
       "url": "https://www.youtube.com/@jocoding",
       "subs": "75.7만",
-      "field": "AI·코딩 실습",
       "view": "AI 뉴스와 실습을 함께. 모델이 2주 단위로 바뀌는 속도를 체감하게 해준다.",
       "latest": {
-        "t": "AI 뉴스 — GPT-6.3 아스트라, 나노바나나 3, 앤트로픽 모델 7 (10.4만)",
-        "at": "12/15",
+        "t": "AI 뉴스 — GPT-6.3 아스트라, 나노바나나 3, 앤트로픽 모델 7 · 10.4만",
+        "at": "2026-12-15",
         "u": "https://www.youtube.com/@jocoding"
       },
       "apply": "자녀에게는 '결과물 만들기' 과제로, 내 업무는 반복 구간 1개 자동화 실험으로."
+    }
+  ],
+  "insight_groups": [
+    {
+      "id": "all",
+      "label": "전체"
+    },
+    {
+      "id": "lang",
+      "label": "외국어"
+    },
+    {
+      "id": "health",
+      "label": "건강"
+    },
+    {
+      "id": "sci",
+      "label": "과학·역사"
+    },
+    {
+      "id": "mind",
+      "label": "심리·관계"
+    },
+    {
+      "id": "money",
+      "label": "법률·세금·연금"
+    },
+    {
+      "id": "tech",
+      "label": "AI·정세"
     }
   ]
 }
