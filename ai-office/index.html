@@ -402,6 +402,18 @@ h1 em{font-style:normal; color:var(--em)}
 .morelist li:first-child{border-top:0}
 .ifoot{font-size:9.8px; color:var(--dim); margin-top:7px; line-height:1.55; word-break:keep-all}
 
+/* ── 5F 경제 인사이트 브리핑 (Economy & Insight Brief) ── */
+.eb3{list-style:none; margin:6px 0 0; padding:0; display:grid; gap:7px}
+.eb3 li{border-top:1px dashed var(--line); padding-top:7px}
+.eb3 li:first-child{border-top:0; padding-top:0}
+.eb3 .k{display:inline-block; font-family:var(--mono); font-size:9.5px; font-weight:700; letter-spacing:.03em; color:var(--em-ink); background:var(--em); border-radius:6px; padding:1px 6px; margin-right:5px; vertical-align:1px}
+.eb3 .t{font-size:11.2px; line-height:1.55; color:#8FA5B2; word-break:keep-all}
+.eb3 .src{display:block; margin-top:4px; font-family:var(--mono); font-size:9.6px; color:var(--em2); opacity:.9; word-break:keep-all}
+.eblnk{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+.eblnk a{font-size:10px; line-height:1.4; color:var(--em2); border:1px solid rgba(52,224,161,.28); background:rgba(52,224,161,.07); border-radius:7px; padding:3px 7px; white-space:nowrap}
+.eblnk a.gh{border-color:var(--line); background:rgba(255,255,255,.04); color:var(--ink2)}
+.ebmore{font-size:9.8px; color:var(--dim); margin-top:6px; line-height:1.55; word-break:keep-all}
+
 /* ── 2F 자녀 리포트 헤더 ─────────────────── */
 .khead{display:flex; align-items:center; gap:7px; margin:20px 0 8px; flex-wrap:wrap}
 .khead h3{margin:0; font-size:13.2px; letter-spacing:-.02em; color:var(--ink); font-weight:600; word-break:keep-all}
@@ -564,6 +576,7 @@ var CAT = [
   {id:"ao", g:"AO", n:"AI 오피스", u:"./", k:"auto", s:"6F~1F · 실시간"},
   {id:"mc", g:"MC", n:"Morning Command", u:"../morning-command/", k:"auto", s:"브리핑 6종 통합"},
   {id:"iv", g:"IV", n:"Invest Command", u:"../invest-command/", k:"auto", s:"거시·S-RIM·해자 통합"},
+  {id:"eb", g:"EB", n:"Economy & Insight Brief", u:"../economy-brief/", k:"auto", s:"평일 09:30"},
   {id:"aw", g:"AW", n:"Audit & Work Desk v2.0", u:"../audit-work-desk/", k:"input", s:"5단계 게이트·보고 도표"},
   {id:"as", g:"AS", n:"Audit Studio", u:"../audit-studio/", k:"auto", s:"감사 5단계·실시간"},
   {id:"md", g:"MD", n:"Macro Desk", u:"../macro-desk/", k:"auto", s:"매일 06:20"},
@@ -604,7 +617,7 @@ var CAT = [
 
 var FLOOR_APPS = {
   f6:["mc"],
-  f5:["iv","md","sr","mv","ta","ic","pf"],
+  f5:["iv","eb","md","sr","mv","ta","ic","pf"],
   f4:["as","aw","ac","reg"],
   f3:["ed","rd","s1","yt","am","w5","td","ht"],
   f2:["fd","bd","tr","qt","ld"],
@@ -623,7 +636,7 @@ var FLOORS = [
   {id:"f2", code:"2F", name:"가족 · 생활부", short:"생활부", lead:"생활·일정 매니저", kind:"life",
    desc:"가족 일정·예산·여행·연차·투두를 한 층에서 봅니다. 여행 D-Day와 미완료 투두는 매일 아침 다시 계산되고, 중1 자녀의 진로·마음·취향을 공개 조사로 정리한 부모 리포트도 이 층에 같이 섭니다."},
   {id:"f1", code:"1F", name:"로비 · AI 연구소", short:"로비", lead:"AI 연구소", kind:"lab",
-   desc:"36종 앱의 입구와 상태를 한 판에 걸고, AI 연구소가 App Council·GitHub에서 온 기획 후보를 함께 세웁니다. 자동 갱신 앱은 스케줄대로, 직접 입력 앱은 열었을 때가 최신입니다."}
+   desc:"37종 앱의 입구와 상태를 한 판에 걸고, AI 연구소가 App Council·GitHub에서 온 기획 후보를 함께 세웁니다. 자동 갱신 앱은 스케줄대로, 직접 입력 앱은 열었을 때가 최신입니다."}
 ];
 
 /* ── 초기 상태 (Firebase가 비어 있을 때 화면을 채우는 시드) ──────── */
@@ -647,7 +660,7 @@ var SEED = {
     f4:{state:"DONE", note:"감사 1건 2단계 검토 · 규제동향 갱신", at:"08:10"},
     f3:{state:"DONE", note:"트렌드 2종 갱신 · AI 매거진 09:00 대기", at:"08:00"},
     f2:{state:"DONE", note:"이월 투두 7건 · 여행 D-12 · 자녀 리포트 4축", at:"08:30"},
-    f1:{state:"DONE", note:"36종 기준일 점검 · 4대 축·아이디어 반영", at:"08:30"}
+    f1:{state:"DONE", note:"37종 기준일 점검 · 4대 축·아이디어 반영", at:"08:30"}
   },
   approvals:{
     a1:{id:"a1", no:1, title:"《Valuation Engine 2.0.2》 수정본 제작", dept:"5F 투자부", floor:"5F",
@@ -686,7 +699,7 @@ var SEED = {
     l0800:{t:"08:00", f:"3F", s:"DONE", x:"실시간 트렌드 갱신", d:"에스트라 25,400원 1위 교체 · 아이디어 3각도 8건"},
     l0801:{t:"08:00", f:"2F", s:"DONE", x:"3초 퀵 투두 → 구글일정 동기화", d:"8시 회차 · 이월 7건 유지"},
     l0900:{t:"08:30", f:"1F", s:"DONE", x:"아이디어 추천 정리", d:"App Council 10건 · GitHub 급상승 5·인기 5"},
-    l0930:{t:"08:30", f:"1F", s:"DONE", x:"36종 앱 기준일 점검", d:"자동 갱신 스케줄 정상"},
+    l0930:{t:"08:30", f:"1F", s:"DONE", x:"37종 앱 기준일 점검", d:"자동 갱신 스케줄 정상"},
     l0955:{t:"08:30", f:"6F", s:"WAIT", x:"비서실 — 5F 4대 축·2F 자녀 리포트 보고", d:"결재 줄 새 안건 없음"}
   }
 };
@@ -694,7 +707,7 @@ var SEED = {
 /* ── 상태 ─────────────────────────────── */
 var state = {
   floor:"f6", data:null, feed:null, audit:null,
-  ideas:null, mag:null, trend:null,
+  ideas:null, mag:null, trend:null, eb:null,
   sync:"connecting", lastRaw:"", openId:null, streamAlive:false, streamRetry:0, streamCtrl:null, reloadTimer:null
 };
 
@@ -873,6 +886,66 @@ function investHTML(){
   h.push('<div class="apps" style="margin-top:9px">'
     + '<a class="app" href="../#market"><span class="g">IR</span><span class="tx"><span class="nm">투자 레이더 전체 보기</span><span class="mt">시장·수급·종목 상세</span></span><span class="go">›</span></a>'
     + '<a class="app" href="../invest-command/"><span class="g">IV</span><span class="tx"><span class="nm">Invest Command</span><span class="mt">거시·S-RIM·해자 통합</span></span><span class="go">›</span></a>'
+    + '</div>');
+  return h.join("");
+}
+
+/* ════════════════════════════════════════════════════════════════
+   5F 투자부 — Economy & Insight Brief (../economy-brief/)
+   · data/briefing.json: asOf · asOfNote · sourceLine · coreThree · briefings[P1~P3]
+   ════════════════════════════════════════════════════════════════ */
+function ebP1(eb){
+  var src = arr(eb && eb.briefings), out = [];
+  for(var i=0;i<src.length && out.length<3;i++){
+    var b = src[i];
+    if(b && String(b.p||"").toUpperCase()==="P1" && b.title) out.push(b);
+  }
+  return out;
+}
+function economyBriefHTML(){
+  var eb = state.eb, h = [], i;
+  h.push(sechead("경제 인사이트 브리핑 — 손경제 · 유튜브 TOP 10", eb ? eb.asOf : "연결 대기"));
+  var meta = [];
+  if(eb){ if(eb.asOfNote) meta.push(eb.asOfNote); if(eb.sourceLine) meta.push(eb.sourceLine); }
+  h.push('<p class="ifoot" style="margin:-3px 0 9px">기준 · '
+    + esc(meta.length ? meta.join(" · ") : "economy-brief/data/briefing.json을 불러오는 중입니다") + '</p>');
+
+  if(!eb){
+    h.push('<p class="bcap">브리핑 데이터를 아직 불러오지 못했습니다. 아래 버튼으로 앱을 열면 오늘 기준 브리핑을 바로 볼 수 있습니다.</p>');
+  } else {
+    var core = arr(eb.coreThree);
+    if(core.length){
+      h.push('<article class="feed">');
+      h.push('<div class="ft"><b>CORE 3</b><span>오늘의 핵심 3줄</span><span style="margin-left:auto">'+esc(core.length)+"건</span></div>");
+      h.push('<ul class="eb3">');
+      for(i=0;i<core.length;i++){
+        var c = core[i] || {};
+        h.push('<li><span class="k">'+esc(c.k||"핵심")+'</span><span class="t">'+esc(c.t||"")+'</span>'
+          + (c.src ? '<span class="src">'+esc(c.src)+'</span>' : '') + '</li>');
+      }
+      h.push('</ul></article>');
+    }
+    var all = arr(eb.briefings), p1 = ebP1(eb), total = 0;
+    for(i=0;i<all.length;i++) if(String(all[i].p||"").toUpperCase()==="P1") total++;
+    h.push(sechead("P1 최우선 — 여전업·투자에 바로 닿는 것", p1.length ? p1.length+"건" : "연결 대기"));
+    for(i=0;i<p1.length;i++){
+      var b = p1[i];
+      var dm = [b.date, b.dur].filter(Boolean).join(" · ");
+      h.push('<article class="feed">');
+      h.push('<div class="ft"><b>P1</b><span>'+esc(b.ch||"유튜브")+'</span><span style="margin-left:auto">'+esc(dm)+'</span></div>');
+      h.push('<h4>'+esc(b.title||"")+'</h4>');
+      if(b.why) h.push('<p>'+esc(b.why)+'</p>');
+      h.push('<div class="eblnk">');
+      if(b.url) h.push('<a href="'+esc(b.url)+'" target="_blank" rel="noopener">▶ 유튜브 영상</a>');
+      h.push('<a class="gh" href="../economy-brief/">앱에서 전체 보기 ›</a>');
+      h.push('</div></article>');
+    }
+    if(!p1.length) h.push('<p class="bcap">오늘 P1으로 분류된 영상이 없습니다. 앱에서 P2·P3까지 볼 수 있습니다.</p>');
+    var rest = Math.max(0, total - p1.length);
+    if(rest) h.push('<p class="ebmore">P1 '+rest+'건과 P2·P3는 앱에서 이어서 볼 수 있습니다 — 수치의 의미·나에게 적용할 포인트까지 정리돼 있습니다.</p>');
+  }
+  h.push('<div class="apps" style="margin-top:9px">'
+    + '<a class="app" href="../economy-brief/"><span class="g">EB</span><span class="tx"><span class="nm">Economy &amp; Insight Brief 전체 보기</span><span class="mt">손경제 · 경제 TOP 10 · 인사이트 · Gemini 요약</span></span><span class="go">›</span></a>'
     + '</div>');
   return h.join("");
 }
@@ -1431,11 +1504,12 @@ function obj2(){
 /* 1F — 로비·AI 연구소 */
 function obj1(){
   var o = [], i, j;
-  var b = boardR(2.55,8.25,20,74,'APP WALL · 36');
-  for(i=0;i<9;i++){
+  var N = boardApps().length;
+  var b = boardR(2.55,8.25,20,74,'APP WALL · '+N);
+  for(i=0;i<10;i++){
     for(j=0;j<4;j++){
-      var ax = 2.7 + i*0.6, az = 52 - j*8.4;
-      var on = (j*9+i) < 36;
+      var ax = 2.7 + i*0.543, az = 52 - j*8.4;
+      var on = (j*10+i) < N;
       b += poly([[ax,0,az],[ax+0.46,0,az],[ax+0.46,0,az+6.2],[ax,0,az+6.2]], on ? 'fill="rgba(52,224,161,'+(0.26+((i+j)%3)*0.11)+')" stroke="rgba(52,224,161,.6)" stroke-width=".35"' : 'fill="rgba(139,175,196,.1)" stroke="rgba(139,175,196,.22)" stroke-width=".35"');
     }
   }
@@ -1450,13 +1524,13 @@ function obj1(){
   o.push({z:8.8, s:box(3.3,4.55,2.95,0.9,18,{t:'#2E4150',f:'#1D2C38',r:'#17232D',st:'rgba(52,224,161,.38)'})
     + slab(3.24,4.52,3.07,0.98,18,22,{t:'#3A5265',f:'#243644',r:'#1D2A35',st:'rgba(52,224,161,.6)'})
     + monitor(3.65,4.6,0.68,22)});
-  o.push({z:10.1, s:person(4.85,4.1,{c:'#34E0A1', live:true}) + bubble(px(4.85,4.1,0)[0]+24, px(4.85,4.1,0)[1]-32, '36종 정상') });
+  o.push({z:10.1, s:person(4.85,4.1,{c:'#34E0A1', live:true}) + bubble(px(4.85,4.1,0)[0]+24, px(4.85,4.1,0)[1]-32, boardApps().length+'종 정상') });
   o.push({z:11.4, s:person(7.5,3.05,{c:'#8FD3FF'})});
   o.push({z:3.2, s:plant(0.65,3.05)});
   o.push({z:12, s:plant(8.35,5.45)});
   o.push({z:13, s:zoneLabel(1.22,2.75,0,'엘리베이터')});
   o.push({z:19, s:zoneLabel(4.85,6.0,0,'프런트')});
-  o.push({z:20, s:tagBox(px(5.4,0.34,0)[0], 30, '36 APPS', 'done')});
+  o.push({z:20, s:tagBox(px(5.4,0.34,0)[0], 30, boardApps().length+' APPS', 'done')});
   return o;
 }
 
@@ -1822,7 +1896,7 @@ function floorHTML(f){
   h.push(kpisHTML(f));
   h.push(floorSense(f));
   if(f.id==="f6"){ h.push(queueHTML()); h.push(scheduleHTML()); }
-  if(f.id==="f5"){ h.push(investHTML()); }
+  if(f.id==="f5"){ h.push(investHTML()); h.push(economyBriefHTML()); }
   if(f.id==="f4"){ h.push(gateHTML()); h.push(feedHTML(["reg-trend"])); }
   if(f.id==="f3"){ h.push(growthIdeasHTML()); h.push(feedHTML(["trend-desk","ai-magazine","hot-trends"])); }
   if(f.id==="f2"){ h.push(kidHTML()); h.push(familyHTML()); }
@@ -2138,6 +2212,13 @@ function loadTrendIdeas(){
     })
     .catch(function(){});
 }
+/* 5F — Economy & Insight Brief 실시간 로드 */
+function loadEconomyBrief(){
+  jsonGet("../economy-brief/data/briefing.json").then(function(d){
+    state.eb = d || null;
+    if(state.floor==="f5") render();
+  });
+}
 (function init(){
   state.data = normalize(null);
   render();
@@ -2149,6 +2230,7 @@ function loadTrendIdeas(){
   loadIdeas();
   loadMagazine();
   loadTrendIdeas();
+  loadEconomyBrief();
 })();
 </script>
 </body>
