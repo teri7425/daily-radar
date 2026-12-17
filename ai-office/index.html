@@ -304,7 +304,7 @@ h1 em{font-style:normal; color:var(--em)}
 .btn:active{transform:scale(.985)}
 .btn.appr{background:rgba(52,224,161,.16); border-color:rgba(52,224,161,.44); color:#8DF3CB}
 .btn.hold{background:rgba(232,180,85,.1); border-color:rgba(232,180,85,.4); color:#F2CE8B}
-.btn.memo{color:#A9BFCC}
+.btn.memo{color:#A9BFCC; min-height:0}
 .btn.copy{grid-column:1/-1; height:30px; font-weight:500; font-size:10.8px; color:#9FB7C5; background:rgba(255,255,255,.03)}
 .btn.copy::before{content:"⧉"; margin-right:6px; color:var(--em); font-size:11px}
 .stamp{
@@ -317,6 +317,35 @@ h1 em{font-style:normal; color:var(--em)}
   appearance:none; border:0; background:none; color:var(--dim); font-size:10px; padding:5px 0 0;
   text-decoration:underline; text-underline-offset:2px;
 }
+.qempty{
+  border:1px dashed rgba(52,224,161,.26); border-radius:13px; padding:15px 12px; text-align:center;
+  background:rgba(52,224,161,.035); margin-bottom:8px;
+}
+.qempty b{display:block; font-size:11.8px; font-weight:600; letter-spacing:-.01em; color:#8DF3CB; word-break:keep-all}
+.qempty span{display:block; margin-top:5px; font-size:10.2px; line-height:1.5; color:var(--dim); word-break:keep-all}
+
+/* 완료 보관함 (접힘) */
+.done-archive{margin-top:16px; border-top:1px dashed var(--line); padding-top:11px}
+.done-archive>summary{
+  list-style:none; display:flex; align-items:center; gap:7px; cursor:pointer; padding:9px 11px;
+  border:1px solid rgba(139,175,196,.16); border-radius:11px; background:rgba(255,255,255,.022);
+}
+.done-archive>summary::-webkit-details-marker{display:none}
+.done-archive>summary::-moz-list-bullet{list-style:none}
+.done-archive>summary::marker{content:""}
+.done-archive>summary .da-t{font-size:11.2px; color:#A9BFCC; letter-spacing:-.01em; white-space:nowrap}
+.done-archive>summary .da-n{
+  font-family:var(--mono); font-size:9px; letter-spacing:.06em; color:#8FC9B0;
+  border:1px solid rgba(52,224,161,.26); background:rgba(52,224,161,.08); padding:2px 7px; border-radius:999px;
+}
+.done-archive>summary .da-x{flex:1}
+.done-archive>summary::after{content:"▾"; font-size:9px; color:var(--dim)}
+.done-archive[open]>summary{background:rgba(255,255,255,.04); border-color:rgba(52,224,161,.22)}
+.done-archive[open]>summary::after{content:"▴"}
+.da-body{margin-top:9px}
+.da-hint{font-size:10px; line-height:1.5; color:var(--dim); margin:0 0 8px; word-break:keep-all}
+.da-body .apcard{margin-bottom:7px}
+.da-body .apcard:last-child{margin-bottom:0}
 
 /* 로비 앱 보드 */
 .board{border:1px solid var(--line2); border-radius:11px; overflow:hidden; background:rgba(255,255,255,.015)}
@@ -708,7 +737,7 @@ var SEED = {
 var state = {
   floor:"f6", data:null, feed:null, audit:null,
   ideas:null, mag:null, trend:null, eb:null,
-  sync:"connecting", lastRaw:"", openId:null, streamAlive:false, streamRetry:0, streamCtrl:null, reloadTimer:null
+  sync:"connecting", lastRaw:"", openId:null, doneOpen:false, streamAlive:false, streamRetry:0, streamCtrl:null, reloadTimer:null
 };
 
 /* ── helpers ──────────────────────────── */
@@ -1742,40 +1771,57 @@ function legendHTML(f){
   return s;
 }
 
+function apCardHTML(a, idx){
+  var h = [];
+  var decided = isDecided(a);
+  var cls = a.risk==="긴급" ? "high" : a.risk==="낮음" ? "low" : "";
+  h.push("<article class=\"apcard "+cls+(decided?" decided":"")+"\">");
+  if(decided) h.push("<span class=\"stamp\">"+statusLabel(a)+"</span>");
+  h.push("<div class=\"aprow\">");
+  h.push("<span class=\"apno\">"+pad2(a.no||idx+1)+"</span>");
+  h.push("<div class=\"aptx\"><h4>"+esc(a.title)+"</h4><p>"+esc(a.dept)+" · "+esc(a.owner)+"</p></div>");
+  h.push("<span class=\"rk "+cls+"\">"+esc(a.risk||"보통")+"</span>");
+  h.push("</div>");
+  h.push("<p class=\"apsum\">"+esc(a.summary)+"</p>");
+  h.push("<div class=\"apmeta\"><span>기한 "+esc(a.due||"—")+"</span><span>"+esc(a.stage||"")+"</span><span>결재 "+esc(a.id)+"</span></div>");
+  if(a.memo) h.push("<p class=\"apnotes\"><b>메모</b> "+esc(a.memo)+"</p>");
+  if(!decided){
+    h.push("<div class=\"apacts\">");
+    h.push("<button class=\"btn appr\" data-act=\"approve\" data-id=\""+esc(a.id)+"\">승인</button>");
+    h.push("<button class=\"btn hold\" data-act=\"hold\" data-id=\""+esc(a.id)+"\">보류</button>");
+    h.push("<button class=\"btn memo\" data-act=\"memo\" data-id=\""+esc(a.id)+"\">메모</button>");
+    h.push("<button class=\"btn copy\" data-act=\"copy\" data-id=\""+esc(a.id)+"\">지시문 복사</button>");
+    h.push("</div>");
+  } else {
+    h.push("<div class=\"apacts\">");
+    h.push("<button class=\"btn copy\" data-act=\"copy\" data-id=\""+esc(a.id)+"\">지시문 복사</button>");
+    h.push("<button class=\"btn memo\" data-act=\"memo\" data-id=\""+esc(a.id)+"\">메모</button>");
+    h.push("</div>");
+    h.push("<button class=\"undo\" data-act=\"undo\" data-id=\""+esc(a.id)+"\">결재 되돌리기</button>");
+  }
+  h.push("</article>");
+  return h.join("");
+}
+
 function queueHTML(){
-  var list = approvals(), h = [];
+  var list = approvals(), live = [], done = [], h = [], i;
+  for(i=0;i<list.length;i++){ if(list[i].status==="done") done.push(list[i]); else live.push(list[i]); }
   var pn = pending().length;
   h.push("<div class=\"qhead\"><h3>대표실 앞 결재 줄</h3><span class=\"pcount\">PENDING "+pn+"</span><span class=\"rule\"></span></div>");
   h.push("<p class=\"qhint\">승인·보류는 누르는 즉시 Firebase <span class=\"mono\">/ai_office</span>에 기록되고, 급한 건은 지시문을 복사해 피클 채팅에 붙여넣으면 바로 실행됩니다.</p>");
-  for(var i=0;i<list.length;i++){
-    var a = list[i];
-    var decided = isDecided(a);
-    var cls = a.risk==="긴급" ? "high" : a.risk==="낮음" ? "low" : "";
-    h.push("<article class=\"apcard "+cls+(decided?" decided":"")+"\">");
-    if(decided) h.push("<span class=\"stamp\">"+statusLabel(a)+"</span>");
-    h.push("<div class=\"aprow\">");
-    h.push("<span class=\"apno\">"+pad2(a.no||i+1)+"</span>");
-    h.push("<div class=\"aptx\"><h4>"+esc(a.title)+"</h4><p>"+esc(a.dept)+" · "+esc(a.owner)+"</p></div>");
-    h.push("<span class=\"rk "+cls+"\">"+esc(a.risk||"보통")+"</span>");
+  if(live.length){
+    for(i=0;i<live.length;i++) h.push(apCardHTML(live[i], i));
+  } else {
+    h.push("<div class=\"qempty\"><b>현재 대표실 앞 결재 줄이 비어 있어요.</b><span>새 안건이 올라오면 이 자리에 바로 표시됩니다.</span></div>");
+  }
+  if(done.length){
+    h.push("<details class=\"done-archive\""+(state.doneOpen?" open":"")+">");
+    h.push("<summary><span class=\"da-t\">처리 완료 보관함</span><span class=\"da-n\">"+done.length+"건</span><span class=\"da-x\"></span></summary>");
+    h.push("<div class=\"da-body\">");
+    h.push("<p class=\"da-hint\">실행이 끝난 안건입니다. 펼치면 완료 메모와 결재 되돌리기를 쓸 수 있어요.</p>");
+    for(i=0;i<done.length;i++) h.push(apCardHTML(done[i], i));
     h.push("</div>");
-    h.push("<p class=\"apsum\">"+esc(a.summary)+"</p>");
-    h.push("<div class=\"apmeta\"><span>기한 "+esc(a.due||"—")+"</span><span>"+esc(a.stage||"")+"</span><span>결재 "+esc(a.id)+"</span></div>");
-    if(a.memo) h.push("<p class=\"apnotes\"><b>메모</b> "+esc(a.memo)+"</p>");
-    if(!decided){
-      h.push("<div class=\"apacts\">");
-      h.push("<button class=\"btn appr\" data-act=\"approve\" data-id=\""+esc(a.id)+"\">승인</button>");
-      h.push("<button class=\"btn hold\" data-act=\"hold\" data-id=\""+esc(a.id)+"\">보류</button>");
-      h.push("<button class=\"btn memo\" data-act=\"memo\" data-id=\""+esc(a.id)+"\">메모</button>");
-      h.push("<button class=\"btn copy\" data-act=\"copy\" data-id=\""+esc(a.id)+"\">지시문 복사</button>");
-      h.push("</div>");
-    } else {
-      h.push("<div class=\"apacts\">");
-      h.push("<button class=\"btn copy\" data-act=\"copy\" data-id=\""+esc(a.id)+"\">지시문 복사</button>");
-      h.push("<button class=\"btn memo\" data-act=\"memo\" data-id=\""+esc(a.id)+"\">메모</button>");
-      h.push("</div>");
-      h.push("<button class=\"undo\" data-act=\"undo\" data-id=\""+esc(a.id)+"\">결재 되돌리기</button>");
-    }
-    h.push("</article>");
+    h.push("</details>");
   }
   return h.join("");
 }
@@ -2118,6 +2164,11 @@ document.addEventListener("click", function(e){
   if(t.closest && t.closest("[data-close]")){ closeSheet(); }
 });
 document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeSheet(); });
+/* 완료 보관함 펼침 상태 유지 (재렌더·결재 되돌리기 후에도 그대로) */
+document.addEventListener("toggle", function(e){
+  var el = e.target;
+  if(el && el.classList && el.classList.contains("done-archive")) state.doneOpen = !!el.open;
+}, true);
 
 /* ── 시작 ─────────────────────────────── */
 function loadFeed(){
