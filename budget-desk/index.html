@@ -126,6 +126,7 @@
   .cal-legend i{width:18px;height:11px;border-radius:3px;font-style:normal;display:inline-block;flex:0 0 auto}
   .cal-legend .lg-busy{background:var(--em-hi);border:1px solid var(--em-hi)}
   .cal-legend .lg-free{background:rgba(255,255,255,.028);border:1px solid var(--line-2)}
+  .cal-legend .lg-off{background:rgba(217,164,65,.22);border:1px solid rgba(217,164,65,.6)}
   .cal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 5px}
   .cal-wd span{text-align:center;font-size:12px;font-weight:800;color:var(--muted);padding:2px 0 3px;letter-spacing:-.01em}
   .cal-wd span.sun{color:rgba(240,113,108,.9)}
@@ -147,8 +148,28 @@
   .cal-cell.sel{border-color:#FFFFFF;box-shadow:0 0 0 2px rgba(52,224,161,.55)}
   .cal-cell.sel .d{color:#FFFFFF}
   .cal-cell:active{background:rgba(52,224,161,.12)}
+  .cal-cell.off{border-color:rgba(217,164,65,.44);background:repeating-linear-gradient(135deg,rgba(217,164,65,.10) 0 5px,rgba(217,164,65,.03) 5px 10px)}
+  .cal-cell.off .d{color:var(--amber)}
+  .cal-cell.off .mk.none{color:var(--amber);font-weight:800;font-size:11.5px;letter-spacing:-.02em}
+  .cal-cell.off.has{background:linear-gradient(180deg,rgba(217,164,65,.18),rgba(217,164,65,.06))}
+  .cal-cell.off.has .mk{background:var(--amber);color:#1A1104}
+  .cal-cell.off.sel{border-color:var(--amber);box-shadow:0 0 0 2px rgba(217,164,65,.4)}
 
   .cal-day{margin:11px 0 0;padding:10px 10px 10px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.018)}
+  .offrow{display:flex;align-items:center;gap:9px;width:100%;margin:0 0 8px;padding:8px 10px;border:1px solid var(--line-2);border-radius:6px;background:rgba(255,255,255,.025);text-align:left}
+  .offrow:last-of-type{margin-bottom:8px}
+  .offrow:active{background:rgba(255,255,255,.06)}
+  .offrow .ofb{flex:1 1 auto;min-width:0}
+  .offrow .ofk{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:var(--text-2)}
+  .offrow .ofs{display:block;margin:2px 0 0;font-size:11.5px;font-weight:700;color:var(--dim);letter-spacing:-.01em;line-height:1.35;overflow-wrap:anywhere}
+  .offrow[aria-pressed="true"]{border-color:rgba(217,164,65,.46);background:var(--amber-soft)}
+  .offrow[aria-pressed="true"] .ofk{color:var(--amber)}
+  .offrow[aria-pressed="true"] .ofs{color:rgba(217,164,65,.78)}
+  .sw{position:relative;flex:0 0 auto;width:36px;height:20px;border-radius:99px;background:rgba(255,255,255,.09);border:1px solid var(--line-2);transition:background .16s,border-color .16s}
+  .sw i{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;background:var(--muted);transition:left .16s,background .16s}
+  .offrow[aria-pressed="true"] .sw{background:rgba(217,164,65,.26);border-color:rgba(217,164,65,.6)}
+  .offrow[aria-pressed="true"] .sw i{left:18px;background:var(--amber)}
+  .cal-offnote{margin:0 0 9px;padding:7px 9px;border:1px dashed var(--line-2);border-radius:5px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em;line-height:1.4;background:rgba(255,255,255,.014)}
   .cal-day-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
   .cal-day-title{margin:0;font-size:14px;font-weight:800;letter-spacing:-.02em}
   .cal-day-title .wd{font-size:12.5px;color:var(--muted);font-weight:700}
@@ -266,7 +287,19 @@
   .pace-note.off{color:var(--muted);background:rgba(255,255,255,.035);border-color:var(--line)}
   .pace-note.off i{background:var(--dim);box-shadow:none}
   .pace-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:8px}
-  .pcell{min-width:0;padding:9px 10px 10px;border:1px solid var(--line);border-radius:4px;background:rgba(9,13,11,.52)}
+  .pcell{position:relative;min-width:0;padding:9px 10px 10px;border:1px solid var(--line);border-radius:4px;background:rgba(9,13,11,.52)}
+  .pk-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+  .pk-row .pk{flex:1 1 auto;min-width:0}
+  .pcell-edit{
+    flex:0 0 auto;font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--text-2);line-height:1.35;
+    border:1px solid var(--line-2);border-radius:4px;padding:1px 5px;background:rgba(255,255,255,.03);
+  }
+  .pcell-edit:active{color:var(--em-2);border-color:var(--em-line);background:var(--em-soft)}
+  .pcell-edit[hidden]{display:none}
+  .pcell.override{border-color:rgba(217,164,65,.4);background:linear-gradient(180deg,rgba(217,164,65,.07),rgba(9,13,11,.5))}
+  .pcell.override .pv2{color:var(--amber)}
+  .pcell.override .pd{color:rgba(217,164,65,.86)}
+  .pcell.override .pd b{color:var(--amber)}
   .pcell.main{background:linear-gradient(180deg,rgba(52,224,161,.12),rgba(9,13,11,.4));border-color:rgba(52,224,161,.26)}
   .pk{font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pv{display:flex;align-items:baseline;gap:2px;margin:5px 0 0;font-size:27px;line-height:1.02;font-weight:800;letter-spacing:-.045em;
@@ -293,6 +326,19 @@
   .pace-res b{color:var(--amber);font-weight:800;font-size:12px}
   .pace-res .go2{color:var(--text-2)}
   .pace-res[hidden]{display:none}
+
+  /* 잔여 영업일 직접 수정 모달 */
+  .bizstep{display:flex;align-items:center;gap:7px;margin:0 0 8px}
+  .bizstep .in{flex:1 1 auto;min-width:0;height:46px;padding:0 10px;text-align:center;font-size:22px;font-weight:800;letter-spacing:-.02em;
+    background:rgba(255,255,255,.04);border:1px solid var(--line-2);border-radius:6px;font-variant-numeric:tabular-nums;appearance:none;-webkit-appearance:none}
+  .bizstep .in:focus{outline:none;border-color:var(--em-line);background:rgba(16,185,129,.07)}
+  .bizstep .sq{width:40px;height:46px;flex:0 0 auto;border:1px solid var(--line-2);border-radius:6px;background:rgba(255,255,255,.035);color:var(--text-2);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}
+  .bizstep .sq:active{background:var(--em-soft);border-color:var(--em-line);color:var(--em-2)}
+  .bizstep .u{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--dim);margin-right:2px}
+  .bhint{margin:0 0 11px;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.5;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .bhint b{color:var(--em-hi);font-weight:800}
+  .bhint.warn{color:var(--amber)}
+  .bhint.warn b{color:var(--amber)}
 
   /* ───────── section head ───────── */
   .sec{margin:22px 0 0}
@@ -655,7 +701,10 @@
           <div class="pd" id="dayBase">잔액 ÷ 20영업일</div>
         </div>
         <div class="pcell">
-          <div class="pk">잔여 영업일</div>
+          <div class="pk-row">
+            <div class="pk">잔여 영업일</div>
+            <button type="button" class="pcell-edit" id="bizEdit" aria-label="잔여 영업일 직접 수정">수정</button>
+          </div>
           <div class="pv2" id="dayBiz">0<small>일</small></div>
           <div class="pd" id="bizRange">–</div>
         </div>
@@ -674,6 +723,7 @@
         <div class="cal-legend" aria-label="달력 표시 기준">
           <span><i class="lg-busy"></i>약속 있음</span>
           <span><i class="lg-free"></i>빈 날</span>
+          <span><i class="lg-off"></i>휴가</span>
         </div>
       </div>
       <div class="cal-wd" aria-hidden="true">
@@ -856,6 +906,28 @@
   </div>
 </div>
 
+<!-- 잔여 영업일 직접 수정 -->
+<div class="modalwrap" id="bizWrap" role="dialog" aria-modal="true" aria-labelledby="bizTitle">
+  <div class="modal">
+    <h3 id="bizTitle">잔여 영업일 직접 수정</h3>
+    <p class="desc" id="bizDesc">이 달의 잔여 영업일을 직접 정합니다. 일 가용금액은 이 일수로 잔액을 나눠 다시 계산됩니다.</p>
+    <div class="bizstep">
+      <button type="button" class="sq" id="bizMinus" aria-label="영업일 줄이기">−</button>
+      <input class="in num" id="bizInput" type="text" inputmode="numeric" autocomplete="off" aria-label="잔여 영업일">
+      <span class="u">일</span>
+      <button type="button" class="sq" id="bizPlus" aria-label="영업일 늘리기">+</button>
+    </div>
+    <p class="bhint" id="bizHint"></p>
+    <div class="mline" style="margin-bottom:2px">
+      <button class="ghost" id="bizAuto" style="flex:1;background:transparent;border:1px solid var(--line-2);color:var(--text-2);height:36px;font-size:11.5px;font-weight:700;border-radius:6px">자동 계산으로 복원</button>
+    </div>
+    <div class="mfoot">
+      <button class="cancel" data-close="bizWrap">닫기</button>
+      <button class="ok" id="bizSave">적용</button>
+    </div>
+  </div>
+</div>
+
 <!-- 데이터 관리 -->
 <div class="modalwrap" id="dataWrap" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
   <div class="modal">
@@ -993,6 +1065,7 @@
       currentYM: START_YM,
       yearAlloc: { "2026": FALLBACK_ALLOC },
       months: { "2026-12": { manualCarry: START_CARRY } },
+      offDays: {},
       items: []
     };
   }
@@ -1004,11 +1077,29 @@
       const p = JSON.parse(raw);
       if (!p || typeof p !== "object") throw new Error("bad");
       let migrated = false;   // 구형(name만 저장) 항목을 attendees[]로 바꿨으면 다시 저장
+      /* 월 설정 정규화 — bizOverride(잔여 영업일 직접 지정) 포함, 알 수 없는 값은 버린다 */
+      const months = {};
+      const mraw = (p.months && typeof p.months === "object" && !Array.isArray(p.months)) ? p.months : {};
+      Object.keys(mraw).forEach(k => {
+        if (!/^\d{4}-\d{2}$/.test(k)) return;
+        const m = mraw[k] || {};
+        const o = {};
+        if (typeof m.alloc === "number" && isFinite(m.alloc)) o.alloc = Math.max(0, m.alloc);
+        if (typeof m.manualCarry === "number" && isFinite(m.manualCarry)) o.manualCarry = m.manualCarry;
+        if (typeof m.bizOverride === "number" && isFinite(m.bizOverride)) o.bizOverride = Math.max(0, Math.round(m.bizOverride));
+        if (m.note) o.note = String(m.note);
+        if (Object.keys(o).length) months[k] = o;
+      });
+      /* 휴가·비근무일 — 날짜(ISO) 키만 유효 */
+      const offDays = {};
+      const oraw = (p.offDays && typeof p.offDays === "object" && !Array.isArray(p.offDays)) ? p.offDays : {};
+      Object.keys(oraw).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && oraw[k]) offDays[k] = true; });
       state = {
         v: 1,
         currentYM: /^\d{4}-\d{2}$/.test(p.currentYM || "") ? p.currentYM : ymOf(new Date()),
         yearAlloc: (p.yearAlloc && typeof p.yearAlloc === "object") ? p.yearAlloc : {},
-        months: (p.months && typeof p.months === "object") ? p.months : {},
+        months: months,
+        offDays: offDays,
         items: Array.isArray(p.items) ? p.items.filter(it => it && it.date && /^\d{4}-\d{2}-\d{2}$/.test(it.date)).map(it => {
           if (!Array.isArray(it.attendees) || !it.attendees.length) migrated = true;
           const atts = normalizeAtts(it);
@@ -1046,38 +1137,53 @@
     return wd === 0 || wd === 6;
   }
   function isBizDay(iso){ return !isWeekend(iso) && !HOLIDAYS[iso]; }
-  /* 월의 잔여 영업일 — 현재 달은 오늘 포함, 미래 달은 월 전체, 과거 달은 0(마감) */
+  /* 사용자가 휴가·비근무로 지정한 날 */
+  function isOffDay(iso){ return !!(state && state.offDays && state.offDays[iso]); }
+  /* 월의 잔여 영업일 — 현재 달은 오늘 포함, 미래 달은 월 전체, 과거 달은 0(마감)
+     주말·공휴일은 물론 휴가 지정일도 제외하고, 직접 입력(bizOverride)이 있으면 그 값을 쓴다. */
   function paceInfo(ym){
     const tISO = todayISO(), curYM = tISO.slice(0, 7);
     const y = +ym.slice(0, 4), m = +ym.slice(5, 7);
     const dim = new Date(y, m, 0).getDate();
-    if (ym < curYM) return { days: 0, closed: true, cur: false, fromDay: 1, dim: dim, hol: [], y: y, m: m };
+    const cfg = state && state.months ? state.months[ym] : null;
+    const ovr = (cfg && typeof cfg.bizOverride === "number" && isFinite(cfg.bizOverride)) ? Math.max(0, Math.round(cfg.bizOverride)) : null;
+    if (ym < curYM) return { days: 0, autoDays: 0, ovr: null, off: 0, closed: true, cur: false, fromDay: 1, dim: dim, hol: [], y: y, m: m };
     const cur = (ym === curYM);
     const fromDay = cur ? +tISO.slice(8, 10) : 1;
-    let days = 0; const hol = [];
+    let autoDays = 0; const hol = []; let off = 0;
     for (let d = fromDay; d <= dim; d++){
       const iso = isoOf(y, m, d);
       if (isWeekend(iso)) continue;
       if (HOLIDAYS[iso]) { hol.push(HOLIDAYS[iso]); continue; }
-      days++;
+      if (isOffDay(iso)) { off++; continue; }
+      autoDays++;
     }
-    return { days: days, closed: false, cur: cur, fromDay: fromDay, dim: dim, hol: hol, y: y, m: m };
+    const days = (ovr === null) ? autoDays : ovr;
+    return { days: days, autoDays: autoDays, ovr: ovr, off: off, closed: false, cur: cur, fromDay: fromDay, dim: dim, hol: hol, y: y, m: m };
   }
   function renderPace(s){
     const ym = state.currentYM;
     const p = paceInfo(ym);
     const availEl = $("dayAvail"), bizEl = $("dayBiz"), baseEl = $("dayBase"), rangeEl = $("bizRange"), noteEl = $("paceNote");
-    const holTxt = p.hol.length === 0 ? "공휴일 없음" : (p.hol.length === 1 ? p.hol[0] + " 제외" : "공휴일 " + p.hol.length + "일 제외");
+    const holTxt = p.hol.length === 0 ? "공휴일 없음" : (p.hol.length === 1 ? p.hol[0] : "공휴일 " + p.hol.length + "일");
     const paceEl = document.querySelector(".pace");
     if (paceEl) paceEl.classList.toggle("is-closed", p.closed);
 
     /* 잔여 영업일 */
     bizEl.innerHTML = p.days + "<small>일</small>";
     bizEl.classList.toggle("dash", p.closed);
+    const bizCell = bizEl.parentNode;
+    const manual = (p.ovr !== null && !p.closed);
+    if (bizCell && bizCell.classList) bizCell.classList.toggle("override", manual);
+    const editBtn = $("bizEdit");
+    if (editBtn) editBtn.hidden = p.closed;
     if (p.closed){
       rangeEl.textContent = "지난 달 · 마감";
+    } else if (manual){
+      rangeEl.innerHTML = "직접 입력 <b>" + p.ovr + "일</b> · 자동 " + p.autoDays + "일" + (p.off > 0 ? "<br>휴가 " + p.off + "일 제외 반영" : "");
     } else {
-      rangeEl.textContent = p.m + "." + p.fromDay + "~" + p.m + "." + p.dim + " · " + holTxt;
+      if (p.off > 0) rangeEl.innerHTML = esc(p.m + "." + p.fromDay + "~" + p.m + "." + p.dim + " · " + holTxt) + "<br>· 휴가 " + p.off + "일 제외";
+      else rangeEl.textContent = p.m + "." + p.fromDay + "~" + p.m + "." + p.dim + " · " + holTxt;
     }
     rangeEl.classList.remove("warn", "over");
 
@@ -1316,7 +1422,10 @@
 
     $("calMonth").textContent = ymLabel(ym);
     const busy = Object.keys(byDate).length;
-    $("calStat").innerHTML = "약속 있는 날 <b>" + busy + "일</b> · 빈 날 <b class=\"free\">" + (days - busy) + "일</b>";
+    let offN = 0;
+    for (let d = 1; d <= days; d++){ const iso0 = ym + "-" + pad2(d); if (isOffDay(iso0) && isBizDay(iso0)) offN++; }
+    $("calStat").innerHTML = "약속 있는 날 <b>" + busy + "일</b> · 빈 날 <b class=\"free\">" + (days - busy) + "일</b>" +
+      (offN ? " · 휴가 <b style=\"color:var(--amber);font-size:12.5px\">" + offN + "일</b>" : "");
 
     let h = "";
     for (let i = 0; i < lead; i++) h += '<div class="cal-cell blank" aria-hidden="true"></div>';
@@ -1325,12 +1434,14 @@
       const list = byDate[iso] || [];
       const cls = ["cal-cell"];
       if (list.length) cls.push("has");
+      const off = isOffDay(iso) && isBizDay(iso);
+      if (off) cls.push("off");
       if (iso === tISO) cls.push("today");
       if (iso === selDate) cls.push("sel");
-      const label = m + "월 " + d + "일 · " + (list.length ? "약속 " + list.length + "건" : "약속 없음");
+      const label = m + "월 " + d + "일 · " + (list.length ? "약속 " + list.length + "건" : "약속 없음") + (off ? " · 휴가" : "");
       h += '<button type="button" class="' + cls.join(" ") + '" data-date="' + iso + '" aria-label="' + label + '" aria-pressed="' + (iso === selDate) + '">' +
         '<span class="d">' + d + '</span>' +
-        '<span class="mk' + (list.length ? "" : " none") + '">' + (list.length ? list.length + "건" : "–") + '</span>' +
+        '<span class="mk' + (list.length ? "" : " none") + '">' + (list.length ? list.length + "건" : (off ? "휴가" : "–")) + '</span>' +
       '</button>';
     }
     $("calGrid").innerHTML = h;
@@ -1347,10 +1458,23 @@
       ? "약속 <b>" + list.length + "건</b> · " + money(total) + "원" + (unset ? " · <em>미정 " + unset + "건</em>" : "")
       : "약속 없음";
     const box = $("calDayList");
-    if (!list.length){
-      box.innerHTML = '<p class="cal-empty">이 날은 약속이 없습니다 · <b>비어 있는 날</b>입니다. 아래 버튼으로 바로 등록할 수 있어요.</p>';
+    /* 평일이면 휴가·비근무 토글, 주말·공휴일이면 자동 제외 안내 */
+    let pre = "";
+    if (!isBizDay(selDate)){
+      pre = '<p class="cal-offnote">' + (HOLIDAYS[selDate] ? "공휴일 · " + esc(HOLIDAYS[selDate]) : "주말") + " — 영업일에서 자동 제외됩니다</p>";
     } else {
-      box.innerHTML = list.slice().sort((a,b) => a.status === b.status ? 0 : (a.status === "예약중" ? -1 : 1)).map(it =>
+      const off = isOffDay(selDate);
+      pre = '<button type="button" class="offrow" id="offToggle" aria-pressed="' + (off ? "true" : "false") + '">' +
+        '<span class="ofb"><span class="ofk">휴가·비근무</span><span class="ofs">' +
+          (off ? "영업일에서 제외됨 · 잔여 영업일 미포함" : "이 날을 빼고 잔여 영업일·일 가용금액 재계산") +
+        '</span></span>' +
+        '<span class="sw" aria-hidden="true"><i></i></span>' +
+      '</button>';
+    }
+    if (!list.length){
+      box.innerHTML = pre + '<p class="cal-empty">이 날은 약속이 없습니다 · <b>비어 있는 날</b>입니다. 아래 버튼으로 바로 등록할 수 있어요.</p>';
+    } else {
+      box.innerHTML = pre + list.slice().sort((a,b) => a.status === b.status ? 0 : (a.status === "예약중" ? -1 : 1)).map(it =>
         '<button type="button" class="cday-row" data-edit="' + esc(it.id) + '" aria-label="' + esc(nameOf(it)) + ' 수정">' +
           '<span class="nm">' + esc(nameOf(it) || "이름 없음") + '</span>' +
           '<span class="ty2">' + esc(it.type) + '</span>' +
@@ -1359,6 +1483,71 @@
       ).join("");
     }
     $("calDayAdd").textContent = "＋ " + p[1] + "월 " + p[2] + "일 약속 추가";
+  }
+
+  /* ───── 휴가·비근무 지정 ───── */
+  function toggleOffDay(iso){
+    if (!iso || !isBizDay(iso)) return;
+    if (state.offDays[iso]) delete state.offDays[iso];
+    else state.offDays[iso] = true;
+    persist();
+    const on = !!state.offDays[iso];
+    render();
+    const p = paceInfo(state.currentYM);
+    toast(on
+      ? "<b>" + shortDate(iso) + "</b>을 휴가·비근무로 제외했습니다 · 잔여 영업일 <b>" + p.days + "일</b>"
+      : "<b>" + shortDate(iso) + "</b> 휴가 지정을 해제했습니다 · 잔여 영업일 <b>" + p.days + "일</b>");
+  }
+
+  /* ───── 잔여 영업일 직접 수정 ───── */
+  function bizVal(){ return Math.max(0, Math.min(99, Math.round(num($("bizInput").value)) || 0)); }
+  function setBizVal(v){ $("bizInput").value = String(Math.max(0, Math.min(99, Math.round(num(v)) || 0))); syncBizHint(); }
+  function syncBizHint(){
+    const ym = state.currentYM, p = paceInfo(ym), v = bizVal();
+    const s = summary(ym);
+    const hint = $("bizHint");
+    if (v <= 0){
+      hint.className = "bhint warn";
+      hint.innerHTML = "영업일 0일 · 일 가용금액을 계산하지 않습니다";
+      return;
+    }
+    hint.className = "bhint";
+    hint.innerHTML = "일 가용금액 <b>" + money(Math.floor(s.remain / v)) + "원</b> · 잔액 " + money(s.remain) + "원 ÷ " + v + "일" +
+      (v === p.autoDays ? " (자동 계산값과 같음)" : "");
+  }
+  function openBiz(){
+    const ym = state.currentYM, p = paceInfo(ym);
+    if (p.closed){ toast("지난 달은 마감되어 영업일을 바꿀 수 없습니다.", true); return; }
+    $("bizDesc").innerHTML = "이 달 잔여 영업일의 자동 계산값은 <b>" + p.autoDays + "일</b>입니다" +
+      (p.off > 0 ? " · 휴가 " + p.off + "일 제외가 반영된 값" : "") +
+      ". 직접 입력하면 일 가용금액을 그 일수로 나눈 값으로 보여 줍니다.";
+    setBizVal(p.days);
+    openModal("bizWrap");
+  }
+  function saveBiz(){
+    const ym = state.currentYM;
+    const p = paceInfo(ym);
+    const v = bizVal();
+    if (v === p.autoDays){
+      state.months[ym] = Object.assign({}, monthCfg(ym));
+      delete state.months[ym].bizOverride;
+      if (!Object.keys(state.months[ym]).length) delete state.months[ym];
+      persist(); closeModal("bizWrap"); render();
+      toast("자동 계산값과 같아 직접 입력을 두지 않았습니다 · <b>" + v + "영업일</b>");
+      return;
+    }
+    state.months[ym] = Object.assign({}, monthCfg(ym), { bizOverride: v });
+    persist(); closeModal("bizWrap"); render();
+    toast(ymLabel(ym) + " 잔여 영업일을 <b>" + v + "일</b>로 직접 지정했습니다 · 일 가용금액 재계산");
+  }
+  function clearBiz(){
+    const ym = state.currentYM;
+    if (state.months[ym]){
+      delete state.months[ym].bizOverride;
+      if (!Object.keys(state.months[ym]).length) delete state.months[ym];
+    }
+    persist(); closeModal("bizWrap"); render();
+    toast("자동 계산으로 복원했습니다 · 잔여 영업일 <b>" + paceInfo(ym).days + "일</b>");
   }
 
   /* ───────── 월 이동 ───────── */
@@ -1630,7 +1819,7 @@
     const ym = state.currentYM;
     if (!state.months[ym]) return;
     delete state.months[ym].alloc;
-    if (typeof state.months[ym].manualCarry !== "number" && !state.months[ym].note) delete state.months[ym];
+    if (typeof state.months[ym].manualCarry !== "number" && typeof state.months[ym].bizOverride !== "number" && !state.months[ym].note) delete state.months[ym];
     persist(); closeModal("allocWrap"); render();
     toast("이 달 개별 설정을 해제하고 연도 기본값으로 돌렸습니다.");
   }
@@ -1655,7 +1844,7 @@
     const ym = state.currentYM;
     if (!state.months[ym]){ closeModal("carryWrap"); return; }
     delete state.months[ym].manualCarry;
-    if (typeof state.months[ym].alloc !== "number") delete state.months[ym];
+    if (typeof state.months[ym].alloc !== "number" && typeof state.months[ym].bizOverride !== "number") delete state.months[ym];
     persist(); closeModal("carryWrap"); render();
     toast("자동 이월 계산으로 되돌렸습니다.");
   }
@@ -1835,6 +2024,7 @@
       renderCalendar();
     });
     $("calDayList").addEventListener("click", (e) => {
+      if (e.target.closest("#offToggle")){ toggleOffDay(selDate); return; }
       const b = e.target.closest("[data-edit]");
       if (!b) return;
       const item = state.items.find(x => x.id === b.dataset.edit);
@@ -1881,6 +2071,17 @@
     $("carrySave").addEventListener("click", saveCarry);
     $("carryClear").addEventListener("click", clearCarry);
 
+    $("bizEdit").addEventListener("click", openBiz);
+    $("bizSave").addEventListener("click", saveBiz);
+    $("bizAuto").addEventListener("click", clearBiz);
+    $("bizMinus").addEventListener("click", () => setBizVal(bizVal() - 1));
+    $("bizPlus").addEventListener("click", () => setBizVal(bizVal() + 1));
+    $("bizInput").addEventListener("input", (e) => {
+      const digits = e.target.value.replace(/[^\d]/g, "").slice(0, 2);
+      e.target.value = digits;
+      syncBizHint();
+    });
+
     Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), b => {
       b.addEventListener("click", () => closeModal(b.dataset.close));
     });
@@ -1896,7 +2097,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       if ($("sheet").classList.contains("open")) { closeSheet(); return; }
-      ["confirmWrap","carryWrap","allocWrap","dataWrap"].forEach(id => { if ($(id).classList.contains("on")) closeModal(id); });
+      ["confirmWrap","carryWrap","allocWrap","dataWrap","bizWrap"].forEach(id => { if ($(id).classList.contains("on")) closeModal(id); });
     });
   }
 
