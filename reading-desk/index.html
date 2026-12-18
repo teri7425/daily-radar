@@ -45,13 +45,34 @@
   .lede{margin:0;font-size:12.5px;color:var(--tx3);letter-spacing:-.01em}
   .lede b{color:var(--grn2);font-weight:600}
 
-  /* ---- asof ---- */
-  .asof{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:7px;
-    padding:7px 14px;background:rgba(7,16,21,.94);backdrop-filter:blur(10px);
-    border-bottom:1px solid rgba(52,224,161,.28);max-width:430px;margin:0 auto}
+  /* ---- sticky top bar: asof + episode nav ---- */
+  .topbar{position:sticky;top:0;z-index:60;background:rgba(7,16,21,.95);backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(52,224,161,.28)}
+  .asof{display:flex;flex-wrap:wrap;align-items:center;gap:7px;
+    padding:7px 14px 2px;max-width:430px;margin:0 auto}
   .asof .lbl{font-size:9.5px;letter-spacing:.14em;color:var(--tx3);font-weight:600}
   .asof b{font-size:13px;color:var(--grn);font-weight:800;letter-spacing:.01em}
   .asof .note{font-size:10px;color:var(--tx3);font-weight:500}
+  .epbar{max-width:430px;margin:0 auto;padding:4px 14px 8px;display:flex;flex-direction:column;gap:6px}
+  .epnow{display:flex;align-items:center;gap:8px;min-width:0}
+  .epbadge{display:inline-block;max-width:100%;font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1.3;
+    color:#071015;background:var(--grn);border-radius:999px;padding:4px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .eplink{margin-left:auto;flex:0 0 auto;appearance:none;border:1px solid rgba(52,224,161,.42);background:transparent;
+    color:var(--grn);font:inherit;font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;cursor:pointer;
+    line-height:1.1;letter-spacing:-.02em;white-space:nowrap;min-height:30px}
+  .eplink:active{background:rgba(52,224,161,.12)}
+  .epctl{display:flex;align-items:stretch;gap:5px;min-width:0}
+  .epnav{flex:0 0 auto;appearance:none;border:1px solid rgba(232,234,231,.18);background:var(--card);color:var(--tx);
+    font:inherit;font-size:10.5px;font-weight:600;padding:0 8px;min-height:36px;border-radius:10px;cursor:pointer;
+    line-height:1.15;letter-spacing:-.03em;white-space:nowrap}
+  .epnav:disabled{opacity:.35;cursor:default}
+  .epnav:not(:disabled):active{background:rgba(52,224,161,.12)}
+  .epsel{flex:1 1 auto;min-width:0;width:100%;appearance:none;-webkit-appearance:none;
+    background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2334E0A1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/10px 6px;
+    border:1px solid rgba(52,224,161,.42);color:var(--grn2);font:inherit;font-size:11.5px;font-weight:700;
+    padding:0 26px 0 10px;min-height:36px;border-radius:10px;text-overflow:ellipsis;letter-spacing:-.01em;cursor:pointer}
+  .epsel option{background:#0B141A;color:#E8EAE7}
+  .epnav:focus-visible,.eplink:focus-visible,.epsel:focus-visible{outline:2px solid rgba(52,224,161,.65);outline-offset:1px}
 
   /* ---- weekday strip ---- */
   .wk{display:flex;gap:6px;overflow-x:auto;padding:12px 14px 4px;max-width:430px;margin:0 auto;scrollbar-width:none}
@@ -149,22 +170,43 @@
   .why{font-size:12px;color:var(--tx3);line-height:1.65;margin:11px 0 0;word-break:keep-all}
 
   /* ---- archive ---- */
-  .datesw{display:flex;align-items:center;gap:6px;margin:0 0 11px}
-  .datesw .cur{flex:1;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-    font-size:12px;color:var(--tx);letter-spacing:.02em}
-  .chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;margin:0 0 12px;scrollbar-width:none}
+  .srch{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line2);
+    border-radius:12px;padding:0 12px;min-height:44px;margin:0 0 10px}
+  .srch:focus-within{border-color:rgba(52,224,161,.6);box-shadow:0 0 0 2px rgba(52,224,161,.12)}
+  .srch .ico{color:var(--grn);font-size:16px;line-height:1;flex:0 0 auto}
+  .srch input{flex:1;min-width:0;width:100%;appearance:none;-webkit-appearance:none;border:0;outline:0;background:transparent;
+    color:var(--tx);font:inherit;font-size:14px;padding:10px 0;letter-spacing:-.01em}
+  .srch input::placeholder{color:var(--tx3);font-size:12.5px}
+  .srch input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+  .srch .clr{flex:0 0 auto;appearance:none;border:1px solid rgba(232,234,231,.18);background:transparent;color:var(--tx2);
+    width:26px;height:26px;border-radius:999px;font-size:13px;line-height:1;cursor:pointer;display:none;padding:0}
+  .srch .clr.show{display:block}
+  .chiprow{display:flex;align-items:center;gap:6px;margin:0 0 7px;min-width:0}
+  .chiplbl{flex:0 0 26px;font-size:10px;color:var(--tx3);letter-spacing:.02em;font-weight:700}
+  .chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;margin:0;scrollbar-width:none;flex:1;min-width:0}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;appearance:none;border:1px solid var(--line2);background:var(--card);color:var(--tx3);
-    font:inherit;font-size:11px;padding:6px 11px;border-radius:999px;cursor:pointer;letter-spacing:-.01em}
+  .chip{flex:0 0 auto;appearance:none;border:1px solid var(--line2);background:var(--card);color:var(--tx2);
+    font:inherit;font-size:11px;padding:6px 11px;border-radius:999px;cursor:pointer;letter-spacing:-.01em;min-height:30px;line-height:1.2}
   .chip[aria-pressed="true"]{border-color:rgba(52,224,161,.55);background:rgba(52,224,161,.12);color:var(--grn2);font-weight:700}
+  .arcres{font-size:11px;color:var(--tx3);margin:2px 0 8px;letter-spacing:-.01em}
   .iss{display:block;width:100%;text-align:left;appearance:none;background:var(--card);
-    border:1px solid var(--line2);border-radius:12px;padding:11px 13px;margin-bottom:7px;cursor:pointer;
+    border:1px solid var(--line2);border-radius:12px;padding:12px 13px;margin-bottom:8px;cursor:pointer;
     color:var(--tx);font:inherit}
-  .iss[aria-current="true"]{border-color:rgba(52,224,161,.45);background:rgba(52,224,161,.06)}
-  .iss .l1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
-  .iss .dt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--grn);letter-spacing:.04em}
-  .iss .tt{font-size:13.5px;font-weight:600;letter-spacing:-.02em;word-break:keep-all}
-  .iss .mt{font-size:11px;color:var(--tx3);margin-top:2px;letter-spacing:-.01em}
+  .iss[aria-current="true"]{border-color:rgba(52,224,161,.55);background:rgba(52,224,161,.08)}
+  .iss .l1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+  .iss .lft{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .iss .epflag{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:800;
+    letter-spacing:.02em;color:#071015;background:var(--grn);border-radius:6px;padding:2px 7px;line-height:1.4;white-space:nowrap}
+  .iss .dt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--grn2);letter-spacing:.02em}
+  .iss .tt{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.02em;word-break:keep-all;line-height:1.4}
+  .iss .mt{display:block;font-size:11px;color:var(--tx3);margin-top:3px;letter-spacing:-.01em;word-break:keep-all}
+  .iss .pv{display:block;font-size:12px;line-height:1.6;color:var(--tx2);margin-top:8px;padding-top:7px;
+    border-top:1px dashed rgba(232,234,231,.10);word-break:keep-all}
+  .iss .pv .pva{color:var(--tx3);font-size:10.5px;white-space:nowrap}
+  .iss .pv .pvload{color:var(--tx3);font-size:11px}
+  .iss .go{display:block;text-align:right;font-size:10.5px;color:var(--grn);font-weight:700;margin-top:6px;letter-spacing:-.01em}
+  .arc-empty{padding:14px 2px 4px}
+  .arc-empty .row{margin-top:8px}
   .sched{margin:16px 0 0;border-top:1px solid var(--line2);padding-top:12px}
   .sched table{width:100%;border-collapse:collapse}
   .sched td{padding:6px 0;font-size:12px;border-bottom:1px solid rgba(232,234,231,.05);vertical-align:top}
@@ -199,9 +241,22 @@
   <p class="lede">매일 3문장 · 영어 3문장 · 한 권의 칼럼 — <b>3F 개인·성장부</b></p>
 </div>
 
-<div class="asof" role="note" aria-label="데이터 기준일">
-  <span class="lbl">기준일</span><b id="asOfDate">—</b>
-  <span class="note" id="asOfNote">불러오는 중</span>
+<div class="topbar" id="topbar">
+  <div class="asof" role="note" aria-label="데이터 기준일">
+    <span class="lbl">기준일</span><b id="asOfDate">—</b>
+    <span class="note" id="asOfNote">불러오는 중</span>
+  </div>
+  <nav class="epbar" id="epBar" aria-label="회차 이동">
+    <div class="epnow">
+      <span class="epbadge" id="epBadge">회차 불러오는 중</span>
+      <button class="eplink" id="epArcBtn" type="button">전체 회차 ▾</button>
+    </div>
+    <div class="epctl">
+      <button class="epnav" id="epPrev" type="button" aria-label="이전 회차">◀ 이전 회차</button>
+      <select class="epsel" id="epSelect" aria-label="회차 선택"></select>
+      <button class="epnav" id="epNext" type="button" aria-label="다음 회차">다음 회차 ▶</button>
+    </div>
+  </nav>
 </div>
 
 <nav class="wk" id="wkStrip" aria-label="요일별 분야 로테이션"></nav>
@@ -237,15 +292,17 @@
   </section>
 
   <section class="panel" id="p-arc" role="tabpanel" aria-labelledby="tab-arc" hidden>
-    <div class="phead"><h2>아카이브</h2><span class="cnt" id="arcCount">—</span></div>
-    <div class="datesw">
-      <button class="btn ghost" id="dPrev" type="button" aria-label="이전 날짜">◀</button>
-      <span class="cur" id="dCur">—</span>
-      <button class="btn ghost" id="dNext" type="button" aria-label="다음 날짜">▶</button>
-      <button class="btn" id="dToday" type="button">오늘</button>
-    </div>
-    <div class="chips" id="catChips" role="group" aria-label="구분 필터"></div>
-    <div id="arcList"><p class="loading">불러오는 중…</p></div>
+    <div class="phead"><h2>전체 회차 아카이브</h2><span class="cnt" id="arcCount">—</span></div>
+    <p class="pnote">회차 번호·요일 분야·책 제목·키워드로 찾아 바로 열어볼 수 있습니다. 회차를 누르면 그 회차의 독서 3문장이 열립니다.</p>
+    <label class="srch" for="arcSearch">
+      <span class="ico" aria-hidden="true">⌕</span>
+      <input id="arcSearch" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="회차·테마·책 제목·키워드 검색 (예: 제3회, 심리, 명상록)" aria-label="회차 아카이브 검색">
+      <button class="clr" id="arcClear" type="button" aria-label="검색어 지우기">×</button>
+    </label>
+    <div class="chiprow"><span class="chiplbl">회차</span><div class="chips" id="epChips" role="group" aria-label="회차 필터"></div></div>
+    <div class="chiprow"><span class="chiplbl">요일</span><div class="chips" id="wdChips" role="group" aria-label="요일 필터"></div></div>
+    <div class="chiprow"><span class="chiplbl">구분</span><div class="chips" id="catChips" role="group" aria-label="구분 필터"></div></div>
+    <div id="arcList" aria-live="polite"><p class="loading">불러오는 중…</p></div>
     <div class="sched" id="sched"></div>
   </section>
 
@@ -272,10 +329,12 @@
   /* ================= 상태 ================= */
   var ST_KEY = "reading_desk_v1";
   var state = {
-    index:null, issue:null, date:null,
+    index:null, issue:null, date:null, ep:0,
     tab:"quote", cat:"전체",
+    epFilter:"전체", wdFilter:"전체", q:"",
     saved:{}, lastDate:null,
-    en:null, enErr:null, enPicks:[]
+    en:null, enErr:null, enPicks:[],
+    epData:{}, prevDate:null, nextDate:null
   };
   var CATS = ["전체","최신서적","신규서적","고전"];
 
@@ -292,6 +351,7 @@
     for(var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h,16777619)>>>0; }
     return h>>>0;
   }
+  function norm(s){ return String(s==null?"":s).toLowerCase().replace(/\s+/g,""); }
 
   /* ================= 저장 ================= */
   function loadStore(){
@@ -325,7 +385,109 @@
       if(on) pan.removeAttribute("hidden"); else pan.setAttribute("hidden","");
     });
     if(name==="mark") renderSaved();
-    if(name==="arc") renderArchive();
+    if(name==="arc"){ renderArchive(); loadArchiveData(); }
+  }
+
+  /* ================= 회차 ================= */
+  function issueList(){
+    return (state.index && state.index.issues) ? state.index.issues.slice() : [];
+  }
+  function issuesAsc(){
+    return issueList().sort(function(a,b){ return a.date<b.date?-1:(a.date>b.date?1:0); });
+  }
+  function issuesSorted(){
+    return issueList().sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+  }
+  function epMap(){
+    var m = {}, asc = issuesAsc();
+    asc.forEach(function(it, i){
+      var e = parseInt(it.episode, 10);
+      m[it.date] = (isFinite(e) && e > 0) ? e : (i + 1);
+    });
+    return m;
+  }
+  function epOf(date){
+    var m = epMap();
+    if(m[date]) return m[date];
+    if(state.issue && state.issue.date === date){
+      var e = parseInt(state.issue.episode, 10);
+      if(isFinite(e) && e > 0) return e;
+    }
+    return 0;
+  }
+  function epLabel(n){ return n ? ("제" + n + "회") : "회차"; }
+  function issueByDate(date){
+    var arr = issueList();
+    for(var i=0;i<arr.length;i++){ if(arr[i].date === date) return arr[i]; }
+    return null;
+  }
+  function issueByEpisode(n){
+    var arr = issuesAsc();
+    for(var i=0;i<arr.length;i++){ if(epOf(arr[i].date) === n) return arr[i]; }
+    return null;
+  }
+  function epSorted(){
+    var asc = issuesAsc();
+    asc.sort(function(a,b){ return epOf(a.date) - epOf(b.date); });
+    return asc;
+  }
+  function renderEpBar(){
+    if(!state.index) return;
+    var arr = epSorted();
+    var cur = state.issue;
+    var ep = state.ep || (state.date ? epOf(state.date) : 0);
+    $("epBadge").textContent = (ep ? epLabel(ep) : "회차")
+      + (cur && state.date ? " · " + state.date + " (" + (cur.weekday || "") + ")" : "");
+    var sel = $("epSelect");
+    sel.innerHTML = arr.map(function(it){
+      var n = epOf(it.date);
+      return '<option value="' + esc(it.date) + '">' + esc(epLabel(n) + " · " + it.date + " (" + (it.weekday || "") + ")") + '</option>';
+    }).join("");
+    if(state.date) sel.value = state.date;
+    var pos = -1;
+    for(var i=0;i<arr.length;i++){ if(arr[i].date === state.date){ pos = i; break; } }
+    var prev = pos > 0 ? arr[pos-1] : null;
+    var next = (pos >= 0 && pos < arr.length-1) ? arr[pos+1] : null;
+    var pb = $("epPrev"), nb = $("epNext");
+    pb.disabled = !prev; nb.disabled = !next;
+    pb.setAttribute("aria-label", prev ? ("이전 회차 " + epLabel(epOf(prev.date))) : "이전 회차 없음");
+    nb.setAttribute("aria-label", next ? ("다음 회차 " + epLabel(epOf(next.date))) : "다음 회차 없음");
+    pb.title = prev ? epLabel(epOf(prev.date)) : "";
+    nb.title = next ? epLabel(epOf(next.date)) : "";
+    state.prevDate = prev ? prev.date : null;
+    state.nextDate = next ? next.date : null;
+  }
+  function updateUrl(ep){
+    try{
+      if(!window.history || !history.replaceState) return;
+      var u = new URL(location.href);
+      if(ep){ u.searchParams.set("ep", String(ep)); } else { u.searchParams.delete("ep"); }
+      u.searchParams.delete("date");
+      history.replaceState(null, "", u.pathname + u.search);
+    }catch(e){}
+  }
+  function dateFromUrl(){
+    var qs = null;
+    try{ qs = new URLSearchParams(location.search || ""); }catch(e){}
+    if(qs){
+      var d = qs.get("date");
+      if(d && issueByDate(d)) return d;
+      var e = parseInt(qs.get("ep"), 10);
+      if(isFinite(e) && e > 0){ var it = issueByEpisode(e); if(it) return it.date; }
+    }
+    var h = String(location.hash || "").replace(/^#\/?/, "");
+    if(h){
+      var hp = null;
+      try{ hp = new URLSearchParams(h); }catch(e){}
+      if(hp){
+        var hd = hp.get("date");
+        if(hd && issueByDate(hd)) return hd;
+        var he = parseInt(hp.get("ep"), 10);
+        if(isFinite(he) && he > 0){ var hit = issueByEpisode(he); if(hit) return hit.date; }
+      }
+      if(issueByDate(h)) return h;
+    }
+    return null;
   }
 
   /* ================= 요일 스트립 ================= */
@@ -344,8 +506,9 @@
     var iss = state.issue;
     if(!iss){ return; }
     var todayStr = ymd(new Date());
+    var ep = state.ep || epOf(iss.date);
     $("asOfDate").textContent = pretty(iss.asOf || iss.date);
-    $("asOfNote").textContent = "· " + (iss.weekdayFull||"") + " · " + (iss.theme||"")
+    $("asOfNote").textContent = "· " + (ep ? epLabel(ep) + " · " : "") + (iss.weekdayFull||"") + " · " + (iss.theme||"")
       + " · " + (iss.main && iss.main.tag ? iss.main.tag : "")
       + (iss.date !== todayStr ? " · 최근 회차" : "");
     $("qMeta").textContent = String((iss.quotes||[]).length) + " SENTENCES";
@@ -468,7 +631,8 @@
   function renderBook(){
     var iss = state.issue;
     if(!iss || !iss.main){ return; }
-    $("bkMeta").textContent = pretty(iss.date) + " · " + (iss.weekday||"");
+    var ep = state.ep || epOf(iss.date);
+    $("bkMeta").textContent = (ep ? epLabel(ep) + " · " : "") + pretty(iss.date) + " · " + (iss.weekday||"");
     $("bkTheme").textContent = (iss.theme||"") + (iss.themeNote?" — "+iss.themeNote:"");
     var m = $("mainBook"), p = $("pairBook");
     m.innerHTML = bookCard(iss.main, "bk:"+iss.date+":main", "main");
@@ -481,38 +645,117 @@
   }
 
   /* ================= 아카이브 ================= */
-  function issuesSorted(){
-    var arr = (state.index && state.index.issues) ? state.index.issues.slice() : [];
-    arr.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
-    return arr;
+  function issueHay(it){
+    var ep = epOf(it.date);
+    var parts = [epLabel(ep), String(ep) + "회", it.date || "", pretty(it.date || ""), it.weekday || "",
+      it.weekdayFull || "", it.theme || "", it.themeNote || "", it.tag || "", it.mainTitle || "",
+      it.mainAuthor || "", it.pairTitle || "", it.pairTag || ""];
+    var d = state.epData[it.date];
+    if(d && !d.err){
+      parts.push(d.quoteTheme || "");
+      (d.quotes || []).forEach(function(q){
+        parts.push(q.author || "", q.source || "", q.ko || "", q.en || "", q.insight || "");
+      });
+      if(d.main){ parts.push(d.main.title || "", d.main.author || "", d.main.sub || "", (d.main.core || []).join(" "), d.main.tag || ""); }
+      if(d.pair){ parts.push(d.pair.title || "", d.pair.author || "", d.pair.sub || "", (d.pair.core || []).join(" "), d.pair.tag || ""); }
+    }
+    return norm(parts.join(" "));
+  }
+  function previewOf(it){
+    var d = state.epData[it.date];
+    if(d && !d.err && d.quotes && d.quotes.length){
+      var q = d.quotes[0];
+      return '“' + esc(q.ko) + '” <span class="pva">— ' + esc(q.author) + '</span>';
+    }
+    if(d === undefined || d === null) return '<span class="pvload">첫 문장 불러오는 중…</span>';
+    return "";
+  }
+  function loadArchiveData(){
+    if(!state.index) return;
+    var arr = issuesSorted(), pending = 0;
+    arr.forEach(function(it){
+      if(it.date === state.date && state.issue){ state.epData[it.date] = state.issue; return; }
+      if(state.epData[it.date] !== undefined) return;
+      state.epData[it.date] = null;
+      pending++;
+      fetch("data/" + it.date + ".json", {cache:"no-cache"})
+        .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function(d){ state.epData[it.date] = d; })
+        .catch(function(){ state.epData[it.date] = {err:true}; })
+        .then(function(){ pending--; if(pending <= 0 && state.tab === "arc") renderArchive(); });
+    });
   }
   function renderArchive(){
     if(!state.index) return;
     var all = issuesSorted();
-    $("arcCount").textContent = all.length + " ISSUE" + (all.length>1?"S":"");
-    $("dCur").textContent = state.date ? pretty(state.date) : "—";
-    var pos = -1;
-    for(var i=0;i<all.length;i++){ if(all[i].date===state.date){ pos=i; break; } }
-    $("dPrev").disabled = (pos<0 || pos>=all.length-1);
-    $("dNext").disabled = (pos<=0);
-    $("dPrev").style.opacity = $("dPrev").disabled? ".35":"1";
-    $("dNext").style.opacity = $("dNext").disabled? ".35":"1";
+    var total = all.length;
+    var asc = issuesAsc();
+
+    var epChips = ['<button class="chip" type="button" data-epf="전체" aria-pressed="' + (state.epFilter === "전체" ? "true" : "false") + '">전체</button>'];
+    asc.forEach(function(it){
+      var n = epOf(it.date);
+      epChips.push('<button class="chip" type="button" data-epf="' + n + '" aria-pressed="'
+        + (String(state.epFilter) === String(n) ? "true" : "false") + '">' + esc(epLabel(n)) + '</button>');
+    });
+    $("epChips").innerHTML = epChips.join("");
+
+    var wdOrder = ["월","화","수","목","금","토","일"];
+    var wds = [];
+    all.forEach(function(it){ if(it.weekday && wds.indexOf(it.weekday) < 0) wds.push(it.weekday); });
+    wds.sort(function(a,b){ return wdOrder.indexOf(a) - wdOrder.indexOf(b); });
+    var wdChips = ['<button class="chip" type="button" data-wdf="전체" aria-pressed="' + (state.wdFilter === "전체" ? "true" : "false") + '">전체</button>'];
+    wds.forEach(function(w){
+      wdChips.push('<button class="chip" type="button" data-wdf="' + esc(w) + '" aria-pressed="'
+        + (state.wdFilter === w ? "true" : "false") + '">' + esc(w) + '</button>');
+    });
+    $("wdChips").innerHTML = wdChips.join("");
 
     $("catChips").innerHTML = CATS.map(function(c){
-      return '<button class="chip" type="button" data-cat="'+esc(c)+'" aria-pressed="'
-        + (state.cat===c?"true":"false")+'">'+esc(c)+'</button>';
+      return '<button class="chip" type="button" data-cat="' + esc(c) + '" aria-pressed="'
+        + (state.cat === c ? "true" : "false") + '">' + esc(c) + '</button>';
     }).join("");
 
-    var list = all.filter(function(it){ return state.cat==="전체" || it.tag===state.cat; });
+    var q = String(state.q || "").trim();
+    var qNum = null;
+    var m = /^제?\s*0*(\d+)\s*회?$/.exec(q);
+    if(m){
+      var num = parseInt(m[1], 10);
+      if(issueByEpisode(num)) qNum = num;
+    }
+    var tokens = q ? q.split(/\s+/).map(norm).filter(Boolean) : [];
+    var list = all.filter(function(it){
+      var ep = epOf(it.date);
+      if(state.epFilter !== "전체" && String(ep) !== String(state.epFilter)) return false;
+      if(state.wdFilter !== "전체" && it.weekday !== state.wdFilter) return false;
+      if(state.cat !== "전체" && it.tag !== state.cat) return false;
+      if(qNum !== null){ if(ep !== qNum) return false; }
+      else if(tokens.length){
+        var hay = issueHay(it);
+        for(var i=0;i<tokens.length;i++){ if(hay.indexOf(tokens[i]) < 0) return false; }
+      }
+      return true;
+    });
+
+    var filtered = !!(q || state.epFilter !== "전체" || state.wdFilter !== "전체" || state.cat !== "전체");
+    $("arcCount").textContent = filtered ? (list.length + " / " + total + "회차") : ("전체 " + total + "회차");
+
     $("arcList").innerHTML = list.length ? list.map(function(it){
-      return '<button class="iss" type="button" data-date="'+esc(it.date)+'" aria-current="'
-        + (it.date===state.date?"true":"false")+'">'
-        + '<span class="l1"><span class="dt">'+esc(pretty(it.date))+' <span style="color:#7E8C88">('+esc(it.weekday)+')</span></span>'
-        + '<span class="tag t-'+esc(it.tag)+'">'+esc(it.tag)+'</span></span>'
-        + '<span class="tt">'+esc(it.mainTitle)+'</span>'
-        + '<span class="mt">'+esc(it.theme)+' · 짝꿍 '+esc(it.pairTitle||"—")+'</span>'
+      var ep = epOf(it.date);
+      var cur = it.date === state.date;
+      var pv = previewOf(it);
+      return '<button class="iss" type="button" data-open="' + esc(it.date) + '" aria-current="' + (cur ? "true" : "false") + '" '
+        + 'aria-label="' + esc(epLabel(ep) + " " + it.date + " " + it.mainTitle + " 열기") + '">'
+        + '<span class="l1"><span class="lft"><span class="epflag">' + esc(epLabel(ep)) + '</span>'
+        + '<span class="dt">' + esc(pretty(it.date)) + ' (' + esc(it.weekday || "") + ')</span></span>'
+        + '<span class="tag t-' + esc(it.tag) + '">' + esc(it.tag) + '</span></span>'
+        + '<span class="tt">' + esc(it.mainTitle) + '</span>'
+        + '<span class="mt">' + esc(it.mainAuthor || "") + (it.mainAuthor ? ' · ' : '') + esc(it.theme || "")
+        + ' · 짝꿍 ' + esc(it.pairTitle || "—") + '</span>'
+        + (pv ? '<span class="pv">' + pv + '</span>' : '')
+        + '<span class="go">' + (cur ? '지금 보는 회차' : '이 회차 3문장 열기') + ' ›</span>'
         + '</button>';
-    }).join("") : '<p class="saved-empty">이 구분의 회차가 아직 없습니다. 요일 로테이션에 따라 채워집니다.</p>';
+    }).join("") : '<div class="arc-empty"><p class="saved-empty">조건에 맞는 회차가 없습니다. 다른 검색어나 필터로 다시 찾아보세요.</p>'
+      + '<div class="row"><button class="btn ghost" type="button" data-arcreset="1">검색·필터 초기화</button></div></div>';
 
     if(state.index.rotation){
       $("sched").innerHTML = '<div class="phead" style="margin-bottom:6px"><h2 style="font-size:12.5px">요일별 분야 로테이션</h2>'
@@ -559,24 +802,31 @@
   }
 
   /* ================= 데이터 로드 ================= */
-  function applyIssue(iss){
+  function applyIssue(iss, opts){
     state.issue = iss;
     state.date = iss.date;
-    document.title = "Growth & Reading Desk · " + pretty(iss.date) + " (" + iss.weekday + ")";
+    var ep = epOf(iss.date);
+    if(!ep){ var e = parseInt(iss.episode, 10); if(isFinite(e) && e > 0) ep = e; }
+    state.ep = ep;
+    state.epData[iss.date] = iss;
+    document.title = (ep ? epLabel(ep) + " · " : "") + "Growth & Reading Desk · " + pretty(iss.date) + " (" + iss.weekday + ")";
+    renderEpBar();
     renderQuotes();
     renderBook();
     renderWeek();
     renderArchive();
     if(state.en){ state.enPicks = pickEnglish(state.en, iss.date); renderEnglish(); }
-    persist();
+    if(!(opts && opts.noPersist)) persist();
+    updateUrl(ep);
   }
-  function loadIssue(date){
+  function loadIssue(date, opts){
     return fetch("data/"+date+".json", {cache:"no-cache"})
       .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
-      .then(function(d){ applyIssue(d); return d; })
+      .then(function(d){ applyIssue(d, opts); return d; })
       .catch(function(e){
         $("quoteList").innerHTML = '<p class="en-status">회차 데이터('+esc(date)+'.json)를 불러오지 못했습니다 — '
           + esc(e && e.message ? e.message : "network") + '</p>';
+        return null;
       });
   }
 
@@ -591,18 +841,22 @@
       .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
       .then(function(idx){
         state.index = idx;
+        renderEpBar();
         renderWeek();
         var dates = issuesSorted().map(function(x){ return x.date; });
         var today = ymd(new Date());
-        var pick = null;
-        if(state.lastDate && dates.indexOf(state.lastDate)>=0) pick = state.lastDate;
-        else if(dates.indexOf(today)>=0) pick = today;
-        else pick = dates[0] || null;
+        var fromUrl = dateFromUrl();
+        var pick = fromUrl;
+        if(!pick){
+          if(state.lastDate && dates.indexOf(state.lastDate)>=0) pick = state.lastDate;
+          else if(dates.indexOf(today)>=0) pick = today;
+          else pick = dates[0] || null;
+        }
         if(!pick){
           $("quoteList").innerHTML = '<p class="en-status">아직 발행된 회차가 없습니다.</p>';
           return;
         }
-        return loadIssue(pick).then(function(){ loadEnglish(); });
+        return loadIssue(pick, {noPersist: !!fromUrl}).then(function(){ loadEnglish(); });
       })
       .catch(function(e){
         $("asOfNote").textContent = "· 데이터 로드 실패";
@@ -613,6 +867,35 @@
   }
 
   /* ================= 이벤트 ================= */
+  function syncClear(){
+    var c = $("arcClear");
+    if(c) c.classList.toggle("show", !!(state.q && String(state.q).length));
+  }
+  function openEpisode(date){
+    if(!date) return;
+    if(date === state.date){ setTab("quote"); return; }
+    loadIssue(date).then(function(d){
+      if(!d) return;
+      setTab("quote");
+      try{ window.scrollTo(0, 0); }catch(e){}
+    });
+  }
+  function gotoEpisode(date){
+    if(!date || date === state.date) return;
+    var wasArc = (state.tab === "arc");
+    loadIssue(date).then(function(d){
+      if(!d) return;
+      if(wasArc) setTab("quote");
+      try{ window.scrollTo(0, 0); }catch(e){}
+    });
+  }
+  function resetArc(){
+    state.q = ""; state.epFilter = "전체"; state.wdFilter = "전체"; state.cat = "전체";
+    var inp = $("arcSearch"); if(inp) inp.value = "";
+    syncClear();
+    renderArchive();
+  }
+
   function bind(){
     TABS.forEach(function(t){
       var btn = $("tab-"+t);
@@ -663,38 +946,50 @@
       }
       var chip = t.closest("[data-cat]");
       if(chip){ state.cat = chip.getAttribute("data-cat"); renderArchive(); return; }
-      var iss = t.closest("[data-date]");
-      if(iss){
-        var d = iss.getAttribute("data-date");
-        if(d && d!==state.date){ loadIssue(d); setTab("book"); }
-        return;
+      var epc = t.closest("[data-epf]");
+      if(epc){
+        var ev = epc.getAttribute("data-epf");
+        state.epFilter = (ev === "전체") ? "전체" : parseInt(ev, 10);
+        renderArchive(); return;
       }
+      var wdc = t.closest("[data-wdf]");
+      if(wdc){ state.wdFilter = wdc.getAttribute("data-wdf"); renderArchive(); return; }
+      var rst = t.closest("[data-arcreset]");
+      if(rst){ resetArc(); return; }
+      var op = t.closest("[data-open]");
+      if(op){ var od = op.getAttribute("data-open"); if(od) openEpisode(od); return; }
     });
 
-    $("dPrev").addEventListener("click", function(){ step(1); });
-    $("dNext").addEventListener("click", function(){ step(-1); });
-    $("dToday").addEventListener("click", function(){
-      var dates = issuesSorted().map(function(x){ return x.date; });
-      var today = ymd(new Date());
-      if(dates.indexOf(today)>=0) loadIssue(today);
-      else if(dates.length) loadIssue(dates[0]);
-      setTab("book");
+    $("epPrev").addEventListener("click", function(){ if(state.prevDate) gotoEpisode(state.prevDate); });
+    $("epNext").addEventListener("click", function(){ if(state.nextDate) gotoEpisode(state.nextDate); });
+    $("epSelect").addEventListener("change", function(){ gotoEpisode(this.value); });
+    $("epArcBtn").addEventListener("click", function(){
+      setTab("arc");
+      try{ window.scrollTo(0, 0); }catch(e){}
     });
+
+    var inp = $("arcSearch");
+    if(inp){
+      inp.addEventListener("input", function(){ state.q = inp.value || ""; syncClear(); renderArchive(); });
+      inp.addEventListener("keydown", function(ev){
+        if(ev.key === "Escape"){ inp.value = ""; state.q = ""; syncClear(); renderArchive(); }
+      });
+    }
+    var clr = $("arcClear");
+    if(clr){
+      clr.addEventListener("click", function(){
+        var i = $("arcSearch"); if(i) i.value = "";
+        state.q = ""; syncClear(); renderArchive();
+        if(i) i.focus();
+      });
+    }
+
     $("mkClear").addEventListener("click", function(){
       state.saved = {}; persist(); renderSaved(); renderQuotes(); renderBook();
     });
     $("enGo").addEventListener("click", function(){
       try{ localStorage.setItem("reading_desk_from", state.date || ""); }catch(e){}
     });
-  }
-  function step(dir){
-    var all = issuesSorted();
-    var pos = -1;
-    for(var i=0;i<all.length;i++){ if(all[i].date===state.date){ pos=i; break; } }
-    var next = pos + dir;
-    if(next<0 || next>=all.length) return;
-    loadIssue(all[next].date);
-    setTab("book");
   }
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
