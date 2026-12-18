@@ -21,6 +21,11 @@ import threading
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# index.html 이 ../lock.js(저장소 공통 잠금 스크립트)를 불러오므로, 로컬 서버는 저장소 루트를 열고
+# 페이지는 /valuation-lab/index.html 로 접근한다(404 콘솔 에러 방지).
+SERVE_ROOT = os.environ.get("VAL_SERVE_ROOT") or os.path.dirname(ROOT)
+PAGE_PATH = os.environ.get("VAL_PAGE") or ("/valuation-lab/index.html" if os.path.exists(
+    os.path.join(os.path.dirname(ROOT), "lock.js")) else "/index.html")
 OUT = "/workspace/downloads"
 PORT = 8767
 results = []
@@ -37,7 +42,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 
 def serve():
-    handler = functools.partial(Quiet, directory=ROOT)
+    handler = functools.partial(Quiet, directory=SERVE_ROOT)
     socketserver.TCPServer.allow_reuse_address = True
     httpd = socketserver.TCPServer(("127.0.0.1", PORT), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -47,6 +52,13 @@ def serve():
 async def main():
     httpd = serve()
     os.makedirs(OUT, exist_ok=True)
+    # 기대값은 data/valuation.json(당일 · 60종목)에서 읽는다 — 전일 Ke·삼성전자 수치를 상수로 박지 않는다.
+    raw = json.load(open(os.path.join(ROOT, "data", "valuation.json"), encoding="utf-8"))
+    RAW = {s["ticker"]: s for s in raw["stocks"]}
+    ke_kr = raw["rates"]["kr"]["valuePct"]
+    ke_us = raw["rates"]["us"]["valuePct"]
+    assert raw["counts"] == {"kr": 30, "us": 30} and len(raw["stocks"]) == 60, raw["counts"]
+
     async with async_playwright() as p:
         browser = await p.chromium.launch(args=["--no-sandbox"])
         ctx = await browser.new_context(viewport={"width": 390, "height": 844},
@@ -58,7 +70,7 @@ async def main():
         page.on("console", lambda m: console_err.append(m.text) if m.type == "error" else None)
         page.on("requestfailed", lambda r: console_err.append("REQFAIL " + r.url))
 
-        await page.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="load")
+        await page.goto(f"http://127.0.0.1:{PORT}{PAGE_PATH}", wait_until="load")
         await page.wait_for_timeout(700)
 
         # ---------- 1. 로드 ----------
@@ -100,8 +112,8 @@ async def main():
         rec("지수 5개 표시", len(hdr["idx"]) == 5, hdr["idx"])
         rec("KOSPI·S&P500 지수값 존재", any("코스피" in x and any(c.isdigit() for c in x) for x in hdr["idx"])
             and any("S&P" in x for x in hdr["idx"]), hdr["idx"])
-        rec("할인율 칩 KR 10.45% / US 9.90%",
-            "10.45%" in hdr["rates"][0] and "9.90%" in hdr["rates"][1], hdr["rates"])
+        rec(f"할인율 칩 KR {ke_kr:.2f}% / US {ke_us:.2f}%",
+            f"{ke_kr:.2f}%" in hdr["rates"][0] and f"{ke_us:.2f}%" in hdr["rates"][1], hdr["rates"])
 
         # ---------- 4. 목록 ----------
         n_all = await page.locator("#list .row").count()
@@ -187,9 +199,6 @@ async def main():
             (calc["fair"], exp_fair))
 
         # ---------- 8-b. 산출 로직 · 실제 대입 과정 블록 ----------
-        raw = json.load(open(os.path.join(ROOT, "data", "valuation.json"), encoding="utf-8"))
-        RAW = {s["ticker"]: s for s in raw["stocks"]}
-
         def lg_amt(v, ccy):
             if v is None:
                 return "—"
@@ -243,7 +252,13 @@ async def main():
         lg = await dom_logic()
         tag0 = await page.evaluate("document.querySelector('#logicCard h3 .tag').textContent")
         s_ss = RAW["005930"]
-        e0 = exp_logic(s_ss, 10.45, 53.75, 0.8)
+        ke_ss = s_ss["ke"]              # 삼성전자에 적용된 할인율(KR)
+        roe_ss = s_ss["roe"]["y0"]      # 기본 ROE = 컨센서스 y0
+        e0 = exp_logic(s_ss, ke_ss, roe_ss, 0.8)
+
+        def krw_txt(v):
+            import math as _m
+            return format(int(_m.floor(v + 0.5)), ",") + "원"
         rec("상세 산출 로직 카드 표시", len(lg) == 5, len(lg))
         rec("산출 로직 5단계 제목",
             len(lg) == 5 and "초과이익" in lg[0]["tt"] and "기업가치" in lg[1]["tt"] and "지속계수" in lg[1]["tt"]
@@ -255,7 +270,7 @@ async def main():
             [x["ff"] for x in lg])
         rec("각 단계 실제 수치 대입",
             all(any(ch.isdigit() for ch in x["sub"]) for x in lg)
-            and "53.75%" in lg[0]["sub"] and "10.45%" in lg[0]["sub"],
+            and f"{roe_ss:.2f}%" in lg[0]["sub"] and f"{ke_ss:.2f}%" in lg[0]["sub"],
             [x["sub"] for x in lg])
         rec("산출 로직 값 = 모델 계산(삼성전자 w0.8)",
             all(near(x["v"], e0[k]) for x, k in zip(lg, ["excess", "evAll", "evCommon", "fair", "gap"])),
@@ -264,13 +279,16 @@ async def main():
             lg[0]["txt"].replace("= ", "") == lg_amt(e0["excess"], "KRW")
             and lg[4]["txt"].replace("= ", "") == ("+%.1f%%" % e0["gap"]),
             (lg[0]["txt"], lg_amt(e0["excess"], "KRW"), lg[4]["txt"]))
-        rec("승수 w/(1+Ke−w) 계산 표시", "= 2.6273" in lg[1]["sub2"], lg[1]["sub2"])
+        rec("승수 w/(1+Ke−w) 계산 표시", f"= {e0['mult']:.4f}" in lg[1]["sub2"], lg[1]["sub2"])
         rec("w 의미 안내(w=0.8 → 20% 감소)", "20%" in lg[1]["hint"] and "감소" in lg[1]["hint"], lg[1]["hint"])
         rec("카드 태그 w=0.8", tag0.strip() == "w=0.8", tag0)
-        rec("우선주 있는 종목 금액 차감 표시", "우선주 없음" not in lg[2]["sub"] and lg_amt(116745000000000, "KRW") in lg[2]["sub"], lg[2]["sub"])
-        rec("유효 보통주 수 표시(발행−자기주식)", "5,846,278,608" in lg[3]["sub2"] and "136,722,409" in lg[3]["sub2"], lg[3]["sub2"])
-        rec("적정주가 대입식에 보통주 가치·주식수", lg_amt(e0["evCommon"], "KRW") in lg[3]["sub"] and "5,709,556,199" in lg[3]["sub"], lg[3]["sub"])
-        rec("Gap 대입식에 적정주가·현재가", "179,500원" in lg[4]["sub"] and "206,225원" in lg[4]["sub"], lg[4]["sub"])
+        rec("우선주 있는 종목 금액 차감 표시", (s_ss.get("prefMarketCap") or 0) > 0 and "우선주 없음" not in lg[2]["sub"]
+            and lg_amt(s_ss["prefMarketCap"], "KRW") in lg[2]["sub"], lg[2]["sub"])
+        rec("유효 보통주 수 표시(발행−자기주식)", format(s_ss["shares"], ",") in lg[3]["sub2"]
+            and format(s_ss["treasury"], ",") in lg[3]["sub2"], lg[3]["sub2"])
+        rec("적정주가 대입식에 보통주 가치·주식수", lg_amt(e0["evCommon"], "KRW") in lg[3]["sub"]
+            and format(s_ss["shares"] - s_ss["treasury"], ",") in lg[3]["sub"], lg[3]["sub"])
+        rec("Gap 대입식에 적정주가·현재가", krw_txt(e0["fair"]) in lg[4]["sub"] and krw_txt(s_ss["price"]) in lg[4]["sub"], lg[4]["sub"])
 
         # 우선주 0 종목
         await page.evaluate("window.__val.close(); window.__val.open('000660')")
@@ -289,11 +307,11 @@ async def main():
         await page.wait_for_timeout(150)
         lg7 = await dom_logic()
         tag7 = await page.evaluate("document.querySelector('#logicCard h3 .tag').textContent")
-        e7 = exp_logic(s_ss, 10.45, 53.75, 0.7)
+        e7 = exp_logic(s_ss, ke_ss, roe_ss, 0.7)
         rec("w=0.7 산출 로직 재계산",
             tag7.strip() == "w=0.7" and all(near(x["v"], e7[k]) for x, k in zip(lg7, ["excess", "evAll", "evCommon", "fair", "gap"])),
             (tag7, [(x["v"], round(e7[k], 1)) for x, k in zip(lg7, ["excess", "evAll", "evCommon", "fair", "gap"])]))
-        rec("w 변경 시 승수·안내 갱신", "30%" in lg7[1]["hint"] and "= 1.7305" in lg7[1]["sub2"], (lg7[1]["hint"], lg7[1]["sub2"]))
+        rec("w 변경 시 승수·안내 갱신", "30%" in lg7[1]["hint"] and f"= {e7['mult']:.4f}" in lg7[1]["sub2"], (lg7[1]["hint"], lg7[1]["sub2"]))
         rec("w 변경 시 초과이익 단계는 불변", near(lg7[0]["v"], e0["excess"]), (lg7[0]["v"], e0["excess"]))
         await page.evaluate("window.__val.setW(1.0)")
         await page.wait_for_timeout(120)
@@ -307,7 +325,7 @@ async def main():
         await page.evaluate("window.__val.setRoeMode('avg')")
         await page.wait_for_timeout(180)
         lga = await dom_logic()
-        ea = exp_logic(s_ss, 10.45, avg_roe, 0.8)
+        ea = exp_logic(s_ss, ke_ss, avg_roe, 0.8)
         rec("ROE 토글 시 산출 로직 재계산",
             all(near(x["v"], ea[k]) for x, k in zip(lga, ["excess", "evAll", "evCommon", "fair", "gap"])),
             (avg_roe, [(x["v"], round(ea[k], 1)) for x, k in zip(lga, ["excess", "evAll", "evCommon", "fair", "gap"])]))
@@ -325,7 +343,7 @@ async def main():
         await page.evaluate("window.__val.reset()")
         await page.wait_for_timeout(180)
         lgr_ = await dom_logic()
-        er_ = exp_logic(s_ss, 10.45, avg_roe, 0.8)  # 초기값 복원은 ROE 기준(avg) 유지
+        er_ = exp_logic(s_ss, ke_ss, avg_roe, 0.8)  # 초기값 복원은 ROE 기준(avg) 유지
         rec("초기값 복원 시 산출 로직도 복원",
             all(near(x["v"], er_[k]) for x, k in zip(lgr_, ["excess", "evAll", "evCommon", "fair", "gap"])),
             [(x["v"], round(er_[k], 1)) for x, k in zip(lgr_, ["excess", "evAll", "evCommon", "fair", "gap"])])
@@ -353,7 +371,7 @@ async def main():
         await page.evaluate("window.__val.reset()")
         await page.wait_for_timeout(120)
         reset = await page.evaluate("({f:document.getElementById('simFair').innerText, k:document.getElementById('keVal').innerText})")
-        rec("초기값 복원", reset["f"] == before and reset["k"].startswith("10.45"), (before, reset))
+        rec("초기값 복원", reset["f"] == before and reset["k"].startswith(f"{ke_ss:.2f}"), (before, reset))
 
         # ---------- 9. 미국 종목 상세 ----------
         await page.evaluate("window.__val.close(); window.__val.open('NVDA')")
@@ -379,8 +397,8 @@ async def main():
         await page.evaluate("window.__val.simCalc()")
         await page.wait_for_timeout(200)
         sim = await page.evaluate("window.__simResult")
-        # 예시: price 5만, shares 1천만, equity 3천억, ROE 12, Ke 10.45 — 기본 w=0.8 기준
-        eqv, rv, kv = 3e11, 0.12, 0.1045
+        # 예시: price 5만, shares 1천만, equity 3천억, ROE 12, Ke = KR 할인율 — 기본 w=0.8 기준
+        eqv, rv, kv = 3e11, 0.12, ke_kr / 100.0
         exp_sim = (eqv + eqv * (rv - kv) * (0.8 / (1 + kv - 0.8))) / 1e7
         rec("직접 입력 계산 일치(w=0.8)", sim and abs(sim["fair"] - exp_sim) < 1.0, (sim, exp_sim))
         rec("직접 입력 기본 w=0.8 표시", "w=0.8" in (await page.locator("#simRes").inner_text()), await page.locator("#simRes").inner_text())
@@ -389,13 +407,13 @@ async def main():
         # 시뮬레이터 산출 로직 요약
         lgsim = await dom_logic("simLogicBox")
         s_sim = {"equity": 3e11, "shares": 1e7, "treasury": 0, "prefMarketCap": 0, "price": 50000}
-        e_sim = exp_logic(s_sim, 10.45, 12.0, 0.8)
+        e_sim = exp_logic(s_sim, ke_kr, 12.0, 0.8)
         rec("시뮬레이터 산출 로직 5단계", len(lgsim) == 5, len(lgsim))
         rec("시뮬레이터 산출 로직 값 일치",
             all(near(x["v"], e_sim[k]) for x, k in zip(lgsim, ["excess", "evAll", "evCommon", "fair", "gap"])),
             [(x["v"], round(e_sim[k], 2)) for x, k in zip(lgsim, ["excess", "evAll", "evCommon", "fair", "gap"])])
-        rec("시뮬레이터 산출 로직 대입값(12%, 10.45%, 50,000원)",
-            "12.00%" in lgsim[0]["sub"] and "10.45%" in lgsim[0]["sub"] and "50,000원" in lgsim[4]["sub"],
+        rec(f"시뮬레이터 산출 로직 대입값(12%, {ke_kr:.2f}%, 50,000원)",
+            "12.00%" in lgsim[0]["sub"] and f"{ke_kr:.2f}%" in lgsim[0]["sub"] and "50,000원" in lgsim[4]["sub"],
             (lgsim[0]["sub"], lgsim[4]["sub"]))
         rec("시뮬레이터 우선주 없음 표시", "우선주 없음(0)" in lgsim[2]["sub"], lgsim[2]["sub"])
 

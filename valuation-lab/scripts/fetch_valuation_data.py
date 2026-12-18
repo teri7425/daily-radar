@@ -15,7 +15,9 @@ S-RIM 밸류에이션 데이터 수집기 (valuation-lab)
 값은 모두 '실제 조회값'이며, 산출 근거를 함께 기록한다.
   - 한국 재무 : WISEfn(comp.wisereport.co.kr) 연결재무제표(지배주주지분) + 연간 컨센서스 ROE
   - 한국 시세 : 네이버 금융(m.stock.naver.com)
-  - 미국 재무 : Nasdaq(api.nasdaq.com) 분기 재무상태표·연간 손익계산서·애널리스트 EPS 추정
+  - 미국 시세·시총 : Yahoo Finance (스크리너 시총 순위 + quoteSummary)
+  - 미국 재무 : SEC XBRL (data.sec.gov companyconcept — 자기자본·순이익, User-Agent 정책 준수)
+  - 미국 컨센서스 : Yahoo Finance earningsTrend(애널리스트 EPS 추정)
   - 미국 지수/금리 : Yahoo Finance
 
 사용법:
@@ -29,10 +31,12 @@ import concurrent.futures
 import datetime as dt
 import hashlib
 import html
+import http.cookiejar
 import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -468,40 +472,149 @@ def kr_detail(item, this_year):
     return out
 
 
-# ---------------------------------------------------------------- 4) 미국 종목
+# ---------------------------------------------------------------- 4) 미국 종목 (Yahoo Finance + SEC XBRL)
+# 2026-12-19 전환: api.nasdaq.com 접속 차단 → 미국 시세·시총·컨센서스는 Yahoo Finance,
+#   자기자본·순이익은 SEC XBRL(data.sec.gov)에서 수집. 출력 스키마는 기존 valuation.json과 동일.
 US_EXCLUDE_NAME = re.compile(
     r"(American Deposit|Depositary|\bADR\b|Warrant|Unit|Right|Preferred|Notes|ETF|Fund"
     r"|\bN\.V\.|\bplc\b|Taiwan Semiconductor)", re.I)
-# 미국 기업이 아닌 외국법인(20-F 제출, 현지통화 재무제표)은 달러 재무제표와 섞이지 않도록 제외
-SYMBOL_FIX = {"BRK/A": "BRK.B"}
+# 미국 본토 거래소(나스닥 NMS/NCM/NGM · NYSE NYQ · NYSE American ASE 등)만.
+# OTC(PNK/OQX)에는 외국 기업 ADR·비상장 대체물이 섞여 시총 순위가 오염된다.
+US_MAJOR_EXCHANGES = {"NMS", "NYQ", "NCM", "NGM", "ASE", "PCX", "BTS"}
+SYMBOL_FIX = {"BRK-B": "BRK.B", "BRK-A": "BRK.A", "BRK/A": "BRK.B"}
+
+# SEC 정책(https://www.sec.gov/os/accessing-edgar-data): 회사명·연락처가 담긴 User-Agent가 없으면 403.
+SEC_UA = "DailyRadarValuation/1.0 (teri7425@gmail.com)"
+SEC_OVERRIDE_FALLBACK = {"ANT": "0002130357", "SPCX": "0001181412"}  # company_tickers.json에 없을 때만
+SEC_MIN_INTERVAL = 0.12   # data.sec.gov 한도 10 req/s 이하
+_SEC_LAST_CALL = [0.0]
+_SEC_LOCK = threading.Lock()
 
 _SEC_TICKERS = None
 _FX_CACHE = {}
+_YAHOO = {"opener": None, "crumb": None}
+
+
+def _sec_throttle():
+    with _SEC_LOCK:
+        wait = SEC_MIN_INTERVAL - (time.time() - _SEC_LAST_CALL[0])
+        if wait > 0:
+            time.sleep(wait)
+        _SEC_LAST_CALL[0] = time.time()
+
+
+def sec_get(url, timeout=30, tries=3):
+    """SEC 요청 전용: 정책 준수 User-Agent + 호출 간격 제한."""
+    last = None
+    for i in range(tries):
+        _sec_throttle()
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": SEC_UA, "Accept": "*/*",
+                                                       "Accept-Encoding": "identity"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read().decode("utf-8", "ignore")
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(0.8 * (i + 1))
+    raise RuntimeError(f"SEC GET 실패 {url} :: {last}")
+
+
+# ---------------------------------------------------------------- Yahoo Finance (세션 쿠키 + crumb)
+def _yahoo_session(force=False):
+    if _YAHOO["opener"] is None or _YAHOO["crumb"] is None or force:
+        cj = http.cookiejar.CookieJar()
+        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+        op.addheaders = [("User-Agent", UA_DESKTOP), ("Accept", "*/*")]
+        try:
+            op.open("https://fc.yahoo.com", timeout=20).read()
+        except Exception:  # noqa: BLE001 — 404여도 세션 쿠키는 내려온다
+            pass
+        crumb = op.open("https://query1.finance.yahoo.com/v1/test/getcrumb", timeout=20).read().decode().strip()
+        if not crumb or "<" in crumb or len(crumb) > 40:
+            raise RuntimeError("Yahoo crumb 발급 실패")
+        _YAHOO["opener"] = op
+        _YAHOO["crumb"] = crumb
+    return _YAHOO["opener"], _YAHOO["crumb"]
+
+
+def yahoo_get_json(url, timeout=30, tries=3):
+    last = None
+    for i in range(tries):
+        op, crumb = _yahoo_session(force=(i > 0))
+        full = url + ("&" if "?" in url else "?") + "crumb=" + urllib.parse.quote(crumb)
+        try:
+            with op.open(full, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8", "ignore"))
+        except Exception as e:  # noqa: BLE001
+            last = e
+            if isinstance(e, urllib.error.HTTPError) and e.code in (401, 403):
+                _YAHOO["crumb"] = None
+            time.sleep(0.7 * (i + 1))
+    raise RuntimeError(f"Yahoo GET 실패 {url} :: {last}")
+
+
+def yahoo_quote_summary(sym, modules):
+    url = (f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/"
+           f"{urllib.parse.quote(sym)}?modules={modules}")
+    d = yahoo_get_json(url)
+    res = (d.get("quoteSummary") or {}).get("result") or []
+    return res[0] if res else {}
+
+
+def yahoo_screener_top(size=150):
+    """Yahoo 스크리너 — 미국 상장 주식을 시총(intradaymarketcap) 내림차순으로."""
+    body = {
+        "size": size, "offset": 0, "sortField": "intradaymarketcap", "sortType": "DESC",
+        "quoteType": "EQUITY",
+        "query": {"operator": "AND", "operands": [{"operator": "eq", "operands": ["region", "us"]}]},
+        "userId": "", "userIdType": "guid",
+    }
+    last = None
+    for i in range(3):
+        op, crumb = _yahoo_session(force=(i > 0))
+        req = urllib.request.Request(
+            "https://query1.finance.yahoo.com/v1/finance/screener?crumb=" + urllib.parse.quote(crumb),
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": UA_DESKTOP, "Accept": "*/*",
+                     "Origin": "https://finance.yahoo.com", "Referer": "https://finance.yahoo.com/"})
+        try:
+            with op.open(req, timeout=35) as r:
+                d = json.loads(r.read().decode("utf-8", "ignore"))
+            res = d["finance"]["result"][0]
+            return res.get("quotes") or []
+        except Exception as e:  # noqa: BLE001
+            last = e
+            _YAHOO["crumb"] = None
+            time.sleep(0.8 * (i + 1))
+    raise RuntimeError(f"Yahoo 스크리너 실패 :: {last}")
 
 
 def us_top(n=US_TOP_N):
-    url = ("https://api.nasdaq.com/api/screener/stocks?tableonly=true"
-           "&limit=10000&offset=0&download=true")
-    d = http_json(url, referer="https://www.nasdaq.com/market-activity/stocks/screener")
-    rows = d["data"]["rows"]
+    quotes = yahoo_screener_top(size=150)
     clean = []
-    for r in rows:
-        mc = num(r.get("marketCap"))
-        if not mc:
+    for q in quotes:
+        sym = q.get("symbol") or ""
+        name = q.get("longName") or q.get("shortName") or ""
+        mc = num(q.get("marketCap")) or num(q.get("intradaymarketcap"))
+        px = num(q.get("regularMarketPrice"))
+        if not mc or not px or q.get("quoteType") != "EQUITY":
             continue
-        name = r.get("name") or ""
-        sym = r.get("symbol") or ""
+        if (q.get("exchange") or "") not in US_MAJOR_EXCHANGES:
+            continue  # OTC·해외 거래소 제외
         if US_EXCLUDE_NAME.search(name):
             continue
-        if sym not in SYMBOL_FIX and "/" in sym:
-            continue
+        if (q.get("financialCurrency") or "USD").upper() != "USD":
+            continue  # 현지통화 재무제표(ADR·외국법인) 제외
         clean.append({
             "symbol": SYMBOL_FIX.get(sym, sym),
-            "name": re.sub(r"\s+(Common Stock|Class [A-Z].*|Capital Stock.*)$", "", name).strip(),
+            "yahooSymbol": sym,
+            "name": re.sub(r"\s+(Common Stock|Class [A-Z].*|Capital Stock.*)$", "", name).strip().rstrip(","),
             "marketCap": mc,
-            "price": num(r.get("lastsale")),
-            "changePct": num(r.get("pctchange")),
-            "sector": r.get("sector"),
+            "price": px,
+            "changePct": num(q.get("regularMarketChangePercent")),
+            "sector": q.get("sector"),
+            "exchange": q.get("exchange"),
+            "regularMarketTime": q.get("regularMarketTime"),
         })
     clean.sort(key=lambda x: x["marketCap"], reverse=True)
     seen = set()
@@ -509,7 +622,7 @@ def us_top(n=US_TOP_N):
     for c in clean:
         key = re.sub(r"[^a-z]", "", c["name"].split()[0].lower())
         if key in seen:
-            # 같은 회사의 다른 클래스(예: BRK/A vs BRK/B) → 시총이 큰 쪽 유지
+            # 같은 회사의 다른 클래스(예: GOOGL/GOOG, BRK.A/BRK.B) → 시총이 큰 쪽 유지
             continue
         seen.add(key)
         out.append(c)
@@ -518,57 +631,110 @@ def us_top(n=US_TOP_N):
     return out
 
 
-
 def fy_label(date_str):
-    """'9/26/2026' 또는 '2026-09-30' → '2026.09'"""
+    """'2026-09-26' → '2026.09'"""
     if not date_str:
         return ""
-    m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})$", date_str)
-    if m:
-        return f"{m.group(3)}.{int(m.group(1)):02d}"
-    m = re.match(r"^(\d{4})-(\d{2})", date_str)
+    m = re.match(r"^(\d{4})-(\d{2})", str(date_str))
     if m:
         return f"{m.group(1)}.{m.group(2)}"
-    return date_str
+    return str(date_str)
 
 
-def _rows_to_map(table):
-    mmp = {}
-    heads = table.get("headers", {})
-    for r in table.get("rows", []):
-        mmp[r.get("value1")] = [r.get(f"value{i}") for i in range(2, 6)]
-    return mmp, heads
+_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def fy_label_en(date_str):
+    """'2027-09-30' → 'Sep 2027' (컨센서스 회계연도 라벨)"""
+    if not date_str:
+        return ""
+    m = re.match(r"^(\d{4})-(\d{2})", str(date_str))
+    if not m:
+        return str(date_str)
+    mi = int(m.group(2))
+    return f"{_MON[mi - 1] if 1 <= mi <= 12 else m.group(2)} {m.group(1)}"
+
+
+def et_time(ts):
+    """regularMarketTime(epoch) → 'Dec 18, 2026 4:00 PM ET'"""
+    if not ts:
+        return None
+    try:
+        t = dt.datetime.fromtimestamp(int(ts), dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=-5)))
+    except Exception:  # noqa: BLE001
+        return None
+    h = t.hour % 12 or 12
+    return f"{_MON[t.month - 1]} {t.day}, {t.year} {h}:{t.minute:02d} {'AM' if t.hour < 12 else 'PM'} ET"
+
+
+def _days_since(date_str, today):
+    try:
+        d = dt.date.fromisoformat(str(date_str)[:10])
+    except Exception:  # noqa: BLE001
+        return None
+    return (today - d).days
 
 
 def sec_cik_map():
     global _SEC_TICKERS
     if _SEC_TICKERS is None:
-        body = http_get("https://www.sec.gov/files/company_tickers.json",
-                        ua="valuation-lab/1.0 (research script)")
-        raw = json.loads(body)
-        _SEC_TICKERS = {v["ticker"].upper(): str(v["cik_str"]).zfill(10) for v in raw.values()}
+        raw = json.loads(sec_get("https://www.sec.gov/files/company_tickers.json"))
+        m = {}
+        for v in raw.values():
+            t = str(v.get("ticker") or "").upper()
+            if t and v.get("cik_str") is not None:
+                m[t] = str(v["cik_str"]).zfill(10)
+        _SEC_TICKERS = m
     return _SEC_TICKERS
+
+
+def sec_cik(sym):
+    u = (sym or "").upper()
+    m = sec_cik_map()
+    cik = m.get(u) or m.get(u.replace(".", "-")) or m.get(u.replace("-", "."))
+    if cik:
+        return cik
+    # company_tickers.json에 없는 티커(신규 상장 등) → 로컬 보완 맵
+    if u in SEC_OVERRIDE_FALLBACK:
+        return SEC_OVERRIDE_FALLBACK[u]
+    p = os.path.join(HERE, "sec_cik_override.json")
+    if os.path.exists(p):
+        try:
+            with open(p, encoding="utf-8") as f:
+                o = {k.upper(): str(v).zfill(10) for k, v in json.load(f).items()}
+            return o.get(u)
+        except Exception:  # noqa: BLE001
+            return None
+    return None
 
 
 def sec_concept(cik, tax, tag):
     url = f"https://data.sec.gov/api/xbrl/companyconcept/CIK{cik}/{tax}/{tag}.json"
     try:
-        return http_json(url, ua="valuation-lab/1.0 (research script)")
+        return json.loads(sec_get(url))
     except Exception:  # noqa: BLE001
         return None
 
 
-def sec_latest(sym, tags, annual=False):
-    """SEC XBRL에서 (값, 기준일, 통화) 반환. annual=True면 1년치 손익만."""
-    cik = sec_cik_map().get(sym.upper()) or sec_cik_map().get(sym.upper().replace(".", "-"))
+def sec_latest(sym, tags, annual=False, instant=False):
+    """SEC XBRL에서 (값, 기준일, 단위) 반환.
+    annual=True → 1년치(300~430일) 손익, 없으면 최근 4개 분기 합(TTM).
+    instant=True → 시점 잔액(start 없는 항목)만.
+    후보 태그를 모두 훑어 **기준일이 가장 최근인 값**을 고른다(날짜가 같으면 tags 순서 우선).
+    (예: AVGO·V는 2019/2011년 이후 StockholdersEquity 태그가 멈춰 있고
+     StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest에 최신 값이 있다.)"""
+    cik = sec_cik(sym)
     if not cik:
         return None
-    for tax, tag in tags:
+    best = None  # ((end, -priority), result)
+    for prio, (tax, tag) in enumerate(tags):
         d = sec_concept(cik, tax, tag)
         if not d:
             continue
         for unit, arr in (d.get("units") or {}).items():
             rows = [e for e in arr if e.get("val") is not None and e.get("end")]
+            if instant:
+                rows = [e for e in rows if not e.get("start")]
             if annual:
                 year_rows, q_rows = [], []
                 for e in rows:
@@ -590,18 +756,25 @@ def sec_latest(sym, tags, annual=False):
                     # 연간 공시가 없으면 최근 4개 분기 합 = TTM
                     q_rows.sort(key=lambda e: (e["end"], e.get("filed", "")))
                     last4 = q_rows[-4:]
-                    return {"value": float(sum(float(x["val"]) for x in last4)),
+                    cand = {"value": float(sum(float(x["val"]) for x in last4)),
                             "asOf": last4[-1]["end"], "unit": unit,
                             "form": "TTM(4분기 합)", "tag": f"{tax}:{tag}"}
+                    key = (cand["asOf"], -prio)
+                    if best is None or key > best[0]:
+                        best = (key, cand)
+                    continue
                 else:
                     continue
             if not rows:
                 continue
             rows.sort(key=lambda e: (e["end"], e.get("filed", "")))
             last = rows[-1]
-            return {"value": float(last["val"]), "asOf": last["end"], "unit": unit,
+            cand = {"value": float(last["val"]), "asOf": last["end"], "unit": unit,
                     "form": last.get("form"), "tag": f"{tax}:{tag}"}
-    return None
+            key = (last["end"], -prio)
+            if best is None or key > best[0]:
+                best = (key, cand)
+    return best[1] if best else None
 
 
 def fx_to_usd(ccy):
@@ -632,109 +805,90 @@ def fx_to_usd(ccy):
 
 def us_detail(item):
     sym = item["symbol"]
+    ysym = item.get("yahooSymbol") or sym.replace(".", "-")
+    price = num(item.get("price"))
     out = {
         "market": "US", "ticker": sym, "name": item["name"], "currency": "USD",
-        "marketCap": item["marketCap"], "price": item["price"], "changePct": item["changePct"],
+        "marketCap": item["marketCap"], "price": price, "changePct": item.get("changePct"),
         "sector": item.get("sector"), "warnings": [], "equity": None, "equityAsOf": None,
         "prefMarketCap": 0, "treasury": 0, "roe": {"y0": None, "yn": None, "y1": None},
         "roeLabels": {}, "dataMissing": False,
     }
     w = out["warnings"]
-    price = out["price"]
-    try:
-        info = http_json(f"https://api.nasdaq.com/api/quote/{sym}/info?assetclass=stocks",
-                         referer=f"https://www.nasdaq.com/market-activity/stocks/{sym.lower()}")
-        pd = info["data"]["primaryData"]
-        price = num(pd.get("lastSalePrice")) or price
-        out["price"] = price
-        pct = str(pd.get("percentageChange", "")).replace("+", "").replace("%", "")
-        out["changePct"] = num(pct)
-        out["quoteTime"] = pd.get("lastTradeTimestamp")
-    except Exception as e:  # noqa: BLE001
-        w.append(f"시세 실패: {e}")
+    out["quoteTime"] = et_time(item.get("regularMarketTime"))
     shares = out["marketCap"] / price if price else None
     out["shares"] = int(round(shares)) if shares else None
 
-    # ---- 자기자본 : 나스닥 분기 재무상태표 → 없으면 SEC XBRL
-    eq_map = []
+    # ---- Yahoo quoteSummary: 컨센서스 EPS(earningsTrend) + 섹터(assetProfile)
+    est = []
     try:
-        bs = http_json(f"https://api.nasdaq.com/api/company/{sym}/financials?frequency=2",
-                       referer=f"https://www.nasdaq.com/market-activity/stocks/{sym.lower()}/financials")
-        bmap, bheads = _rows_to_map(bs["data"]["balanceSheetTable"])
-        eq_row = bmap.get("Total Equity") or bmap.get("Stockholders Equity") or []
-        dates = [bheads.get(f"value{i}") for i in range(2, 6)]
-        eq_map = [(d_, num(v)) for d_, v in zip(dates, eq_row) if num(v) is not None]
-        if eq_map:
-            out["equity"] = eq_map[0][1] * 1000  # 천 달러 → 달러
-            out["equityAsOf"] = eq_map[0][0]
-            out["equitySource"] = "나스닥 분기 재무상태표"
+        qs = yahoo_quote_summary(ysym, "earningsTrend,assetProfile")
+        for row in (qs.get("earningsTrend") or {}).get("trend") or []:
+            if row.get("period") not in ("0y", "+1y"):
+                continue
+            avg = ((row.get("earningsEstimate") or {}).get("avg") or {}).get("raw")
+            if avg is None:
+                continue
+            est.append({"period": row["period"], "endDate": row.get("endDate"), "eps": float(avg)})
+        est.sort(key=lambda r: 0 if r["period"] == "0y" else 1)
+        if not out.get("sector"):
+            out["sector"] = (qs.get("assetProfile") or {}).get("sector")
+        if not est:
+            w.append("애널리스트 EPS 추정 없음(Yahoo)")
     except Exception as e:  # noqa: BLE001
-        w.append(f"나스닥 재무상태표 없음: {e}")
+        w.append(f"Yahoo 컨센서스 조회 실패: {e}")
 
-    # ---- 손익(연간)
-    ni_last = ni_date = ni_currency = None
-    try:
-        is_ = http_json(f"https://api.nasdaq.com/api/company/{sym}/financials?frequency=1",
-                        referer=f"https://www.nasdaq.com/market-activity/stocks/{sym.lower()}/financials")
-        imap, iheads = _rows_to_map(is_["data"]["incomeStatementTable"])
-        ni = [num(v) for v in (imap.get("Net Income Applicable to Common Shareholders")
-                               or imap.get("Net Income") or [])]
-        dts = [iheads.get(f"value{i}") for i in range(2, 6)]
-        pairs = [(d_, v) for d_, v in zip(dts, ni) if v is not None]
-        if pairs:
-            ni_date, ni_last = pairs[0]
-            ni_last = ni_last * 1000  # 나스닥은 천 달러 단위 → 달러
-            ni_currency = "USD"
-    except Exception as e:  # noqa: BLE001
-        w.append(f"나스닥 손익계산서 없음: {e}")
+    # ---- 자기자본 B₀ : SEC XBRL (지배주주지분 우선, 최근 분기 잔액)
+    sec_eq = sec_latest(sym, [("us-gaap", "StockholdersEquity"),
+                              ("us-gaap", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"),
+                              ("ifrs-full", "EquityAttributableToOwnersOfParent"),
+                              ("ifrs-full", "Equity")], instant=True)
+    if sec_eq:
+        ccy = {"USD": "USD", "TWD": "TWD", "EUR": "EUR", "GBP": "GBP"}.get(sec_eq["unit"].upper(), sec_eq["unit"])
+        rate = fx_to_usd(ccy)
+        if rate:
+            out["equity"] = sec_eq["value"] * rate
+            out["equityAsOf"] = sec_eq["asOf"]
+            out["equitySource"] = (f"SEC XBRL({sec_eq['form']})" if ccy == "USD"
+                                   else f"SEC XBRL({sec_eq['form']}, {ccy}→USD 환산)")
+            if ccy != "USD":
+                out["equityLocal"] = {"value": sec_eq["value"], "currency": ccy, "fxToUsd": rate}
+            age = _days_since(sec_eq["asOf"], dt.date.today())
+            if age is not None and age > 200:
+                w.append(f"자기자본 기준일 {sec_eq['asOf']} (SEC 최신 공시, {age}일 경과)")
+        else:
+            w.append("자기자본 통화 환산 실패")
+    else:
+        w.append("SEC XBRL 자기자본 없음")
 
-    if out["equity"] is None:
-        sec = sec_latest(sym, [("us-gaap", "StockholdersEquity"),
-                               ("us-gaap", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"),
-                               ("ifrs-full", "EquityAttributableToOwnersOfParent"),
-                               ("ifrs-full", "Equity")])
-        if sec:
-            ccy = {"USD": "USD", "TWD": "TWD", "EUR": "EUR", "GBP": "GBP"}.get(sec["unit"].upper(), sec["unit"])
-            rate = fx_to_usd(ccy)
-            if rate:
-                out["equity"] = sec["value"] * rate
-                out["equityAsOf"] = sec["asOf"]
-                out["equitySource"] = f"SEC XBRL({sec['form']}, {ccy}→USD 환산)"
-                out["equityLocal"] = {"value": sec["value"], "currency": ccy, "fxToUsd": rate}
-                w.append(f"나스닥 재무제표 없어 SEC 공시값 사용({sec['asOf']}, {ccy}→USD 환산)")
-            else:
-                w.append("자기자본 통화 환산 실패")
-        if ni_last is None:
-            secni = sec_latest(sym, [("us-gaap", "NetIncomeLoss"), ("ifrs-full", "ProfitLoss")], annual=True)
-            if secni:
-                rate = fx_to_usd(secni["unit"])
-                if rate:
-                    ni_last = secni["value"] * rate
-                    ni_date = secni["asOf"]
-                    w.append(f"순이익도 SEC 값 사용({secni['asOf']}, 전액 달러 환산)")
+    # ---- 순이익(직전 회계연도) : SEC XBRL
+    ni_last = ni_date = None
+    sec_ni = sec_latest(sym, [("us-gaap", "NetIncomeLoss"), ("ifrs-full", "ProfitLoss")], annual=True)
+    if sec_ni:
+        rate = fx_to_usd(sec_ni["unit"])
+        if rate:
+            ni_last = sec_ni["value"] * rate
+            ni_date = sec_ni["asOf"]
+    else:
+        w.append("SEC XBRL 순이익 없음")
 
     # 직전 회계연도 ROE
     roe_last = None
     if ni_last is not None and out["equity"]:
         roe_last = ni_last / out["equity"] * 100
 
-    # 컨센서스 EPS → ROE
-    try:
-        fc = http_json(f"https://api.nasdaq.com/api/analyst/{sym}/earnings-forecast",
-                       referer=f"https://www.nasdaq.com/market-activity/stocks/{sym.lower()}/earnings")
-        rows = (fc["data"].get("yearlyForecast") or {}).get("rows") or []
-        rows = [r for r in rows if r.get("consensusEPSForecast") is not None]
-        bps = out["equity"] / out["shares"] if out.get("equity") and out.get("shares") else None
-        if bps and rows:
-            out["roe"]["y0"] = round(rows[0]["consensusEPSForecast"] / bps * 100, 2)
-            out["roeLabels"]["y0"] = rows[0]["fiscalEnd"] + "(E)"
-            if len(rows) >= 2:
-                out["roe"]["yn"] = round(rows[1]["consensusEPSForecast"] / bps * 100, 2)
-                out["roeLabels"]["yn"] = rows[1]["fiscalEnd"] + "(E)"
-            out["roeSource"] = "컨센서스 EPS÷BPS(나스닥)"
-            out["epsEst"] = [{"fy": r["fiscalEnd"], "eps": r["consensusEPSForecast"]} for r in rows[:3]]
-    except Exception as e:  # noqa: BLE001
-        w.append(f"EPS 컨센서스 없음: {e}")
+    # 컨센서스 EPS → ROE (EPS ÷ BPS)
+    bps = out["equity"] / out["shares"] if out.get("equity") and out.get("shares") else None
+    if bps and est:
+        y0 = est[0]
+        out["roe"]["y0"] = round(y0["eps"] / bps * 100, 2)
+        out["roeLabels"]["y0"] = fy_label_en(y0["endDate"]) + "(E)"
+        if len(est) >= 2:
+            yn = est[1]
+            out["roe"]["yn"] = round(yn["eps"] / bps * 100, 2)
+            out["roeLabels"]["yn"] = fy_label_en(yn["endDate"]) + "(E)"
+        out["roeSource"] = "컨센서스 EPS÷BPS(Yahoo)"
+        out["epsEst"] = [{"fy": fy_label_en(r["endDate"]), "eps": round(r["eps"], 2)} for r in est]
 
     if roe_last is not None:
         out["roe"]["y1"] = round(roe_last, 2)

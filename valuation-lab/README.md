@@ -33,18 +33,19 @@ w = 1.0 / 0.9 / 0.8 / 0.7  (기본 선택 0.8)
 | 할인율 US | Yahoo Finance `^TNX`(미 10년물) + **ERP 5.0%p** | 2026-11-27: 4.90% + 5.0%p = 9.90% |
 | 한국 시세·시총 | 네이버 금융 `m.stock.naver.com` | 보통주 기준, 우선주는 같은 앞 5자리 코드로 합산 |
 | 한국 재무·컨센서스 | WISEfn `comp.wisereport.co.kr` | 지배주주자본(분기), 연간 ROE(실적/컨센서스), 발행주식수, 자사주 |
-| 미국 시세·재무 | Nasdaq `api.nasdaq.com` | 분기 재무상태표(Total Equity), 연간 손익, 애널리스트 EPS 추정 |
-| 미국 보조 | SEC XBRL `data.sec.gov` | 나스닥에 재무제표가 없는 종목(예: XOM)만 |
+| 미국 시세·시총 | Yahoo Finance | 스크리너(시총 `intradaymarketcap` 내림차순, 미국 본토 거래소·USD 재무제표 기업만) + quoteSummary |
+| 미국 재무 | SEC XBRL `data.sec.gov` | 자기자본(분기 잔액)·순이익(연간, 없으면 TTM 4분기 합). User-Agent `DailyRadarValuation/1.0 (teri7425@gmail.com)` 필수 |
+| 미국 컨센서스 | Yahoo Finance `earningsTrend` | 애널리스트 EPS 추정(0y·+1y) → EPS ÷ BPS로 ROE 환산 |
 | 지수 | 네이버 금융(코스피/코스닥), Yahoo Finance(S&P500·NASDAQ100·SOX) | |
 
 ### 계산 세부
 
 - **한국**: `B₀` = WISEfn 분기 `자본총계(지배)` 최근 실제 분기. `ROE` = WISEfn 연간 `ROE(%)`(Y-1 실적 / Y·Y+1 컨센서스).
   `발행주식수` = WISEfn `발행주식수(보통주)`, `자기주식` = WISEfn 주요주주 표의 `자사주`.
-- **미국**: `B₀` = 나스닥 분기 `Total Equity`. `발행주식수` = 시총 ÷ 주가(자기주식 차감 후 유통 기준).
-  `ROE` = 컨센서스 EPS ÷ 현재 BPS(추정 연도), Y-1은 직전 회계연도 순이익 ÷ 연말 자기자본.
-  → 미국은 ROE를 **EPS/BPS로 유도**하므로 `roeSource`에 `컨센서스 EPS÷BPS(나스닥)`으로 표기한다.
-- 외국법인 ADR(TSM·ASML 등)은 현지통화 재무제표와 달러 시총이 섞여 제외했다. 신규 상장으로 재무 공시가 없는 종목(예: ANT)은 목록에 두되 `S-RIM 계산 불가`로 표시한다.
+- **미국**: `B₀` = SEC XBRL `StockholdersEquity`(없거나 최신이 아니면 `…IncludingPortionAttributableToNoncontrollingInterest`)의 가장 최근 분기 잔액. `발행주식수` = 시총 ÷ 주가. `ROE` = Yahoo 컨센서스 EPS ÷ 현재 BPS(추정 연도), Y-1은 직전 회계연도 순이익(SEC) ÷ 자기자본.
+  → 미국은 ROE를 **EPS/BPS로 유도**하므로 `roeSource`에 `컨센서스 EPS÷BPS(Yahoo)`로 표기한다.
+  2026-12-19 이전에는 Nasdaq `api.nasdaq.com`을 썼으나 접속 차단으로 Yahoo Finance + SEC XBRL로 전환했다.
+- 외국법인 ADR(TSM·ASML 등)은 현지통화 재무제표와 달러 시총이 섞여 제외했다(미국 본토 거래소·`financialCurrency=USD` 기업만 포함). 신규 상장으로 재무 공시가 없는 종목(예: ANT)은 목록에 두되 `S-RIM 계산 불가`로 표시한다.
 
 ## 검증
 
@@ -54,6 +55,7 @@ LD_LIBRARY_PATH=/workspace/work/runtime/lib:/workspace/.qa/sys/usr/lib/x86_64-li
 ```
 
 390×844 기준: 콘솔/페이지 에러 0, 가로 넘침 0px, 한국 30·미국 30 로드, 검색·정렬, 상세 모델·ROE 토글·슬라이더·초기값 복원, 산출 로직 5단계 표시·동적 갱신(w/ROE 토글/슬라이더)·값 일치, 직접 입력 계산, 스크린샷(`downloads/valuation-lab-home.png`, `-detail.png`, `-logic-detail.png`)까지 확인한다.
+기대값(할인율·Ke·ROE·주식수·적정주가)은 전일 상수가 아니라 `data/valuation.json`에서 읽는다. `index.html`이 `../lock.js`를 불러오므로 `_qa.py`는 저장소 루트를 정적 서버로 열고 `/valuation-lab/index.html`로 접속한다.
 
 ## 배포 (사용자 승인 후)
 
