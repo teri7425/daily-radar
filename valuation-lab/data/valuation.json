@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-19T08:32:33+09:00",
- "asOfDate": "2026-12-19",
+ "generatedAt": "2026-12-20T05:59:56+09:00",
+ "asOfDate": "2026-12-20",
  "title": "S-RIM Valuation Lab",
  "rates": {
   "kr": {
@@ -62,7 +62,7 @@
    "id": "SOX",
    "name": "SOX(반도체)",
    "value": 10194.412,
-   "changePct": 0.141,
+   "changePct": 0.142,
    "asOf": "2026-12-18 17:15 ET",
    "source": "Yahoo Finance"
   }
@@ -1237,7 +1237,7 @@
    "treasury": 0,
    "roe": {
     "y0": 35.44,
-    "yn": 27.02,
+    "yn": 27.01,
     "y1": 19.51
    },
    "roeLabels": {
@@ -1257,7 +1257,7 @@
     },
     {
      "fy": "Dec 2027",
-     "eps": 14.89
+     "eps": 14.88
     }
    ],
    "per": 26.28,
@@ -1327,7 +1327,7 @@
    "treasury": 0,
    "roe": {
     "y0": 31.7,
-    "yn": 38.3,
+    "yn": 38.32,
     "y1": 28.43
    },
    "roeLabels": {
@@ -1347,7 +1347,7 @@
     },
     {
      "fy": "Jun 2028",
-     "eps": 24.26
+     "eps": 24.28
     }
    ],
    "per": 25.1,
@@ -1372,7 +1372,7 @@
    "treasury": 0,
    "roe": {
     "y0": 22.55,
-    "yn": 18.84,
+    "yn": 18.85,
     "y1": 21.97
    },
    "roeLabels": {
@@ -1392,7 +1392,7 @@
     },
     {
      "fy": "Dec 2027",
-     "eps": 10.69
+     "eps": 10.7
     }
    ],
    "per": 21.21,
@@ -1493,7 +1493,7 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 84.05,
+    "y0": 84.01,
     "yn": 130.51,
     "y1": 5.24
    },
@@ -1510,7 +1510,7 @@
    "epsEst": [
     {
      "fy": "Oct 2026",
-     "eps": 19.76
+     "eps": 19.75
     },
     {
      "fy": "Oct 2027",
@@ -1583,8 +1583,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 7.66,
-    "yn": 9.6,
+    "y0": 7.64,
+    "yn": 9.54,
     "y1": 4.32
    },
    "roeLabels": {
@@ -1604,7 +1604,7 @@
     },
     {
      "fy": "Dec 2027",
-     "eps": 2.17
+     "eps": 2.15
     }
    ],
    "per": 403.3,
@@ -1753,7 +1753,7 @@
    "ticker": "MU",
    "name": "Micron Technology, Inc.",
    "currency": "USD",
-   "marketCap": 915176947712.0,
+   "marketCap": 911726346240.0,
    "price": 806.37,
    "changePct": -6.215327,
    "sector": "Technology",
@@ -1763,8 +1763,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 111.02,
-    "yn": 125.23,
+    "y0": 110.77,
+    "yn": 126.48,
     "y1": 46.13
    },
    "roeLabels": {
@@ -1774,21 +1774,21 @@
    },
    "dataMissing": false,
    "quoteTime": "Dec 18, 2026 4:00 PM ET",
-   "shares": 1134934271,
+   "shares": 1130655092,
    "equitySource": "SEC XBRL(10-Q)",
    "roeSource": "컨센서스 EPS÷BPS(Yahoo)",
    "epsEst": [
     {
      "fy": "Aug 2027",
-     "eps": 180.18
+     "eps": 180.45
     },
     {
      "fy": "Aug 2028",
-     "eps": 203.25
+     "eps": 206.04
     }
    ],
-   "per": 10.77,
-   "pbr": 4.97,
+   "per": 10.73,
+   "pbr": 4.95,
    "ke": 9.98,
    "fiscalYear": 2026,
    "hasEstimates": true
@@ -1854,7 +1854,7 @@
    "treasury": 0,
    "roe": {
     "y0": 17.02,
-    "yn": 18.29,
+    "yn": 18.27,
     "y1": 15.31
    },
    "roeLabels": {
@@ -1874,7 +1874,7 @@
     },
     {
      "fy": "Dec 2027",
-     "eps": 25.64
+     "eps": 25.62
     }
    ],
    "per": 14.17,
@@ -1898,8 +1898,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 77.6,
-    "yn": 88.53,
+    "y0": 77.59,
+    "yn": 88.54,
     "y1": 65.09
    },
    "roeLabels": {
@@ -1943,8 +1943,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 20.77,
-    "yn": 18.72,
+    "y0": 20.71,
+    "yn": 18.7,
     "y1": 16.77
    },
    "roeLabels": {
@@ -1960,11 +1960,11 @@
    "epsEst": [
     {
      "fy": "Dec 2026",
-     "eps": 13.53
+     "eps": 13.49
     },
     {
      "fy": "Dec 2027",
-     "eps": 12.2
+     "eps": 12.18
     }
    ],
    "per": 14.12,
@@ -2304,7 +2304,7 @@
    "treasury": 0,
    "roe": {
     "y0": 12.26,
-    "yn": 5.93,
+    "yn": 6.19,
     "y1": 1.07
    },
    "roeLabels": {
@@ -2324,7 +2324,7 @@
     },
     {
      "fy": "Jul 2028",
-     "eps": 2.07
+     "eps": 2.16
     }
    ],
    "per": 1305.27,
@@ -2484,7 +2484,7 @@
    "treasury": 0,
    "roe": {
     "y0": 15.32,
-    "yn": 48.85,
+    "yn": 48.7,
     "y1": 40.66
    },
    "roeLabels": {
@@ -2504,7 +2504,7 @@
     },
     {
      "fy": "Dec 2027",
-     "eps": 8.9
+     "eps": 8.87
     }
    ],
    "per": 18.37,
