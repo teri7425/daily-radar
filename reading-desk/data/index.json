@@ -1,6 +1,6 @@
 {
   "app": "Growth & Reading Desk",
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "rotation": [
     { "wd": 1, "day": "월", "short": "투자", "theme": "투자·거시경제", "desc": "최신 베스트셀러 · 투자 고전" },
     { "wd": 2, "day": "화", "short": "AI·테크", "theme": "AI·테크·미래변화", "desc": "최신 트렌드 신간" },
@@ -11,6 +11,18 @@
     { "wd": 0, "day": "일", "short": "주간 회고", "theme": "주간 사색 & 6일 문장 회고", "desc": "고전·에세이" }
   ],
   "issues": [
+    {
+      "date": "2026-12-20",
+      "episode": 7,
+      "weekday": "일",
+      "theme": "주간 사색 & 6일 문장 회고",
+      "tag": "고전",
+      "mainTitle": "에세",
+      "mainAuthor": "미셸 드 몽테뉴",
+      "pairTitle": "논어",
+      "pairTag": "고전",
+      "quoteCount": 3
+    },
     {
       "date": "2026-12-19",
       "episode": 6,
