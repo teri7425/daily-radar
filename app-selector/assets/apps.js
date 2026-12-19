@@ -1,4 +1,4 @@
-/* App Council — 보유 앱 인벤토리 (2026-12-16 기준 39종)
+/* App Council — 보유 앱 인벤토리 (2026-12-19 기준 40종)
    repo: teri7425/daily-radar (Family Desk만 별도 family 저장소, Portfolio Desk는 피클 비공개 미니앱)
    모두 단일 HTML, 390px 모바일 PWA (일부는 Firebase 실시간 동기화)
    url   = 실제 라이브 주소( https://teri7425.github.io/daily-radar/... )
@@ -78,6 +78,9 @@ window.AC_APPS = [
   { name: 'AI 매거진 데스크', path: '/ai-magazine/', url: 'https://teri7425.github.io/daily-radar/ai-magazine/', domain: '트렌드·콘텐츠', auto: '매일 09:00·일요일 결산',
     role: '인스타·AI 매거진 카드를 일자별로 아카이브하고 전체 검색·영구 찜을 제공한다.',
     tags: ['AI사례', '아카이브', '검색'] },
+  { name: 'Economy & Insight Brief', path: '/economy-brief/', url: 'https://teri7425.github.io/daily-radar/economy-brief/', domain: '트렌드·콘텐츠', auto: '평일 09:30 자동',
+    role: '손경제·교양이를 부탁해와 경제 유튜브 11채널을 P1~P3 우선순위로 정리한 경제·인사이트 브리핑. 수치의 의미·적용 포인트·링크 즉시 요약, Gemini 요약.',
+    tags: ['경제브리핑', '유튜브요약', '우선순위', '자동갱신'] },
   { name: 'AI Weekly 5min', path: '/ai-weekly/', url: 'https://teri7425.github.io/daily-radar/ai-weekly/', domain: '트렌드·콘텐츠', auto: '매주 일 10:00 자동',
     role: '5분 카드컷 15장과 아이디어 제품화 5건. 찜과 메모.',
     tags: ['AI뉴스', '카드컷', '제품화', '주간'] },

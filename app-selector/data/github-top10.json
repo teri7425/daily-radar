@@ -1,117 +1,117 @@
 {
-  "updatedAt": "2026-12-16 09:15 KST",
-  "basis": "GitHub Search API — ① 최근 3주 내 생성(created:>2026-11-25) 스타순 상위에서 내 앱에 붙일 각도가 있는 5개 ② 스타 1만+ · 최근 푸시(stars:>10000 pushed:>2026-12-02) 중 업무·AI 거버넌스·앱 유지보수에 각도가 있는 5개",
-  "note": "스타 수는 2026-12-16 09:15 KST 조회값입니다. 화면의 '↻ 실시간 재조회'를 누르면 api.github.com에서 지금 값을 다시 받아 순위를 매깁니다.",
+  "updatedAt": "2026-12-19 09:15 KST",
+  "basis": "GitHub Search API — ① 최근 3주 내 생성(created:>2026-11-28) 스타순 상위에서 내 앱에 붙일 각도가 있는 5개 ② 스타 1만+ · 최근 푸시(stars:>10000 pushed:>2026-12-05)와 12/19 GitHub Trending에서 업무·AI 거버넌스·앱 유지보수에 각도가 있는 5개",
+  "note": "스타 수는 2026-12-19 09:15 KST 조회값입니다. 화면의 '↻ 실시간 재조회'를 누르면 api.github.com에서 지금 값을 다시 받아 순위를 매깁니다.",
   "items": [
     {
       "rank": 1,
       "kind": "급상승",
       "repo": "wrong-nebula/sculta",
       "url": "https://github.com/wrong-nebula/sculta",
-      "stars": 28302,
+      "stars": 32295,
       "lang": "Rust",
       "created": "2026-12-02",
       "summaryKo": "1.2MB짜리 순수 Rust 3D 형상 모델링 엔진. 헤드리스 Blender를 대신해 CLI와 MCP 서버를 함께 내놓아 AI 에이전트가 직접 형상을 만들고 내보낸다.",
-      "appAngle": "무거운 엔진 없이 작은 코어 하나에 도구만 노출하는 구조 — 감사 도면·조직도·절차 흐름도 같은 그림 산출물을 앱이 코드로 그려 내보내는 쪽에 붙인다."
+      "appAngle": "무거운 엔진 없이 작은 코어 하나에 도구만 노출하는 구조 — 절차서·조직도·도면을 앱이 코드로 그려 PNG/SVG로 내보내는 쪽에 붙인다."
     },
     {
       "rank": 2,
       "kind": "급상승",
+      "repo": "walidboulanouar/freefall",
+      "url": "https://github.com/walidboulanouar/freefall",
+      "stars": 30589,
+      "lang": "Python",
+      "created": "2026-12-15",
+      "summaryKo": "말하면 화면을 클릭해 주는 macOS 음성+화면 에이전트. OpenAI Skydive의 대표 오픈소스 대안으로 어떤 모델이든 붙일 수 있고 12월 15일에 나왔다.",
+      "appAngle": "음성으로 시키되 실행 전에 '무엇을·어디에·얼마'를 한 장으로 띄우고 확인을 눌러야 진행 — 현장 점검 음성 메모가 질의서 초안으로 넘어가는 관문의 본보기."
+    },
+    {
+      "rank": 3,
+      "kind": "급상승",
       "repo": "tiann/iDroid",
       "url": "https://github.com/tiann/iDroid",
-      "stars": 13968,
+      "stars": 16250,
       "lang": "C++",
       "created": "2026-12-09",
       "summaryKo": "안드로이드 폰에서 iOS 앱을 그대로 띄우는 프로젝트. '앱을 열면 그 안이 iOS'라는 한 줄로 요약한다.",
       "appAngle": "당장 붙일 각도는 약하지만, 기기를 바꿀 때 아이폰 전용 일정·건강 앱에 갇힌 기록을 어떻게 옮기는지 점검하는 참고로 둔다."
     },
     {
-      "rank": 3,
-      "kind": "급상승",
-      "repo": "gary23w/f-ck_data_brokers",
-      "url": "https://github.com/gary23w/f-ck_data_brokers",
-      "stars": 9287,
-      "lang": "Python",
-      "created": "2026-11-26",
-      "summaryKo": "데이터 브로커에 내 정보 삭제·거부 요청을 대신 보내는 무료 오픈소스 스크립트. 12월 15일까지 계속 갱신되고 있다.",
-      "appAngle": "내 이름·번호로 가입한 곳과 브로커를 표로 만들고, 삭제 요청 발송일·응답·재요청 기한을 남기는 생활 개인정보 대장 — 요청은 한 번으로 끝나지 않는다."
-    },
-    {
       "rank": 4,
       "kind": "급상승",
-      "repo": "LewisOrton/tailremote",
-      "url": "https://github.com/LewisOrton/tailremote",
-      "stars": 7215,
-      "lang": "C",
-      "created": "2026-12-02",
-      "summaryKo": "0.5MB짜리 네이티브 호스트 하나로 Tailscale·LAN 위에서 도는 초저지연 원격 데스크톱.",
-      "appAngle": "사무실 PC 화면을 폰에서 '보기만' 하는 창 — 전표·결재 화면을 열어 확인하고 승인은 따로 남기는 식으로 용도를 좁혀 쓴다."
+      "repo": "HKUDS/Game-Anything",
+      "url": "https://github.com/HKUDS/Game-Anything",
+      "stars": 8384,
+      "lang": "JavaScript",
+      "created": "2026-12-06",
+      "summaryKo": "배우고 싶은 것을 AI로 인터랙티브 게임으로 바꿔 주는 도구. '놀면서 무엇이든 배운다'를 내걸고 npx 한 줄로 시작한다.",
+      "appAngle": "오늘 읽은 경제 브리핑의 핵심 숫자 3개를 빈칸·O/X·내 말로 설명 문제로 바꿔 되묻는 3분 복습 카드 — 읽고 지나가는 브리핑에 되묻는 자리를 붙인다."
     },
     {
       "rank": 5,
       "kind": "급상승",
-      "repo": "walidboulanouar/freefall",
-      "url": "https://github.com/walidboulanouar/freefall",
-      "stars": 6520,
+      "repo": "51bodila/quant-trading-math",
+      "url": "https://github.com/51bodila/quant-trading-math",
+      "stars": 4095,
       "lang": "Python",
-      "created": "2026-12-15",
-      "summaryKo": "말하면 화면을 클릭해 주는 macOS 음성+화면 에이전트. 어떤 모델이든 붙일 수 있고 12월 15일에 나왔다.",
-      "appAngle": "음성으로 시키고 실행 전에 화면 한 장으로 확인 — '무엇을·어디에·얼마'를 띄우고 예를 눌러야 실행되는 승인 창의 본보기."
+      "created": "2026-12-09",
+      "summaryKo": "퀀트 거래의 수학 10단계·공식 50개를 검증된 Python 함수 148개로 정리한 학습 저장소. 면접 문제도 들어 있다.",
+      "appAngle": "PER·PBR·ROE·듀레이션 공식에 내 종목 숫자를 넣어 손으로 검산하고 '어느 가정이 값을 바꾸는지' 남기는 투자 공식 손계산 노트."
     },
     {
       "rank": 6,
       "kind": "인기",
-      "repo": "tt-a1i/archify",
-      "url": "https://github.com/tt-a1i/archify",
-      "stars": 110951,
-      "lang": "JavaScript",
-      "created": "2026-04-15",
-      "summaryKo": "아이디어·기획·코드베이스를 인터랙티브 HTML 다이어그램 10종과 1페이지 답으로 바꾸는 에이전트 스킬. 이번 주 +5,253★.",
-      "appAngle": "절차서·규정 텍스트를 업무 흐름도 한 장으로 — 다만 그림 품질은 에이전트가 쓴 JSON에 달려 있어 원본 JSON을 함께 보관해야 나중에 고친다."
+      "repo": "mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills",
+      "stars": 352029,
+      "lang": "Shell",
+      "created": "2026-02-03",
+      "summaryKo": "실제 엔지니어링용 에이전트 스킬 모음. '바이브 코딩'이 아니라 일하는 방식으로 스킬을 쓰게 하는 설정으로 오늘 Trending 1위(+1,243★/일)다.",
+      "appAngle": "반복해서 다시 쓰는 요청문을 스킬 카드로 저장해 두고, 고르면 오늘 날짜·대상만 채워 복사하는 보관함 — 대화 속에 묻힌 잘 쓴 지시문을 꺼내 쓴다."
     },
     {
       "rank": 7,
       "kind": "인기",
-      "repo": "koala73/worldmonitor",
-      "url": "https://github.com/koala73/worldmonitor",
-      "stars": 94995,
-      "lang": "TypeScript",
-      "created": "2026-01-08",
-      "summaryKo": "지정학·분쟁·해운·에너지를 실시간으로 모으는 오픈소스 글로벌 인텔리전스 대시보드. REST API와 MCP 서버를 함께 제공한다.",
-      "appAngle": "이벤트→원자재→섹터→내 종목 순서로 1홉씩 전이 경로를 그리는 지도 — 지표의 시차 상관이 아니라 '사건'에서 출발한다."
+      "repo": "obra/superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "stars": 340427,
+      "lang": "Shell",
+      "created": "2025-10-09",
+      "summaryKo": "에이전트가 쓰는 스킬과 작업 방법론을 하나로 묶은 오픈소스 프레임워크. Claude Code·Codex·Gemini CLI 등 15개 도구에서 돈다.",
+      "appAngle": "앱 유지보수 절차(검증→배포→라이브 확인)를 체크리스트 스킬로 고정해 두고, 빠뜨리면 다음 단계로 못 넘어가게 하는 흐름."
     },
     {
       "rank": 8,
       "kind": "인기",
-      "repo": "cloudflare/security-audit-skill",
-      "url": "https://github.com/cloudflare/security-audit-skill",
-      "stars": 88000,
-      "lang": "JavaScript",
-      "created": "2026-06-18",
-      "summaryKo": "여러 단계로 나눠 보안 감사를 돌리고, 결과를 독립 검증한 기계가 읽는 형식으로 내놓는 코딩 에이전트 스킬.",
-      "appAngle": "앱 39종을 스크립트로 훑어 규칙 위반 수를 세고 0이 아니면 배포를 멈추는 게이트 — '규정에 적었다' 대신 '검사가 통과시켰다'를 증적으로 남긴다."
+      "repo": "paperclipai/paperclip",
+      "url": "https://github.com/paperclipai/paperclip",
+      "stars": 122936,
+      "lang": "TypeScript",
+      "created": "2026-03-02",
+      "summaryKo": "직장에서 AI 에이전트 여러 개를 한 화면에서 관리하는 오픈소스 앱. 각 에이전트에 맡긴 일과 상태를 모아 본다.",
+      "appAngle": "내 자동화 40여 종의 신분증 — 이름, 하는 일, 읽는 데이터, 사람 승인 없이는 못 하는 행동, 마지막 실행을 한 장씩 적어 두는 명부."
     },
     {
       "rank": 9,
       "kind": "인기",
-      "repo": "hindsightai/hindsight",
-      "url": "https://github.com/hindsightai/hindsight",
-      "stars": 73691,
-      "lang": "Python",
-      "created": "2025-10-30",
-      "summaryKo": "에이전트가 경험에서 배우는 기억 구조. 무엇을 기억하고 무엇을 버릴지 스스로 조정한다.",
-      "appAngle": "틀린 표현을 문장 카드가 아니라 '장면'으로 저장해, 같은 상황이 다시 오면 먼저 꺼내 주는 학습 앱 — 3·7·21일 뒤 비슷한 장면으로 재등장."
+      "repo": "openai/plugins",
+      "url": "https://github.com/openai/plugins",
+      "stars": 11994,
+      "lang": "JavaScript",
+      "created": "2026-03-04",
+      "summaryKo": "Codex용 플러그인 예제 모음. 플러그인마다 매니페스트와 스킬·에이전트·명령·훅을 한 폴더에 넣어 마켓에 올리는 구조다. 오늘 Trending(+1,136★/일).",
+      "appAngle": "앱마다 흩어진 기능을 '플러그인'처럼 같은 매니페스트로 묶어, 새 앱을 만들 때 기존 부품을 그대로 조립해 쓰는 설계."
     },
     {
       "rank": 10,
       "kind": "인기",
-      "repo": "ifixai-ai/iFixAi",
-      "url": "https://github.com/ifixai-ai/iFixAi",
-      "stars": 47490,
-      "lang": "Python",
-      "created": "2026-04-27",
-      "summaryKo": "AI 에이전트를 사람이 또는 에이전트 스스로 독립 감사하는 도구. '이 에이전트를 믿어도 되나'를 근거와 함께 답한다.",
-      "appAngle": "저위험 자율·고위험 이관을 나누는 판정표 — 처리량과 품질(오탐·누락)을 따로 재는 칸을 붙인다."
+      "repo": "fastrepl/anarlog",
+      "url": "https://github.com/fastrepl/anarlog",
+      "stars": 10553,
+      "lang": "Rust",
+      "created": "2024-12-09",
+      "summaryKo": "회의록을 기기 안에서만 정리하는 로컬 우선 AI 노트패드. 봇 없이 로컬 SQLite·BYOK로 돌고 Granola의 오픈소스 대안을 자처한다.",
+      "appAngle": "감사·민감 회의 메모를 밖으로 올리지 않고 폰·PC 안에서만 요약·검색 — 회의 제목·참석자·결정사항만 남기고 원문 녹음은 기기에 둔다."
     }
   ]
 }
