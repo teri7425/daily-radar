@@ -87,17 +87,21 @@
 
         <section class="section">
           <div class="section-head">
-            <h2>내 자료로 과외</h2>
+            <h2>질문·자료로 과외</h2>
             <span class="more" id="materialCount"></span>
           </div>
+          <div class="seg mode-seg" id="askModeSeg" role="tablist" aria-label="질문 또는 영어 자료 선택">
+            <button type="button" class="on" data-ask-mode="question" role="tab" aria-selected="true">💬 궁금한 영어 질문</button>
+            <button type="button" data-ask-mode="material" role="tab" aria-selected="false">📄 영어 자료 과외</button>
+          </div>
           <div class="card paste-box">
-            <textarea id="materialInput" placeholder="영어 문장을 붙여넣거나 궁금한 걸 적어 보세요. 예) would, could, should 차이 · 공항에서 짐 분실했을 때 표현" aria-label="과외 자료 또는 질문 입력"></textarea>
+            <textarea id="materialInput" placeholder="궁금한 영어 표현을 물어보세요. 예) would, could, should 차이 · 공항에서 짐 분실했을 때 표현" aria-label="궁금한 영어 질문 입력"></textarea>
             <div class="paste-actions">
-              <button class="btn small" id="makeLocalBtn">바로 과외 만들기</button>
-              <button class="btn small ghost" id="makeAiBtn">AI로 분석</button>
+              <button class="btn" id="makeLocalBtn">💬 원어민 감각으로 설명·예문 만들기</button>
+              <button class="btn small ghost" id="makeAiBtn">✨ AI로 더 자세히</button>
             </div>
             <div class="samples" id="sampleChips"></div>
-            <p class="muted" style="margin-top:10px">영어 본문은 문장·표현 과외로, 한국어 질문은 핵심 설명·예문·퀴즈로 바꿔 드려요. Gemini 키를 저장하면 어떤 질문에도 맞춤 레슨을 만들고, 저장 전에도 자주 묻는 문법·표현은 기본 가이드로 시작됩니다.</p>
+            <p class="muted" id="materialHelp" style="margin-top:10px">궁금한 질문을 넣으면 원어민 감각 핵심 설명 + 실전 예문 + 퀴즈 레슨을 만들어 드려요. Gemini 키를 저장하면 어떤 질문에도 맞춤으로 만들고, 저장 전에도 자주 묻는 문법·표현은 기본 가이드로 시작됩니다. 영어 자료를 붙여넣으면 자료 과외로 자동 처리됩니다.</p>
           </div>
           <div class="list" id="customList" style="margin-top:10px"></div>
         </section>
@@ -275,7 +279,7 @@
       <button class="btn small" id="keySave" type="button">키 저장</button>
       <button class="btn small ghost" id="keyClear" type="button">삭제</button>
     </div>
-    <p class="muted" style="margin-top:7px">모델 자동 폴백: gemini-3.8-flash → 3.5-flash-lite → 3.6-flash → 2.5-flash-lite (404·429·503 시)</p>
+    <p class="muted" style="margin-top:7px">모델 자동 폴백: gemini-2.5-flash → gemini-2.5-flash-lite → gemini-2.0-flash (404·429·503 시 · 마지막 성공 모델을 1순위로 먼저 시도)</p>
 
     <label class="lab">발음 억양 (4개국)</label>
     <div class="radio-row" id="accentRow">

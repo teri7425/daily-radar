@@ -217,8 +217,14 @@ a{color:var(--green);font-size:13px}
 }
 .paste-box textarea:focus{border-color:var(--line-strong);box-shadow:0 0 0 3px rgba(52,224,161,.08)}
 .paste-box textarea::placeholder{color:#61756B}
-.paste-actions{display:flex;gap:8px;margin-top:10px}
-.paste-actions .btn{flex:1}
+.paste-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.paste-actions .btn{width:100%}
+#makeLocalBtn{font-size:14.5px;line-height:1.3;white-space:normal;padding:9px 12px}
+#makeAiBtn{min-height:40px}
+/* 질문·자료 모드 세그먼트 토글 */
+.seg.mode-seg{margin:0 0 12px;padding:4px;border-radius:14px;border:1px solid var(--line-strong);background:rgba(52,224,161,.05);gap:5px}
+.seg.mode-seg button{flex:1;min-height:44px;border-radius:10px;padding:0 4px;font-size:13px;font-weight:750;letter-spacing:-.02em;color:var(--text-2);white-space:nowrap}
+.seg.mode-seg button.on{background:var(--green);color:#03130C;box-shadow:0 6px 16px -10px rgba(52,224,161,.9)}
 .samples{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
 .sample-chip{
   font-size:12.5px;color:var(--text-2);padding:6px 11px;border-radius:99px;
@@ -338,6 +344,18 @@ a{color:var(--green);font-size:13px}
 .msg.user{align-self:flex-end;background:rgba(52,224,161,.15);border:1px solid rgba(52,224,161,.3);color:#EAFBF3;border-bottom-right-radius:5px}
 .msg .who{display:block;font-size:12px;font-weight:750;color:var(--green);margin-bottom:3px}
 .msg.typing{color:var(--muted);font-size:13px}
+/* AI 답변 간단 마크다운 렌더 */
+.msg.md{white-space:normal}
+.msg.md .md-body p{margin:0 0 7px}
+.msg.md .md-body p:last-child{margin-bottom:0}
+.msg.md .md-body ul,.msg.md .md-body ol{margin:4px 0 8px;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.msg.md .md-body ul:last-child,.msg.md .md-body ol:last-child{margin-bottom:0}
+.msg.md .md-body strong{color:#F6FFFB;font-weight:800}
+.msg.md .md-body em{font-style:italic}
+.msg.md .md-body code{font-size:12.5px;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px}
+/* AI 답변 → 복습 레슨 저장 버튼 */
+.save-lesson-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin-top:10px;min-height:34px;padding:0 11px;border-radius:10px;border:1px dashed rgba(52,224,161,.45);background:rgba(52,224,161,.07);color:var(--green);font-size:12.5px;font-weight:750;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.save-lesson-btn:active{background:rgba(52,224,161,.16)}
 .chips{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{

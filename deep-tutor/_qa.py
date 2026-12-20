@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """DeepTutor English — 390x844 Playwright QA."""
-import json, os, subprocess, sys, time, hashlib
+import json, os, re, subprocess, sys, time, hashlib
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -194,6 +194,7 @@ def main():
             step("chat answer arrived", page.locator("#chatList .msg.tutor").count() >= 2, page.locator("#chatList .msg.tutor").count())
             last_ans = page.locator("#chatList .msg.tutor").last.inner_text()
             step("chat answer on-topic", "on the house" in last_ans.lower(), last_ans[:80].replace("\n", " "))
+            step("chat answer has save-review button (greeting excluded)", page.locator("#chatList .msg.tutor").count() == 2 and page.locator("#chatList .save-lesson-btn").count() == 1 and page.locator("#chatList .msg.tutor").first.locator(".save-lesson-btn").count() == 0, page.locator("#chatList .save-lesson-btn").count())
             scan(page, "lesson-step4")
             page.screenshot(path=os.path.join(OUT, "deeptutor-lesson-chat.png"))
             page.click("#lessonBack"); page.wait_for_timeout(400)
@@ -308,32 +309,94 @@ def main():
             step("AI connected header", "AI 연결됨" in page.inner_text("#aiChipText"), page.inner_text("#aiChipText"))
             seen = []
             chat_bodies = []
+            mock_answer = ("**Would**는 공손한 의향이에요.\n\n"
+                           "* **Would you like some tea?** — 정중하게 권할 때\n"
+                           "* **Would you mind opening the window?** — 부탁할 때\n"
+                           "* **I would go with you.** — 상상 속 선택\n\n"
+                           "1. 먼저 **거리감**을 기억하세요.\n"
+                           "2. 짧게 말해 보세요.\n\n"
+                           "<img src=x onerror=window.__xss=1> **끝**")
+            def mock_model(u):
+                mm = re.search(r"/models/([^:]+):", u)
+                return mm.group(1) if mm else ""
             def gemini_mock(route):
                 u = route.request.url
                 seen.append(u)
                 if route.request.method == "POST":
                     chat_bodies.append(route.request.post_data or "")
-                if "gemini-3.8-flash" in u:
+                mdl = mock_model(u)
+                if mdl == "gemini-2.5-flash":
                     route.fulfill(status=404, body='{"error":{"message":"not found"}}', content_type="application/json")
-                elif "gemini-3.5-flash-lite" in u:
+                elif mdl == "gemini-2.5-flash-lite":
                     route.fulfill(status=429, body='{"error":{"message":"quota"}}', content_type="application/json")
                 else:
                     route.fulfill(status=200, content_type="application/json",
-                                  body=json.dumps({"candidates": [{"content": {"parts": [{"text": "테스트 튜터 응답입니다. 핵심은 on the house의 무료 뉘앙스입니다."}]}}]}))
+                                  body=json.dumps({"candidates": [{"content": {"parts": [{"text": mock_answer}]}}]}))
             page.route("https://generativelanguage.googleapis.com/**", gemini_mock)
             page.evaluate("window.DT.openLesson('spain', 3)")
             page.wait_for_timeout(400)
-            page.fill("#chatInput", "on the house와 free의 차이를 알려줘")
+            models_cfg = page.evaluate("window.DT.models")
+            step("model list = working fast models only (no 3.x)", models_cfg == ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"], json.dumps(models_cfg))
+            step("model order default starts gemini-2.5-flash", page.evaluate("window.DT.modelOrder()") == ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"], json.dumps(page.evaluate("window.DT.modelOrder()")))
+            page.fill("#chatInput", "on the house와 free의 차이를 예문 3개씩 알려줘")
             page.click("#chatSend")
             page.wait_for_timeout(1800)
             ai_text = page.inner_text("#chatList")
-            step("AI fallback answer shown", "테스트 튜터 응답" in ai_text)
+            step("AI fallback answer shown", "공손한 의향" in ai_text, ai_text[:60].replace("\n", " "))
             step("AI chat prompt uses native intuition", len(chat_bodies) >= 1 and ("원어민 감각" in chat_bodies[0]) and ("거리감" in chat_bodies[0]) and ("말투의 온도" in chat_bodies[0]), str(chat_bodies[0])[:120] if chat_bodies else "")
+            step("AI chat prompt lifts forced short limit", len(chat_bodies) >= 1 and ("2~4문장" not in chat_bodies[0]) and ("1개와" not in chat_bodies[0]) and ("요청한 분량" in chat_bodies[0]) and ("예문 3개씩" in chat_bodies[0]), ("ok" if chat_bodies else "no body"))
+            try:
+                first_body = json.loads(chat_bodies[0]) if chat_bodies else {}
+            except Exception:
+                first_body = {}
+            step("AI chat maxTokens >= 3072", (first_body.get("generationConfig", {}) or {}).get("maxOutputTokens", 0) >= 3072, (first_body.get("generationConfig", {}) or {}).get("maxOutputTokens"))
+            step("AI fallback order 2.5-flash -> 2.5-flash-lite -> 2.0-flash", [mock_model(u) for u in seen[:3]] == ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"], json.dumps([mock_model(u) for u in seen[:3]]))
             fallback_model = page.evaluate("window.DT.state().lastModel")
-            step("AI fell back to gemini-3.6-flash", fallback_model == "gemini-3.6-flash", fallback_model)
-            step("AI tried 3 models", len(seen) >= 3, len(seen))
+            step("AI fell back to gemini-2.0-flash", fallback_model == "gemini-2.0-flash", fallback_model)
+            step("AI tried 3 models", len(seen) == 3, len(seen))
+            step("model order prioritizes lastModel", page.evaluate("window.DT.modelOrder()") == ["gemini-2.0-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"], json.dumps(page.evaluate("window.DT.modelOrder()")))
+            last_msg = page.locator("#chatList .msg.tutor").last
+            step("chat markdown bold/lists rendered", last_msg.locator("strong").count() >= 4 and last_msg.locator("ul li").count() >= 3 and last_msg.locator("ol li").count() == 2, f"strong={last_msg.locator('strong').count()} ul={last_msg.locator('ul li').count()} ol={last_msg.locator('ol li').count()}")
+            step("chat raw markdown markers gone", "**" not in last_msg.inner_text() and "* **Would" not in ai_text and "\n* " not in last_msg.inner_text(), last_msg.inner_text()[:90].replace("\n", " | "))
+            step("chat markdown escapes html (XSS safe)", page.locator("#chatList img").count() == 0 and page.locator("#chatList script").count() == 0 and page.evaluate("() => window.__xss === undefined") and "<img" in last_msg.inner_text(), last_msg.inner_text()[-70:].replace("\n", " "))
+            scan(page, "lesson-step4-ai-md")
+            page.screenshot(path=os.path.join(OUT, "deeptutor-chat-markdown.png"))
+            # 두 번째 호출: 성공한 모델(lastModel)을 1순위로 바로 호출(재시도 0)
+            seen_before = len(seen)
+            page.fill("#chatInput", "방금 예문을 더 쉽게 설명해 줘")
+            page.click("#chatSend")
+            page.wait_for_timeout(1200)
+            second_urls = seen[seen_before:]
+            step("second call hits lastModel first (1 request only)", len(second_urls) == 1 and mock_model(second_urls[0]) == "gemini-2.0-flash", json.dumps([mock_model(u) for u in second_urls]))
+            step("second AI answer shown", page.locator("#chatList .msg.tutor").count() >= 3, page.locator("#chatList .msg.tutor").count())
+
+            # --- 4단계 채팅 답변 → 복습 레슨 바로 저장 ---
+            save_btns = page.locator("#chatList .save-lesson-btn")
+            tutor_n = page.locator("#chatList .msg.tutor").count()
+            step("save-review button on answers only (not greeting)", tutor_n >= 3 and save_btns.count() == tutor_n - 1 and page.locator("#chatList .msg.tutor").first.locator(".save-lesson-btn").count() == 0, f"{save_btns.count()}/{tutor_n}")
+            save_btns.last.click()
+            page.wait_for_timeout(600)
+            step("chat answer saved & opened as review lesson", page.locator("#screen-lesson").is_visible() and "채팅 복습" in page.inner_text("#lessonTitle"), page.inner_text("#lessonTitle"))
+            step("review lesson explain step + examples", "핵심 설명" in page.inner_text("#lessonSteps") and page.locator("#lessonPanel .ex-sent").count() >= 3, page.locator("#lessonPanel .ex-sent").count())
+            rev_meta = page.evaluate("() => { const L = window.DT.state().custom[0]; return {id:L.id, fromChat:!!L.fromChat, sents:(L.source||[]).length, quiz:(L.quizItems||[]).length, exprs:(L.expressions||[]).length, lead:(L.explanation && L.explanation.lead) || '', points:((L.explanation && L.explanation.points) || []).length, firstEn:(L.source && L.source[0] && L.source[0].en) || '', firstKo:(L.source && L.source[0] && L.source[0].ko) || ''}; }")
+            step("review lesson parsed locally from answer", rev_meta["fromChat"] and rev_meta["sents"] >= 3 and rev_meta["quiz"] >= 3 and rev_meta["exprs"] >= 3 and rev_meta["points"] >= 3 and bool(rev_meta["lead"]), json.dumps(rev_meta, ensure_ascii=False))
+            step("review example keeps punctuation + Korean meaning", rev_meta["firstEn"] == "Would you like some tea?" and "정중하게" in rev_meta["firstKo"], rev_meta["firstEn"] + " / " + rev_meta["firstKo"])
+            step("review lesson has shadow bar (4 accents)", page.locator("#lessonShadow .sh-bar").count() == 1 and page.locator("#lessonShadow").is_visible() and page.locator("#lessonShadow [data-sh-accent]").count() == 4)
+            scan(page, "chat-review-step1")
+            page.screenshot(path=os.path.join(OUT, "deeptutor-chat-review-step1.png"))
+            page.click("#stepNext"); page.wait_for_timeout(350)
+            step("review lesson expressions", page.locator("#lessonPanel .expr").count() >= 3, page.locator("#lessonPanel .expr").count())
+            scan(page, "chat-review-step2")
+            page.click("#stepNext"); page.wait_for_timeout(350)
+            step("review lesson quiz preview", page.locator("#lessonPanel .quiz-prev").count() >= 3 and page.locator("#lessonPanel [data-lesson-quiz]").count() == 1, page.locator("#lessonPanel .quiz-prev").count())
+            scan(page, "chat-review-step3")
+            page.click("#lessonPanel [data-lesson-quiz]"); page.wait_for_timeout(450)
+            step("review lesson quiz starts", page.locator("#screen-quizrun").is_visible() and len(page.evaluate("() => window.DT.quizRun().items")) >= 3, len(page.evaluate("() => window.DT.quizRun().items")))
+            page.click("#quizClose"); page.wait_for_timeout(300)
+            page.click("#lessonBack"); page.wait_for_timeout(400)
+            step("review lesson card in custom list", page.locator('#customList .lesson-card[data-mode="question"]').count() >= 1 and "채팅 복습 레슨" in page.inner_text("#customList"), page.inner_text("#customList")[:90].replace("\n", " "))
+            scan(page, "tutor-after-review-card")
             page.unroute("https://generativelanguage.googleapis.com/**")
-            page.click("#lessonBack"); page.wait_for_timeout(300)
 
             # --- JSON 백업 내려받기 ---
             page.click('.tab[data-tab="notebook"]'); page.wait_for_timeout(300)
@@ -350,6 +413,25 @@ def main():
             # ==================== 질문 설명 · 예문 복습 기능 ====================
             page.evaluate("localStorage.clear()")
             page.reload(wait_until="networkidle"); page.wait_for_timeout(600)
+            # --- 질문/자료 모드 스위치 (세그먼트 토글) ---
+            step("mode switch visible with 2 segments", page.locator("#askModeSeg [data-ask-mode]").count() == 2 and page.locator("#askModeSeg").is_visible(), page.inner_text("#askModeSeg").replace("\n", " | "))
+            step("default mode = question", "on" in (page.get_attribute('#askModeSeg [data-ask-mode="question"]', "class") or "") and page.get_attribute('#askModeSeg [data-ask-mode="question"]', "aria-selected") == "true", page.get_attribute('#askModeSeg [data-ask-mode="question"]', "class"))
+            step("question mode labels", "궁금한 영어 질문" in page.inner_text("#askModeSeg") and page.inner_text("#makeLocalBtn").strip() == "💬 원어민 감각으로 설명·예문 만들기" and "물어보세요" in (page.get_attribute("#materialInput", "placeholder") or ""), page.inner_text("#makeLocalBtn"))
+            seg_box = page.evaluate("""() => Array.from(document.querySelectorAll('#askModeSeg button')).map(el => { const r = el.getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), right: Math.round(r.right)}; })""")
+            step("mode switch one row, touch >= 44px, fits 390", len(seg_box) == 2 and all(s["h"] >= 44 and s["w"] >= 44 and s["right"] <= 390 for s in seg_box) and seg_box[0]["top"] == seg_box[1]["top"], json.dumps(seg_box))
+            btn_box = page.evaluate("""() => Array.from(document.querySelectorAll('#makeLocalBtn, #makeAiBtn')).map(el => { const r = el.getBoundingClientRect(); return {id: el.id, h: Math.round(r.height), right: Math.round(r.right), lines: Math.round(r.height / parseFloat(getComputedStyle(el).lineHeight || '18'))}; })""")
+            step("action buttons clean within 390 (1-2 lines)", all(b["right"] <= 390 and b["h"] <= 76 for b in btn_box), json.dumps(btn_box))
+            scan(page, "tutor-question-mode")
+            page.evaluate("document.querySelector('#askModeSeg').scrollIntoView({block:'center'})"); page.wait_for_timeout(250)
+            page.screenshot(path=os.path.join(OUT, "deeptutor-mode-question.png"))
+            page.click('#askModeSeg [data-ask-mode="material"]'); page.wait_for_timeout(300)
+            step("material mode on + labels change", "on" in (page.get_attribute('#askModeSeg [data-ask-mode="material"]', "class") or "") and page.inner_text("#makeLocalBtn").strip() == "📄 자료로 과외 만들기" and "붙여넣" in (page.get_attribute("#materialInput", "placeholder") or "") and "자료" in page.inner_text("#materialHelp"), page.inner_text("#makeLocalBtn"))
+            step("material mode samples = builtin 3", page.locator("#sampleChips .sample-chip").count() == 3 and page.locator("#sampleChips .q-chip").count() == 0, page.locator("#sampleChips .sample-chip").count())
+            scan(page, "tutor-material-mode")
+            page.evaluate("document.querySelector('#askModeSeg').scrollIntoView({block:'center'})"); page.wait_for_timeout(250)
+            page.screenshot(path=os.path.join(OUT, "deeptutor-mode-material.png"))
+            page.click('#askModeSeg [data-ask-mode="question"]'); page.wait_for_timeout(300)
+            step("question mode restored", "on" in (page.get_attribute('#askModeSeg [data-ask-mode="question"]', "class") or "") and "궁금" in (page.get_attribute("#materialInput", "placeholder") or "") and "원어민 감각" in page.inner_text("#makeLocalBtn"), page.get_attribute("#materialInput", "placeholder"))
             ph = page.get_attribute("#materialInput", "placeholder") or ""
             step("question placeholder", ("궁금" in ph) and ("차이" in ph), ph)
             step("sample chips 4 (incl. ❓ 궁금한 질문)", page.locator("#sampleChips .sample-chip").count() == 4 and page.locator("#sampleChips .q-chip").count() == 1, page.locator("#sampleChips .sample-chip").count())
@@ -566,6 +648,19 @@ def main():
             step("legacy lesson opens as material", page.locator("#screen-lesson").is_visible() and page.locator("#lessonPanel .read-line").count() == 1, page.locator("#lessonPanel .read-line").count())
             page.click("#lessonBack"); page.wait_for_timeout(300)
             scan(page, "tutor-after-reload")
+            page.evaluate("localStorage.clear()")
+            page.reload(wait_until="networkidle"); page.wait_for_timeout(500)
+
+            # --- 자료 과외 모드에서도 한국어 질문 → 질문 설명 모드로 부드럽게 처리 ---
+            page.click('#askModeSeg [data-ask-mode="material"]'); page.wait_for_timeout(250)
+            page.fill("#materialInput", "in, on, at의 차이를 알려줘")
+            page.click("#makeLocalBtn"); page.wait_for_timeout(800)
+            step("Korean question in material mode routes to question lesson", page.locator("#screen-lesson").is_visible() and "핵심 설명" in page.inner_text("#lessonSteps") and "in" in page.inner_text("#lessonTitle").lower(), page.inner_text("#lessonTitle"))
+            step("routed question lesson uses guide content", page.locator("#lessonPanel .explain-card").count() == 1 and page.locator("#lessonPanel .ex-sent").count() >= 4, page.locator("#lessonPanel .ex-sent").count())
+            scan(page, "material-mode-question-lesson")
+            page.click("#lessonBack"); page.wait_for_timeout(350)
+            step("material mode stays selected after question lesson", "on" in (page.get_attribute('#askModeSeg [data-ask-mode="material"]', "class") or ""))
+            scan(page, "tutor-material-after-question")
 
             # 최종 상단 스크린샷 (첫 방문 상태)
             page.evaluate("localStorage.clear()")
