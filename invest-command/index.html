@@ -398,6 +398,23 @@ a{color:var(--green); text-decoration:none}
 .mstat span.cut{border-color:rgba(255,138,148,.32); color:var(--red)}
 .mwarn{margin-top:8px; padding:7px 9px; border:1px solid rgba(243,201,123,.34); border-radius:9px;
   background:rgba(243,201,123,.07); font-size:12px; line-height:1.55; color:#F7E2B8}
+.mreview{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:8px; padding:7px 9px; border:1px solid rgba(243,201,123,.4); border-radius:9px; background:rgba(243,201,123,.08); font-size:12.5px; line-height:1.5; color:#F7E2B8}
+.mreview b{font-size:12px; font-weight:800; color:#2A1E06; background:var(--amber); border-radius:6px; padding:1px 7px; white-space:nowrap}
+.ovcard{margin:12px 0 0; border:1px solid rgba(52,224,161,.42); border-radius:16px; padding:12px 12px 10px;
+  background:radial-gradient(120% 100% at 100% 0%, rgba(52,224,161,.12), transparent 60%), linear-gradient(180deg,#0D1713,#0A110D)}
+.ovhd{display:flex; gap:8px; align-items:flex-start}
+.ovico{flex:0 0 auto; font-size:18px; line-height:1.2}
+.ovt{min-width:0}
+.ovt b{display:block; font-size:15px; font-weight:800; color:#EFF9F4}
+.ovt i{display:block; font-style:normal; font-size:12px; line-height:1.5; color:var(--muted); margin-top:2px}
+.ovitem{padding:10px 0}
+.ovitem + .ovitem{border-top:1px solid #15221C}
+.ovrk{flex:0 0 auto; width:20px; height:20px; border-radius:6px; display:grid; place-items:center; align-self:center; font-size:12px; font-weight:800; background:#1A2C24; color:var(--green2)}
+.ovitem.top3 .ovrk{background:var(--green); color:#06231A}
+.ovmid{display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:5px}
+.ovb{flex:0 0 auto; font-size:12px; font-weight:800; color:#06231A; background:var(--green2); border-radius:6px; padding:2px 7px; white-space:nowrap}
+.ovchips{display:flex; flex-wrap:wrap; gap:4px}
+.ovchip{font-size:12px; font-weight:800; color:var(--green2); border:1px solid rgba(52,224,161,.38); background:rgba(52,224,161,.08); border-radius:999px; padding:2px 7px; white-space:nowrap; line-height:1.3}
 .mgone{display:inline-block; margin-top:5px; font-size:12px; font-weight:800; color:var(--green)}
 .mfoot{margin-top:10px; font-size:12px; line-height:1.6; color:var(--dim)}
 
@@ -558,15 +575,17 @@ a{color:var(--green); text-decoration:none}
   <!-- ================= 4탭 · 8대 모니터링 기준 ================= -->
   <section class="screen" id="scr4">
     <div class="mhero">
-      <div class="kick">INVEST COMMAND · 8대 모니터링 기준</div>
-      <h2>기준 8가지,<br><em>통과한 기업만 한눈에</em></h2>
-      <p id="mHeroP">위에서 <b>선정 조건·커트라인·출처</b>를 먼저 보고, 아래에서 <b>충족 기업과 근거</b>를 확인합니다.</p>
+      <div class="kick">INVEST COMMAND · 10대 모니터링 기준</div>
+      <h2>기준 10가지,<br><em>통과한 기업만 한눈에</em></h2>
+      <p id="mHeroP">위에서 <b>선정 조건·커트라인·출처</b>를 먼저 보고, 아래에서 <b>기준 겹침순위·충족 기업과 근거</b>를 확인합니다.</p>
     </div>
 
     <div class="condm" id="condSummary">
-      <div class="chd"><b>기준별 조건 요약</b><span>8대 기준 · 선정 조건 · 커트라인 · 출처</span></div>
+      <div class="chd"><b>기준별 조건 요약</b><span>10대 기준 · 선정 조건 · 커트라인 · 출처</span></div>
       <div id="condRows"><div class="condrow"><span class="c1">기준을 불러오는 중…</span></div></div>
     </div>
+
+    <div id="ovWrap"></div>
 
     <div class="msec">기준별 충족 기업 + 근거 <small id="monCount"></small></div>
     <div class="mchips" id="chips4" role="group" aria-label="기준 필터">
@@ -578,8 +597,10 @@ a{color:var(--green); text-decoration:none}
       <button class="mchip" data-f="crit" data-v="cagr">CAGR 30%+</button>
       <button class="mchip" data-f="crit" data-v="work">블라인드·GD</button>
       <button class="mchip" data-f="crit" data-v="srim">S-RIM·위원회</button>
+      <button class="mchip" data-f="crit" data-v="cash">현금·주주환원</button>
+      <button class="mchip" data-f="crit" data-v="krflow">한국 S-RIM+수급</button>
     </div>
-    <div id="monList" aria-live="polite"><div class="empty"><b>8대 기준을 불러오는 중</b>monitoring.json을 읽는 중입니다.</div></div>
+    <div id="monList" aria-live="polite"><div class="empty"><b>10대 기준을 불러오는 중</b>monitoring.json을 읽는 중입니다.</div></div>
     <p class="note" id="monFoot"></p>
   </section>
 
@@ -1839,7 +1860,8 @@ a{color:var(--green); text-decoration:none}
     }).join('');
     var body = '<div class="msec">지표별 현재 값 · ▲ 상향 알림선 / ▼ 하향 알림선</div>' +
       '<div class="mlist">' + rows + '</div>' +
-      (x.asOf ? '<p class="mfoot">기준 시각: ' + esc(x.asOf) + '</p>' : '') + insBlock(x);
+      (x.asOf ? '<p class="mfoot">기준 시각: ' + esc(x.asOf) + '</p>' : '') +
+      (x.review ? '<div class="mreview"><b>' + esc(x.review.cycle) + '</b><span>' + esc(x.review.note) + '</span></div>' : '') + insBlock(x);
     return mcard('01', 'trig', x.title || '거시·트리거 12대 경계선', (x.items || []).length + '지표', x.basis, body);
   }
 
@@ -1923,6 +1945,31 @@ a{color:var(--green); text-decoration:none}
     return mcard('06', 'work', x.title || '블라인드·글래스도어 평점 3.5+', (x.items || []).length + '종목', x.basis, body);
   }
 
+  function cardCash(x) {
+    var rows = (x.items || []).map(function (it) {
+      var met = '<div class="mmetric"><span>배당수익률 <b>' + Number(it.div).toFixed(2) + '%</b></span></div>';
+      var ev = '<span class="evk">확인된 사실 · 배당 지급 / FCF·자사주 미확인</span>' + esc(it.basis || '');
+      return coItem(it, ev, met);
+    }).join('');
+    var body = (x.warn ? '<div class="mwarn">' + esc(x.warn) + '</div>' : '') +
+      '<div class="msec">배당 지급 확인 종목 — 기업(위) → 근거(아래)<small>' + (x.items || []).length + '종목</small></div>' +
+      '<div class="mlist">' + rows + '</div>' + insBlock(x);
+    return mcard('09', 'cash', x.title || '현금흐름·주주환원 (FCF·배당+자사주)', '배당 확인', x.basis, body);
+  }
+
+  function cardKrflow(x) {
+    var rows = (x.items || []).map(function (it) {
+      var met = '<div class="mmetric"><span>S-RIM Gap <b>' + pct(it.gap, 1) + '</b></span><span>적정가 <b>' + esc(it.fair || '—') + '</b></span></div>';
+      var ev = '<span class="evk">충족 근거 · S-RIM 저평가 + 기관 순환매</span>' + esc(it.basis || '');
+      return coItem(it, ev, met);
+    }).join('');
+    var body = (x.flowNote ? '<div class="msec">수급 스냅샷 · 12/18</div><div class="msector"><span class="org">' + esc(x.flowNote) + '</span></div>' : '') +
+      '<div class="msec">충족 기업 — 교집합<small>' + (x.items || []).length + '종목</small></div>' +
+      '<div class="mlist">' + rows + '</div>' +
+      (x.notes ? '<div class="mwarn">' + esc(x.notes) + '</div>' : '') + insBlock(x);
+    return mcard('10', 'krflow', x.title || '한국형 S-RIM + 수급 교집합', '교집합', x.basis, body);
+  }
+
   function cardSrim() {
     var arr = (D.val && D.val.stocks) || [];
     var rows = [], weak = 0, calcN = 0;
@@ -1999,6 +2046,106 @@ a{color:var(--green); text-decoration:none}
       'Invest Council 5인 관점 규칙 요약이 ‘진입’(TA 셋업 ≥ 80) 또는 ‘분할매수’(68~79)인 종목을 점수 순으로 정렬. 154종목(STOCKS)을 앱에서 실시간 계산.', body);
   }
 
+  /* ---- 🏆 기준 겹침순위 TOP (정적 monitoring.json + 실시간 D.val/STOCKS 합산) ---- */
+  function overlapData() {
+    var mon = D.mon || {};
+    var map = {}, order = [];
+    function add(ticker, label, detail, mgKind, mgVal) {
+      if (!ticker || ticker === '—') return;
+      var k = keyOfTicker(ticker) || String(ticker).toUpperCase();
+      var s = BYKEY[k];
+      var e = map[k];
+      if (!e) {
+        e = map[k] = {
+          key: k, hasSheet: !!BYKEY[k],
+          name: (s && s.name) || ticker, ticker: (s && s.ticker) || ticker,
+          market: (s && s.market) || (/^[0-9]/.test(String(ticker)) ? 'KR' : 'US'),
+          price: s ? priceStr(s, s.price) : '', chg: s ? s.chg : null,
+          labels: [], details: [], mg: {}
+        };
+        order.push(e);
+      }
+      if (e.labels.indexOf(label) < 0) { e.labels.push(label); e.details.push(label + ' — ' + (detail || '')); }
+      if (mgKind && isNum(mgVal)) e.mg[mgKind] = Math.max(e.mg[mgKind] == null ? -1e9 : e.mg[mgKind], Number(mgVal));
+    }
+    if (mon.bigtech) (mon.bigtech.items || []).forEach(function (it) { add(it.ticker, '빅테크', '당일 재료 확인'); });
+    if (mon.wide_moat) (mon.wide_moat.items || []).forEach(function (it) {
+      if (!it.ref) add(it.ticker, 'Wide Moat', '할인 ' + Math.abs(Number(it.disc)).toFixed(1) + '% (공정가치 ' + (it.fv || '—') + ')', 'moat', -it.disc);
+    });
+    if (mon.roe_peg) (mon.roe_peg.items || []).forEach(function (it) {
+      if (!it.ref) add(it.ticker, 'ROE/PEG', 'ROE ' + Number(it.roe).toFixed(1) + '% · PEG ' + Number(it.peg).toFixed(2), 'peg', it.peg);
+    });
+    if (mon.cagr30) {
+      (mon.cagr30.stocks || []).forEach(function (it) { add(it.ticker, 'CAGR 30%+', it.role || ''); });
+      (mon.cagr30.cyber || []).forEach(function (it) { add(it.ticker, 'CAGR 30%+', '사이버보안 동반 강세'); });
+    }
+    if (mon.workplace) (mon.workplace.items || []).forEach(function (it) { add(it.ticker, it.src === '글래스도어' ? '글래스도어' : '블라인드', it.rating || ''); });
+    if (mon.krflow) (mon.krflow.items || []).forEach(function (it) {
+      if (!it.ref) add(it.ticker, '한국 S-RIM+수급', '기관 순환매 목록 · S-RIM Gap ' + pct(it.gap, 1), 'srim', it.gap);
+    });
+    if (mon.cash && mon.cash.verified) (mon.cash.items || []).forEach(function (it) { add(it.ticker, '현금·주주환원', '배당 ' + Number(it.div).toFixed(2) + '%'); });
+    /* 실시간 S-RIM: Valuation Lab(D.val) 가정 취약 제외 · Gap > 0(저평가) */
+    var arr = (D.val && D.val.stocks) || [];
+    for (var i = 0; i < arr.length; i++) {
+      var x = arr[i];
+      var c = srimCalc(x);
+      if (!c || !(c.fair > 0) || c.gap == null || c.gap <= 0) continue;
+      var kx = x.ticker || x.code || '';
+      var sr = (BYKEY[kx] && BYKEY[kx].srim) || {};
+      if (sr.weak) continue;
+      add(kx, 'S-RIM', '적정가 ' + priceStr({ market: x.market || 'KR' }, c.fair) + ' 대비 Gap ' + pct(c.gap, 1), 'srim', c.gap);
+    }
+    /* 실시간 TradingAgents: IC 5관점 규칙 요약 진입·분할매수 */
+    STOCKS.forEach(function (s) {
+      var v = s._view || icView(s);
+      if (v.v === '진입' || v.v === '분할매수') add(s.key, '위원회', 'IC ' + v.v + ' (TA ' + (s._score == null ? '—' : s._score) + '/100)');
+    });
+    order.forEach(function (e) { e.margin = marginScore(e); });
+    order.sort(function (a, b) {
+      var d = b.labels.length - a.labels.length;
+      if (d) return d;
+      return b.margin - a.margin || (a.key < b.key ? -1 : 1);
+    });
+    return order;
+  }
+  function marginScore(e) {
+    var sc = 0;
+    if (e.mg.moat != null) sc += e.mg.moat;
+    if (e.mg.srim != null) sc += Math.min(Math.max(e.mg.srim, 0), 100);
+    if (e.mg.peg != null) sc += Math.max(0, 1.5 - e.mg.peg) * 20;
+    return Math.round(sc * 10) / 10;
+  }
+  function marginTxt(e) {
+    var parts = [];
+    if (e.mg.moat != null) parts.push('Wide Moat 할인 ' + Number(e.mg.moat).toFixed(1) + '%');
+    if (e.mg.srim != null) parts.push('S-RIM Gap ' + pct(e.mg.srim, 1));
+    if (e.mg.peg != null) parts.push('PEG ' + Number(e.mg.peg).toFixed(2));
+    return parts.length ? '안전마진 ' + e.margin + '점 (' + parts.join(' · ') + ')' : '안전마진 0점 (밸류 지표 없음)';
+  }
+  function overlapHTML() {
+    var list = overlapData();
+    if (!list.length) return '';
+    var top = list.slice(0, 10);
+    var rows = top.map(function (e, idx) {
+      var chips = e.labels.map(function (l) { return '<span class="ovchip">' + esc(l) + '</span>'; }).join('');
+      var ev = '<span class="evk">통과 기준 근거 · ' + e.labels.length + '개</span>' + esc(e.details.join(' · ')) +
+        '<span class="evr"><b>동점 기준</b> · ' + esc(marginTxt(e)) + '</span>';
+      return '<button class="mitem ovitem' + (idx < 3 ? ' top3' : '') + '"' + (e.hasSheet ? ' data-key="' + esc(e.key) + '"' : '') + '>' +
+        '<span class="mi-top"><span class="ovrk">' + (idx + 1) + '</span>' + mktBadge(e.market) +
+        '<span class="nm">' + esc(e.name) + '</span><span class="tk">' + esc(e.ticker) + '</span>' +
+        (e.price ? '<span class="mi-val num">' + esc(e.price) + '</span>' : '') +
+        (isNum(e.chg) ? '<span class="mi-chg ' + chgCls(e.chg) + ' num">' + pct(e.chg, 2) + '</span>' : '') + '</span>' +
+        '<span class="ovmid"><span class="ovb">' + e.labels.length + '관왕</span><span class="ovchips">' + chips + '</span></span>' +
+        '<span class="mi-ev">' + ev + '</span>' +
+        (e.hasSheet ? '<span class="mi-go">종목 상세 보기 →</span>' : '') + '</button>';
+    }).join('');
+    return '<div class="ovcard" id="ovCard">' +
+      '<div class="ovhd"><span class="ovico" aria-hidden="true">🏆</span><div class="ovt"><b>기준 겹침순위 TOP ' + top.length + '</b>' +
+      '<i>1차 관왕 수 많은 순 → 2차 밸류에이션 안전마진(Wide Moat 할인율·S-RIM 괴리율·낮은 PEG) 우선</i></div></div>' +
+      '<div class="ovlist">' + rows + '</div>' +
+      '<p class="mfoot">겹침 계산 = monitoring.json 정적 기준(02~06·10) + 실시간 S-RIM(Valuation Lab D.val, w=0.8·가정 취약 제외·Gap 양수) + TradingAgents(STOCKS 진입·분할매수). 01 거시·트리거는 종목 기준이 아니고, 09 현금·주주환원은 FCF 미확인으로 관왕 집계에서 제외, ‘참고’ 표시 종목도 제외. 동점 시 안전마진 = Wide Moat 할인% + min(S-RIM Gap, 100) + 낮은 PEG 가점((1.5−PEG)×20).</p></div>';
+  }
+
   function applyCrit4() {
     var cards = document.querySelectorAll('#monList .mcard');
     var n = 0;
@@ -2059,8 +2206,10 @@ a{color:var(--green); text-decoration:none}
       }).join('');
     }
     if (mon && mon.asOf) {
-      $('mHeroP').innerHTML = '기준일 <b>' + esc(mon.asOf) + '</b> — ' + esc(mon.asOfNote || '') + '. 위에서 <b>선정 조건·커트라인·출처</b>를 먼저 보고, 아래에서 <b>충족 기업과 근거</b>를 확인합니다.';
+      $('mHeroP').innerHTML = '기준일 <b>' + esc(mon.asOf) + '</b> — ' + esc(mon.asOfNote || '') + '. 위에서 <b>기준별 조건 요약</b>, 그 아래 <b>🏆 기준 겹침순위</b>와 <b>기준별 충족 기업·근거</b>를 차례로 봅니다.';
     }
+    var ov = $('ovWrap');
+    if (ov) ov.innerHTML = mon ? overlapHTML() : '';
     var cards = [];
     if (mon) {
       if (mon.triggers) cards.push(cardTriggers(mon.triggers));
@@ -2074,6 +2223,10 @@ a{color:var(--green); text-decoration:none}
     }
     cards.push(cardSrim());
     cards.push(cardTA());
+    if (mon) {
+      if (mon.cash) cards.push(cardCash(mon.cash));
+      if (mon.krflow) cards.push(cardKrflow(mon.krflow));
+    }
     $('monList').innerHTML = cards.join('');
     $('monFoot').innerHTML = '기준 데이터 출처: ' + esc(mon ? mon.source : '—') + ' · 모니터링 기준일 <b>' + esc(mon ? mon.asOf : '—') + '</b> · 07~08번은 로드된 Valuation Lab·TradingAgents 데이터에서 매번 새로 계산합니다. 투자 판단의 최종 책임은 사용자에게 있습니다.';
     applyCrit4();
