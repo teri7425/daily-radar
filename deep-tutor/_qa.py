@@ -98,7 +98,82 @@ def main():
             scan(page, "lesson-step1")
             page.screenshot(path=os.path.join(OUT, "deeptutor-lesson-step1.png"))
 
+            # ==================== 4개국 억양 + 쉐도잉 (레슨 자료 읽기 단계) ====================
+            step("shadow bar visible on reading step", page.locator("#lessonShadow .sh-bar").count() == 1 and page.locator("#lessonShadow").is_visible())
+            accs = page.evaluate("() => Array.from(document.querySelectorAll('#lessonShadow [data-sh-accent]')).map(b => [b.getAttribute('data-sh-accent'), b.textContent.trim()])")
+            step("shadow accent chips 4 (US/GB/AU/CA)", [a[0] for a in accs] == ["en-US", "en-GB", "en-AU", "en-CA"] and all(k in "".join(a[1] for a in accs) for k in ["미국", "영국", "호주", "캐나다"]), json.dumps(accs, ensure_ascii=False))
+            step("shadow mode buttons 3 (all/repeat/stop)", page.locator("#lessonShadow [data-sh-mode]").count() == 3 and page.locator("#lessonShadow [data-sh-pause]").count() == 1 and page.locator("#lessonShadow [data-sh-rate]").count() == 1)
+            sizes = page.evaluate("""() => Array.from(document.querySelectorAll('#lessonShadow .sh-btn, #lessonShadow .sh-chip')).map(el => { const r = el.getBoundingClientRect(); return {t: el.textContent.trim(), w: Math.round(r.width), h: Math.round(r.height)}; })""")
+            step("shadow controls touch >= 44px", all(s["h"] >= 44 and s["w"] >= 44 for s in sizes), json.dumps(sizes, ensure_ascii=False))
+            bar_box = page.evaluate("() => { const b = document.querySelector('#lessonShadow .sh-bar').getBoundingClientRect(); return {h: Math.round(b.height), w: Math.round(b.width), right: Math.round(b.right)}; }")
+            step("shadow bar compact within 390", bar_box["right"] <= 390 and bar_box["h"] <= 220, json.dumps(bar_box))
+            scan(page, "lesson-step1-shadow")
+            # 억양 전환
+            page.click('#lessonShadow [data-sh-accent="en-AU"]'); page.wait_for_timeout(150)
+            step("accent switch to en-AU", page.evaluate("() => window.DT.shadow().accent") == "en-AU" and "on" in (page.get_attribute('#lessonShadow [data-sh-accent="en-AU"]', "class") or "") and "호주" in page.inner_text("#toast"), page.inner_text("#toast"))
+            page.click('#lessonShadow [data-sh-accent="en-CA"]'); page.wait_for_timeout(120)
+            step("accent switch to en-CA", page.evaluate("() => window.DT.shadow().accent") == "en-CA" and "캐나다" in page.inner_text("#toast"), page.inner_text("#toast"))
+            page.click('#lessonShadow [data-sh-accent="en-GB"]'); page.wait_for_timeout(120)
+            step("accent switch to en-GB", page.evaluate("() => window.DT.shadow().accent") == "en-GB")
+            page.click('#lessonShadow [data-sh-accent="en-US"]'); page.wait_for_timeout(120)
+            step("accent switch back to en-US", page.evaluate("() => window.DT.shadow().accent") == "en-US")
+            pers_acc = page.evaluate("() => JSON.parse(localStorage.getItem('deeptutor_v1')).accent")
+            step("accent persisted", pers_acc == "en-US", pers_acc)
+            # 대기 시간·속도 순환
+            page.click('#lessonShadow [data-sh-pause]'); page.wait_for_timeout(120)
+            step("pause cycle 3s->5s", page.evaluate("() => window.DT.shadow().pause") == 5000 and "5초" in page.inner_text("#lessonShadow [data-sh-pause]"), page.inner_text("#lessonShadow [data-sh-pause]"))
+            page.click('#lessonShadow [data-sh-pause]'); page.wait_for_timeout(120)
+            step("pause cycle 5s->2s", page.evaluate("() => window.DT.shadow().pause") == 2000 and "2초" in page.inner_text("#lessonShadow [data-sh-pause]"), page.inner_text("#lessonShadow [data-sh-pause]"))
+            page.click('#lessonShadow [data-sh-pause]'); page.wait_for_timeout(120)
+            step("pause cycle 2s->3s", page.evaluate("() => window.DT.shadow().pause") == 3000)
+            page.click('#lessonShadow [data-sh-rate]'); page.wait_for_timeout(120)
+            step("rate toggle 1.0x->0.8x", page.evaluate("() => window.DT.shadow().rate") == 0.8 and "0.8x" in page.inner_text("#lessonShadow [data-sh-rate]"), page.inner_text("#lessonShadow [data-sh-rate]"))
+            page.click('#lessonShadow [data-sh-rate]'); page.wait_for_timeout(120)
+            step("rate toggle back 1.0x", page.evaluate("() => window.DT.shadow().rate") == 1.0)
+            # 2초 대기로 전체 쉐도잉 시작
+            page.click('#lessonShadow [data-sh-pause]'); page.wait_for_timeout(100)   # 3s -> 5s
+            page.click('#lessonShadow [data-sh-pause]'); page.wait_for_timeout(100)   # 5s -> 2s
+            step("pause set 2s for flow test", page.evaluate("() => window.DT.shadow().pause") == 2000, page.evaluate("() => window.DT.shadow().pause"))
+            page.evaluate("""() => {
+              window.__sp = { speak: 0, cancel: 0 };
+              const ss = window.speechSynthesis;
+              const os = ss.speak.bind(ss), oc = ss.cancel.bind(ss);
+              try { ss.speak = function (u) { window.__sp.speak++; return os(u); }; } catch (e) {}
+              try { ss.cancel = function () { window.__sp.cancel++; return oc(); }; } catch (e) {}
+            }""")
+            page.click('#lessonShadow [data-sh-mode="all"]'); page.wait_for_timeout(220)
+            sh1 = page.evaluate("() => window.DT.shadow()")
+            step("shadow all started", sh1["active"] and sh1["mode"] == "all" and sh1["scope"] == "lesson" and sh1["idx"] == 0 and sh1["count"] == 10, json.dumps(sh1, ensure_ascii=False))
+            step("current sentence highlighted", page.locator("#lessonPanel .read-line.now-say").count() == 1 and page.locator('#lessonPanel .read-line[data-say-row="0"].now-say').count() == 1)
+            st0 = page.inner_text("#lessonShadow .sh-status")
+            step("shadow status visible", page.locator("#lessonShadow .sh-status").is_visible() and ("듣는 중" in st0 or "따라 말하세요" in st0), st0)
+            page.screenshot(path=os.path.join(OUT, "deeptutor-shadow-lesson.png"))
+            page.wait_for_function("() => window.DT.shadow().phase === 'pause'", timeout=8000)
+            stp = page.inner_text("#lessonShadow .sh-status")
+            step("shadow pause countdown shown", "따라 말하세요" in stp and "초" in stp, stp)
+            page.wait_for_function("() => window.DT.shadow().idx === 1", timeout=7000)
+            step("shadow advances to sentence 2", page.evaluate("() => window.DT.shadow().idx") == 1 and page.locator('#lessonPanel .read-line[data-say-row="1"].now-say').count() == 1)
+            # 한 문장 반복
+            page.click('#lessonShadow [data-sh-mode="repeat"]'); page.wait_for_timeout(220)
+            sh2 = page.evaluate("() => window.DT.shadow()")
+            step("repeat mode switched", sh2["active"] and sh2["mode"] == "repeat" and sh2["idx"] == 1, json.dumps(sh2, ensure_ascii=False))
+            page.wait_for_function("() => window.DT.shadow().phase === 'pause'", timeout=13000)
+            st_r = page.inner_text("#lessonShadow .sh-status")
+            step("repeat status mentions same sentence", "같은 문장 반복" in st_r, st_r)
+            idx_before = page.evaluate("() => window.DT.shadow().idx")
+            page.wait_for_timeout(2500)
+            idx_after = page.evaluate("() => window.DT.shadow().idx")
+            step("repeat keeps same sentence", idx_before == idx_after and page.evaluate("() => window.DT.shadow().active"), f"{idx_before}->{idx_after}")
+            spy1 = page.evaluate("() => window.__sp")
+            page.click('#lessonShadow [data-sh-mode="stop"]'); page.wait_for_timeout(220)
+            sh3 = page.evaluate("() => window.DT.shadow()")
+            step("shadow stop clears state", (not sh3["active"]) and sh3["phase"] == "idle" and page.locator(".now-say").count() == 0 and page.locator("#lessonShadow .sh-status").is_hidden(), json.dumps(sh3))
+            spy2 = page.evaluate("() => window.__sp")
+            step("shadow spoke repeatedly and canceled speech on stop", spy2["speak"] >= 2 and spy2["cancel"] > spy1["cancel"], json.dumps(spy2))
+            scan(page, "lesson-step1-after-shadow")
+
             page.click("#stepNext"); page.wait_for_timeout(350)
+            step("shadow bar hidden on expressions step", page.locator("#lessonShadow").is_hidden())
             step("step 2 expressions", page.locator("#lessonPanel .expr").count() == 8, page.locator("#lessonPanel .expr").count())
             scan(page, "lesson-step2")
             # 외웠어요 토글
@@ -122,6 +197,13 @@ def main():
             scan(page, "lesson-step4")
             page.screenshot(path=os.path.join(OUT, "deeptutor-lesson-chat.png"))
             page.click("#lessonBack"); page.wait_for_timeout(400)
+            # 레슨을 도중에 닫으면 쉐도잉·타이머·음성이 깨끗이 정리되는지
+            page.locator("#builtinList .lesson-card").first.click(); page.wait_for_timeout(450)
+            page.click('#lessonShadow [data-sh-mode="all"]'); page.wait_for_timeout(200)
+            step("shadow active before closing lesson", page.evaluate("() => window.DT.shadow().active"))
+            page.click("#lessonBack"); page.wait_for_timeout(320)
+            sh4 = page.evaluate("() => window.DT.shadow()")
+            step("closing lesson stops shadow cleanly", (not sh4["active"]) and sh4["phase"] == "idle" and page.locator(".now-say").count() == 0, json.dumps(sh4))
 
             # 퀴즈: 5문제, 한 문제씩 정답/오답 섞기
             page.click('.tab[data-tab="quiz"]'); page.wait_for_timeout(300)
@@ -157,6 +239,31 @@ def main():
             scan(page, "notebook-weak")
             page.screenshot(path=os.path.join(OUT, "deeptutor-notebook-weak.png"))
 
+            # ---- 복습 노트 약점 카드 쉐도잉 ----
+            step("weak shadow bar visible", page.locator("#nbShadowBar .sh-bar").count() == 1 and page.locator("#nbShadowBar [data-sh-accent]").count() == 4 and page.locator("#nbShadowBar [data-sh-mode]").count() == 3)
+            wsizes = page.evaluate("""() => Array.from(document.querySelectorAll('#nbShadowBar .sh-btn, #nbShadowBar .sh-chip')).map(el => { const r = el.getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height)}; })""")
+            step("weak shadow controls touch >= 44px", len(wsizes) == 9 and all(s["h"] >= 44 and s["w"] >= 44 for s in wsizes), json.dumps(wsizes))
+            scan(page, "notebook-weak-shadow")
+            page.click('#nbShadowBar [data-sh-mode="all"]'); page.wait_for_timeout(250)
+            sw1 = page.evaluate("() => window.DT.shadow()")
+            step("weak shadow all started", sw1["active"] and sw1["scope"] == "weak" and sw1["mode"] == "all" and sw1["idx"] == 0, json.dumps(sw1, ensure_ascii=False))
+            step("weak current card highlighted", page.locator("#nbWeakList .mistake.now-say").count() == 1 and page.locator('#nbWeakList .mistake[data-say-idx="0"].now-say').count() == 1)
+            page.screenshot(path=os.path.join(OUT, "deeptutor-shadow-weak.png"))
+            page.click('#nbShadowBar [data-sh-accent="en-GB"]'); page.wait_for_timeout(160)
+            step("weak accent switch en-GB while playing", page.evaluate("() => window.DT.shadow().accent") == "en-GB" and page.evaluate("() => window.DT.shadow().active"))
+            page.click('#nbShadowBar [data-sh-accent="en-US"]'); page.wait_for_timeout(140)
+            page.click('#nbShadowBar [data-sh-mode="repeat"]'); page.wait_for_timeout(160)
+            step("weak repeat mode", page.evaluate("() => window.DT.shadow().mode") == "repeat" and page.evaluate("() => window.DT.shadow().active"))
+            page.click('#nbShadowBar [data-sh-mode="stop"]'); page.wait_for_timeout(200)
+            step("weak shadow stopped", (not page.evaluate("() => window.DT.shadow().active")) and page.locator("#nbWeakList .now-say").count() == 0)
+            page.click('#nbShadowBar [data-sh-mode="all"]'); page.wait_for_timeout(220)
+            step("weak shadow restarted before tab switch", page.evaluate("() => window.DT.shadow().active"))
+            page.click('.tab[data-tab="tutor"]'); page.wait_for_timeout(350)
+            sw2 = page.evaluate("() => window.DT.shadow()")
+            step("tab switch stops shadow cleanly", (not sw2["active"]) and sw2["phase"] == "idle" and page.locator(".now-say").count() == 0, json.dumps(sw2))
+            page.click('.tab[data-tab="notebook"]'); page.wait_for_timeout(320)
+            step("weak bar back idle after tab return", page.locator("#nbShadowBar .sh-btn.stop").is_disabled())
+
             # 노트 패널 전환
             for nb in ["history", "mastery", "backup", "weak"]:
                 page.click(f'#nbSeg [data-nb="{nb}"]'); page.wait_for_timeout(250)
@@ -166,7 +273,7 @@ def main():
             # 설정 시트
             page.click("#settingsBtn"); page.wait_for_timeout(400)
             step("settings sheet", page.locator("#sheet").is_visible())
-            step("accent buttons", page.locator("#accentRow button").count() == 2)
+            step("accent buttons 4 (US/GB/AU/CA)", page.locator("#accentRow button").count() == 4 and all(k in page.inner_text("#accentRow") for k in ["미국", "영국", "호주", "캐나다"]), page.inner_text("#accentRow").replace("\n", " "))
             scan(page, "settings")
             page.screenshot(path=os.path.join(OUT, "deeptutor-settings.png"))
             page.click("#sheetClose"); page.wait_for_timeout(300)
@@ -200,9 +307,12 @@ def main():
             page.reload(wait_until="networkidle"); page.wait_for_timeout(400)
             step("AI connected header", "AI 연결됨" in page.inner_text("#aiChipText"), page.inner_text("#aiChipText"))
             seen = []
+            chat_bodies = []
             def gemini_mock(route):
                 u = route.request.url
                 seen.append(u)
+                if route.request.method == "POST":
+                    chat_bodies.append(route.request.post_data or "")
                 if "gemini-3.8-flash" in u:
                     route.fulfill(status=404, body='{"error":{"message":"not found"}}', content_type="application/json")
                 elif "gemini-3.5-flash-lite" in u:
@@ -218,6 +328,7 @@ def main():
             page.wait_for_timeout(1800)
             ai_text = page.inner_text("#chatList")
             step("AI fallback answer shown", "테스트 튜터 응답" in ai_text)
+            step("AI chat prompt uses native intuition", len(chat_bodies) >= 1 and ("원어민 감각" in chat_bodies[0]) and ("거리감" in chat_bodies[0]) and ("말투의 온도" in chat_bodies[0]), str(chat_bodies[0])[:120] if chat_bodies else "")
             fallback_model = page.evaluate("window.DT.state().lastModel")
             step("AI fell back to gemini-3.6-flash", fallback_model == "gemini-3.6-flash", fallback_model)
             step("AI tried 3 models", len(seen) >= 3, len(seen))
@@ -258,6 +369,38 @@ def main():
               };
             }""")
             step("question detection", det["q1"] and det["q2"] and det["q3"] and not det["m1"] and not det["m2"] and not det["m3"] and not det["m4"], json.dumps(det, ensure_ascii=False))
+
+            # (0) 내장 가이드 6종 — 원어민 감각(Native Intuition) 콘텐츠 검증
+            guides = page.evaluate("""() => window.DT_DATA.questionGuides.map(g => ({
+              id: g.id, title: g.title,
+              lead: (g.explanation && g.explanation.lead) || '',
+              heads: ((g.explanation && g.explanation.points) || []).map(p => p.head || p.title || ''),
+              bodies: ((g.explanation && g.explanation.points) || []).map(p => p.body || p.text || ''),
+              compare: ((g.explanation && g.explanation.compare) || []).map(c => (c.label || '') + ' ' + (c.value || '')),
+              notes: (g.sentences || []).map(s => s.note || ''),
+              nuances: (g.expressions || []).map(e => e.nuance || ''),
+              quizExplain: (g.quiz || []).map(q => q.explain || '')
+            }))""")
+            step("offline guides 6", len(guides) == 6, [g["id"] for g in guides])
+            INTU = ["느낌", "그림", "그려", "장면", "거리감", "온도", "이미지", "감각", "울타리", "한 점", "화살표", "판", "사진", "상자", "말투", "부드럽", "부드러", "조심스럽", "기대", "방향", "자연스럽", "비유", "핀", "머릿속", "떠올", "소리", "빈칸", "눈앞"]
+            OLD_DRY = ["~할 텐데", "~할 수 있어요", "~하는 게 좋겠어요", "~할 것이다", "가정법 과거"]
+            bad_guides = []
+            for g in guides:
+                blob_all = " ".join([g["lead"]] + g["heads"] + g["bodies"] + g["compare"] + g["notes"] + g["nuances"] + g["quizExplain"])
+                c = {
+                    "lead": any(k in g["lead"] for k in INTU),
+                    "points": len(g["bodies"]) >= 3 and sum(1 for k in INTU if k in " ".join(g["bodies"])) >= 3,
+                    "compare": len(g["compare"]) >= 2 and all(x.strip() and x.split(" ", 1)[-1].strip() for x in g["compare"]),
+                    "notes": len(g["notes"]) >= 4 and all(len(n) >= 12 for n in g["notes"]) and all(any(k in n for k in INTU) for n in g["notes"]),
+                    "no_dry": not any(d in (g["lead"] + " ".join(g["heads"]) + " ".join(g["compare"])) for d in OLD_DRY),
+                }
+                if not all(c.values()): bad_guides.append({"id": g["id"], "c": c})
+            step("guides native-intuition in lead/points/compare/notes", len(bad_guides) == 0, json.dumps(bad_guides, ensure_ascii=False))
+            modalg = [g for g in guides if g["id"] == "modal"][0]
+            modal_blob = modalg["lead"] + " " + " ".join(modalg["heads"]) + " " + " ".join(modalg["bodies"])
+            step("modal guide: would/could/should distance image", ("거리감" in modal_blob) and ("한 발 물러" in modal_blob) and all(k in modal_blob for k in ["would", "could", "should", "상상", "가능성", "방향"]) and ("가정법 과거" not in modal_blob), modalg["title"])
+            modal_notes = " ".join(modalg["notes"])
+            step("modal notes carry tone/distance/situation", all(k in modal_notes for k in ["말투", "거리감", "장면", "온도"]) or all(k in modal_notes for k in ["말투", "거리감", "장면"]), modal_notes[:90])
 
             # (1) 오프라인 질문 가이드 (would/could/should)
             page.fill("#materialInput", "would, could, should 차이")
@@ -373,6 +516,7 @@ def main():
             page.click("#makeAiBtn"); page.wait_for_timeout(1500)
             step("AI question lesson opens (AI로 분석)", page.locator("#screen-lesson").is_visible())
             step("AI question prompt sent", len(q_calls) == 1 and "질문에 답하는 미니 과외 레슨" in q_calls[0], len(q_calls))
+            step("AI question prompt uses native intuition", len(q_calls) >= 1 and all(k in q_calls[0] for k in ["원어민 감각", "거리감", "말투 온도", "상상", "가능성", "방향", "~할 것이다"]) and ("한 발 물러" in q_calls[0]), ("missing" if not q_calls else "".join(k for k in ["원어민 감각", "거리감", "말투 온도", "상상", "가능성", "방향", "~할 것이다", "한 발 물러"] if k not in q_calls[0]) or "all"))
             step("AI explanation lead shown", "테스트 핵심 설명" in page.inner_text("#lessonPanel .explain-lead"), page.inner_text("#lessonPanel .explain-lead")[:50])
             step("AI example sentences 5", page.locator("#lessonPanel .ex-sent").count() == 5, page.locator("#lessonPanel .ex-sent").count())
             step("AI compare rows 2", page.locator("#lessonPanel .compare-row").count() == 2, page.locator("#lessonPanel .compare-row").count())

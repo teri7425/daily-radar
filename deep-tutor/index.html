@@ -232,6 +232,7 @@
     </div>
     <div class="ov-body" id="lessonBody">
       <div class="steps" id="lessonSteps"></div>
+      <div class="shadow-wrap hidden" id="lessonShadow" aria-label="쉐도잉 컨트롤"></div>
       <div id="lessonPanel"></div>
     </div>
     <div class="ov-foot" id="lessonFoot">
@@ -276,10 +277,12 @@
     </div>
     <p class="muted" style="margin-top:7px">모델 자동 폴백: gemini-3.8-flash → 3.5-flash-lite → 3.6-flash → 2.5-flash-lite (404·429·503 시)</p>
 
-    <label class="lab">발음 억양</label>
+    <label class="lab">발음 억양 (4개국)</label>
     <div class="radio-row" id="accentRow">
-      <button data-accent="en-US" type="button">미국 발음 · en-US</button>
-      <button data-accent="en-GB" type="button">영국 발음 · en-GB</button>
+      <button data-accent="en-US" type="button">미국 · US</button>
+      <button data-accent="en-GB" type="button">영국 · UK</button>
+      <button data-accent="en-AU" type="button">호주 · AU</button>
+      <button data-accent="en-CA" type="button">캐나다 · CA</button>
     </div>
 
     <label class="lab">데이터</label>

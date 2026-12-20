@@ -490,8 +490,8 @@ a{color:var(--green);font-size:13px}
 .sheet .status b{color:var(--green)}
 .sheet .note{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:11px;margin-top:14px;line-height:1.55}
 .sheet .note b{color:var(--text-2)}
-.radio-row{display:flex;gap:7px;margin-top:6px}
-.radio-row button{flex:1;min-height:42px;border-radius:11px;border:1px solid rgba(255,255,255,.1);font-size:13px;color:var(--text-2);background:rgba(255,255,255,.03)}
+.radio-row{display:flex;gap:6px;margin-top:6px}
+.radio-row button{flex:1;min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.1);font-size:12px;padding:0 4px;color:var(--text-2);background:rgba(255,255,255,.03);white-space:nowrap}
 .radio-row button.on{border-color:var(--green);color:#03130C;background:var(--green);font-weight:750}
 .sheet-actions{display:flex;gap:8px;margin-top:16px}
 .sheet-actions .btn{flex:1}
@@ -544,3 +544,42 @@ a{color:var(--green);font-size:13px}
 .quiz-prev .qp-body{font-size:13.5px;color:var(--text-2);line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
 .sample-chip.q-chip{border-color:rgba(52,224,161,.3);color:var(--green);background:rgba(52,224,161,.05)}
 .tag.q-badge{font-weight:750}
+
+/* ---------- shadowing bar (4개국 억양 · 쉐도잉 반복) ---------- */
+.shadow-wrap{margin:0 0 12px}
+.sh-bar{
+  border:1px solid var(--line-strong);border-radius:14px;
+  background:linear-gradient(165deg,rgba(17,28,23,.94),rgba(10,16,13,.96));
+  padding:8px;display:flex;flex-direction:column;gap:6px;
+}
+.sh-play{display:grid;grid-template-columns:1.3fr 1fr .72fr;gap:5px}
+.sh-btn{
+  min-height:44px;border-radius:11px;padding:0 4px;
+  border:1px solid rgba(52,224,161,.24);background:rgba(52,224,161,.05);
+  color:var(--green);font-size:12.5px;font-weight:750;letter-spacing:-.02em;white-space:nowrap;
+}
+.sh-btn.on{background:var(--green);color:#03130C;border-color:var(--green)}
+.sh-btn.stop{color:var(--text-2);border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
+.sh-btn.stop:disabled{opacity:.4}
+.sh-btn:active{transform:scale(.98)}
+.sh-opts{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.sh-chips{display:flex;gap:4px;flex:1;min-width:0}
+.sh-chip{
+  min-height:44px;min-width:44px;padding:0 7px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);
+  color:var(--text-2);font-size:12px;font-weight:650;white-space:nowrap;
+}
+.sh-chip.on{background:rgba(52,224,161,.16);border-color:var(--green);color:var(--green);font-weight:750}
+.sh-cycle{color:var(--green);border-color:rgba(52,224,161,.24);background:rgba(52,224,161,.05)}
+.sh-chip:active{transform:scale(.97)}
+.sh-status{font-size:12px;line-height:1.45;color:var(--green);font-weight:650;padding:1px 3px 0;min-height:17px}
+/* 현재 재생·쉐도잉 중인 문장 카드 하이라이트 */
+.read-line.now-say,.ex-sent.now-say{
+  background:rgba(52,224,161,.12);border-radius:12px;
+  box-shadow:inset 0 0 0 1.5px var(--green);border-bottom-color:transparent;
+  padding-left:8px;padding-right:8px;
+}
+.mistake.now-say{
+  border-color:var(--green);background:rgba(52,224,161,.12);
+  box-shadow:0 0 0 1px rgba(52,224,161,.4),0 8px 22px -14px rgba(52,224,161,.7);
+}

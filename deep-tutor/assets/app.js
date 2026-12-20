@@ -63,6 +63,21 @@
   function stepsFor(L) { return L && L.mode === 'question' ? QSTEPS : STEPS; }
   var QUESTION_SAMPLE = 'would, could, should의 뉘앙스 차이와 실전 예문을 알려줘';
 
+  /* 4개국 억양 · 쉐도잉 옵션 */
+  var ACCENTS = [
+    { id: 'en-US', label: '미국', short: 'US', pitch: 1.00 },
+    { id: 'en-GB', label: '영국', short: 'UK', pitch: 1.02 },
+    { id: 'en-AU', label: '호주', short: 'AU', pitch: 1.04 },
+    { id: 'en-CA', label: '캐나다', short: 'CA', pitch: 1.00 }
+  ];
+  var ACCENT_IDS = ACCENTS.map(function (a) { return a.id; });
+  var PAUSE_OPTS = [2000, 3000, 5000];
+  var RATE_OPTS = [1.0, 0.8];
+  function accentCfg(id) {
+    for (var i = 0; i < ACCENTS.length; i++) if (ACCENTS[i].id === id) return ACCENTS[i];
+    return ACCENTS[0];
+  }
+
   /* ---------------- state ---------------- */
   var LS_KEY = 'deeptutor_v1';
   var state = null;
@@ -73,6 +88,7 @@
       apiKey: '',
       lastModel: '',
       accent: 'en-US',
+      shadow: { pause: 3000, rate: 1.0 },
       progress: {},
       custom: [],
       history: [],
@@ -91,7 +107,11 @@
         if (o && typeof o === 'object') {
           s.apiKey = typeof o.apiKey === 'string' ? o.apiKey : '';
           s.lastModel = typeof o.lastModel === 'string' ? o.lastModel : '';
-          s.accent = o.accent === 'en-GB' ? 'en-GB' : 'en-US';
+          s.accent = ACCENT_IDS.indexOf(o.accent) >= 0 ? o.accent : 'en-US';
+          if (o.shadow && typeof o.shadow === 'object') {
+            s.shadow.pause = PAUSE_OPTS.indexOf(Number(o.shadow.pause)) >= 0 ? Number(o.shadow.pause) : 3000;
+            s.shadow.rate = RATE_OPTS.indexOf(Number(o.shadow.rate)) >= 0 ? Number(o.shadow.rate) : 1.0;
+          }
           s.progress = o.progress && typeof o.progress === 'object' ? o.progress : {};
           s.custom = Array.isArray(o.custom) ? o.custom : [];
           s.history = Array.isArray(o.history) ? o.history : [];
@@ -162,9 +182,25 @@
   function cleanForSpeech(s) {
     return stripTags(String(s)).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
   }
+  function allVoices() {
+    try { return window.speechSynthesis.getVoices() || voices || []; } catch (e) { return voices || []; }
+  }
+  function pickVoice(lang) {
+    var L = String(lang || '').replace('_', '-').toLowerCase();
+    var want = L.slice(0, 2);
+    var list = allVoices();
+    var exact = list.filter(function (x) { return String(x.lang || '').replace('_', '-').toLowerCase() === L; })[0];
+    if (exact) return exact;
+    var same = list.filter(function (x) { return String(x.lang || '').replace('_', '-').toLowerCase().indexOf(want + '-') === 0; })[0];
+    if (same) return same;
+    // en-CA·en-AU 음성이 기기에 없으면 같은 영어 음성으로 대신 읽어 줍니다 (억양 설정은 유지).
+    if (want === 'en') return list.filter(function (x) { return String(x.lang || '').toLowerCase().indexOf('en-us') === 0; })[0] || null;
+    return null;
+  }
   function speak(text, langOverride) {
     if (!('speechSynthesis' in window)) { toast('이 브라우저는 음성 재생을 지원하지 않습니다'); return; }
     var lang = langOverride || state.accent;
+    var cfg = accentCfg(lang);
     var txt = cleanForSpeech(text);
     if (!txt) return;
     try {
@@ -172,18 +208,271 @@
       var u = new SpeechSynthesisUtterance(txt);
       u.lang = lang;
       u.rate = 0.92;
-      u.pitch = 1;
-      var want = lang.slice(0, 2).toLowerCase();
-      var v = voices.filter(function (x) { return (x.lang || '').toLowerCase().replace('_', '-').indexOf(lang.toLowerCase()) === 0; })[0] ||
-        voices.filter(function (x) { return (x.lang || '').toLowerCase().indexOf(want) === 0; })[0];
+      u.pitch = cfg.pitch || 1;
+      var v = pickVoice(lang);
       if (v) u.voice = v;
       window.speechSynthesis.speak(u);
     } catch (e) { toast('음성을 재생하지 못했습니다'); }
   }
 
+  /* ---------------- shadowing (4개국 억양 · 쉐도잉 반복 재생) ---------------- */
+  var shadow = { active: false, mode: 'all', scope: '', lastScope: '', idx: 0, token: 0, phase: 'idle', timer: null, tick: null, deadline: 0, items: [] };
+
+  function weakSorted() {
+    return state.mistakes.slice().sort(function (a, b) { return (a.resolved ? 1 : 0) - (b.resolved ? 1 : 0) || b.ts - a.ts; });
+  }
+  function shadowItemsFor(scope) {
+    if (scope === 'lesson' && curLesson) {
+      return (curLesson.source || []).map(function (s) { return s.en; }).filter(Boolean);
+    }
+    if (scope === 'weak') {
+      return weakSorted().map(function (m) { return m.en; }).filter(Boolean);
+    }
+    return [];
+  }
+  function shadowStatusText(scope) {
+    if (!shadow.active || shadow.scope !== scope || !shadow.items.length) return '';
+    var pos = (shadow.idx + 1) + '/' + shadow.items.length;
+    var rep = shadow.mode === 'repeat' ? ' · 같은 문장 반복' : '';
+    if (shadow.phase === 'pause') {
+      var remain = Math.max(1, Math.ceil((shadow.deadline - Date.now()) / 1000));
+      return '🎤 따라 말하세요 · ' + remain + '초 · ' + pos + rep;
+    }
+    if (shadow.phase === 'speak') return '🔊 듣는 중 · ' + pos + rep;
+    return '';
+  }
+  function shadowBarHTML(scope) {
+    var playing = shadow.active && shadow.scope === scope;
+    var mode = playing ? shadow.mode : '';
+    var pause = Number(state.shadow.pause || 3000);
+    var rate = Number(state.shadow.rate || 1);
+    var accBtns = ACCENTS.map(function (a) {
+      var on = a.id === state.accent;
+      return '<button type="button" class="sh-chip' + (on ? ' on' : '') + '" data-sh-accent="' + a.id + '" aria-label="' + a.label + ' 억양" aria-pressed="' + (on ? 'true' : 'false') + '">' + a.label + '</button>';
+    }).join('');
+    var st = shadowStatusText(scope);
+    return '<div class="sh-bar" role="group" aria-label="쉐도잉 컨트롤">' +
+      '<div class="sh-play">' +
+      '<button type="button" class="sh-btn' + (mode === 'all' ? ' on' : '') + '" data-sh-mode="all" aria-label="전체 쉐도잉 연속 재생">▶ 전체 쉐도잉</button>' +
+      '<button type="button" class="sh-btn' + (mode === 'repeat' ? ' on' : '') + '" data-sh-mode="repeat" aria-label="한 문장 반복">🔁 한 문장</button>' +
+      '<button type="button" class="sh-btn stop" data-sh-mode="stop" aria-label="쉐도잉 정지"' + (playing ? '' : ' disabled') + '>■ 정지</button>' +
+      '</div>' +
+      '<div class="sh-opts">' +
+      '<div class="sh-chips" role="group" aria-label="억양 선택">' + accBtns + '</div>' +
+      '<button type="button" class="sh-chip sh-cycle" data-sh-pause="1" aria-label="따라 말하기 대기 시간">대기 ' + Math.round(pause / 1000) + '초</button>' +
+      '<button type="button" class="sh-chip sh-cycle" data-sh-rate="1" aria-label="재생 속도">' + (rate < 1 ? '0.8x' : '1.0x') + '</button>' +
+      '</div>' +
+      '<div class="sh-status' + (st ? '' : ' hidden') + '" data-sh-status="' + scope + '" aria-live="polite">' + esc(st) + '</div>' +
+      '</div>';
+  }
+  function updateShadowBars() {
+    var ls = $('#lessonShadow');
+    if (ls) ls.innerHTML = shadowBarHTML('lesson');
+    var nb = $('#nbShadowBar');
+    if (nb) nb.innerHTML = shadowBarHTML('weak');
+  }
+  function updateShadowStatus() {
+    $$('.sh-status').forEach(function (el) {
+      var txt = shadowStatusText(el.getAttribute('data-sh-status'));
+      el.textContent = txt;
+      el.classList.toggle('hidden', !txt);
+    });
+  }
+  function clearShadowMarks() {
+    $$('.now-say').forEach(function (el) { el.classList.remove('now-say'); });
+  }
+  function markShadow(scope, idx) {
+    clearShadowMarks();
+    var root = scope === 'lesson' ? $('#lessonPanel') : $('#nbWeakList');
+    if (!root) return;
+    var el = scope === 'lesson'
+      ? root.querySelector('[data-say-row="' + idx + '"]')
+      : root.querySelector('.mistake[data-say-idx="' + idx + '"]');
+    if (el) {
+      el.classList.add('now-say');
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { }
+    }
+  }
+  function clearShadowTimer() {
+    if (shadow.timer) { clearTimeout(shadow.timer); shadow.timer = null; }
+    if (shadow.tick) { clearInterval(shadow.tick); shadow.tick = null; }
+  }
+  function cancelSpeechSafe() {
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) { } }
+  }
+  function stopShadow(silent) {
+    shadow.token++;
+    clearShadowTimer();
+    cancelSpeechSafe();
+    var was = shadow.active;
+    if (shadow.scope) shadow.lastScope = shadow.scope;
+    shadow.active = false;
+    shadow.phase = 'idle';
+    shadow.items = [];
+    shadow.scope = '';
+    clearShadowMarks();
+    updateShadowBars();
+    if (was && !silent) toast('쉐도잉을 멈췄습니다');
+  }
+  function startShadow(mode, scope) {
+    var items = shadowItemsFor(scope);
+    if (!items.length) { toast('쉐도잉할 문장이 없습니다'); return; }
+    shadow.token++;
+    clearShadowTimer();
+    cancelSpeechSafe();
+    if (shadow.lastScope !== scope) { shadow.idx = 0; shadow.lastScope = scope; }
+    if (mode === 'all') shadow.idx = 0;
+    if (shadow.idx >= items.length || shadow.idx < 0) shadow.idx = 0;
+    shadow.active = true;
+    shadow.mode = mode;
+    shadow.scope = scope;
+    shadow.items = items;
+    shadow.phase = 'speak';
+    updateShadowBars();
+    markShadow(scope, shadow.idx);
+    speakShadow(shadow.token);
+    toast((mode === 'repeat' ? '한 문장 반복 쉐도잉 · ' : '전체 쉐도잉 시작 · ') + accentCfg(state.accent).label + ' 억양');
+  }
+  function speakShadow(token) {
+    if (!shadow.active || token !== shadow.token) return;
+    var text = shadow.items[shadow.idx];
+    if (!text) { stopShadow(true); return; }
+    shadow.phase = 'speak';
+    updateShadowStatus();
+    if (!('speechSynthesis' in window)) { toast('이 브라우저는 음성 재생을 지원하지 않습니다'); stopShadow(true); return; }
+    var cfg = accentCfg(state.accent);
+    var rate = Number(state.shadow.rate || 1);
+    cancelSpeechSafe();
+    var clean = cleanForSpeech(text);
+    var u = new SpeechSynthesisUtterance(clean);
+    u.lang = cfg.id;
+    u.rate = rate;
+    u.pitch = cfg.pitch || 1;
+    var v = pickVoice(cfg.id);
+    if (v) u.voice = v;
+    var done = false;
+    function finish() {
+      if (done || token !== shadow.token) return;
+      done = true;
+      if (shadow.timer) { clearTimeout(shadow.timer); shadow.timer = null; }
+      beginPause(token);
+    }
+    u.onend = finish;
+    var startedAt = Date.now();
+    u.onerror = function () {
+      if (token !== shadow.token) return;
+      if (Date.now() - startedAt < 500) return; // 무성(헤드리스) 환경은 감시 타이머가 진행합니다
+      finish();
+    };
+    try { window.speechSynthesis.speak(u); } catch (e) { }
+    var words = clean.split(/\s+/).length;
+    var ms = Math.max(1500, Math.round(words * 480 / Math.max(0.5, rate) + 900));
+    shadow.timer = setTimeout(function () {
+      if (token !== shadow.token) return;
+      cancelSpeechSafe();
+      finish();
+    }, ms);
+  }
+  function beginPause(token) {
+    if (!shadow.active || token !== shadow.token) return;
+    shadow.phase = 'pause';
+    var dur = Number(state.shadow.pause || 3000);
+    shadow.deadline = Date.now() + dur;
+    updateShadowStatus();
+    clearInterval(shadow.tick);
+    shadow.tick = setInterval(function () {
+      if (!shadow.active || token !== shadow.token || shadow.phase !== 'pause') {
+        clearInterval(shadow.tick); shadow.tick = null; return;
+      }
+      updateShadowStatus();
+    }, 200);
+    shadow.timer = setTimeout(function () {
+      if (shadow.tick) { clearInterval(shadow.tick); shadow.tick = null; }
+      if (!shadow.active || token !== shadow.token) return;
+      if (shadow.mode === 'repeat') {
+        // 같은 문장을 다시 읽어 줍니다
+      } else if (shadow.idx + 1 < shadow.items.length) {
+        shadow.idx++;
+      } else {
+        stopShadow(true);
+        toast('쉐도잉을 마쳤습니다');
+        return;
+      }
+      markShadow(shadow.scope, shadow.idx);
+      speakShadow(token);
+    }, dur);
+  }
+  function selectShadowIdx(scope, i) {
+    shadow.idx = i;
+    shadow.lastScope = scope;
+    if (shadow.active && shadow.scope === scope) {
+      shadow.token++;
+      clearShadowTimer();
+      cancelSpeechSafe();
+      shadow.phase = 'speak';
+      markShadow(scope, i);
+      speakShadow(shadow.token);
+      return true;
+    }
+    return false;
+  }
+  function setShadowAccent(id) {
+    if (ACCENT_IDS.indexOf(id) < 0) return;
+    state.accent = id;
+    save(true);
+    $$('#accentRow button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-accent') === id); });
+    updateShadowBars();
+    if (shadow.active) {
+      shadow.token++;
+      clearShadowTimer();
+      cancelSpeechSafe();
+      shadow.phase = 'speak';
+      speakShadow(shadow.token);
+    }
+    toast('억양: ' + accentCfg(id).label + ' · ' + id);
+  }
+  function cycleShadowPause() {
+    var i = PAUSE_OPTS.indexOf(Number(state.shadow.pause));
+    state.shadow.pause = PAUSE_OPTS[(i + 1) % PAUSE_OPTS.length];
+    save(true);
+    updateShadowBars();
+    updateShadowStatus();
+    toast('따라 말하기 대기: ' + Math.round(state.shadow.pause / 1000) + '초');
+  }
+  function toggleShadowRate() {
+    state.shadow.rate = Number(state.shadow.rate) === 1 ? 0.8 : 1.0;
+    save(true);
+    updateShadowBars();
+    updateShadowStatus();
+    if (shadow.active) {
+      shadow.token++;
+      clearShadowTimer();
+      cancelSpeechSafe();
+      shadow.phase = 'speak';
+      speakShadow(shadow.token);
+    }
+    toast('재생 속도 ' + Number(state.shadow.rate).toFixed(1) + 'x');
+  }
+  function handleShadowClick(ev, scope) {
+    var m = ev.target.closest('[data-sh-mode]');
+    if (m) {
+      var mode = m.getAttribute('data-sh-mode');
+      if (mode === 'stop') stopShadow();
+      else if (shadow.active && shadow.scope === scope && shadow.mode === mode) stopShadow();
+      else startShadow(mode, scope);
+      return true;
+    }
+    var a = ev.target.closest('[data-sh-accent]');
+    if (a) { setShadowAccent(a.getAttribute('data-sh-accent')); return true; }
+    if (ev.target.closest('[data-sh-pause]')) { cycleShadowPause(); return true; }
+    if (ev.target.closest('[data-sh-rate]')) { toggleShadowRate(); return true; }
+    return false;
+  }
+
   /* ---------------- tabs ---------------- */
   var activeTab = 'tutor';
   function switchTab(tab) {
+    if (shadow.active) stopShadow(true);
     activeTab = tab;
     ['tutor', 'quiz', 'notebook'].forEach(function (t) {
       var el = $('#screen-' + t);
@@ -322,6 +611,9 @@
   function openLesson(id, step) {
     var L = findLesson(id);
     if (!L) { toast('레슨을 찾지 못했습니다'); return; }
+    if (shadow.active) stopShadow(true);
+    shadow.idx = 0;
+    shadow.lastScope = 'lesson';
     curLesson = L;
     var p = prog(id);
     p.openedAt = Date.now();
@@ -335,10 +627,16 @@
     addHistory('lesson', L.title, stepsFor(L)[curStep] + ' 단계', id);
   }
   function closeLesson() {
+    if (shadow.active) stopShadow(true);
+    return closeLessonInner();
+  }
+  function closeLessonInner() {
     $('#screen-lesson').classList.add('hidden');
     if ($('#screen-quizrun').classList.contains('hidden')) document.body.classList.remove('locked');
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     curLesson = null;
+    var ls = $('#lessonShadow');
+    if (ls) { ls.classList.add('hidden'); ls.innerHTML = ''; }
     renderTutor();
     if (activeTab === 'notebook') renderNotebook();
   }
@@ -355,6 +653,7 @@
   function renderLesson() {
     var L = curLesson;
     if (!L) return;
+    if (shadow.active) stopShadow(true);
     var isQ = L.mode === 'question';
     $('#lessonTitle').textContent = L.title;
     $('#lessonSub').textContent = isQ
@@ -379,6 +678,18 @@
     }
 
     var isChat = curStep === 3;
+    // 쉐도잉 컨트롤 바: 자료 읽기(일반) / 핵심 설명·예문(질문) 단계에서만 표시
+    var slot = $('#lessonShadow');
+    if (slot) {
+      var showShadow = curStep === 0 && (L.source || []).length > 0;
+      slot.classList.toggle('hidden', !showShadow);
+      if (showShadow) {
+        if (shadow.lastScope !== 'lesson') { shadow.idx = 0; shadow.lastScope = 'lesson'; }
+        slot.innerHTML = shadowBarHTML('lesson');
+      } else {
+        slot.innerHTML = '';
+      }
+    }
     $('#lessonFoot').classList.toggle('hidden', isChat);
     $('#chatFoot').classList.toggle('hidden', !isChat);
     $('#stepPrev').disabled = curStep === 0;
@@ -393,7 +704,7 @@
   function viewReading(L) {
     var intro = L.summary ? '<div class="card" style="margin-bottom:12px"><div class="kicker">AI 요약</div><p style="font-size:13.5px;color:var(--text-2);margin-top:5px;line-height:1.6">' + esc(L.summary) + '</p></div>' : '';
     var lines = (L.source || []).map(function (s, i) {
-      return '<div class="read-line">' +
+      return '<div class="read-line" data-say-row="' + i + '">' +
         '<span class="no">' + String(i + 1).padStart(2, '0') + '</span>' +
         '<span class="txt"><span class="en" data-say="' + i + '">' + esc(s.en) + '</span>' +
         (s.ko ? '<span class="ko">' + esc(s.ko) + '</span>' : '') + '</span>' +
@@ -464,7 +775,7 @@
     html += '<div class="kicker" style="margin-top:18px">예문 문장 ' + src.length + '개</div>';
     html += '<p class="muted" style="margin-top:6px">질문 주제에 맞춘 실제 예문입니다. 문장을 누르거나 🔊 버튼으로 원어민 발음을 듣고, 뉘앙스 메모를 함께 읽어 보세요.</p>';
     html += '<div class="card" style="margin-top:10px">' + src.map(function (s, i) {
-      return '<div class="ex-sent">' +
+      return '<div class="ex-sent" data-say-row="' + i + '">' +
         '<span class="no">' + String(i + 1).padStart(2, '0') + '</span>' +
         '<div class="ex-txt">' +
         '<span class="en" data-say="' + i + '">' + esc(s.en) + '</span>' +
@@ -686,6 +997,9 @@
   }
   var CHAT_SYSTEM = '당신은 DeepTutor, 한국인 성인 학습자(케인리 님)의 1:1 영어 과외 선생님입니다. ' +
     '항상 한국어로 답하세요. 답변은 짧게 — 핵심 2~4문장 또는 불릿 3개 이내로 하고, 마지막에 영어 예문 1개와 한국어 뜻을 붙이세요. ' +
+    '설명은 원어민 감각(Native Intuition) 중심으로 하세요. 딱딱한 한국 문법 용어(예: 가정법 과거, 현재완료)나 1:1 번역("~할 것이다")을 앞세우지 말고, ' +
+    '원어민이 그 표현을 들을 때 머릿속에 떠올리는 핵심 이미지·감각·심리적 거리감·말투의 온도를 쉬운 비유로 먼저 풀어 주세요. ' +
+    '예: would/could/should는 "과거형"이 아니라 지금 현실에서 한 발 물러서는 거리감 — would(상상·가정 속 선택 / 공손한 의향), could(열어 둔 가능성 / 조심스러운 제안), should(자연스럽게 흘러가는 방향 / 합리적 기대). ' +
     '학습 자료의 표현과 문법을 근거로 답하고, 자료에 없는 내용이면 일반 지식이라고 밝히세요. 모르는 것은 모른다고 하세요. ' +
     '과장된 칭찬이나 이모지는 쓰지 마세요.';
 
@@ -712,14 +1026,15 @@
 
   /* ---------------- AI: lesson generation ---------------- */
   var LESSON_SYSTEM = '당신은 영어 교재 편집자입니다. 주어진 영어 자료를 한국인 성인 학습자를 위한 과외 레슨으로 바꿉니다. ' +
-    '설명은 한국어로 쓰고, 반드시 요청한 JSON 형식만 출력하세요. 다른 말은 붙이지 마세요.';
+    '설명은 한국어로 쓰고, 반드시 요청한 JSON 형식만 출력하세요. 다른 말은 붙이지 마세요. ' +
+    '뉘앙스·문법 설명은 원어민 감각(Native Intuition) — 핵심 이미지·거리감·말투 온도 — 중심으로 쓰세요.';
 
   function aiBuildLesson(text) {
     var prompt = '다음 영어 자료를 분석해 과외 레슨 JSON을 만드세요.\n\n' +
       '형식:\n' +
       '{"title":"한국어 제목(20자 이내)","summary":"자료 요약 2문장",' +
-      '"expressions":[{"en":"자료 속 실제 문장","ko":"한국어 뜻","nuance":"왜 이렇게 말하는지 뉘앙스 2문장","grammar":"문법 포인트 1줄","blank":"그 문장에서 빈칸으로 낼 핵심 단어","nuanceShort":"뉘앙스 한 줄 요약"}],' +
-      '"grammar":[{"title":"문법 제목","body":"설명 3문장"}],' +
+      '"expressions":[{"en":"자료 속 실제 문장","ko":"한국어 뜻","nuance":"원어민이 이 표현에서 받는 핵심 이미지·감각·말투 온도와 왜 이렇게 말하는지 2문장","grammar":"문법 포인트 1줄","blank":"그 문장에서 빈칸으로 낼 핵심 단어","nuanceShort":"원어민 감각 한 줄 요약"}],' +
+      '"grammar":[{"title":"문법 제목","body":"설명 3문장(원어민 감각·이미지 중심)"}],' +
       '"questions":["학습자가 튜터에게 물어볼 만한 질문 4개"]}\n\n' +
       '조건: expressions는 6~8개, 모두 자료에 실제로 있는 문장을 그대로 쓰세요. blank는 그 문장에 반드시 들어 있는 단어 하나(1~2단어). grammar는 3~4개. questions는 한국어.\n\n' +
       '[자료]\n' + text.slice(0, 6000);
@@ -1064,7 +1379,13 @@
 
   var QUESTION_SYSTEM = '당신은 DeepTutor, 한국인 성인 초보 학습자의 1:1 영어 과외 선생님입니다. ' +
     '학습자가 영어 문법·표현·상황에 대해 질문하면 초보자도 한눈에 이해하도록 쉽게 설명하고, ' +
-    '반드시 요청한 JSON 형식만 출력하세요. 다른 말이나 코드펜스는 붙이지 마세요.';
+    '반드시 요청한 JSON 형식만 출력하세요. 다른 말이나 코드펜스는 붙이지 마세요. ' +
+    '모든 설명은 "원어민 감각(Native Intuition)" 중심으로 쓰세요. ' +
+    '딱딱한 한국 문법 용어(예: 가정법 과거, 현재완료, 부정사)나 1:1 암기식 번역("~할 것이다", "~하는 것이다")을 제목·본문의 앞에 내세우지 말고, ' +
+    '원어민이 그 표현을 들을 때 머릿속에 떠올리는 핵심 이미지·감각·심리적 거리감·말투의 온도 차이를 일상적인 비유와 실제 상황으로 먼저 그려 주세요. ' +
+    '문법 용어는 꼭 필요한 때만 괄호 안에 짧게 덧붙이세요. ' +
+    '예: would/could/should → "과거형" 대신 "지금 현실에서 한 발 물러서서 부드럽게 말하는 거리감"으로 풀고, would(상상·가정 속 선택 / 공손한 의향), could(열려 있는 가능성 / 조심스러운 제안), should(자연스럽게 흘러가는 방향 / 합리적 기대)의 원어민 감각을 설명하세요. ' +
+    '학습자가 이미 아는 단어로 이미지를 만들어 주고, 어려운 메타언어는 피하세요.';
   function questionObjToLesson(obj, question) {
     if (!obj || typeof obj !== 'object') throw new Error('AI 응답 형식이 올바르지 않습니다');
     var exRaw = obj.explanation || obj.guide || {};
@@ -1127,15 +1448,18 @@
     var prompt = '학습자의 질문: "' + question + '"\n\n' +
       '이 질문에 답하는 미니 과외 레슨 JSON을 만드세요. 형식:\n' +
       '{"title":"질문 요약 제목(한국어 20자 이내)",' +
-      '"explanation":{"lead":"핵심 설명 2~3문장(초보자 눈높이, 쉬운 비유 포함)",' +
-      '"points":[{"head":"항목 제목(예: would — ~할 텐데)","body":"차이·뉘앙스·언제 쓰는지 2~3문장"}],' +
-      '"compare":[{"label":"would","value":"한 줄 요약"}]},' +
-      '"sentences":[{"en":"질문 주제에 딱 맞는 실제 영어 예문","ko":"자연스러운 한국어 뜻","note":"이 문장의 뉘앙스·포인트 한 줄"}],' +
-      '"expressions":[{"en":"복습할 핵심 표현·단어(가급적 예문에서 뽑은 것)","ko":"뜻","nuance":"왜·언제 쓰는지 1~2문장","grammar":"문법 포인트 1줄","blank":"en에서 빈칸으로 낼 단어 1~2개","nuanceShort":"뉘앙스 한 줄 요약"}],' +
-      '"grammar":[{"title":"문법 제목","body":"설명 2문장"}],' +
-      '"quiz":[{"type":"blank 또는 nuance","en":"위 예문 중 하나","ko":"뜻","question":"문제 지시문(한국어)","body":"blank면 예문의 단어를 ____로 바꾼 문장, nuance면 문장 또는 질문","answer":"정답(blank면 빈칸 단어, nuance면 보기 중 정답)","options":["nuance일 때 정답 포함 서로 다른 보기 4개"],"explain":"해설 1~2문장"}],' +
+      '"explanation":{"lead":"원어민 감각(Native Intuition) 중심 핵심 설명 2~3문장 — 딱딱한 문법 용어·1:1 번역 대신 원어민이 머릿속에 그리는 핵심 이미지·감각·심리적 거리감·말투의 온도를 쉬운 비유로 먼저 설명",' +
+      '"points":[{"head":"항목 제목 — 번역문(~할 것이다)보다 원어민 감각이 드러나게 (예: would — 한 발 물러서서 상상하는 장면)","body":"그 표현의 핵심 이미지·감각·거리감·온도 차이와 언제 쓰는지 실제 상황 비유로 2~3문장"}],' +
+      '"compare":[{"label":"would","value":"원어민 감각 한 줄 요약(예: 상상·가정 속 선택 / 공손한 의향 — 한 발 물러선 거리감)"}]},' +
+      '"sentences":[{"en":"질문 주제에 딱 맞는 실제 영어 예문","ko":"자연스러운 한국어 뜻","note":"왜 원어민이 이 상황에서 이 단어·표현을 골랐는지 — 말투 온도·거리감·상황을 한 줄로"}],' +
+      '"expressions":[{"en":"복습할 핵심 표현·단어(가급적 예문에서 뽑은 것)","ko":"뜻","nuance":"원어민이 이 표현에서 받는 감각·뉘앙스와 왜·언제 쓰는지 1~2문장","grammar":"문법 포인트 1줄(용어는 짧게)","blank":"en에서 빈칸으로 낼 단어 1~2개","nuanceShort":"원어민 감각 한 줄 요약"}],' +
+      '"grammar":[{"title":"문법 제목","body":"문법 용어보다 원어민 감각·이미지로 설명 2문장"}],' +
+      '"quiz":[{"type":"blank 또는 nuance","en":"위 예문 중 하나","ko":"뜻","question":"문제 지시문(한국어)","body":"blank면 예문의 단어를 ____로 바꾼 문장, nuance면 문장 또는 질문","answer":"정답(blank면 빈칸 단어, nuance면 보기 중 정답)","options":["nuance일 때 정답 포함 서로 다른 보기 4개"],"explain":"왜 그 표현이 자연스러운지 원어민 감각으로 해설 1~2문장"}],' +
       '"questions":["이어서 물어볼 만한 한국어 질문 3개"]}\n\n' +
-      '조건: 설명·해설은 모두 한국어. explanation.points는 3~4개, compare는 2~4개. sentences는 4~6개로 질문 주제에 맞는 자연스러운 예문. ' +
+      '조건: 설명·해설은 모두 한국어. 모든 설명을 원어민 감각(Native Intuition) 중심으로 작성하세요. ' +
+      '한국 문법 용어("가정법 과거", "현재완료", "to부정사" 등)와 1:1 암기식 번역("~할 것이다")을 앞세우지 말고, 원어민이 느끼는 핵심 이미지·감각·심리적 거리감·말투 온도 차이를 일상 비유로 풀어 주세요. ' +
+      '예: would/could/should 질문이면 "과거형" 대신 "지금 현실에서 한 발 물러서서 부드럽게 말하는 거리감"으로 풀고, would(상상·가정 속 선택 / 공손한 의향), could(열려 있는 가능성 / 조심스러운 제안), should(자연스럽게 흘러가는 방향 / 합리적 기대)의 원어민 감각과 실제 상황 비유로 설명하세요. ' +
+      'explanation.points는 3~4개, compare는 2~4개. sentences는 4~6개로 질문 주제에 맞는 자연스러운 예문이며 각 note에는 "왜 원어민이 이 상황에서 이 단어를 골랐는지(말투 온도·거리감·상황)"를 담으세요. ' +
       'expressions는 4~6개. quiz는 3~5문제로 sentences의 예문을 바탕으로 blank(빈칸 채우기)와 nuance(뉘앙스·표현 선택)를 섞고, nuance의 options에는 정답을 포함한 서로 다른 보기 4개를 넣으세요.';
     return callGemini([{ role: 'user', parts: [{ text: prompt }] }], {
       system: QUESTION_SYSTEM, json: true, temperature: 0.5, maxTokens: 4096
@@ -1570,6 +1894,7 @@
   /* ---------------- notebook ---------------- */
   var nbPanel = 'history';
   function setNbPanel(p) {
+    if (shadow.active && shadow.scope === 'weak' && p !== 'weak') stopShadow(true);
     nbPanel = p;
     $$('#nbSeg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-nb') === p); });
     ['history', 'mastery', 'weak', 'backup'].forEach(function (k) {
@@ -1608,15 +1933,18 @@
       }).join('') + '</div>' +
         '<p class="muted" style="margin-top:10px">레슨을 누르면 표현 카드로 바로 갑니다. <b class="green">외웠어요</b>를 누를수록 채워집니다.</p>';
     } else if (nbPanel === 'weak') {
-      var ms = state.mistakes.slice().sort(function (a, b) { return (a.resolved ? 1 : 0) - (b.resolved ? 1 : 0) || b.ts - a.ts; });
+      if (shadow.active && shadow.scope === 'weak') stopShadow(true);
+      if (shadow.lastScope !== 'weak' && !shadow.active) { shadow.idx = 0; }
+      var ms = weakSorted();
       if (!ms.length) {
         $('#nbWeak').innerHTML = '<div class="empty"><div class="em">🎯</div><h4>약점 카드가 없어요</h4><p>실전 퀴즈에서 틀린 표현이 자동으로 쌓입니다.</p></div>' +
           '<button class="btn block" id="weakQuizBtn" style="margin-top:12px">퀴즈 풀러 가기</button>';
         var wb = $('#weakQuizBtn'); if (wb) wb.onclick = function () { switchTab('quiz'); };
         return;
       }
-      $('#nbWeak').innerHTML = ms.map(function (m) {
-        return '<div class="mistake ' + (m.resolved ? 'done' : '') + '">' +
+      $('#nbWeak').innerHTML = '<div id="nbShadowBar" class="shadow-wrap">' + shadowBarHTML('weak') + '</div>' +
+        '<div id="nbWeakList">' + ms.map(function (m, i) {
+        return '<div class="mistake ' + (m.resolved ? 'done' : '') + '" data-say-idx="' + i + '">' +
           '<div class="en">' + esc(m.en) + '</div>' +
           (m.ko ? '<div class="ko">' + esc(m.ko) + '</div>' : '') +
           (m.nuance ? '<div class="note">' + esc(m.nuance) + '</div>' : '') +
@@ -1627,7 +1955,8 @@
           '<span class="spacer"></span>' +
           '<button class="spk-btn" data-resolve="' + esc(m.id) + '">' + (m.resolved ? '되돌리기' : '외웠어요') + '</button>' +
           '</div></div>';
-      }).join('') + '<p class="muted" style="margin-top:8px">US/UK 버튼으로 발음을 듣고, 한 문장씩 소리 내어 읽어 보세요.</p>';
+      }).join('') + '</div>' +
+        '<p class="muted" style="margin-top:8px">위 쉐도잉 바에서 4개국 억양과 따라 말하기 대기를 고르고, 한 문장씩 반복해 말해 보세요. US/UK 버튼으로도 바로 들을 수 있습니다.</p>';
     } else {
       var bytes = 0;
       try { bytes = new Blob([localStorage.getItem(LS_KEY) || '']).size; } catch (e) { bytes = 0; }
@@ -1707,9 +2036,10 @@
   }
   function resetAll() {
     if (!window.confirm('학습 기록·약점 카드·내 자료를 모두 지웁니다. 계속할까요?')) return;
-    var key = state.apiKey, accent = state.accent;
+    if (shadow.active) stopShadow(true);
+    var key = state.apiKey, accent = state.accent, sh = state.shadow;
     state = blankState();
-    state.apiKey = key; state.accent = accent;
+    state.apiKey = key; state.accent = accent; state.shadow = sh;
     save(true);
     renderAll();
     toast('학습 기록을 초기화했습니다');
@@ -1717,6 +2047,7 @@
 
   /* ---------------- settings ---------------- */
   function openSheet() {
+    if (shadow.active) stopShadow(true);
     var s = $('#sheet');
     s.classList.remove('hidden');
     $('#sheetBackdrop').classList.remove('hidden');
@@ -1831,9 +2162,7 @@
     };
     $$('#accentRow button').forEach(function (b) {
       b.onclick = function () {
-        state.accent = b.getAttribute('data-accent');
-        save(true);
-        $$('#accentRow button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        setShadowAccent(b.getAttribute('data-accent'));
         speak('This is your pronunciation guide.');
       };
     });
@@ -1897,6 +2226,8 @@
 
     // lesson screen
     $('#lessonBack').onclick = closeLesson;
+    var lessonShadowEl = $('#lessonShadow');
+    if (lessonShadowEl) lessonShadowEl.addEventListener('click', function (e) { handleShadowClick(e, 'lesson'); });
     $('#lessonSpeakAll').onclick = function () {
       if (!curLesson) return;
       speak((curLesson.source || []).slice(0, 4).map(function (s) { return s.en; }).join(' '));
@@ -1913,7 +2244,14 @@
       if (sp && curLesson) {
         var i = Number(sp.getAttribute('data-say'));
         var s = (curLesson.source || [])[i];
-        if (s) speak(s.en);
+        if (s) {
+          if (curStep === 0) {
+            markShadow('lesson', i);
+            if (!selectShadowIdx('lesson', i)) speak(s.en);
+          } else {
+            speak(s.en);
+          }
+        }
         return;
       }
       var sk = e.target.closest('[data-speak]');
@@ -1991,6 +2329,7 @@
       if (r) openLesson(r.getAttribute('data-open'), 1);
     });
     $('#nbWeak').addEventListener('click', function (e) {
+      if (handleShadowClick(e, 'weak')) return;
       var sp = e.target.closest('[data-speak]');
       if (sp) { speak(sp.getAttribute('data-speak'), sp.getAttribute('data-lang')); return; }
       var rs = e.target.closest('[data-resolve]');
@@ -1999,6 +2338,16 @@
         state.mistakes.forEach(function (m) { if (m.id === id) m.resolved = !m.resolved; });
         save(true);
         renderNotebook();
+        return;
+      }
+      var card = e.target.closest('.mistake[data-say-idx]');
+      if (card) {
+        var ci = Number(card.getAttribute('data-say-idx'));
+        var mw = weakSorted()[ci];
+        if (mw) {
+          markShadow('weak', ci);
+          if (!selectShadowIdx('weak', ci)) speak(mw.en);
+        }
         return;
       }
     });
@@ -2098,7 +2447,14 @@
     isQuestionInput: isQuestionInput,
     aiAskLesson: aiAskLesson,
     guideForQuestion: guideForQuestion,
-    guideToLesson: guideToLesson
+    guideToLesson: guideToLesson,
+    shadow: function () {
+      return { active: shadow.active, mode: shadow.mode, scope: shadow.scope, idx: shadow.idx, phase: shadow.phase, count: shadow.items.length, accent: state.accent, pause: state.shadow.pause, rate: state.shadow.rate };
+    },
+    stopShadow: function () { stopShadow(true); },
+    setShadowAccent: setShadowAccent,
+    cycleShadowPause: cycleShadowPause,
+    toggleShadowRate: toggleShadowRate
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
