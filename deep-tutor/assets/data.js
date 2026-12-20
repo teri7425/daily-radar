@@ -346,5 +346,343 @@ window.DT_DATA = {
     '상대의 말을 되묻는 말',
     '사과를 미루는 표현',
     '비용을 청구하는 말'
-  ]
+  ],
+  /* 질문형 입력(한국어 질문 등) 오프라인 기본 가이드 — Gemini 키 없이도 핵심 설명·예문·퀴즈 제공 */
+  questionGuides: [
+    {
+      id: 'modal',
+      match: '조동사|\\bwould\\b|\\bcould\\b|\\bshould\\b',
+      emoji: '💡',
+      title: 'would · could · should 뉘앙스 차이',
+      explanation: {
+        lead: '세 조동사 모두 ‘~할 수 있다/할 것이다’로 번역되지만, 지금 하려는 말이 가정·가능성·의무 중 어느 쪽인지가 다릅니다. would는 가정과 정중함, could는 가능성과 부드러운 부탁, should는 추천·의무·기대를 맡습니다.',
+        points: [
+          { head: 'would — 가정과 정중함 (~할 텐데)', body: '현실과 다른 상상을 할 때 씁니다. ‘I would buy it if I had money.’처럼 if + 과거와 짝을 이루고, 부탁할 때는 will보다 한 단계 공손한 ‘Would you ~?’가 됩니다. 과거에 반복하던 일(‘We would play here.’)에도 쓰입니다.' },
+          { head: 'could — 가능성과 부드러운 부탁 (~할 수 있어요)', body: 'can의 한 걸음 물러선 표현입니다. 능력보다 ‘그럴 수도 있다’는 가능성(‘It could rain.’)이나, can you보다 부드러운 부탁(‘Could you help me?’)에 씁니다. 제안(‘We could take a taxi.’)에도 자연스럽습니다.' },
+          { head: 'should — 추천·의무·기대 (~하는 게 좋겠어요)', body: 'must보다 부담이 적은 충고·추천입니다(‘You should see a doctor.’). ‘The train should arrive at six.’처럼 당연히 그럴 거라는 기대에도 쓰이고, ‘Why should I?’처럼 놀람·따짐의 느낌도 됩니다.' }
+        ],
+        compare: [
+          { label: 'would', value: '가정 · 정중한 부탁 · 과거의 습관' },
+          { label: 'could', value: '가능성 · 부드러운 부탁 · 제안' },
+          { label: 'should', value: '추천 · 의무 · 기대' }
+        ]
+      },
+      sentences: [
+        { en: 'Would you mind opening the window?', ko: '창문 좀 열어 주시겠어요?', note: 'Would you mind + 동명사 = 가장 공손한 부탁. could보다 한 단계 정중합니다.' },
+        { en: 'I would travel more if I had more time.', ko: '시간이 더 있다면 여행을 더 다닐 텐데.', note: 'would는 현실과 다른 가정(if + 과거)과 짝을 이룹니다.' },
+        { en: 'Could you send me the file by Friday?', ko: '금요일까지 파일 보내 주실 수 있나요?', note: 'could you ~?는 can you보다 부드러운 업무 부탁입니다.' },
+        { en: 'It could rain later, so take an umbrella.', ko: '나중에 비가 올 수 있으니 우산을 챙겨.', note: 'could = ~일 수도 있다. will보다 조심스러운 예측입니다.' },
+        { en: 'You should check the contract before signing it.', ko: '서명하기 전에 계약서를 확인하는 게 좋겠어요.', note: 'should = 추천·충고. must보다 부담이 적습니다.' },
+        { en: 'The package should arrive tomorrow.', ko: '소포는 내일 도착할 거예요.', note: 'should = 당연히 그럴 거라는 기대를 나타냅니다.' }
+      ],
+      expressions: [
+        { en: 'Would you mind opening the window?', ko: '창문 좀 열어 주시겠어요?', nuance: '가장 공손한 부탁 틀입니다. 대답이 No라면 승낙(Not at all)이라는 점이 한국어와 반대입니다.', grammar: 'Would you mind + 동명사(-ing)', blank: 'mind', nuanceShort: '가장 공손하게 부탁하는 틀' },
+        { en: 'I would travel more if I had more time.', ko: '시간이 더 있다면 여행을 더 다닐 텐데.', nuance: '현실과 다른 가정을 말할 때 would를 씁니다. if절은 과거형(I had)이지만 뜻은 현재입니다.', grammar: 'if + 과거, would + 동사원형', blank: 'would', nuanceShort: '현실과 다른 가정을 나타내는 would' },
+        { en: 'Could you send me the file by Friday?', ko: '금요일까지 파일 보내 주실 수 있나요?', nuance: '업무 메일에서 can you보다 부드럽게 부탁하는 표현입니다. by Friday는 늦어도 금요일까지입니다.', grammar: 'Could you + 동사원형 ~?', blank: 'Could', nuanceShort: 'can보다 부드러운 업무 부탁' },
+        { en: 'It could rain later, so take an umbrella.', ko: '나중에 비가 올 수 있으니 우산을 챙겨.', nuance: 'will보다 조심스러운 예측입니다. ~일 수도 있다는 가능성을 나타냅니다.', grammar: 'could + 동사원형 = ~일 수도 있다', blank: 'could', nuanceShort: '~일 수도 있다는 가능성' },
+        { en: 'You should check the contract before signing it.', ko: '서명하기 전에 계약서를 확인하는 게 좋겠어요.', nuance: 'must보다 부드러운 추천·충고입니다. before + 동명사(signing)에 주의하세요.', grammar: 'should + 동사원형 · before + 동명사', blank: 'should', nuanceShort: '추천·충고를 나타내는 should' },
+        { en: 'The package should arrive tomorrow.', ko: '소포는 내일 도착할 거예요.', nuance: '화자가 당연히 그럴 것이라고 기대할 때 쓰는 should입니다.', grammar: 'should + 동사원형 = ~할 것이다(기대)', blank: 'should', nuanceShort: '당연한 기대를 나타내는 should' }
+      ],
+      grammar: [
+        { title: '조동사 뒤에는 항상 동사원형', body: 'would, could, should 뒤에는 to를 붙이지 않고 동사원형이 옵니다. would to go, could goes 같은 형태는 틀립니다.' },
+        { title: 'Would you mind + 동명사', body: 'Would you mind 뒤에는 -ing가 옵니다. Would you mind opening ~?에 동의하면 No, not at all.처럼 No로 대답하는 점이 한국어와 반대입니다.' },
+        { title: '가정법: if + 과거, would + 동사원형', body: 'I would travel more if I had more time. 실제로는 시간이 없지만 상상해서 말할 때 if절은 과거형, 본문은 would를 씁니다.' }
+      ],
+      questions: [
+        'would와 will의 차이를 예문으로 비교해 줘.',
+        'Could you ~?를 더 정중하게 말하려면?',
+        'should와 must의 차이를 알려 줘.',
+        '내 상황(회의에서 부탁하기)에 맞는 예문을 만들어 줘.'
+      ],
+      quiz: [
+        { type: 'blank', en: 'Would you mind opening the window?', ko: '창문 좀 열어 주시겠어요?', answer: 'mind', explain: 'Would you mind + 동명사(-ing) = 가장 공손한 부탁입니다.' },
+        { type: 'blank', en: 'I would travel more if I had more time.', ko: '시간이 더 있다면 여행을 더 다닐 텐데.', answer: 'would', explain: '현실과 다른 가정에서는 if + 과거, 본문에 would를 씁니다.' },
+        { type: 'blank', en: 'It could rain later, so take an umbrella.', ko: '나중에 비가 올 수 있으니 우산을 챙겨.', answer: 'could', explain: 'will보다 조심스러운 가능성은 could입니다.' },
+        { type: 'nuance', en: 'You should check the contract before signing it.', ko: '서명하기 전에 계약서를 확인하는 게 좋겠어요.', question: '빈칸에 들어갈 말로 가장 자연스러운 것은?', body: 'You ____ check the contract before signing it.', options: ['should', 'must not', 'can\'t', 'wouldn\'t'], answer: 'should', explain: '추천·충고는 should입니다. must는 더 강한 의무입니다.' },
+        { type: 'nuance', en: 'Could you send me the file by Friday?', ko: '금요일까지 파일 보내 주실 수 있나요?', question: '빈칸에 들어갈 말로 가장 부드러운 부탁 표현은?', body: '____ you send me the file by Friday?', options: ['Could', 'Must', 'Should', 'May'], answer: 'Could', explain: 'Could you ~?가 can you보다 부드러운 업무 부탁입니다.' }
+      ]
+    },
+    {
+      id: 'perfect',
+      match: '현재\\s*완료|과거\\s*완료|have\\s*p\\.?\\s*p|과거분사|past\\s*(perfect|tense)?\\s*(vs|and|와|과)?\\s*present',
+      emoji: '💡',
+      title: '현재완료와 과거시제 차이',
+      explanation: {
+        lead: '과거시제는 끝난 시점을 말하고, 현재완료(have + p.p.)는 지금과 이어지는 결과·경험·계속을 말합니다. ‘언제’가 중요하면 과거시제, ‘지금 어떤 상태인지’가 중요하면 현재완료를 씁니다.',
+        points: [
+          { head: '과거시제 (did) — 끝난 시점', body: 'yesterday, last week, in 2024, ago처럼 끝난 시간이 있으면 과거시제입니다. ‘I lost my wallet yesterday.’는 어제 일로 끝난 사실만 말합니다.' },
+          { head: '현재완료 (have done) — 지금과 이어짐', body: '경험(‘Have you ever been to Spain?’), 결과(‘I have lost my wallet.’ → 지금도 못 찾음), 계속(‘She has worked here for five years.’)을 나타냅니다.' },
+          { head: '시간 표현으로 빨리 구분하기', body: 'yesterday, ago, last ~, in 2024, when은 과거시제와만 씁니다. for, since, ever, never, already, yet, just는 현재완료와 자주 짝을 이룹니다.' }
+        ],
+        compare: [
+          { label: '과거시제', value: '끝난 시점 · did' },
+          { label: '현재완료', value: '지금과 이어지는 결과·경험·계속 · have/has + p.p.' }
+        ]
+      },
+      sentences: [
+        { en: 'I have lost my wallet, so I can\'t pay.', ko: '지갑을 잃어버려서 결제할 수 없어요.', note: '잃어버린 결과가 지금 이어져 결제를 못 합니다. 언제 잃었는지는 말하지 않습니다.' },
+        { en: 'I lost my wallet yesterday.', ko: '어제 지갑을 잃어버렸어요.', note: 'yesterday처럼 끝난 시점이 있으면 현재완료가 아니라 과거시제를 씁니다.' },
+        { en: 'Have you ever been to Spain?', ko: '스페인에 가 본 적 있으세요?', note: 'ever를 넣어 경험을 묻는 현재완료의 대표 틀입니다. have been to = 가 본 적 있다.' },
+        { en: 'She has worked here for five years.', ko: '그녀는 여기서 5년째 일하고 있어요.', note: 'for + 기간은 지금까지 계속된다는 뜻이라 현재완료를 씁니다.' },
+        { en: 'We met at the conference in 2024.', ko: '우리는 2024년 컨퍼런스에서 만났어요.', note: 'in 2024는 끝난 과거 시점이라 과거시제 met을 씁니다.' },
+        { en: 'I haven\'t finished the report yet.', ko: '아직 보고서를 다 끝내지 못했어요.', note: 'yet은 부정문·의문문에서 아직이라는 뜻으로 현재완료와 자주 씁니다.' }
+      ],
+      expressions: [
+        { en: 'I have lost my wallet, so I can\'t pay.', ko: '지갑을 잃어버려서 결제할 수 없어요.', nuance: '지갑을 잃어버린 결과가 지금 이어져 결제를 못 합니다. 언제 잃었는지는 말하지 않습니다.', grammar: 'have + 과거분사 = 현재완료(결과)', blank: 'lost', nuanceShort: '결과가 지금까지 이어지는 현재완료' },
+        { en: 'I lost my wallet yesterday.', ko: '어제 지갑을 잃어버렸어요.', nuance: 'yesterday라는 끝난 시점이 있으므로 현재완료가 아니라 과거시제를 씁니다.', grammar: 'yesterday + 과거시제', blank: 'lost', nuanceShort: '끝난 시점을 말하는 과거시제' },
+        { en: 'Have you ever been to Spain?', ko: '스페인에 가 본 적 있으세요?', nuance: 'ever를 넣어 경험을 묻는 현재완료 대표 문장입니다. have been to = 가 본 적 있다.', grammar: 'Have you ever + 과거분사 ~?', blank: 'been', nuanceShort: '경험을 묻는 현재완료' },
+        { en: 'She has worked here for five years.', ko: '그녀는 여기서 5년째 일하고 있어요.', nuance: 'for + 기간은 지금까지 계속된다는 뜻이라 현재완료를 씁니다.', grammar: 'have/has + p.p. + for + 기간', blank: 'worked', nuanceShort: '지금까지 계속을 나타내는 현재완료' },
+        { en: 'We met at the conference in 2024.', ko: '우리는 2024년 컨퍼런스에서 만났어요.', nuance: 'in 2024는 끝난 과거 시점이라 과거시제 met을 씁니다.', grammar: 'in + 연도 + 과거시제', blank: 'met', nuanceShort: '특정 과거 시점의 과거시제' },
+        { en: 'I haven\'t finished the report yet.', ko: '아직 보고서를 다 끝내지 못했어요.', nuance: 'yet은 부정문·의문문에서 아직이라는 뜻으로 현재완료와 함께 자주 씁니다.', grammar: 'haven\'t + p.p. + yet', blank: 'finished', nuanceShort: '아직 안 끝났다는 현재완료' }
+      ],
+      grammar: [
+        { title: 'have/has + 과거분사', body: '주어가 he/she/it이면 has, 나머지는 have를 쓰고 뒤에는 과거분사(p.p.)가 옵니다. lost, been, worked, finished처럼 -ed 또는 불규칙 형태입니다.' },
+        { title: '과거시제와 함께 쓰는 말 vs 현재완료와 함께 쓰는 말', body: 'yesterday, ago, last week, in 2024, when은 과거시제와만. for, since, ever, never, already, yet, just는 현재완료와 자주 씁니다.' },
+        { title: '어느 쪽이 자연스러운가', body: '지갑을 잃어버렸어요는 지금도 못 찾았다면 I have lost my wallet, 어제 잃었다는 사실만 말하면 I lost my wallet yesterday입니다.' }
+      ],
+      questions: [
+        '현재완료와 과거시제를 구분하는 시간 표현을 정리해 줘.',
+        'I have been to와 I went to 차이를 알려 줘.',
+        '현재완료 진행형(have been -ing)은 언제 써?',
+        '내 문장을 현재완료로 바꿔 줘.'
+      ],
+      quiz: [
+        { type: 'blank', en: 'I lost my wallet yesterday.', ko: '어제 지갑을 잃어버렸어요.', answer: 'lost', explain: 'yesterday가 있으니 과거시제 lost를 씁니다.' },
+        { type: 'blank', en: 'I have lost my wallet, so I can\'t pay.', ko: '지갑을 잃어버려서 결제할 수 없어요.', answer: 'lost', explain: 'have 뒤에는 과거분사 lost. 지금과 이어지는 결과를 나타냅니다.' },
+        { type: 'nuance', en: 'She has worked here for five years.', ko: '그녀는 여기서 5년째 일하고 있어요.', question: '빈칸에 가장 알맞은 것은?', body: 'She ____ here for five years.', options: ['has worked', 'worked', 'works', 'is working'], answer: 'has worked', explain: 'for + 기간 = 지금까지 계속 → 현재완료 has worked.' },
+        { type: 'nuance', en: 'I have seen him yesterday.', ko: '', question: '어색한 문장은?', body: '다음 중 시간 표현이 어색한 문장은?', options: ['I have seen him yesterday.', 'I saw him yesterday.', 'I have just finished it.', 'Have you ever been there?'], answer: 'I have seen him yesterday.', explain: 'yesterday는 과거시제와만 쓰므로 I saw him yesterday가 맞습니다.' }
+      ]
+    },
+    {
+      id: 'prepositions',
+      match: '전치사|(^|[^a-z])in([^a-z]+)on([^a-z]+)at|(^|[^a-z])at([^a-z]+)in([^a-z]+)on|(^|[^a-z])on([^a-z]+)in([^a-z]+)at|\\bin\\b[^.]*\\bon\\b[^.]*\\bat\\b|\\bat\\b[^.]*\\bin\\b[^.]*\\bon\\b',
+      emoji: '💡',
+      title: 'in · on · at 전치사 차이 (시간·장소)',
+      explanation: {
+        lead: '전치사는 범위의 크기로 기억하면 쉽습니다. 장소는 in(넓은 안)이 가장 넓고 on(표면 위)을 거쳐 at(한 점)이 가장 좁습니다. 시간은 in(월·계절·연도), on(요일·날짜), at(시각) 순으로 좁아집니다.',
+        points: [
+          { head: 'in — 넓은 공간·긴 시간', body: '도시·나라·방처럼 넓은 안(‘in Busan’, ‘in the room’), 월·계절·연도·기간(‘in May’, ‘in winter’, ‘in 2026’, ‘in two hours’)에 씁니다.' },
+          { head: 'on — 표면 위·특정 날짜', body: '무언가 닿아 있는 표면(‘on the table’, ‘on the wall’), 요일·날짜·기념일(‘on Monday’, ‘on May 5th’)에 씁니다. 특정 요일 아침은 ‘on Monday morning’입니다.' },
+          { head: 'at — 한 점·시각', body: '특정 지점(‘at the door’, ‘at the station’, ‘at home’)과 시각(‘at 7 o\'clock’, ‘at noon’, ‘at night’)에 씁니다. arrive at은 작은 장소, arrive in은 도시·나라에 씁니다.' }
+        ],
+        compare: [
+          { label: 'in', value: '넓은 공간 안 · 월/계절/연도' },
+          { label: 'on', value: '표면 위 · 요일/날짜' },
+          { label: 'at', value: '한 점 · 시각' }
+        ]
+      },
+      sentences: [
+        { en: 'I\'ll meet you at the station at seven.', ko: '7시에 역에서 만나요.', note: 'at the station = 만날 지점, at seven = 시각. 둘 다 at입니다.' },
+        { en: 'The keys are on the table.', ko: '열쇠는 테이블 위에 있어요.', note: 'on = 표면에 닿아 있음.' },
+        { en: 'She lives in Busan.', ko: '그녀는 부산에 살아요.', note: 'in = 도시·지역이라는 넓은 공간 안.' },
+        { en: 'The meeting is on Monday morning.', ko: '회의는 월요일 아침에 있어요.', note: '보통 in the morning이지만 특정 요일이 붙으면 on Monday morning입니다.' },
+        { en: 'We arrived at the airport at noon.', ko: '우리는 정오에 공항에 도착했어요.', note: 'arrive at + 특정 장소, 시각은 at noon.' },
+        { en: 'It gets cold in winter.', ko: '겨울에는 추워져요.', note: '계절·월·연도는 in.' }
+      ],
+      expressions: [
+        { en: 'I\'ll meet you at the station at seven.', ko: '7시에 역에서 만나요.', nuance: '만나는 지점은 at + 장소, 시각은 at + 숫자입니다.', grammar: 'at + 지점 · at + 시각', blank: 'station', nuanceShort: '지점과 시각에 쓰는 at' },
+        { en: 'The keys are on the table.', ko: '열쇠는 테이블 위에 있어요.', nuance: '표면에 닿아 있는 것은 on입니다.', grammar: 'on + 표면', blank: 'on', nuanceShort: '표면 위에 닿아 있을 때 on' },
+        { en: 'She lives in Busan.', ko: '그녀는 부산에 살아요.', nuance: '도시·나라처럼 넓은 공간 안은 in입니다.', grammar: 'in + 도시/나라', blank: 'in', nuanceShort: '넓은 공간 안을 나타내는 in' },
+        { en: 'The meeting is on Monday morning.', ko: '회의는 월요일 아침에 있어요.', nuance: '요일·날짜가 붙으면 on입니다.', grammar: 'on + 요일/날짜', blank: 'on', nuanceShort: '특정 요일·날짜의 on' },
+        { en: 'We arrived at the airport at noon.', ko: '우리는 정오에 공항에 도착했어요.', nuance: 'arrive at은 특정 장소(지점)에 씁니다. 도시·나라에는 arrive in.', grammar: 'arrive at + 장소 · at noon', blank: 'at', nuanceShort: '특정 장소 지점에 도착할 때 at' },
+        { en: 'It gets cold in winter.', ko: '겨울에는 추워져요.', nuance: '계절·월·연도는 in입니다.', grammar: 'in + 계절/월/연도', blank: 'in', nuanceShort: '계절·월·연도에 쓰는 in' }
+      ],
+      grammar: [
+        { title: '장소: in > on > at', body: '넓은 공간 안은 in(Busan, the room), 표면 위는 on(the table), 한 점은 at(the door, the station)입니다.' },
+        { title: '시간: in > on > at', body: '월·계절·연도는 in(May, winter, 2026), 요일·날짜는 on(Monday, May 5th), 시각은 at(seven, noon, night)입니다.' },
+        { title: 'arrive at / arrive in', body: '공항·역처럼 특정 지점은 arrive at, 도시·나라는 arrive in입니다. get to는 둘 다 됩니다.' }
+      ],
+      questions: [
+        'in time과 on time 차이가 뭐야?',
+        'at night와 in the night 차이를 알려 줘.',
+        '내 일정 문장에 in/on/at을 채워 줘.',
+        '장소 전치사 in/on/at 예문을 더 만들어 줘.'
+      ],
+      quiz: [
+        { type: 'blank', en: 'I\'ll meet you at the station at seven.', ko: '7시에 역에서 만나요.', answer: 'at', explain: '만나는 지점은 at + 장소입니다.' },
+        { type: 'blank', en: 'The keys are on the table.', ko: '열쇠는 테이블 위에 있어요.', answer: 'on', explain: '표면 위는 on입니다.' },
+        { type: 'nuance', en: 'The meeting is on Monday morning.', ko: '회의는 월요일 아침에 있어요.', question: '빈칸에 알맞은 것은?', body: 'The meeting is ____ Monday morning.', options: ['on', 'in', 'at', 'to'], answer: 'on', explain: '특정 요일·날짜는 on입니다.' },
+        { type: 'nuance', en: 'We arrived at the airport at noon.', ko: '우리는 정오에 공항에 도착했어요.', question: '빈칸에 알맞은 것은?', body: 'We arrived ____ the airport at noon.', options: ['at', 'in', 'on', 'to'], answer: 'at', explain: '공항처럼 특정 지점은 arrive at입니다.' }
+      ]
+    },
+    {
+      id: 'articles',
+      match: '관사|(^|[^a-z])(a|an)\\b\\s*(vs\\.?|와|과|또는|/)\\s*\\bthe|\\bthe\\b\\s*(vs\\.?|와|과|또는|/)\\s*(a|an)\\b|a\\s*/\\s*the|a/an',
+      emoji: '💡',
+      title: 'a · an · the 관사 차이',
+      explanation: {
+        lead: '관사는 듣는 사람이 그게 뭔지 아는지로 고릅니다. 처음 꺼내는 하나(불특정)는 a/an, 이미 알거나 하나뿐인 것(특정)은 the이고, 셀 수 없는 것·복수 일반에는 관사를 쓰지 않습니다.',
+        points: [
+          { head: 'a / an — 처음 나오는 하나', body: '듣는 사람이 처음 들어서 무엇인지 모를 때 씁니다(‘a book’, ‘an apple’). 자음 소리 앞에는 a, 모음 소리 앞에는 an이고 셀 수 있는 단수 명사 앞에만 붙습니다. 직업(‘She is a doctor.’)에도 씁니다.' },
+          { head: 'the — 서로 아는 것·하나뿐인 것', body: '두 번째부터 언급할 때(‘I bought a book. The book is good.’), 상황으로 무엇인지 알 수 있을 때(‘the door’, ‘the sun’), 최상급·서수 앞(‘the best’, ‘the first’)에 씁니다.' },
+          { head: '관사를 쓰지 않을 때', body: '복수·불가산 명사를 일반적으로 말할 때는 관사가 없습니다(‘I like apples.’, ‘Water is important.’). ‘go to school/bed’처럼 본래 목적을 말할 때도 생략합니다.' }
+        ],
+        compare: [
+          { label: 'a / an', value: '처음 나오는 하나 (불특정)' },
+          { label: 'the', value: '서로 아는 것·하나뿐인 것 (특정)' },
+          { label: '생략', value: '복수·불가산 일반' }
+        ]
+      },
+      sentences: [
+        { en: 'I bought a notebook yesterday. The notebook is very light.', ko: '어제 노트북 한 대를 샀어요. 그 노트북은 아주 가벼워요.', note: '처음에는 a, 다시 말할 때는 the.' },
+        { en: 'She is an engineer at a small company.', ko: '그녀는 작은 회사의 엔지니어예요.', note: '직업 앞에는 a/an. 모음 소리 engineer 앞에는 an.' },
+        { en: 'Please close the door.', ko: '문 좀 닫아 주세요.', note: '둘 다 어떤 문인지 아는 상황이라 the.' },
+        { en: 'It takes an hour to get there.', ko: '거기까지 한 시간 걸려요.', note: 'hour는 h가 묵음이라 모음 소리로 시작 → an hour.' },
+        { en: 'I like coffee in the morning.', ko: '나는 아침에 커피를 좋아해요.', note: '커피 일반은 관사 없음. in the morning은 굳어진 표현.' },
+        { en: 'This is the best solution we have.', ko: '이게 우리가 가진 최선의 해결책이에요.', note: '최상급 앞에는 the.' }
+      ],
+      expressions: [
+        { en: 'I bought a notebook yesterday.', ko: '어제 노트북 한 대를 샀어요.', nuance: '처음 말하는 하나라서 a를 씁니다.', grammar: 'a + 셀 수 있는 단수 명사', blank: 'a', nuanceShort: '처음 나오는 하나에 쓰는 a' },
+        { en: 'She is an engineer at a small company.', ko: '그녀는 작은 회사의 엔지니어예요.', nuance: '직업 앞에는 a/an을 씁니다. engineer는 모음 소리로 시작해 an.', grammar: 'an + 모음 소리 명사', blank: 'an', nuanceShort: '모음 소리 앞의 an' },
+        { en: 'Please close the door.', ko: '문 좀 닫아 주세요.', nuance: '둘 다 어떤 문인지 알고 있어 the를 씁니다.', grammar: 'the + 서로 아는 명사', blank: 'the', nuanceShort: '서로 아는 것에 쓰는 the' },
+        { en: 'It takes an hour to get there.', ko: '거기까지 한 시간 걸려요.', nuance: 'hour의 h는 발음하지 않아 모음 소리로 시작합니다. 철자가 아니라 소리 기준입니다.', grammar: 'an hour (h 묵음)', blank: 'an', nuanceShort: 'hour 앞에는 an' },
+        { en: 'This is the best solution we have.', ko: '이게 우리가 가진 최선의 해결책이에요.', nuance: '최상급 best 앞에는 the를 씁니다.', grammar: 'the + 최상급', blank: 'the', nuanceShort: '최상급 앞의 the' },
+        { en: 'I like coffee in the morning.', ko: '나는 아침에 커피를 좋아해요.', nuance: '커피 일반에는 관사를 쓰지 않습니다.', grammar: '불가산 명사 일반 → 관사 없음', blank: 'coffee', nuanceShort: '일반적인 커피에는 관사 없음' }
+      ],
+      grammar: [
+        { title: 'a와 an은 철자가 아니라 소리로', body: 'hour(h 묵음)는 an hour, university(유 소리)는 a university입니다. 첫 글자가 아니라 첫 소리가 기준입니다.' },
+        { title: '처음 a → 다음 the', body: 'I bought a notebook. The notebook is... 처음 언급은 a, 이미 언급했거나 서로 아는 것은 the입니다.' },
+        { title: '관사를 쓰지 않는 경우', body: '복수(apples), 불가산(coffee, water)을 일반적으로 말할 때와 go to school/bed처럼 본래 목적으로 가는 곳에는 관사를 쓰지 않습니다.' }
+      ],
+      questions: [
+        'the와 a의 차이를 예문으로 더 보여 줘.',
+        'an hour인데 왜 a university야?',
+        '관사를 안 쓰는 명사를 정리해 줘.',
+        '내 문장에 관사를 채워 줘.'
+      ],
+      quiz: [
+        { type: 'blank', en: 'I bought a notebook yesterday.', ko: '어제 노트북 한 대를 샀어요.', answer: 'a', explain: '처음 말하는 하나는 a입니다.' },
+        { type: 'blank', en: 'It takes an hour to get there.', ko: '거기까지 한 시간 걸려요.', answer: 'an', explain: 'hour는 h가 묵음이라 모음 소리 → an입니다.' },
+        { type: 'nuance', en: 'I bought a notebook yesterday. The notebook is very light.', ko: '어제 노트북 한 대를 샀어요. 그 노트북은 아주 가벼워요.', question: '가장 알맞은 것은?', body: 'I bought a notebook. ____ notebook is very light.', options: ['The', 'A', 'An', 'Some'], answer: 'The', explain: '이미 언급한 것은 the입니다.' },
+        { type: 'nuance', en: 'I like coffee in the morning.', ko: '나는 아침에 커피를 좋아해요.', question: '관사가 필요 없는 문장은?', body: '관사가 들어가지 않는 문장은?', options: ['I like coffee.', 'I bought a book.', 'She is a doctor.', 'Close the door.'], answer: 'I like coffee.', explain: '불가산 일반 명사 coffee에는 관사를 쓰지 않습니다.' }
+      ]
+    },
+    {
+      id: 'gerund',
+      match: 'to\\s*부정사|동명사|gerund|infinitive|\\bto\\b[^.]*\\bing\\b|\\bing\\b[^.]*\\bto\\b',
+      emoji: '💡',
+      title: 'to부정사 · 동명사 차이',
+      explanation: {
+        lead: '동사 뒤에 to + 동사원형이 오는지 동사-ing가 오는지는 앞 동사가 정합니다. 목적·의도·미래 느낌이면 to부정사, 경험·진행·사실 느낌이면 동명사라고 기억하면 쉽습니다.',
+        points: [
+          { head: 'to부정사 — 목적·의도·미래', body: '‘I want to go.’, ‘She decided to leave.’처럼 앞으로 하려는 일·목표를 말할 때 씁니다. want, hope, decide, plan, promise, agree, refuse, need 뒤에 주로 옵니다.' },
+          { head: '동명사 — 경험·습관·사실', body: '‘I enjoy reading.’, ‘I finished writing.’처럼 이미 하거나 하고 있는 일·경험을 말할 때 씁니다. enjoy, finish, mind, avoid, keep, give up, suggest, practice 뒤에 주로 옵니다.' },
+          { head: '둘 다 되는 동사는 뜻이 달라요', body: 'stop to smoke(담배 피우려고 멈춤)와 stop smoking(담배를 끊다), remember to lock(잠글 것을 기억)과 remember locking(잠갔던 것을 기억)은 뜻이 다릅니다.' }
+        ],
+        compare: [
+          { label: 'to부정사', value: '목적·의도·미래 — want, decide, plan, hope' },
+          { label: '동명사', value: '경험·습관·사실 — enjoy, finish, mind, give up' }
+        ]
+      },
+      sentences: [
+        { en: 'I enjoy reading English news in the morning.', ko: '아침에 영어 뉴스 읽는 걸 즐겨요.', note: 'enjoy 뒤에는 동명사만 옵니다.' },
+        { en: 'She decided to change her job.', ko: '그녀는 직장을 옮기기로 결정했어요.', note: 'decide 뒤에는 to부정사만 옵니다.' },
+        { en: 'Would you mind waiting for five minutes?', ko: '5분만 기다려 주시겠어요?', note: 'mind + 동명사. Would you mind 틀에서도 -ing입니다.' },
+        { en: 'He stopped smoking last year.', ko: '그는 작년에 담배를 끊었어요.', note: 'stop + 동명사 = 하던 것을 끊다. stop to smoke는 피우려고 멈추다는 뜻입니다.' },
+        { en: 'Please remember to lock the door.', ko: '문 잠그는 걸 꼭 기억해 주세요.', note: 'remember + to부정사 = 앞으로 할 일을 기억.' },
+        { en: 'We plan to launch the service in March.', ko: '우리는 3월에 서비스를 출시할 계획이에요.', note: 'plan + to부정사.' }
+      ],
+      expressions: [
+        { en: 'I enjoy reading English news in the morning.', ko: '아침에 영어 뉴스 읽는 걸 즐겨요.', nuance: 'enjoy 뒤에는 동명사(-ing)만 옵니다.', grammar: 'enjoy + 동명사', blank: 'reading', nuanceShort: 'enjoy 뒤의 동명사' },
+        { en: 'She decided to change her job.', ko: '그녀는 직장을 옮기기로 결정했어요.', nuance: 'decide 뒤에는 to부정사만 옵니다.', grammar: 'decide + to부정사', blank: 'change', nuanceShort: 'decide 뒤의 to부정사' },
+        { en: 'Would you mind waiting for five minutes?', ko: '5분만 기다려 주시겠어요?', nuance: 'mind 뒤에는 동명사가 옵니다.', grammar: 'mind + 동명사', blank: 'waiting', nuanceShort: 'mind 뒤의 동명사' },
+        { en: 'He stopped smoking last year.', ko: '그는 작년에 담배를 끊었어요.', nuance: 'stop + 동명사 = 하던 습관을 끊다.', grammar: 'stop + 동명사 = ~을 끊다', blank: 'smoking', nuanceShort: 'stop + 동명사 = 끊다' },
+        { en: 'Please remember to lock the door.', ko: '문 잠그는 걸 꼭 기억해 주세요.', nuance: 'remember + to부정사 = 앞으로 할 일을 기억합니다.', grammar: 'remember + to부정사', blank: 'lock', nuanceShort: 'remember + to부정사 = 할 일 기억' },
+        { en: 'We plan to launch the service in March.', ko: '우리는 3월에 서비스를 출시할 계획이에요.', nuance: 'plan 뒤에는 to부정사가 옵니다.', grammar: 'plan + to부정사', blank: 'launch', nuanceShort: 'plan 뒤의 to부정사' }
+      ],
+      grammar: [
+        { title: '뒤에 to부정사가 오는 동사', body: 'want, hope, decide, plan, promise, agree, refuse, need + to do. I want to go.가 맞고 I want going.은 틀립니다.' },
+        { title: '뒤에 동명사가 오는 동사', body: 'enjoy, finish, mind, avoid, keep, give up, suggest, practice + -ing. I enjoy reading.이 맞습니다.' },
+        { title: '뜻이 달라지는 stop / remember / forget', body: 'stop to smoke(피우려고 멈춤)와 stop smoking(끊다), remember to lock(잠글 것을 기억)과 remember locking(잠갔던 것을 기억), forget to do(할 일을 잊다)와 forget doing(했던 일을 잊다)은 뜻이 다릅니다.' }
+      ],
+      questions: [
+        'to부정사만 오는 동사를 더 알려 줘.',
+        'remember to와 remember -ing 차이를 예문으로 보여 줘.',
+        '내가 쓴 문장이 맞는지 봐 줘.',
+        '동명사 주어는 단수야 복수야?'
+      ],
+      quiz: [
+        { type: 'blank', en: 'I enjoy reading English news in the morning.', ko: '아침에 영어 뉴스 읽는 걸 즐겨요.', answer: 'reading', explain: 'enjoy 뒤에는 동명사가 옵니다.' },
+        { type: 'blank', en: 'She decided to change her job.', ko: '그녀는 직장을 옮기기로 결정했어요.', answer: 'to change', explain: 'decide 뒤에는 to부정사가 옵니다.' },
+        { type: 'nuance', en: 'Would you mind waiting for five minutes?', ko: '5분만 기다려 주시겠어요?', question: '빈칸에 알맞은 것은?', body: 'Would you mind ____ for five minutes?', options: ['waiting', 'to wait', 'wait', 'waited'], answer: 'waiting', explain: 'mind + 동명사입니다.' },
+        { type: 'nuance', en: 'He stopped smoking last year.', ko: '그는 작년에 담배를 끊었어요.', question: '빈칸에 알맞은 것은? (담배를 끊었다)', body: 'He stopped ____ last year. (담배를 끊었다)', options: ['smoking', 'to smoke', 'smoke', 'smoked'], answer: 'smoking', explain: 'stop + 동명사 = 하던 것을 끊다. stop to smoke는 피우려고 멈추다입니다.' }
+      ]
+    },
+    {
+      id: 'airport-lost',
+      match: '공항.*(짐|수하물|캐리어|가방)|(짐|수하물|캐리어|가방).*(분실|잃|안 나|사라|못 찾)|lost.*(luggage|baggage|bag|suitcase)|missing.*(bag|luggage|suitcase)|baggage claim',
+      emoji: '💡',
+      title: '공항에서 짐을 잃어버렸을 때 표현',
+      explanation: {
+        lead: '수하물이 벨트에서 안 나오거나 잃어버렸을 때는 어디서·어떤 가방인지 먼저 말하고 찾을 수 있는지 묻습니다. 핵심 단어는 baggage claim(수하물 찾는 곳), missing(분실된), lost and found(분실물 센터)입니다.',
+        points: [
+          { head: '어디에서 말하나', body: '짐이 안 나오면 baggage claim의 service desk, 공항 안에서 잃어버렸으면 lost and found에 가서 말합니다. Excuse me로 시작하면 부드럽습니다.' },
+          { head: '내 가방을 묘사하는 틀', body: 'It is a black hard case with a blue sticker on the handle.처럼 색·크기·재질 + with + 특징(스티커, 이름표, 바퀴)으로 설명하면 빨리 찾습니다.' },
+          { head: '신고하고 찾을 때 쓰는 말', body: 'My suitcase didn\'t come out on the belt.(벨트에서 안 나왔어요), I\'d like to report a missing bag.(분실 신고하고 싶어요), Could you check whether it was sent to another city?(다른 도시로 갔는지 확인해 주세요).' }
+        ],
+        compare: [
+          { label: '신고', value: 'I\'d like to report a missing bag.' },
+          { label: '묘사', value: 'It\'s a black case with a blue sticker.' },
+          { label: '인도 요청', value: 'Please send it to my hotel when you find it.' }
+        ]
+      },
+      sentences: [
+        { en: 'Excuse me, my suitcase didn\'t come out on the belt.', ko: '실례합니다, 제 캐리어가 벨트에서 나오지 않았어요.', note: 'didn\'t come out = 나오지 않았다. belt = 수하물 벨트.' },
+        { en: 'I\'d like to report a missing bag.', ko: '분실 가방을 신고하고 싶어요.', note: 'I\'d like to + 동사원형 = 정중한 요청.' },
+        { en: 'It\'s a black hard case with a blue sticker on the handle.', ko: '손잡이에 파란 스티커가 붙은 검은색 하드 케이스예요.', note: 'with + 특징으로 가방을 묘사합니다.' },
+        { en: 'Could you check whether it was sent to another city?', ko: '다른 도시로 잘못 보내졌는지 확인해 주시겠어요?', note: 'check whether + 주어 + 동사 = 확인 요청.' },
+        { en: 'How many days will it take to find it?', ko: '찾는 데 며칠 걸리나요?', note: 'How long / How many days will it take ~?로 소요 시간을 묻습니다.' },
+        { en: 'Please send it to my hotel when you find it.', ko: '찾으면 호텔로 보내 주세요.', note: 'when + 현재시제 = 미래의 뜻.' }
+      ],
+      expressions: [
+        { en: 'My suitcase didn\'t come out on the belt.', ko: '제 캐리어가 벨트에서 나오지 않았어요.', nuance: '벨트에서 짐이 안 나왔다고 말할 때 쓰는 첫 문장입니다.', grammar: 'didn\'t + 동사원형', blank: 'come', nuanceShort: '벨트에서 안 나왔을 때' },
+        { en: 'I\'d like to report a missing bag.', ko: '분실 가방을 신고하고 싶어요.', nuance: 'I want to보다 정중한 I\'d like to. 공항 데스크에서 바로 쓰는 표현입니다.', grammar: 'I\'d like to + 동사원형', blank: 'report', nuanceShort: '분실 신고를 정중히 말할 때' },
+        { en: 'It\'s a black hard case with a blue sticker on the handle.', ko: '손잡이에 파란 스티커가 붙은 검은색 하드 케이스예요.', nuance: 'with 뒤에 특징을 붙여 가방을 묘사합니다.', grammar: 'with + 특징 · on the handle', blank: 'sticker', nuanceShort: '가방을 묘사하는 with 틀' },
+        { en: 'Could you check whether it was sent to another city?', ko: '다른 도시로 잘못 보내졌는지 확인해 주시겠어요?', nuance: 'whether절로 ~인지를 묻습니다.', grammar: 'check whether + 주어 + 동사', blank: 'whether', nuanceShort: '~인지 확인해 달라고 할 때' },
+        { en: 'How many days will it take to find it?', ko: '찾는 데 며칠 걸리나요?', nuance: '소요 시간을 물을 때 How many days / How long will it take ~?를 씁니다.', grammar: 'How long will it take to + 동사원형?', blank: 'take', nuanceShort: '며칠 걸리는지 물을 때' },
+        { en: 'Please send it to my hotel when you find it.', ko: '찾으면 호텔로 보내 주세요.', nuance: 'when절에 현재시제를 써서 미래를 말합니다.', grammar: 'send + it + to + 장소', blank: 'send', nuanceShort: '찾으면 호텔로 보내 달라고 할 때' }
+      ],
+      grammar: [
+        { title: 'I\'d like to + 동사원형', body: 'I want to보다 정중한 표현입니다. 공항 데스크·호텔에서 부탁할 때 I\'d like to report a missing bag.처럼 씁니다.' },
+        { title: '가방 묘사: It\'s a + 색·재질 + with + 특징', body: 'It\'s a black hard case with a blue sticker on the handle. with 뒤에 스티커·이름표·바퀴 같은 특징을 붙이면 찾기 쉬워집니다.' },
+        { title: 'when + 현재시제 = 미래', body: 'Please send it to my hotel when you find it.에서 when절은 미래의 일이지만 현재시제 find를 씁니다.' }
+      ],
+      questions: [
+        '보상(claim) 신청은 어떻게 말해?',
+        '짐이 파손됐을 때 항의 표현을 알려 줘.',
+        '수하물 신고서에 쓰는 영어를 알려 줘.',
+        '내 가방을 묘사하는 문장을 만들어 줘.'
+      ],
+      quiz: [
+        { type: 'blank', en: 'My suitcase didn\'t come out on the belt.', ko: '제 캐리어가 벨트에서 나오지 않았어요.', answer: 'come', explain: 'didn\'t 뒤에는 동사원형 come입니다.' },
+        { type: 'blank', en: 'I\'d like to report a missing bag.', ko: '분실 가방을 신고하고 싶어요.', answer: 'report', explain: 'I\'d like to + 동사원형 report입니다.' },
+        { type: 'nuance', en: 'It\'s a black hard case with a blue sticker on the handle.', ko: '손잡이에 파란 스티커가 붙은 검은색 하드 케이스예요.', question: '빈칸에 알맞은 것은?', body: 'It\'s a black case ____ a blue sticker on the handle.', options: ['with', 'of', 'for', 'by'], answer: 'with', explain: '특징을 붙일 때는 with를 씁니다.' },
+        { type: 'nuance', en: 'I\'d like to report a missing bag.', ko: '분실 가방을 신고하고 싶어요.', question: '가장 정중한 표현은?', body: '공항 데스크에서 분실 신고를 할 때 가장 정중한 말은?', options: ['I\'d like to report a missing bag.', 'My bag is gone.', 'I lost bag.', 'Where my bag?'], answer: 'I\'d like to report a missing bag.', explain: 'I\'d like to + 동사원형이 가장 정중합니다.' }
+      ]
+    }
+  ],
+  /* 내장 가이드에 없는 질문의 오프라인 폴백 — 궁금한 것을 영어로 묻는 표현 + Gemini 키 안내 */
+  questionToolkit: {
+    sentences: [
+      { en: 'Could you explain the difference between these two words?', ko: '이 두 단어의 차이를 설명해 주시겠어요?', note: 'Could you explain ~? = 정중하게 설명을 요청하는 틀.' },
+      { en: 'How do you say this in English?', ko: '이걸 영어로 뭐라고 해요?', note: 'How do you say + 한국어 표현 + in English?' },
+      { en: 'What does this expression mean in this context?', ko: '이 표현은 이 문맥에서 무슨 뜻이에요?', note: 'What does + 표현 + mean = 뜻을 묻는 틀.' },
+      { en: 'Can you give me a few example sentences?', ko: '예문 몇 개 만들어 주시겠어요?', note: 'give me a few example sentences = 예문 요청.' }
+    ],
+    expressions: [
+      { en: 'Could you explain the difference between these two words?', ko: '이 두 단어의 차이를 설명해 주시겠어요?', nuance: '정중하게 설명을 요청할 때 쓰는 틀입니다.', grammar: 'Could you explain + 명사?', blank: 'explain', nuanceShort: '정중하게 설명을 요청하는 틀' },
+      { en: 'How do you say this in English?', ko: '이걸 영어로 뭐라고 해요?', nuance: '모르는 한국어 표현을 영어로 물을 때 씁니다.', grammar: 'How do you say ~ in English?', blank: 'say', nuanceShort: '영어로 어떻게 말하는지 묻기' },
+      { en: 'What does this expression mean in this context?', ko: '이 표현은 이 문맥에서 무슨 뜻이에요?', nuance: '단어가 아니라 문맥 속 의미를 물을 때 씁니다.', grammar: 'What does + 명사 + mean?', blank: 'mean', nuanceShort: '문맥 속 뜻을 묻기' },
+      { en: 'Can you give me a few example sentences?', ko: '예문 몇 개 만들어 주시겠어요?', nuance: '예문을 더 달라고 부탁하는 표현입니다.', grammar: 'give me + a few + 복수 명사', blank: 'example', nuanceShort: '예문을 요청할 때' }
+    ],
+    grammar: [
+      { title: '모르는 것을 영어로 묻는 기본 틀', body: 'Could you explain ~? / How do you say ~ in English? / What does ~ mean? / Can you give me an example? 네 가지를 외워 두면 어떤 궁금증도 영어로 물어볼 수 있습니다.' }
+    ],
+    questions: [
+      '설정에서 Gemini 키를 저장하려면?',
+      '이 앱의 내장 질문 가이드는 뭐가 있어?',
+      'would, could, should 차이를 알려 줘.',
+      '현재완료와 과거 차이를 알려 줘.'
+    ]
+  }
 };

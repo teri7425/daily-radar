@@ -57,6 +57,11 @@
   var BUILTIN = deepDecode(window.DT_DATA.lessons);
   var DISTRACTORS = deepDecode(window.DT_DATA.distractors);
   var STEPS = ['자료 읽기', '핵심 표현', '뉘앙스·문법', '1:1 질문'];
+  var QSTEPS = ['핵심 설명', '핵심 표현', '실전 퀴즈', '1:1 질문'];
+  var GUIDES = deepDecode((window.DT_DATA && window.DT_DATA.questionGuides) || []);
+  var QTOOLKIT = deepDecode((window.DT_DATA && window.DT_DATA.questionToolkit) || { sentences: [], expressions: [], grammar: [], questions: [] });
+  function stepsFor(L) { return L && L.mode === 'question' ? QSTEPS : STEPS; }
+  var QUESTION_SAMPLE = 'would, could, should의 뉘앙스 차이와 실전 예문을 알려줘';
 
   /* ---------------- state ---------------- */
   var LS_KEY = 'deeptutor_v1';
@@ -223,12 +228,13 @@
     if (last) {
       var p = prog(last.id);
       var step = clamp(p.step || 0, 0, 3);
-      $('#heroTitle').innerHTML = esc(last.title) + '<br><span>' + esc(STEPS[step]) + '부터 이어서</span>';
+      var lastSteps = stepsFor(last);
+      $('#heroTitle').innerHTML = esc(last.title) + '<br><span>' + esc(lastSteps[step]) + '부터 이어서</span>';
       $('#heroDesc').textContent = '마지막으로 멈춘 ' + (step + 1) + '단계입니다. 5분이면 감을 되찾습니다.';
       $('#continueBtn').textContent = '이어서 과외';
     } else {
       $('#heroTitle').innerHTML = '내 자료가 <span>나만의 교재</span>가 됩니다';
-      $('#heroDesc').textContent = '뉴스·이메일·여행 회화를 올리면 핵심 표현과 뉘앙스를 단계별로 짚어 드려요.';
+      $('#heroDesc').textContent = '뉴스·이메일·여행 회화를 올리거나 궁금한 표현을 물어보면 핵심 설명과 예문으로 짚어 드려요.';
       $('#continueBtn').textContent = '첫 레슨 시작';
     }
 
@@ -261,15 +267,23 @@
     $('#materialCount').textContent = count ? count + '개 저장됨' : '내 자료 0개';
     var cl = $('#customList');
     if (!count) {
-      cl.innerHTML = '<div class="empty"><div class="em">📄</div><h4>아직 올린 자료가 없어요</h4><p>기사·이메일을 붙여넣으면 문장과 빈칸 퀴즈로 바꿔 드려요.</p></div>';
+      cl.innerHTML = '<div class="empty"><div class="em">📄</div><h4>아직 올린 자료가 없어요</h4><p>기사·이메일을 붙여넣거나 궁금한 걸 물어보면 문장·설명과 퀴즈로 바꿔 드려요.</p></div>';
     } else {
       cl.innerHTML = state.custom.map(function (L) {
         var pc = lessonPct(L);
-        return '<button class="lesson-card" data-open="' + esc(L.id) + '">' +
-          '<span class="lesson-emoji" aria-hidden="true">📄</span>' +
+        var isQ = L.mode === 'question';
+        var qBadge = L.ai ? 'AI 질문 설명' : '질문 설명 · 기본 가이드';
+        var desc = isQ
+          ? (L.question ? 'Q. ' + L.question : '궁금한 질문으로 만든 레슨')
+          : (L.ai ? 'AI 분석' : '직접 추출') + ' · ' + (L.source || []).length + '문장 · ' + exprCount(L) + '표현';
+        var qCount = isQ ? quizItemsForLesson(L).length : 0;
+        return '<button class="lesson-card" data-open="' + esc(L.id) + '" data-mode="' + esc(L.mode || 'material') + '">' +
+          '<span class="lesson-emoji" aria-hidden="true">' + esc(L.emoji || '📄') + '</span>' +
           '<span class="lesson-body">' +
           '<h3>' + esc(L.title) + '</h3>' +
-          '<p class="desc">' + esc((L.ai ? 'AI 분석' : '직접 추출') + ' · ' + (L.source || []).length + '문장 · ' + exprCount(L) + '표현') + '</p>' +
+          '<p class="desc">' + esc(desc) + '</p>' +
+          (isQ ? '<span class="lesson-meta"><span class="tag q-badge">' + esc(qBadge) + '</span>' +
+            '<span class="tag muted-tag">예문 ' + (L.source || []).length + ' · 퀴즈 ' + qCount + '</span></span>' : '') +
           '<span class="bar-row"><span class="bar"><i style="width:' + pc + '%"></i></span><span class="pct">' + pc + '%</span></span>' +
           '</span>' +
           '<span class="del-btn" data-del="' + esc(L.id) + '" role="button" aria-label="자료 삭제">✕</span>' +
@@ -287,7 +301,7 @@
     var samples = $('#sampleChips');
     samples.innerHTML = BUILTIN.map(function (L) {
       return '<button class="sample-chip" data-open="' + esc(L.id) + '">' + esc(L.emoji) + ' ' + esc(L.tag) + '</button>';
-    }).join('');
+    }).join('') + '<button class="sample-chip q-chip" data-sample-q="' + esc(QUESTION_SAMPLE) + '">❓ 궁금한 질문</button>';
   }
   function histIcon(kind) {
     return kind === 'quiz' ? '🎯' : kind === 'master' ? '✓' : kind === 'ask' ? '💬' : '📖';
@@ -318,7 +332,7 @@
     $('#screen-lesson').classList.remove('hidden');
     document.body.classList.add('locked');
     renderLesson();
-    addHistory('lesson', L.title, STEPS[curStep] + ' 단계', id);
+    addHistory('lesson', L.title, stepsFor(L)[curStep] + ' 단계', id);
   }
   function closeLesson() {
     $('#screen-lesson').classList.add('hidden');
@@ -341,24 +355,35 @@
   function renderLesson() {
     var L = curLesson;
     if (!L) return;
+    var isQ = L.mode === 'question';
     $('#lessonTitle').textContent = L.title;
-    $('#lessonSub').textContent = L.tag + ' · ' + L.level + ' · 표현 ' + exprCount(L) + '개';
-    $('#lessonSteps').innerHTML = STEPS.map(function (s, i) {
+    $('#lessonSub').textContent = isQ
+      ? L.tag + ' · 예문 ' + (L.source || []).length + '문장 · 퀴즈 ' + quizItemsForLesson(L).length + '문제'
+      : L.tag + ' · ' + L.level + ' · 표현 ' + exprCount(L) + '개';
+    $('#lessonSteps').innerHTML = stepsFor(L).map(function (s, i) {
       var cls = i === curStep ? 'now' : (i < curStep ? 'done' : '');
       return '<div class="step-dot ' + cls + '"><i></i><span>' + (i + 1) + '. ' + s + '</span></div>';
     }).join('');
 
     var panel = $('#lessonPanel');
-    if (curStep === 0) panel.innerHTML = viewReading(L);
-    else if (curStep === 1) panel.innerHTML = viewExpressions(L);
-    else if (curStep === 2) panel.innerHTML = viewGrammar(L);
-    else panel.innerHTML = viewChat(L);
+    if (isQ) {
+      if (curStep === 0) panel.innerHTML = viewQuestionExplain(L);
+      else if (curStep === 1) panel.innerHTML = viewExpressions(L);
+      else if (curStep === 2) panel.innerHTML = viewLessonQuiz(L);
+      else panel.innerHTML = viewChat(L);
+    } else {
+      if (curStep === 0) panel.innerHTML = viewReading(L);
+      else if (curStep === 1) panel.innerHTML = viewExpressions(L);
+      else if (curStep === 2) panel.innerHTML = viewGrammar(L);
+      else panel.innerHTML = viewChat(L);
+    }
 
     var isChat = curStep === 3;
     $('#lessonFoot').classList.toggle('hidden', isChat);
     $('#chatFoot').classList.toggle('hidden', !isChat);
     $('#stepPrev').disabled = curStep === 0;
-    $('#stepNext').textContent = curStep === 3 ? '이 레슨으로 퀴즈' : (curStep === 2 ? '1:1 질문으로' : '다음 단계');
+    var nextLabels = isQ ? ['다음 단계', '실전 퀴즈로', '1:1 질문으로', '이 레슨으로 퀴즈'] : ['다음 단계', '다음 단계', '1:1 질문으로', '이 레슨으로 퀴즈'];
+    $('#stepNext').textContent = nextLabels[curStep];
     if (isChat) {
       renderChat();
       setTimeout(function () { var i = $('#chatInput'); if (i && window.innerWidth > 0) { /* no autofocus */ } }, 0);
@@ -416,6 +441,60 @@
       }).join('') + '</div>' +
       '<div class="card" style="margin-top:12px"><div class="kicker">한 번 더</div>' +
       '<p style="font-size:13.5px;color:var(--text-2);margin-top:6px;line-height:1.6">가장 중요한 표현 하나를 골라, 오늘 내 상황에 맞는 문장으로 바꿔 말해 보세요. 다음 단계에서 튜터에게 그 문장을 보여 주면 바로 첨삭합니다.</p></div>';
+  }
+
+  function viewQuestionExplain(L) {
+    var ex = L.explanation || {};
+    var pts = ex.points || [];
+    var cmp = ex.compare || [];
+    var src = L.source || [];
+    var html = '<div class="kicker">💡 핵심 설명</div>';
+    html += '<div class="card explain-card" style="margin-top:8px">';
+    if (L.question) html += '<div class="explain-q">Q. ' + esc(L.question) + '</div>';
+    if (ex.lead) html += '<p class="explain-lead">' + esc(ex.lead) + '</p>';
+    if (pts.length) html += '<div class="explain-points">' + pts.map(function (p) {
+      var head = p.head || p.title || '';
+      var body = p.body || p.text || '';
+      return '<div class="explain-point">' + (head ? '<h4>' + esc(head) + '</h4>' : '') + (body ? '<p>' + esc(body) + '</p>' : '') + '</div>';
+    }).join('') + '</div>';
+    if (cmp.length) html += '<div class="compare-list">' + cmp.map(function (c) {
+      return '<div class="compare-row"><b>' + esc(c.label || '') + '</b><span>' + esc(c.value || '') + '</span></div>';
+    }).join('') + '</div>';
+    html += '</div>';
+    html += '<div class="kicker" style="margin-top:18px">예문 문장 ' + src.length + '개</div>';
+    html += '<p class="muted" style="margin-top:6px">질문 주제에 맞춘 실제 예문입니다. 문장을 누르거나 🔊 버튼으로 원어민 발음을 듣고, 뉘앙스 메모를 함께 읽어 보세요.</p>';
+    html += '<div class="card" style="margin-top:10px">' + src.map(function (s, i) {
+      return '<div class="ex-sent">' +
+        '<span class="no">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<div class="ex-txt">' +
+        '<span class="en" data-say="' + i + '">' + esc(s.en) + '</span>' +
+        (s.ko ? '<span class="ko">' + esc(s.ko) + '</span>' : '') +
+        (s.note ? '<span class="note">💡 ' + esc(s.note) + '</span>' : '') +
+        '<span class="spk-row"><button class="spk-btn" data-speak="' + esc(s.en) + '" data-lang="en-US">🔊 US</button>' +
+        '<button class="spk-btn" data-speak="' + esc(s.en) + '" data-lang="en-GB">🔊 UK</button></span>' +
+        '</div></div>';
+    }).join('') + '</div>';
+    html += '<p class="muted" style="margin-top:10px">다음 단계에서 핵심 표현을 외우고, 실전 퀴즈로 꺼내 쓰고, 복습 노트에 저장합니다.</p>';
+    return html;
+  }
+
+  function quizItemsForLesson(L) {
+    if (L && Array.isArray(L.quizItems) && L.quizItems.length) return L.quizItems;
+    return makeItems({ lessons: [L] }, 'mix', 5);
+  }
+
+  function viewLessonQuiz(L) {
+    var items = quizItemsForLesson(L);
+    var html = '<div class="kicker">STEP 3 · 실전 퀴즈</div>' +
+      '<p class="muted" style="margin-top:7px">핵심 설명과 예문을 바탕으로 만든 ' + items.length + '문제입니다. 틀린 문제는 복습 노트의 약점 카드에 저장됩니다.</p>' +
+      '<div class="card" style="margin-top:12px">' + items.map(function (it, i) {
+        var tp = it.type === 'blank' ? '빈칸 채우기' : it.type === 'compose' ? '영작' : '선택';
+        return '<div class="quiz-prev"><span class="qp-no">' + (i + 1) + '</span><div style="min-width:0"><div class="qp-type">' + tp + '</div>' +
+          '<div class="qp-body">' + esc(it.body || it.en || '') + '</div></div></div>';
+      }).join('') + '</div>' +
+      '<button class="btn block" data-lesson-quiz="1" style="margin-top:14px">실전 퀴즈 시작 (' + items.length + '문제)</button>' +
+      '<p class="muted" style="margin-top:9px">정답을 맞히면 연속 정답이 쌓이고, 틀리면 해설과 함께 약점 카드에 저장됩니다. 핵심 표현을 외웠다면 <b class="green">외웠어요</b>로 마스터리에 남길 수 있어요.</p>';
+    return html;
   }
 
   function chatOf(id) {
@@ -597,7 +676,13 @@
     var ex = (L.expressions || []).map(function (e) {
       return '- ' + e.en + (e.ko ? ' / ' + e.ko : '') + (e.nuance ? ' / ' + e.nuance : '');
     }).join('\n').slice(0, 2600);
-    return '자료 제목: ' + L.title + '\n[자료]\n' + src + '\n[핵심 표현]\n' + ex;
+    var expl = '';
+    if (L.explanation && (L.explanation.lead || (L.explanation.points || []).length)) {
+      expl = '[핵심 설명]\n' + (L.explanation.lead || '') + '\n' + (L.explanation.points || []).map(function (p) {
+        return '- ' + (p.head || '') + (p.body ? ': ' + p.body : '');
+      }).join('\n') + '\n';
+    }
+    return '자료 제목: ' + L.title + '\n' + expl + '[자료]\n' + src + '\n[핵심 표현]\n' + ex;
   }
   var CHAT_SYSTEM = '당신은 DeepTutor, 한국인 성인 학습자(케인리 님)의 1:1 영어 과외 선생님입니다. ' +
     '항상 한국어로 답하세요. 답변은 짧게 — 핵심 2~4문장 또는 불릿 3개 이내로 하고, 마지막에 영어 예문 1개와 한국어 뜻을 붙이세요. ' +
@@ -789,6 +874,276 @@
     };
   }
 
+  /* ---------------- 질문형 입력: 판별 · 오프라인 가이드 · Gemini 질문 설명 ---------------- */
+  function shortQuestion(q, n) {
+    var s = String(q || '').replace(/\s+/g, ' ').trim();
+    n = n || 24;
+    return s.length > n ? s.slice(0, n) + '…' : s;
+  }
+  function isQuestionInput(text) {
+    var s = String(text || '').trim();
+    if (!s) return false;
+    var hangul = (s.match(/[가-힣]/g) || []).length;
+    var enWords = s.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+    var lines = s.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var sentences = splitSentences(s).filter(function (x) {
+      return /[A-Za-z]/.test(x) && x.split(/\s+/).length >= 4;
+    });
+    var looksLikeMaterial = sentences.length >= 3 || (sentences.length >= 2 && enWords.length >= 24);
+    if (looksLikeMaterial && hangul < 2) return false;
+    if (sentences.length >= 3 && enWords.length >= 30) return false;
+    var shortLines = lines.length >= 3 && lines.every(function (l) { return l.split(/\s+/).length <= 6; });
+    if (shortLines && !/[?？]/.test(s) && !/[.!]\s/.test(s)) return false;
+    if (hangul >= 1) return true;
+    if (/(explain|difference|meaning|usage|nuance|versus|\bvs\.?\b|when to use|how to use|what does .+ mean|tell me about|grammar)/i.test(s)) return true;
+    return false;
+  }
+  function guideForQuestion(text) {
+    var q = String(text || '');
+    for (var i = 0; i < GUIDES.length; i++) {
+      try {
+        if (new RegExp(GUIDES[i].match, 'i').test(q)) return GUIDES[i];
+      } catch (e) { /* 잘못된 패턴은 건너뜁니다 */ }
+    }
+    return null;
+  }
+  function genericGuide(question) {
+    var tk = QTOOLKIT || {};
+    return {
+      id: 'generic',
+      emoji: '💡',
+      title: '질문: ' + shortQuestion(question, 22),
+      explanation: {
+        lead: '지금은 체험 모드라 자주 묻는 문법·표현 6가지(would·could·should, 현재완료·과거, in·on·at, a·the, to부정사·동명사, 공항 짐 분실)만 내장 설명으로 답합니다. 오른쪽 위 ⚙ 설정에서 Gemini API 키를 저장하면 어떤 질문에도 맞춤 핵심 설명·예문·퀴즈를 만들어 드려요.',
+        points: [
+          { head: '지금 질문', body: String(question || '') },
+          { head: '체험 모드에서 되는 질문', body: 'would·could·should 차이 / 현재완료와 과거 차이 / in·on·at 차이 / a·the 관사 / to부정사·동명사 차이 / 공항에서 짐 분실했을 때 표현. 이 주제들은 키 없이도 핵심 설명과 예문, 퀴즈가 나옵니다.' },
+          { head: 'AI 연결하면', body: '어떤 문법·표현·상황 질문이든 초보자용 설명, 딱 맞는 실전 예문 4~6문장, 핵심 표현, 빈칸·뉘앙스 퀴즈까지 자동으로 만듭니다. 오른쪽 위 ⚙ 설정에서 Gemini 키를 저장하세요.' }
+        ],
+        compare: []
+      },
+      sentences: tk.sentences || [],
+      expressions: tk.expressions || [],
+      grammar: tk.grammar || [],
+      questions: tk.questions || [],
+      quiz: []
+    };
+  }
+  function normExpression(e, prefix, idx) {
+    if (!e) return null;
+    if (typeof e === 'string') e = { en: e };
+    var en = String(e.en || e.text || '').trim();
+    if (!en) return null;
+    var blank = String(e.blank || '').trim();
+    if (!blank || en.toLowerCase().indexOf(blank.toLowerCase()) < 0) blank = pickWord(en);
+    var note = e.note == null ? '' : String(e.note).trim();
+    return {
+      id: prefix + (typeof idx === 'number' ? idx : ''),
+      en: en,
+      ko: String(e.ko || '').trim(),
+      nuance: String(e.nuance || note || '').trim(),
+      grammar: String(e.grammar || '').trim(),
+      blank: blank,
+      nuanceShort: String(e.nuanceShort || '').trim() || (note ? note.slice(0, 40) : '핵심 표현')
+    };
+  }
+  function deriveExpressions(sents, prefix) {
+    return (sents || []).slice(0, 6).map(function (s, i) {
+      var note = s.note || '';
+      return {
+        id: prefix + i, en: s.en, ko: s.ko || '',
+        nuance: note || '질문 주제에 맞춘 예문입니다. 소리 내어 읽고 내 문장으로 바꿔 말해 보세요.',
+        grammar: '', blank: pickWord(s.en),
+        nuanceShort: note ? note.slice(0, 40) : '질문 주제 핵심 예문'
+      };
+    });
+  }
+  function quizFromSentences(sents, lessonId, title) {
+    return (sents || []).slice(0, 4).map(function (s, i) {
+      var blank = pickWord(s.en);
+      return {
+        type: 'blank', lessonId: lessonId, lessonTitle: title, exprId: 's' + i,
+        en: s.en, ko: s.ko || '', nuance: '', grammar: '', blank: blank, nuanceShort: '',
+        explain: s.note || (s.ko ? '뜻: ' + s.ko : ''),
+        prompt: '빈칸에 들어갈 말을 고르세요',
+        body: s.en.replace(new RegExp('\\b' + escRe(blank) + '\\b', 'i'), '____'),
+        hint: (s.ko ? '뜻: ' + s.ko + ' · ' : '') + '첫 글자 "' + blank.charAt(0) + '" · ' + blank.length + '글자',
+        answer: blank, full: s.en
+      };
+    }).filter(function (it) { return it.body.indexOf('____') >= 0; });
+  }
+  function normalizeQuizItems(raw, lessonId, lessonTitle) {
+    var out = [];
+    (Array.isArray(raw) ? raw : []).forEach(function (x, i) {
+      if (!x || typeof x !== 'object') return;
+      var isNuance = x.type === 'nuance' || x.type === 'choice' || x.type === 'multiple' || (!x.type && Array.isArray(x.options) && x.options.length);
+      var en = String(x.en || x.sentence || '').trim();
+      var answer = String(x.answer != null ? x.answer : '').trim();
+      var explain = String(x.explain || x.explanation || '').trim();
+      var ko = String(x.ko || '').trim();
+      if (isNuance) {
+        if (!answer) return;
+        var opts = Array.isArray(x.options) ? x.options.map(function (o) { return String(o).trim(); }).filter(Boolean) : [];
+        var found = opts.filter(function (o) { return o.toLowerCase() === answer.toLowerCase(); })[0];
+        if (found) answer = found; else opts.unshift(answer);
+        var uniq = [];
+        opts.forEach(function (o) { if (!uniq.some(function (u) { return u.toLowerCase() === o.toLowerCase(); })) uniq.push(o); });
+        opts = uniq.slice(0, 4);
+        if (opts.length < 2) return;
+        opts.sort(function () { return Math.random() - 0.5; });
+        out.push({
+          type: 'nuance', lessonId: lessonId, lessonTitle: lessonTitle, exprId: 'q' + i,
+          en: en || answer, ko: ko, nuance: '', grammar: '', blank: '', nuanceShort: '', explain: explain,
+          prompt: String(x.question || '가장 알맞은 것을 고르세요'),
+          body: String(x.body || en || answer), hint: ko,
+          options: opts, answer: answer, full: en || answer
+        });
+      } else {
+        var blank = String(x.blank || '').trim();
+        if (!blank) blank = answer;
+        if (!en || !blank) return;
+        var body = String(x.body || '').trim();
+        if (!body) body = en;
+        if (body.indexOf('____') < 0) {
+          if (new RegExp(escRe(blank), 'i').test(body)) {
+            body = body.replace(new RegExp(escRe(blank), 'i'), '____');
+          } else if (answer && new RegExp(escRe(answer), 'i').test(body)) {
+            body = body.replace(new RegExp(escRe(answer), 'i'), '____');
+            blank = answer;
+          } else {
+            var w = pickWord(body);
+            var re = new RegExp('\\b' + escRe(w) + '\\b', 'i');
+            if (!re.test(body)) return;
+            body = body.replace(re, '____');
+            blank = w;
+          }
+        }
+        if (body.indexOf('____') < 0) return;
+        out.push({
+          type: 'blank', lessonId: lessonId, lessonTitle: lessonTitle, exprId: 'q' + i,
+          en: en, ko: ko, nuance: '', grammar: '', blank: blank, nuanceShort: '', explain: explain,
+          prompt: String(x.question || '빈칸에 들어갈 말을 고르세요'),
+          body: body,
+          hint: (ko ? '뜻: ' + ko + ' · ' : '') + '첫 글자 "' + blank.charAt(0) + '" · ' + blank.length + '글자',
+          answer: blank, full: en
+        });
+      }
+    });
+    return out.slice(0, 6);
+  }
+  function guideToLesson(g, question) {
+    var id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+    var title = String(g.title || ('질문 · ' + shortQuestion(question, 22))).slice(0, 40);
+    var sents = (g.sentences || []).map(function (s) {
+      return { en: String(s.en || '').trim(), ko: String(s.ko || '').trim(), note: String(s.note || '').trim() };
+    }).filter(function (s) { return s.en; });
+    var exps = (g.expressions || []).map(function (e, i) { return normExpression(e, 'g', i); }).filter(Boolean);
+    if (!exps.length) exps = deriveExpressions(sents, 'g');
+    var quiz = normalizeQuizItems(g.quiz || [], id, title);
+    if (!quiz.length) quiz = quizFromSentences(sents, id, title);
+    var ex = g.explanation || {};
+    return {
+      id: id, kind: 'custom', ai: false, mode: 'question',
+      emoji: g.emoji || '💡', tag: '질문 설명 · 기본 가이드', level: '질문 과외',
+      title: title,
+      subtitle: '기본 가이드 · 예문 ' + sents.length + '문장 · 퀴즈 ' + quiz.length + '문제',
+      minutes: Math.max(6, sents.length + 2),
+      question: question,
+      intro: '질문: ' + question,
+      summary: ex.lead || '',
+      sourceLabel: '예문 문장',
+      source: sents,
+      explanation: { lead: ex.lead || '', points: ex.points || [], compare: ex.compare || [] },
+      expressions: exps,
+      grammar: g.grammar || [],
+      questions: (g.questions && g.questions.length) ? g.questions.slice(0, 6) : ['이 질문을 더 쉽게 설명해 줘.', '예문을 하나 더 만들어 줘.', '비슷한 표현과 차이를 알려 줘.'],
+      quizItems: quiz,
+      createdAt: Date.now()
+    };
+  }
+
+  var QUESTION_SYSTEM = '당신은 DeepTutor, 한국인 성인 초보 학습자의 1:1 영어 과외 선생님입니다. ' +
+    '학습자가 영어 문법·표현·상황에 대해 질문하면 초보자도 한눈에 이해하도록 쉽게 설명하고, ' +
+    '반드시 요청한 JSON 형식만 출력하세요. 다른 말이나 코드펜스는 붙이지 마세요.';
+  function questionObjToLesson(obj, question) {
+    if (!obj || typeof obj !== 'object') throw new Error('AI 응답 형식이 올바르지 않습니다');
+    var exRaw = obj.explanation || obj.guide || {};
+    if (typeof exRaw === 'string') exRaw = { lead: exRaw };
+    var lead = String(exRaw.lead || exRaw.summary || exRaw.intro || obj.lead || '').trim();
+    var ptsRaw = exRaw.points || obj.points || [];
+    var points = (Array.isArray(ptsRaw) ? ptsRaw : []).map(function (p) {
+      if (typeof p === 'string') return { head: '', body: p };
+      return { head: String(p.head || p.title || p.label || '').trim(), body: String(p.body || p.text || p.desc || '').trim() };
+    }).filter(function (p) { return p.head || p.body; }).slice(0, 6);
+    var cmpRaw = exRaw.compare || exRaw.comparisons || obj.compare || [];
+    var compare = (Array.isArray(cmpRaw) ? cmpRaw : []).map(function (c) {
+      if (typeof c === 'string') return { label: '', value: c };
+      if (Array.isArray(c)) return { label: String(c[0] || ''), value: String(c[1] || '') };
+      return { label: String(c.label || c.k || c.name || '').trim(), value: String(c.value || c.v || c.desc || '').trim() };
+    }).filter(function (c) { return c.value; }).slice(0, 4);
+    var sRaw = obj.sentences || obj.examples || [];
+    var sents = (Array.isArray(sRaw) ? sRaw : []).map(function (s) {
+      if (typeof s === 'string') return { en: s.trim(), ko: '', note: '' };
+      return { en: String(s.en || s.text || s.sentence || '').trim(), ko: String(s.ko || s.kr || s.meaning || '').trim(), note: String(s.note || s.nuance || s.point || s.tip || '').trim() };
+    }).filter(function (s) { return s.en; }).slice(0, 8);
+    if (!sents.length && !Array.isArray(obj.expressions) && !Array.isArray(obj.vocab)) throw new Error('AI가 설명을 만들지 못했습니다');
+    var id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+    var title = String(obj.title || ('질문 · ' + shortQuestion(question, 20))).trim().slice(0, 40);
+    var eRaw = obj.expressions || obj.vocab || obj.vocabulary || [];
+    var exps = (Array.isArray(eRaw) ? eRaw : []).map(function (e, i) { return normExpression(e, 'e', i); }).filter(Boolean).slice(0, 8);
+    if (!exps.length) exps = deriveExpressions(sents, 'e');
+    var gRaw = obj.grammar || [];
+    var grammar = (Array.isArray(gRaw) ? gRaw : []).map(function (g) {
+      if (typeof g === 'string') return { title: '문법 포인트', body: g };
+      return { title: String(g.title || g.head || '').trim(), body: String(g.body || g.text || '').trim() };
+    }).filter(function (g) { return g.title && g.body; }).slice(0, 4);
+    if (!grammar.length && points.length) grammar = points.slice(0, 3).map(function (p) { return { title: p.head || '핵심 포인트', body: p.body }; }).filter(function (g) { return g.body; });
+    var qRaw = obj.quiz || obj.quizzes || obj.quizItems || [];
+    var quiz = normalizeQuizItems(qRaw, id, title);
+    if (!quiz.length) quiz = quizFromSentences(sents, id, title);
+    var qs = Array.isArray(obj.questions) && obj.questions.length
+      ? obj.questions.map(function (x) { return String(x); }).slice(0, 6)
+      : ['이 질문을 더 쉽게 설명해 줘.', '예문을 하나 더 만들어 줘.', '비슷한 표현과 차이를 알려 줘.'];
+    return {
+      id: id, kind: 'custom', ai: true, mode: 'question',
+      emoji: '💡', tag: 'AI 질문 설명', level: '질문 과외',
+      title: title,
+      subtitle: 'AI 질문 설명 · 예문 ' + sents.length + '문장 · 퀴즈 ' + quiz.length + '문제',
+      minutes: Math.max(6, sents.length + 2),
+      question: question,
+      intro: '질문: ' + question,
+      summary: lead,
+      sourceLabel: '예문 문장',
+      source: sents,
+      explanation: { lead: lead, points: points, compare: compare },
+      expressions: exps,
+      grammar: grammar,
+      questions: qs,
+      quizItems: quiz,
+      createdAt: Date.now()
+    };
+  }
+  function aiAskLesson(question) {
+    var prompt = '학습자의 질문: "' + question + '"\n\n' +
+      '이 질문에 답하는 미니 과외 레슨 JSON을 만드세요. 형식:\n' +
+      '{"title":"질문 요약 제목(한국어 20자 이내)",' +
+      '"explanation":{"lead":"핵심 설명 2~3문장(초보자 눈높이, 쉬운 비유 포함)",' +
+      '"points":[{"head":"항목 제목(예: would — ~할 텐데)","body":"차이·뉘앙스·언제 쓰는지 2~3문장"}],' +
+      '"compare":[{"label":"would","value":"한 줄 요약"}]},' +
+      '"sentences":[{"en":"질문 주제에 딱 맞는 실제 영어 예문","ko":"자연스러운 한국어 뜻","note":"이 문장의 뉘앙스·포인트 한 줄"}],' +
+      '"expressions":[{"en":"복습할 핵심 표현·단어(가급적 예문에서 뽑은 것)","ko":"뜻","nuance":"왜·언제 쓰는지 1~2문장","grammar":"문법 포인트 1줄","blank":"en에서 빈칸으로 낼 단어 1~2개","nuanceShort":"뉘앙스 한 줄 요약"}],' +
+      '"grammar":[{"title":"문법 제목","body":"설명 2문장"}],' +
+      '"quiz":[{"type":"blank 또는 nuance","en":"위 예문 중 하나","ko":"뜻","question":"문제 지시문(한국어)","body":"blank면 예문의 단어를 ____로 바꾼 문장, nuance면 문장 또는 질문","answer":"정답(blank면 빈칸 단어, nuance면 보기 중 정답)","options":["nuance일 때 정답 포함 서로 다른 보기 4개"],"explain":"해설 1~2문장"}],' +
+      '"questions":["이어서 물어볼 만한 한국어 질문 3개"]}\n\n' +
+      '조건: 설명·해설은 모두 한국어. explanation.points는 3~4개, compare는 2~4개. sentences는 4~6개로 질문 주제에 맞는 자연스러운 예문. ' +
+      'expressions는 4~6개. quiz는 3~5문제로 sentences의 예문을 바탕으로 blank(빈칸 채우기)와 nuance(뉘앙스·표현 선택)를 섞고, nuance의 options에는 정답을 포함한 서로 다른 보기 4개를 넣으세요.';
+    return callGemini([{ role: 'user', parts: [{ text: prompt }] }], {
+      system: QUESTION_SYSTEM, json: true, temperature: 0.5, maxTokens: 4096
+    }).then(function (r) {
+      return questionObjToLesson(parseJSONLoose(r.text), question);
+    });
+  }
+
   /* ---------------- quiz ---------------- */
   var quizCfg = { source: 'all', types: 'mix', count: 5 };
   var quizRun = null;
@@ -971,7 +1326,24 @@
     var count = opts.count || quizCfg.count;
     var pool = poolFor(source);
     if (!pool.lessons.length) { toast('출제할 레슨이 없습니다. 먼저 자료를 학습해 주세요'); return; }
-    var items = opts.items || makeItems(pool, types, count);
+    var items = opts.items;
+    if (!items) {
+      // 질문 레슨은 Gemini(또는 내장 가이드)가 만든 예문 기반 퀴즈를 우선 사용
+      var allQ = pool.lessons.every(function (L) { return L.mode === 'question' && Array.isArray(L.quizItems) && L.quizItems.length; });
+      if (allQ) {
+        var qItems = [];
+        pool.lessons.forEach(function (L) { qItems = qItems.concat(L.quizItems); });
+        if (types && types !== 'mix') qItems = qItems.filter(function (x) { return x.type === types; });
+        qItems = qItems.slice(0, count);
+        if (qItems.length) items = qItems.map(function (x) {
+          var c = Object.assign({}, x);
+          if (!c.lessonId) c.lessonId = pool.lessons[0].id;
+          if (!c.lessonTitle) c.lessonTitle = pool.lessons[0].title;
+          return c;
+        });
+      }
+    }
+    if (!items) items = makeItems(pool, types, count);
     if (!items.length) {
       toast(source === 'weak' ? '약점 표현이 없습니다. 먼저 퀴즈를 풀어 주세요' : '이 범위에서는 출제할 문제가 없습니다');
       return;
@@ -1082,7 +1454,7 @@
     var it = quizRun.items[quizRun.idx];
     var res = { ok: false, near: false, msg: '' };
     if (it.type === 'nuance') {
-      res.ok = given === it.answer;
+      res.ok = norm(given) === norm(it.answer);
       res.msg = res.ok ? '정확합니다.' : '뉘앙스를 다시 짚어 볼까요.';
     } else if (it.type === 'blank') {
       res.ok = norm(given) === norm(it.answer);
@@ -1125,7 +1497,7 @@
       '<div class="ans">' + (it.type === 'nuance' ? '' : '모범 답안 · <b>' + esc(it.answer) + '</b>') +
       (it.type === 'nuance' ? '정답 · <b>' + esc(it.answer) + '</b>' : '') + '</div>' +
       diffHtml +
-      '<div class="exp">' + esc(res.msg) + (it.nuance ? '\n' + it.nuance : '') + (it.grammar ? '\n' + it.grammar : '') + '</div>' +
+      '<div class="exp">' + esc(res.msg) + (it.explain ? '\n' + it.explain : '') + (it.nuance ? '\n' + it.nuance : '') + (it.grammar ? '\n' + it.grammar : '') + '</div>' +
       (res.ok ? '' : '<div class="exp" style="margin-top:8px">이 표현은 <b style="color:var(--green)">약점 카드</b>에 저장했습니다.</div>') +
       '</div>';
     if (it.type === 'nuance' && optIdx != null) {
@@ -1158,7 +1530,7 @@
     }
     state.mistakes.unshift({
       id: uid(),
-      en: it.en, ko: it.ko, nuance: it.nuance, grammar: it.grammar,
+      en: it.en, ko: it.ko, nuance: it.nuance || it.explain || '', grammar: it.grammar,
       blank: it.blank, nuanceShort: it.nuanceShort || '',
       lessonId: it.lessonId, lessonTitle: it.lessonTitle,
       kind: it.type, count: 1, resolved: false, ts: Date.now()
@@ -1185,7 +1557,9 @@
     $('#quizRunFoot').innerHTML = '<button class="btn ghost" id="qRetry">다시 풀기</button><button class="btn" id="qDone">약점 카드 보기</button>';
     $('#qRetry').onclick = function () { startQuiz(quizRun.cfg); };
     $('#qDone').onclick = function () {
+      var lessonOpen = !$('#screen-lesson').classList.contains('hidden');
       closeQuiz();
+      if (lessonOpen) closeLesson();
       switchTab('notebook');
       setNbPanel('weak');
     };
@@ -1357,6 +1731,70 @@
     $('#sheetBackdrop').classList.add('hidden');
   }
 
+  /* ---------------- 자료/질문 입력 처리 ---------------- */
+  function finishCustomLesson(L, msg) {
+    state.custom.unshift(L);
+    save(true);
+    $('#materialInput').value = '';
+    renderTutor();
+    openLesson(L.id, 0);
+    toast(msg);
+  }
+  function makeQuestionLesson(text, mode, btn) {
+    // 질문형 입력은 Gemini 키가 있으면 두 버튼 모두 Gemini 질문 설명 모드로, 키가 없을 때만 로컬 가이드로 만듭니다.
+    if (state.apiKey) {
+      var old = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'AI가 설명을 만드는 중…'; }
+      aiAskLesson(text).then(function (L) {
+        finishCustomLesson(L, 'AI 질문 레슨을 만들었습니다');
+      }).catch(function (err) {
+        var g = guideForQuestion(text);
+        if (g) {
+          finishCustomLesson(guideToLesson(g, text), 'AI 호출 실패 · 내장 가이드로 만들었습니다');
+        } else {
+          toast('AI 질문 설명 실패 · ' + esc(err && err.message ? err.message : '잠시 후 다시 시도해 주세요'), 4200);
+        }
+      }).then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = old; }
+      });
+      return;
+    }
+    var g2 = guideForQuestion(text);
+    var L2 = guideToLesson(g2 || genericGuide(text), text);
+    finishCustomLesson(L2, g2 ? '기본 가이드로 질문 레슨을 만들었습니다' : '질문 레슨을 만들었습니다 · 맞춤 설명은 Gemini 키를 저장하세요');
+  }
+  function submitMaterial(mode, btn) {
+    var text = ($('#materialInput').value || '').trim();
+    if (!text) { toast('영어 자료나 궁금한 질문을 입력해 주세요'); return; }
+    if (isQuestionInput(text)) { makeQuestionLesson(text, mode, btn); return; }
+    if (text.length < 40) { toast('영어 자료를 40자 이상 붙여넣어 주세요'); return; }
+    if (mode === 'local') {
+      var L = buildLocalLesson(text);
+      state.custom.unshift(L);
+      save(true);
+      $('#materialInput').value = '';
+      renderTutor();
+      openLesson(L.id, 0);
+      toast('내 자료로 과외를 만들었습니다');
+      return;
+    }
+    if (!state.apiKey) { toast('먼저 설정에서 Gemini 키를 저장해 주세요'); openSheet(); return; }
+    var old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'AI가 분석 중…'; }
+    aiBuildLesson(text).then(function (L) {
+      state.custom.unshift(L);
+      save(true);
+      $('#materialInput').value = '';
+      renderTutor();
+      openLesson(L.id, 0);
+      toast('AI 과외를 만들었습니다');
+    }).catch(function (err) {
+      toast('AI 분석 실패 · ' + esc(err.message || '다시 시도해 주세요'), 4200);
+    }).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = old; }
+    });
+  }
+
   /* ---------------- events ---------------- */
   function bindEvents() {
     $$('.tab').forEach(function (b) {
@@ -1434,7 +1872,15 @@
       var card = e.target.closest('[data-open]'); if (card) openLesson(card.getAttribute('data-open'), 0);
     });
     $('#sampleChips').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-open]'); if (b) openLesson(b.getAttribute('data-open'), 0);
+      var b = e.target.closest('[data-open]');
+      if (b) { openLesson(b.getAttribute('data-open'), 0); return; }
+      var q = e.target.closest('[data-sample-q]');
+      if (q) {
+        var inp = $('#materialInput');
+        inp.value = q.getAttribute('data-sample-q');
+        if (inp.scrollIntoView) inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        submitMaterial('local', $('#makeLocalBtn'));
+      }
     });
     $('#continueBtn').onclick = function () {
       var L = findLesson(state.meta.lastLessonId);
@@ -1461,6 +1907,8 @@
       else if (curLesson) startQuiz({ source: curLesson.id, types: 'mix', count: 5 });
     };
     $('#lessonPanel').addEventListener('click', function (e) {
+      var lq = e.target.closest('[data-lesson-quiz]');
+      if (lq && curLesson) { startQuiz({ source: curLesson.id, types: 'mix', count: 5 }); return; }
       var sp = e.target.closest('[data-say]');
       if (sp && curLesson) {
         var i = Number(sp.getAttribute('data-say'));
@@ -1503,36 +1951,8 @@
     $('#chatSend').onclick = function () { sendChat($('#chatInput').value); };
 
     // material
-    $('#makeLocalBtn').onclick = function () {
-      var text = ($('#materialInput').value || '').trim();
-      if (text.length < 40) { toast('영어 자료를 40자 이상 붙여넣어 주세요'); return; }
-      var L = buildLocalLesson(text);
-      state.custom.unshift(L);
-      save(true);
-      $('#materialInput').value = '';
-      renderTutor();
-      openLesson(L.id, 0);
-      toast('내 자료로 과외를 만들었습니다');
-    };
-    $('#makeAiBtn').onclick = function () {
-      var text = ($('#materialInput').value || '').trim();
-      if (text.length < 40) { toast('영어 자료를 40자 이상 붙여넣어 주세요'); return; }
-      if (!state.apiKey) { toast('먼저 설정에서 Gemini 키를 저장해 주세요'); openSheet(); return; }
-      var btn = this;
-      btn.disabled = true; var old = btn.textContent; btn.textContent = 'AI가 분석 중…';
-      aiBuildLesson(text).then(function (L) {
-        state.custom.unshift(L);
-        save(true);
-        $('#materialInput').value = '';
-        renderTutor();
-        openLesson(L.id, 0);
-        toast('AI 과외를 만들었습니다');
-      }).catch(function (err) {
-        toast('AI 분석 실패 · ' + esc(err.message || '다시 시도해 주세요'), 4200);
-      }).then(function () {
-        btn.disabled = false; btn.textContent = old;
-      });
-    };
+    $('#makeLocalBtn').onclick = function () { submitMaterial('local', this); };
+    $('#makeAiBtn').onclick = function () { submitMaterial('ai', this); };
 
     // quiz home
     $('#quizSource').addEventListener('click', function (e) {
@@ -1674,7 +2094,11 @@
     buildLocalLesson: buildLocalLesson,
     makeItems: makeItems,
     poolFor: poolFor,
-    aiBuildLesson: aiBuildLesson
+    aiBuildLesson: aiBuildLesson,
+    isQuestionInput: isQuestionInput,
+    aiAskLesson: aiAskLesson,
+    guideForQuestion: guideForQuestion,
+    guideToLesson: guideToLesson
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

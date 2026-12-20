@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="./assets/styles.css">
 </head>
 <body>
-<!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">콘텐츠 기준</span><b id="asofBarDate">2026.12.03</b><span class="note" id="asofBarNote">· 레슨·퀴즈 내장</span></div><!-- asofbar:end -->
+<!-- asofbar:start --><style>.asofbar{position:relative;z-index:80;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 12px;background:#0B0D0E;color:#E8EAE7;border-bottom:1px solid rgba(16,185,129,.38);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:.01em;text-align:center}.asofbar .lbl{font-weight:500;color:#8FA39B;font-size:10px;letter-spacing:.12em}.asofbar b{color:#34E0A1;font-weight:800;font-size:12px;letter-spacing:.01em}.asofbar .note{color:#9AA0A3;font-weight:500;font-size:10.5px}</style><div class="asofbar" role="note" data-asofbar="1" aria-label="데이터 기준일"><span class="lbl">콘텐츠 기준</span><b id="asofBarDate">2026.12.20</b><span class="note" id="asofBarNote">· 레슨·질문 가이드 내장</span></div><!-- asofbar:end -->
 
 <div class="app" id="app">
 
@@ -49,7 +49,7 @@
           <div class="hero-copy">
             <div class="kicker">Today&rsquo;s Tutor</div>
             <h2 id="heroTitle">내 자료가 <span>나만의 교재</span>가 됩니다</h2>
-            <p id="heroDesc">뉴스·이메일·여행 회화를 올리면 핵심 표현과 뉘앙스를 단계별로 짚어 드려요.</p>
+            <p id="heroDesc">뉴스·이메일·여행 회화를 올리거나 궁금한 표현을 물어보면 핵심 설명과 예문으로 짚어 드려요.</p>
           </div>
           <div class="ring" aria-label="전체 마스터리">
             <svg viewBox="0 0 76 76" aria-hidden="true">
@@ -91,13 +91,13 @@
             <span class="more" id="materialCount"></span>
           </div>
           <div class="card paste-box">
-            <textarea id="materialInput" placeholder="뉴스 기사, 비즈니스 이메일, 여행 회화 문장을 그대로 붙여넣으세요. (영어)" aria-label="과외 자료 입력"></textarea>
+            <textarea id="materialInput" placeholder="영어 문장을 붙여넣거나 궁금한 걸 적어 보세요. 예) would, could, should 차이 · 공항에서 짐 분실했을 때 표현" aria-label="과외 자료 또는 질문 입력"></textarea>
             <div class="paste-actions">
               <button class="btn small" id="makeLocalBtn">바로 과외 만들기</button>
               <button class="btn small ghost" id="makeAiBtn">AI로 분석</button>
             </div>
             <div class="samples" id="sampleChips"></div>
-            <p class="muted" style="margin-top:10px">AI 분석은 설정에서 Gemini 키를 저장한 뒤 쓸 수 있어요. 저장 전에도 문장·단어 추출로 과외가 만들어집니다.</p>
+            <p class="muted" style="margin-top:10px">영어 본문은 문장·표현 과외로, 한국어 질문은 핵심 설명·예문·퀴즈로 바꿔 드려요. Gemini 키를 저장하면 어떤 질문에도 맞춤 레슨을 만들고, 저장 전에도 자주 묻는 문법·표현은 기본 가이드로 시작됩니다.</p>
           </div>
           <div class="list" id="customList" style="margin-top:10px"></div>
         </section>
