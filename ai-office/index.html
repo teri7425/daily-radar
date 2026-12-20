@@ -187,6 +187,20 @@ h1 em{font-style:normal; color:var(--em)}
   100%{box-shadow:0 0 0 0 rgba(52,224,161,0), 0 0 0 rgba(52,224,161,0); background-color:transparent}
 }
 .hl-flash{animation:hlflash 1.9s ease; border-radius:10px}
+/* ── 앱 바로 열기 · 투두 체크 연결 ── */
+.applinks{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
+.applink{display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:44px; padding:0 11px; border-radius:10px;
+  border:1px solid rgba(52,224,161,.32); background:rgba(52,224,161,.08); color:var(--em); font-size:12px; font-weight:700;
+  letter-spacing:-.01em; text-decoration:none; white-space:nowrap; -webkit-tap-highlight-color:transparent}
+.applink:active{background:rgba(52,224,161,.17); border-color:rgba(52,224,161,.55)}
+.applink:focus-visible{outline:2px solid var(--em); outline-offset:2px}
+.qlbar{margin:10px 0 0; padding:9px 10px 10px; border:1px dashed rgba(52,224,161,.26); border-radius:12px; background:rgba(52,224,161,.035)}
+.qlb-t{display:block; font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.06em; color:#8FE3C0; margin-bottom:4px}
+.qlbar .applinks{margin-top:2px}
+.apapps .applinks{margin-top:7px}
+.apapps .applink{padding:0 9px}
+.dhint{font-size:11px; color:var(--dim); margin:10px 0 0; line-height:1.5; word-break:keep-all}
+.btn.em{background:rgba(52,224,161,.12); border-color:rgba(52,224,161,.42); color:var(--em)}
 #stage [id]{scroll-margin-top:66px}
 
 
@@ -232,6 +246,14 @@ h1 em{font-style:normal; color:var(--em)}
 .tl .n small{display:block; font-size:10.5px; color:var(--dim); margin-top:1px}
 .tl.todo .t{color:var(--dim)}
 .tl.todo .n::before{content:""; display:inline-block; width:8px; height:8px; border:1px solid rgba(139,175,196,.4); border-radius:2.5px; margin-right:6px; vertical-align:-.5px}
+.tl li.tlitem{display:block; padding:0}
+.tl a.tlrow{display:grid; grid-template-columns:52px minmax(0,1fr) auto; gap:8px; align-items:center; min-height:48px; padding:5px 4px 5px 2px; margin:0 -4px 0 -2px;
+  border-radius:10px; text-decoration:none; color:inherit; -webkit-tap-highlight-color:transparent}
+.tl a.tlrow .t{padding-top:0}
+.tl a.tlrow:active{background:rgba(52,224,161,.09)}
+.tl a.tlrow:focus-visible{outline:2px solid var(--em); outline-offset:1px}
+.tl a.tlrow .go{font-size:12px; font-weight:700; color:var(--em); white-space:nowrap; display:inline-flex; align-items:center; gap:2px}
+.tl.todo a.tlrow .go{color:var(--em2)}
 
 /* 로그 */
 .log{display:grid; grid-template-columns:40px 1fr auto; gap:8px; align-items:start; padding:7px 0; border-top:1px solid var(--line2); font-size:11.8px}
@@ -374,7 +396,10 @@ h1 em{font-style:normal; color:var(--em)}
 
 /* 로비 앱 보드 */
 .board{border:1px solid var(--line2); border-radius:11px; overflow:hidden; background:rgba(255,255,255,.015)}
-.brow{display:grid; grid-template-columns:1fr 76px 46px; gap:6px; align-items:center; padding:7px 10px; border-top:1px solid var(--line2); font-size:11.6px}
+.brow{display:grid; grid-template-columns:minmax(0,1fr) 76px 46px 12px; gap:6px; align-items:center; min-height:44px; padding:7px 10px; border-top:1px solid var(--line2); font-size:11.6px; color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent}
+a.brow:active{background:rgba(52,224,161,.08)}
+a.brow:focus-visible{outline:2px solid var(--em); outline-offset:-2px}
+.brow .bgo{color:rgba(52,224,161,.75); font-size:12px; text-align:right; line-height:1}
 .brow:first-child{border-top:0}
 .brow .bn{color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .brow .bs{font-family:var(--mono); font-size:9px; color:var(--dim); letter-spacing:.02em; text-align:right; white-space:nowrap}
@@ -531,6 +556,16 @@ h1 em{font-style:normal; color:var(--em)}
 .dlist .pri.p3{color:var(--dim)}
 .dlist li.done .dn{color:var(--dim)}
 .dlist li.done .dn .dtx{text-decoration:line-through; text-decoration-color:rgba(139,175,196,.4)}
+.dlist li.dlink-li{display:block; padding:0}
+.dlist a.dlrow{display:grid; grid-template-columns:58px minmax(0,1fr) auto; gap:10px; align-items:center; min-height:52px; padding:8px 4px; margin:0 -4px;
+  border-radius:10px; text-decoration:none; color:inherit; -webkit-tap-highlight-color:transparent}
+.dlist.todo a.dlrow{grid-template-columns:24px minmax(0,1fr) auto}
+.dlist a.dlrow .dt{padding-top:0}
+.dlist a.dlrow .ck{margin-top:0}
+.dlist a.dlrow:active{background:rgba(52,224,161,.09)}
+.dlist a.dlrow:focus-visible{outline:2px solid var(--em); outline-offset:1px}
+.dlist a.dlrow .go{font-size:12px; font-weight:700; color:var(--em); white-space:nowrap; display:inline-flex; align-items:center; gap:2px}
+.dlist li.done a.dlrow .go{color:var(--em2)}
 .dsec{margin:16px 0 0; font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:#7E97A6}
 .dempty{margin:14px 0 2px; font-size:12px; color:var(--dim)}
 .flist{margin-top:12px; display:flex; flex-direction:column; gap:6px}
@@ -542,6 +577,8 @@ h1 em{font-style:normal; color:var(--em)}
 .frow .ftx b{display:block; font-size:12.5px; font-weight:600; color:var(--ink); line-height:1.35}
 .frow .ftx small{display:block; font-size:10.5px; color:var(--dim); line-height:1.45; margin-top:2px; word-break:keep-all; overflow-wrap:anywhere}
 .frow .go{color:rgba(52,224,161,.7); font-size:14px; text-align:center}
+.fitem{display:flex; flex-direction:column}
+.fitem .fapps .applinks{margin:6px 0 2px 43px}
 
 /* footer */
 .foot{margin-top:16px; font-size:10px; line-height:1.7; color:#5E7482; padding:0 4px; word-break:keep-all}
@@ -702,10 +739,38 @@ var CAT = [
 var FLOOR_APPS = {
   f6:["mc"],
   f5:["iv","eb","md","sr","mv","ta","ic","pf"],
-  f4:["as","aw","ac","reg"],
-  f3:["ed","rd","s1","yt","am","w5","td","ht"],
-  f2:["fd","bd","tr","qt","ld"],
+  f4:["aw","ac","as","sb","reg"],
+  f3:["ed","rd","dt","nn","s1","yt","am","w5","td","ht"],
+  f2:["fd","bd","tr","qt","ld","mc"],
   f1:["ao","hub","ap","sb"]
+};
+
+/* ── 층별 ‘바로 열기’ 앱 · 부서별 대표 앱 — AI 오피스 ↔ 실제 웹앱 연결 ── */
+var FLOOR_LINKS = {
+  f6:["mc","eb","qt"],
+  f5:["md","ta","ic","sr","mv","iv","eb"],
+  f4:["aw","ac","as","sb"],
+  f3:["dt","nn","ed","rd","am","td","ht","w5","yt"],
+  f2:["qt","fd","tr","bd","ld","mc"],
+  f1:["hub","ap","sb"]
+};
+var FLOOR_MAIN = {
+  f6:["mc","eb","qt"],
+  f5:["md","sr","mv","ta","ic","iv"],
+  f4:["aw","ac","as","sb"],
+  f3:["dt","nn","ed","am"],
+  f2:["qt","fd","tr","bd","ld"],
+  f1:["hub","ap","sb"]
+};
+var FEED_APPS = { "invest-radar":["iv","md"], "trend-desk":["td"], "hot-trends":["ht"], "ai-magazine":["am"], "reg-trend":["ac","aw"] };
+var APP_SHORT = {
+  ao:"AI 오피스", mc:"Morning Command", eb:"Economy Brief", iv:"Invest Command", aw:"Audit & Work Desk",
+  as:"Audit Studio", md:"Macro Desk", sr:"S-RIM Lab", mv:"Moat & Value", ta:"TradingAgents", ic:"Invest Council",
+  ac:"Audit Council", td:"데일리 트렌드", ht:"실시간 트렌드", am:"AI 매거진", w5:"AI Weekly", yt:"YouTube Desk",
+  ed:"English Daily", rd:"Reading Desk", fe:"유창한 영어회화", cm:"Chunk Map", er:"Echo & Recall", et:"어학튜터",
+  dt:"DeepTutor", s1:"소리튠 여행영어", s2:"소리튠 영상", ak:"아메리코리아노", sl:"SceneLoop", nn:"NativeNote AI",
+  nw:"NativeNote v1", fd:"Family Desk", bd:"Budget Desk", ld:"Leave Desk", qt:"3초 퀵 투두", sb:"Spot Brief.",
+  tr:"Travel Desk", ap:"App Council", hub:"Daily Radar Hub", reg:"규제동향", pf:"Portfolio Desk"
 };
 
 var FLOORS = [
@@ -819,6 +884,20 @@ function hm(d){ return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
 function data(){ return state.data || SEED; }
 function floorMeta(id){ for(var i=0;i<FLOORS.length;i++) if(FLOORS[i].id===id) return FLOORS[i]; return FLOORS[0]; }
 function appById(id){ for(var i=0;i<CAT.length;i++) if(CAT[i].id===id) return CAT[i]; return null; }
+function appLinksHTML(ids, cls){
+  var h = [], n = 0; ids = ids || [];
+  for (var i = 0; i < ids.length; i++){
+    var a = appById(ids[i]);
+    if (!a || !a.u) continue;
+    h.push("<a class=\"applink\" href=\"" + esc(a.u) + "\" aria-label=\"" + esc(a.n + " 열기") + "\">" + esc(APP_SHORT[a.id] || a.n) + " <span aria-hidden=\"true\">↗</span></a>");
+    n++;
+  }
+  return n ? "<div class=\"applinks" + (cls ? " " + cls : "") + "\">" + h.join("") + "</div>" : "";
+}
+function floorKeyOf(a){
+  var m = String((a && (a.floor || a.dept)) || "").match(/([1-6])\s*F/i);
+  return m ? "f" + m[1] : "";
+}
 function boardApps(){ return CAT.filter(function(a){ return !a.hide; }); }
 function approvals(){ return arr(data().approvals).sort(function(a,b){ return (a.no||0)-(b.no||0); }); }
 function pending(){ return approvals().filter(function(a){ return a.status !== "approved" && a.status !== "hold" && a.status !== "done"; }); }
@@ -883,9 +962,9 @@ function todoData(){
     doneToday.sort(function(a,b){ return Number(b.completedAt||0) - Number(a.completedAt||0); });
     return {
       live:true,
-      open: open.map(function(v){ return { text:String(v.text), prio:(Number(v.prio)>=1&&Number(v.prio)<=3)?Number(v.prio):2, group:QT_GROUP[v.group]||"기타", carried:!!v.carriedOver }; }),
+      open: open.map(function(v){ return { id:String(v.id||""), text:String(v.text), prio:(Number(v.prio)>=1&&Number(v.prio)<=3)?Number(v.prio):2, group:QT_GROUP[v.group]||"기타", carried:!!v.carriedOver }; }),
       openCount: open.length,
-      doneToday: doneToday.map(function(v){ return { text:String(v.text), prio:(Number(v.prio)>=1&&Number(v.prio)<=3)?Number(v.prio):2, group:QT_GROUP[v.group]||"기타" }; })
+      doneToday: doneToday.map(function(v){ return { id:String(v.id||""), text:String(v.text), prio:(Number(v.prio)>=1&&Number(v.prio)<=3)?Number(v.prio):2, group:QT_GROUP[v.group]||"기타" }; })
     };
   }
   var fb = arr(seed.items).filter(Boolean).map(function(s){ return { text:String(s), prio:2, group:"기타", carried:true }; });
@@ -1020,6 +1099,7 @@ function investHTML(){
   h.push('<h4>'+esc(title)+'</h4>');
   h.push('<p>'+esc(summary)+'</p>');
   if(action) h.push('<details><summary>오늘의 실행</summary><div class="det">'+esc(action)+'</div></details>');
+  h.push(appLinksHTML(["md","ta","ic","sr","mv","iv","eb"]));
   h.push('</article>');
   h.push('<div class="axes">');
   for(i=0;i<INV_AXES.length;i++){
@@ -1101,6 +1181,7 @@ function economyBriefHTML(){
   h.push('<div class="apps" style="margin-top:9px">'
     + '<a class="app" href="../economy-brief/"><span class="g">EB</span><span class="tx"><span class="nm">Economy &amp; Insight Brief 전체 보기</span><span class="mt">손경제 · 경제 TOP 10 · 인사이트 · Gemini 요약</span></span><span class="go">›</span></a>'
     + '</div>');
+  h.push(appLinksHTML(["md","iv","sr","mv","ta","ic"]));
   return h.join("");
 }
 
@@ -1188,6 +1269,7 @@ function labIdeasHTML(){
       + '<p>'+esc(cut(g.appAngle||g.summaryKo||"", 100))+'</p>'
       + '<span class="go">GitHub에서 보기 ↗</span></a>');
   }
+  h.push(appLinksHTML(["ap","hub","sb"]));
   h.push('<p class="ifoot">출처 · app-selector/data/ideas.json('+esc(up)+') · github-top10.json('+esc(s.ghUp||IDEA_FB.ghUp)+') · Spot Brief. 월 2회 점검. 개인 식별정보 없이 공개 데이터만 담습니다.</p>');
   return h.join("");
 }
@@ -1933,6 +2015,8 @@ function apCardHTML(a, idx){
   h.push("</div>");
   h.push("<p class=\"apsum\">"+esc(a.summary)+"</p>");
   h.push("<div class=\"apmeta\"><span>기한 "+esc(a.due||"—")+"</span><span>"+esc(a.stage||"")+"</span><span>결재 "+esc(a.id)+"</span></div>");
+  var fkC = floorKeyOf(a), fmainC = (FLOOR_MAIN[fkC] || []).slice(0, 3);
+  if(fmainC.length) h.push("<div class=\"apapps\">" + appLinksHTML(fmainC) + "</div>");
   if(a.memo) h.push("<p class=\"apnotes\"><b>메모</b> "+esc(a.memo)+"</p>");
   if(!decided){
     h.push("<div class=\"apacts\">");
@@ -1975,13 +2059,19 @@ function queueHTML(){
   return h.join("");
 }
 
+var QT_TASKS = "../quick-todo/?tab=tasks&from=office";
+function qtHref(id){ return id ? "../quick-todo/?id=" + encodeURIComponent(id) : QT_TASKS; }
 function scheduleHTML(tagline){
   var ev = todayEvents(), td = todoData(), dl = todayLabel(), h = [], i;
   var dlShort = dl ? String(dl).slice(5).replace("-", "/") : "";
   h.push(sechead("오늘 일정", ev.length+"건" + (dlShort ? " · "+dlShort : ""), "sec-sched"));
   if(ev.length){
     h.push("<ul class=\"tl\">");
-    for(i=0;i<ev.length;i++) h.push("<li><span class=\"t\">"+esc(ev[i].t)+"</span><span class=\"n\">"+esc(ev[i].n)+(ev[i].d ? "<small>"+esc(ev[i].d)+"</small>" : "")+"</span></li>");
+    for(i=0;i<ev.length;i++){
+      h.push("<li class=\"tlitem\"><a class=\"tlrow\" href=\""+esc(QT_TASKS)+"\" aria-label=\""+esc(ev[i].n+" — 3초 퀵 투두에서 체크")+"\">"
+        + "<span class=\"t\">"+esc(ev[i].t)+"</span><span class=\"n\">"+esc(ev[i].n)+(ev[i].d ? "<small>"+esc(ev[i].d)+"</small>" : "")+"</span>"
+        + "<span class=\"go\" aria-hidden=\"true\">체크 ›</span></a></li>");
+    }
     h.push("</ul>");
   } else {
     h.push("<p class=\"bcap\">오늘 등록된 일정이 없습니다.</p>");
@@ -1990,8 +2080,10 @@ function scheduleHTML(tagline){
   if(td.open.length){
     h.push("<ul class=\"tl todo\">");
     for(i=0;i<td.open.length;i++){
-      var t = td.open[i];
-      h.push("<li><span class=\"t\">"+(t.prio===1 ? "P1" : "TODO")+"</span><span class=\"n\">"+esc(t.text)+"<small>"+esc(t.group)+(t.carried ? " · 이월" : "")+"</small></span></li>");
+      var t = td.open[i], href = qtHref(t.id);
+      h.push("<li class=\"tlitem\"><a class=\"tlrow\" href=\""+esc(href)+"\" aria-label=\""+esc(t.text+" — 3초 퀵 투두에서 체크")+"\">"
+        + "<span class=\"t\">"+(t.prio===1 ? "P1" : "TODO")+"</span><span class=\"n\">"+esc(t.text)+"<small>"+esc(t.group)+(t.carried ? " · 이월" : "")+"</small></span>"
+        + "<span class=\"go\" aria-hidden=\"true\">체크 ›</span></a></li>");
     }
     h.push("</ul>");
   } else {
@@ -2014,6 +2106,7 @@ function feedHTML(ids, secId){
     if(it.action){
       h.push("<details><summary>적용 포인트 · 오늘의 실행</summary><div class=\"det\">"+esc(it.action)+"</div></details>");
     }
+    if(FEED_APPS[it.id]) h.push(appLinksHTML(FEED_APPS[it.id]));
     h.push("</article>");
   }
   if(!h.length || h.length===1) h.push("<p class=\"bcap\">브리핑 피드(../apps/data/today-feed.json)를 불러오는 중입니다.</p>");
@@ -2032,18 +2125,21 @@ function gateHTML(){
       + "<span class=\"bdot\"><i></i>"+(a.requestStatus==="done"?"완료":"진행")+"</span></div>");
   }
   h.push("</div>");
+  h.push(appLinksHTML(["aw","ac","as","sb"]));
   h.push("<p class=\"bcap\">단계: ① 착안점 → ② 리스크 → ③ 증적 → ④ 질의서 → ⑤ 보고서. 4·5단계와 최종 통과는 대표님 확인 뒤에 열립니다.</p>");
   return h.join("");
 }
 
 function familyHTML(){
   var dd = dday(TRAVEL_DATE), h = [];
+  var fd = appById("fd"), fdU = (fd && fd.u) || "../family-desk/";
   h.push(sechead("가족·생활 진행", "2F", "sec-family"));
   h.push("<ul class=\"tl\">");
-  h.push("<li><span class=\"t\">TRAVEL</span><span class=\"n\">스페인·포르투갈 8박 9일 <small>2026-12-26 출발 · D"+(dd>=0?"-":"+")+Math.abs(dd)+"</small></span></li>");
-  h.push("<li><span class=\"t\">FAMILY</span><span class=\"n\">공휴일 동기화 경로 점검 <small>다음 08:30 실행 전 확인 — Family Desk</small></span></li>");
-  h.push("<li><span class=\"t\">LEAVE</span><span class=\"n\">연차 잔여 <small>Leave Desk에서 직접 확인</small></span></li>");
+  h.push("<li class=\"tlitem\"><a class=\"tlrow\" href=\"../travel-desk/\"><span class=\"t\">TRAVEL</span><span class=\"n\">스페인·포르투갈 8박 9일 <small>2026-12-26 출발 · D"+(dd>=0?"-":"+")+Math.abs(dd)+"</small></span><span class=\"go\" aria-hidden=\"true\">열기 ›</span></a></li>");
+  h.push("<li class=\"tlitem\"><a class=\"tlrow\" href=\""+esc(fdU)+"\"><span class=\"t\">FAMILY</span><span class=\"n\">공휴일 동기화 경로 점검 <small>다음 08:30 실행 전 확인 — Family Desk</small></span><span class=\"go\" aria-hidden=\"true\">열기 ›</span></a></li>");
+  h.push("<li class=\"tlitem\"><a class=\"tlrow\" href=\"../leave-desk/\"><span class=\"t\">LEAVE</span><span class=\"n\">연차 잔여 <small>Leave Desk에서 직접 확인</small></span><span class=\"go\" aria-hidden=\"true\">열기 ›</span></a></li>");
   h.push("</ul>");
+  h.push(appLinksHTML(["tr","fd","bd","ld","qt","mc"]));
   return h.join("");
 }
 
@@ -2056,7 +2152,8 @@ function boardHTML(){
     var a = list[j];
     var kd = a.k==="auto" ? "" : "inp";
     var st = a.k==="auto" ? "자동" : a.k==="ai" ? "AI" : a.k==="input" ? "직접" : a.k==="old" ? "구버전" : "내장";
-    h.push("<div class=\"brow\"><span class=\"bn\">"+esc(a.n)+"</span><span class=\"bs\">"+esc(a.s)+"</span><span class=\"bdot "+kd+"\"><i></i>"+st+"</span></div>");
+    if(a.u) h.push("<a class=\"brow\" href=\""+esc(a.u)+"\" aria-label=\""+esc(a.n+" 열기")+"\"><span class=\"bn\">"+esc(a.n)+"</span><span class=\"bs\">"+esc(a.s)+"</span><span class=\"bdot "+kd+"\"><i></i>"+st+"</span><span class=\"bgo\" aria-hidden=\"true\">↗</span></a>");
+    else h.push("<span class=\"brow\"><span class=\"bn\">"+esc(a.n)+"</span><span class=\"bs\">"+esc(a.s)+"</span><span class=\"bdot "+kd+"\"><i></i>"+st+"</span><span class=\"bgo\" aria-hidden=\"true\"></span></span>");
   }
   h.push("</div>");
   h.push("<p class=\"bcap\">자동 갱신 "+auto+"종은 스케줄대로, 직접 입력 앱은 열었을 때가 최신입니다. 앱 카드의 기준일은 각 앱 안에서 확인할 수 있습니다.</p>");
@@ -2100,6 +2197,9 @@ function floorHTML(f){
   h.push("<p class=\"fdesc\">"+esc(f.desc)+"</p>");
   h.push("<figure class=\"scene\">"+sceneSVG(f)+legendHTML(f)+"</figure>");
   h.push(kpisHTML(f));
+  if((FLOOR_LINKS[f.id]||[]).length){
+    h.push("<div class=\"qlbar\" aria-label=\"이 층의 앱 바로 열기\"><span class=\"qlb-t\">앱 바로 열기 · 이 층 앱</span>" + appLinksHTML(FLOOR_LINKS[f.id], "tight") + "</div>");
+  }
   h.push(floorSense(f));
   if(f.id==="f6"){ h.push(queueHTML()); h.push(scheduleHTML()); }
   if(f.id==="f5"){ h.push(investHTML()); h.push(economyBriefHTML()); }
@@ -2155,6 +2255,8 @@ function approvalSheetHTML(id){
   if(decided){
     h.push("<div class=\"block\"><h4>결정 기록</h4><p class=\"hist\"><b>"+decidedWord(a)+"</b> · "+esc(String(a.decidedAt||a.doneAt||"").replace("T"," ").slice(0,16))+"<br>Firebase <span class=\"mono\">/ai_office/approvals/"+esc(a.id)+"</span></p>"+(a.doneNote ? "<p class=\"hist\">"+esc(a.doneNote)+"</p>" : "")+"</div>");
   }
+  var fkA = floorKeyOf(a), fmainA = FLOOR_MAIN[fkA] || [];
+  if(fmainA.length) h.push("<div class=\"block\"><h4>이 부서 앱 바로 열기</h4>" + appLinksHTML(fmainA) + "</div>");
   h.push("<div class=\"sheetacts\">");
   h.push("<button class=\"btn appr\" data-act=\"approve\" data-id=\""+esc(a.id)+"\">"+(a.status==="approved"?"승인 유지":"승인")+"</button>");
   h.push("<button class=\"btn hold\" data-act=\"hold\" data-id=\""+esc(a.id)+"\">"+(a.status==="hold"?"보류 유지":"보류")+"</button>");
@@ -2181,14 +2283,20 @@ function eventsSheetHTML(){
   if(ev.length){
     h.push("<ul class=\"dlist\">");
     for(i=0;i<ev.length;i++){
-      h.push("<li><span class=\"dt\">"+esc(ev[i].t)+"</span><div class=\"dn\">"+esc(ev[i].n)
-        + (ev[i].d ? "<small>"+esc(ev[i].d)+"</small>" : "") + "</div></li>");
+      h.push("<li class=\"dlink-li\"><a class=\"dlrow\" href=\"" + esc(QT_TASKS) + "\" aria-label=\"" + esc(ev[i].n + " — 3초 퀵 투두에서 체크") + "\">"
+        + "<span class=\"dt\">" + esc(ev[i].t) + "</span><div class=\"dn\">" + esc(ev[i].n)
+        + (ev[i].d ? "<small>" + esc(ev[i].d) + "</small>" : "") + "</div>"
+        + "<span class=\"go\" aria-hidden=\"true\">체크 ›</span></a></li>");
     }
     h.push("</ul>");
   } else {
     h.push("<p class=\"dempty\">오늘 등록된 일정이 없습니다.</p>");
   }
-  h.push("<div class=\"sheetacts\"><button type=\"button\" class=\"btn wide\" data-kpi=\"floor:f2\">2F 생활부로 이동 ›</button></div>");
+  h.push("<p class=\"dhint\">행을 누르면 《3초 퀵 투두》 할일 탭으로 이동해 완료 여부를 바로 체크할 수 있습니다.</p>");
+  h.push("<div class=\"sheetacts\">"
+    + "<button type=\"button\" class=\"btn\" data-kpi=\"floor:f2\">2F 생활부로 이동 ›</button>"
+    + "<a class=\"btn em\" href=\"" + esc(QT_TASKS) + "\">3초 퀵 투두 열기 ↗</a>"
+    + "</div>");
   return h.join("");
 }
 function todosSheetHTML(){
@@ -2200,9 +2308,11 @@ function todosSheetHTML(){
     h.push("<ul class=\"dlist todo\">");
     for(i=0;i<td.open.length;i++){
       var t = td.open[i];
-      h.push("<li><span class=\"ck\" aria-hidden=\"true\"></span><div class=\"dn\">"
+      h.push("<li class=\"dlink-li\"><a class=\"dlrow\" href=\"" + esc(qtHref(t.id)) + "\" aria-label=\"" + esc(t.text + " — 3초 퀵 투두에서 체크") + "\">"
+        + "<span class=\"ck\" aria-hidden=\"true\"></span><div class=\"dn\">"
         + "<span class=\"pri p"+t.prio+"\">P"+t.prio+" "+esc(QT_PRI[t.prio]||"보통")+"</span>"+esc(t.text)
-        + "<small>"+esc(t.group)+(t.prio===1?" · 우선순위 높음":"")+(t.carried?" · 이월":"")+" · <b>미완료</b></small></div></li>");
+        + "<small>"+esc(t.group)+(t.prio===1?" · 우선순위 높음":"")+(t.carried?" · 이월":"")+" · <b>미완료</b></small></div>"
+        + "<span class=\"go\" aria-hidden=\"true\">체크 ›</span></a></li>");
     }
     h.push("</ul>");
   } else {
@@ -2212,29 +2322,35 @@ function todosSheetHTML(){
     h.push("<p class=\"dsec\">오늘 완료 " + td.doneToday.length + "건</p><ul class=\"dlist todo\">");
     for(i=0;i<td.doneToday.length;i++){
       var dn = td.doneToday[i];
-      h.push("<li class=\"done\"><span class=\"ck on\" aria-hidden=\"true\">✓</span><div class=\"dn\">"
+      h.push("<li class=\"dlink-li done\"><a class=\"dlrow\" href=\"" + esc(qtHref(dn.id)) + "\" aria-label=\"" + esc(dn.text + " — 3초 퀵 투두에서 보기") + "\">"
+        + "<span class=\"ck on\" aria-hidden=\"true\">✓</span><div class=\"dn\">"
         + "<span class=\"pri p"+dn.prio+"\">P"+dn.prio+"</span><span class=\"dtx\">"+esc(dn.text)+"</span>"
-        + "<small>"+esc(dn.group)+" · <b>오늘 완료</b></small></div></li>");
+        + "<small>"+esc(dn.group)+" · <b>오늘 완료</b></small></div>"
+        + "<span class=\"go\" aria-hidden=\"true\">보기 ›</span></a></li>");
     }
     h.push("</ul>");
   }
+  h.push("<p class=\"dhint\">행을 누르면 《3초 퀵 투두》에서 해당 항목으로 이동해 완료 체크를 바로 할 수 있습니다.</p>");
   h.push("<div class=\"sheetacts\">"
-    + "<button type=\"button\" class=\"btn wide\" data-kpi=\"floor:f2:app-qt\">2F 투두로 이동 ›</button>"
-    + "<a class=\"btn wide\" href=\"../quick-todo/\">3초 퀵 투두 열기 ↗</a>"
+    + "<button type=\"button\" class=\"btn\" data-kpi=\"floor:f2:app-qt\">2F 투두로 이동 ›</button>"
+    + "<a class=\"btn em\" href=\"" + esc(QT_TASKS) + "\">3초 퀵 투두 열기 ↗</a>"
     + "</div>");
   return h.join("");
 }
 function reportSheetHTML(){
   var rep = floorReport(), h = [], i;
-  h.push(sheetHead("부서 보고 현황", "6F~1F " + rep.done + " / " + rep.total + " 보고 · 행을 누르면 해당 층으로 이동",
+  h.push(sheetHead("부서 보고 현황", "6F~1F " + rep.done + " / " + rep.total + " 보고 · 행을 누르면 해당 층, 아래 앱 링크로 바로 열기",
     "<span class=\"chip em\">보고 " + rep.done + " / " + rep.total + "</span><span class=\"chip\">Firebase /ai_office/floors</span>"));
   h.push("<div class=\"flist\">");
   for(i=0;i<rep.list.length;i++){
-    var r = rep.list[i];
+    var r = rep.list[i], fm = FLOOR_MAIN[r.id] || [];
+    h.push("<div class=\"fitem\">");
     h.push("<button type=\"button\" class=\"frow\" data-floor=\""+esc(r.id)+"\" aria-label=\""+esc(r.code+" "+r.name+" 보고 상세로 이동")+"\">"
       + "<span class=\"fc\">"+esc(r.code)+"</span>"
       + "<span class=\"ftx\"><b>"+esc(r.name)+"</b><small>"+esc(r.note || "보고 내용 없음")+(r.at ? " · "+esc(r.at)+" 보고" : "")+"</small></span>"
       + statePill(r.state) + "<span class=\"go\" aria-hidden=\"true\">›</span></button>");
+    if(fm.length) h.push("<div class=\"fapps\">" + appLinksHTML(fm) + "</div>");
+    h.push("</div>");
   }
   h.push("</div>");
   return h.join("");

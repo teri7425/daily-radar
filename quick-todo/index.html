@@ -85,6 +85,15 @@
     background:linear-gradient(90deg,var(--green-deep),var(--green) 42%,rgba(16,185,129,.14));
   }
   .masthead{padding:16px var(--pad) 0}
+  /* AI 오피스 ↔ 퀵 투두 상호 이동 */
+  .officenav{display:flex; justify-content:flex-end; align-items:center; gap:8px; padding:8px var(--pad) 0}
+  .officelink{display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 12px; border-radius:4px;
+    border:1px solid var(--green-line); background:var(--green-soft); color:var(--green-txt);
+    font-family:var(--mono); font-size:12.5px; font-weight:700; letter-spacing:.02em; text-decoration:none;
+    white-space:nowrap; -webkit-tap-highlight-color:transparent}
+  .officelink:active{background:rgba(16,185,129,.2)}
+  .officelink:focus-visible{outline:2px solid var(--green); outline-offset:2px}
+  .officelink .oi{font-family:inherit;font-size:13px;line-height:1}
   .meta{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
     font-family:var(--mono);font-size:11px;letter-spacing:.11em;color:var(--muted);
@@ -302,6 +311,13 @@
   .item.pri-3::before{background:rgba(255,255,255,.08)}
   .item.pri-1{background:linear-gradient(90deg,rgba(16,185,129,.06),transparent 64%)}
   .item.enter{animation:slidein .3s ease both}
+  /* 오피스 → 퀵 투두 딥링크: 대상 항목 잠깐 하이라이트 */
+  .item.hl-flash{animation:qtflash 2.6s ease; position:relative; z-index:1}
+  @keyframes qtflash{
+    0%{box-shadow:0 0 0 2px var(--green), 0 0 24px rgba(16,185,129,.45)}
+    60%{box-shadow:0 0 0 2px rgba(16,185,129,.55), 0 0 16px rgba(16,185,129,.25)}
+    100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}
+  }
   @keyframes slidein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
   .item.is-done{background:none}
   .idx{
@@ -977,11 +993,14 @@
     <button class="tab" id="tabRoutine" type="button" role="tab" aria-selected="false" aria-controls="routinePanel" tabindex="-1">🔁 루틴 순서 <span class="t-cnt" id="tabRtCnt">0/4</span></button>
   </div>
 </nav>
-<script>try{var _qr=JSON.parse(localStorage.getItem("quick_todo_routine_v1")||"null");if(document.body&&_qr&&_qr.tab==="routine")document.body.classList.add("routine-mode");}catch(e){}</script>
+<script>try{var _qr=JSON.parse(localStorage.getItem("quick_todo_routine_v1")||"null");var _qs=String(location.search||"");var _forceTasks=/[?&](id|focus)=/.test(_qs)||/[?&]tab=tasks(&|$)/.test(_qs);if(document.body&&_qr&&_qr.tab==="routine"&&!_forceTasks)document.body.classList.add("routine-mode");}catch(e){}</script>
 
 <div class="wrap">
 
   <div class="topline"></div>
+  <div class="officenav">
+    <a class="officelink" href="../ai-office/" aria-label="AI 오피스로 이동"><span class="oi" aria-hidden="true">🏢</span> AI 오피스 <span aria-hidden="true">›</span></a>
+  </div>
 
   <div id="tasksPanel" class="task-only" role="tabpanel" aria-labelledby="tabTasks">
 
@@ -2308,6 +2327,7 @@
     if (!clearArmed) resetClearLabel();
 
     freshId = null;
+    applyFocusPending();
   }
 
   var lastVals = {};
@@ -2671,6 +2691,48 @@
     if (!document.hidden) { dayLabel(); render(); }
   });
 
+  /* ── 오피스 → 퀵 투두 딥링크 (?id= / ?focus= / ?tab=tasks) ─────────
+     AI 오피스 일정·이월 투두에서 이동해 오면 할일 탭을 열고,
+     해당 항목으로 스크롤한 뒤 잠깐 하이라이트(hl-flash)합니다.
+     Firebase 병합으로 항목이 늦게 들어오면 다음 render()에서 이어서 처리합니다. */
+  var FOCUS_ID = (function(){
+    var q = String(location.search || "");
+    var m = /[?&](?:id|focus)=([^&#]*)/.exec(q);
+    if (!m) return "";
+    try { return decodeURIComponent(m[1].replace(/\+/g, " ")); } catch(e){ return m[1]; }
+  })();
+  var focusPending = FOCUS_ID;
+  var focusBusy = false;
+  function focusRowEl(){
+    var nodes = document.querySelectorAll("#tasksPanel li.item[data-id]");
+    for (var i = 0; i < nodes.length; i++) if (nodes[i].dataset.id === focusPending) return nodes[i];
+    return null;
+  }
+  function applyFocusPending(){
+    if (!focusPending || focusBusy) return;
+    focusBusy = true;
+    try {
+      var item = find(focusPending);
+      if (!item) return;
+      if (state.gfilter !== "all"){ state.gfilter = "all"; render(); }
+      if (item.done){
+        if (!state.doneOpen){ state.doneOpen = true; render(); }
+        if (state.view === "group" && !state.doneSecOpen){ state.doneSecOpen = true; render(); }
+      } else if (state.view === "group" && state.gopen[groupOf(item)] === false){
+        state.gopen[groupOf(item)] = true; render();
+      }
+      var li = focusRowEl();
+      if (!li) return;
+      focusPending = "";
+      li.classList.remove("hl-flash");
+      void li.offsetWidth;
+      li.classList.add("hl-flash");
+      try { li.scrollIntoView({behavior:"smooth", block:"center"}); } catch(e){ try{ li.scrollIntoView(); }catch(e2){} }
+      setTimeout(function(){ li.classList.remove("hl-flash"); }, 3200);
+      live("오피스에서 연결된 할일 · " + clip(String(item.text || ""), 20));
+    } finally { focusBusy = false; }
+  }
+
   /* ── init ──────────────────────────────────────────── */
   dayLabel();
   load();
@@ -2687,6 +2749,14 @@
   }
   window.addEventListener("load", function(){ updateComposerHeight(); });
   initSync();
+  if (FOCUS_ID) {
+    setTimeout(function(){
+      if (focusPending) {
+        focusPending = "";
+        try { toast("연결된 할일을 찾지 못했어요. 목록에서 직접 체크해 주세요.", null, null, 3600); } catch(e){}
+      }
+    }, 8000);
+  }
 })();
 </script>
 
@@ -2852,7 +2922,9 @@
       try {
         var d = JSON.parse(raw);
         if (d && d.routines && d.routines.daily && d.routines.weekly) {
-          state.tab = (d.tab === "routine") ? "routine" : "tasks";
+          var _qs2 = String(location.search || "");
+          var _forceTasks2 = /[?&](id|focus)=/.test(_qs2) || /[?&]tab=tasks(&|$)/.test(_qs2);
+          state.tab = _forceTasks2 ? "tasks" : ((d.tab === "routine") ? "routine" : "tasks");
           state.active = (d.active === "weekly") ? "weekly" : "daily";
           state.routines = { daily: unpack(d.routines.daily), weekly: unpack(d.routines.weekly) };
           loaded = true;
