@@ -20,6 +20,7 @@
 
 - **층 안내 바 6F~1F** (모바일, `position: sticky`) / **사이드바 층 목록** (데스크톱 900px+)
 - 층마다 : 층 헤더(부서장·보고 시각·`LIVE`/`DONE`) → 층 설명 → **2.5D 아이소메트릭 도면** → KPI 4칸 → 층별 본문 → 부서 보고 로그 → 이 층의 앱 링크
+- **KPI 카드 클릭(탭)** : 카드마다 `›`(해당 섹션으로 스크롤+강조) / `↗`(상세 바텀시트) 힌트가 있고, 6F는 ① 대표실 앞 결재 대기 → 결재 줄로 스크롤·강조 ② 오늘 일정 → 전체 일정 시트(+`2F 생활부로 이동`) ③ 이월 투두 → 우선순위·체크 상태 시트(+`2F 투두로 이동`·`3초 퀵 투두 열기`) ④ 부서 보고 완료 → 6F~1F 부서별 `DONE`/`LIVE`/`PENDING`·요약 노트·시각 시트(행을 누르면 해당 층 이동). 5F~1F KPI도 각 층의 해당 섹션으로 스크롤하거나 같은 시트를 연다. 시트는 `✕`·바깥 영역 탭·`ESC`로 닫힌다.
 - **6F 본문** : 대표실 앞 결재 줄(카드별 `승인` `보류` `메모` `지시문 복사`) + 오늘 일정·이월 투두
 - **5F** : 투자부 데일리 — **한국시장 / 미국시장 / 원자재 / 비트코인 4대 축** 블록(핵심 수치 + 체크포인트) + 오늘의 체크포인트 3건 + 투자 레이더·Invest Command 입구
 - **4F** : 감사 5단계 게이트 현황(`/audit_studio`) · **3F** : **성장부 아이디어 추천(AI 매거진 오늘의 기획·주간 TOP 3 + 트렌드 3각도)** + 트렌드·매거진 피드 3종
@@ -34,6 +35,9 @@
 | 3F 매거진 | `../ai-magazine/data/index.json` → 최신호 `{date}.json`(highlight) + `weeks.json`(주간 TOP 3) |
 | 3F 트렌드 | `../hot-trends/index.html` 의 `DATA.ideas`(3각도) |
 | 2F 자녀 리포트 | 정적(12/14 조사·공개 통계). 사람 이름·학교·계정 없이 수치만 |
+| 6F 오늘 일정 | Firebase `/ai_office/today` { date, events:[{t,n,d}] } — Google Calendar의 일반 일정(투두 제외). `date`가 오늘과 다르면 시트에 ‘오늘 기준 아님’ 표시 |
+| 6F·2F 이월 투두 | Firebase `/quick_todo/todos.json`의 `done:false`를 실시간으로 읽어 우선순위(`prio` 1 높음·2 보통·3 낮음) → 순서(`order`)로 정렬, 오늘 완료(`completedAt`이 오늘)도 표시. 실패 시 `today.todos` 폴백 |
+| 6F 부서 보고 완료 | Firebase `/ai_office/floors` f6~f1의 `state`·`note`·`at` |
 
 ## Firebase RTDB 계약 (`/ai_office`)
 
@@ -42,7 +46,7 @@
 ```
 /ai_office
   meta        { asOf, updatedAt, by, version }
-  today       { events:[{t,n}], todos:{open, items:[...]} }
+  today       { date:"YYYY-MM-DD", events:[{t,n,d?}], todos:{open, items:[...]} }   // todos는 오프라인 폴백
   floors      { f6..f1: { state:"LIVE"|"DONE"|"WAIT", note, at } }
   approvals   { a1..a4: { id, no, title, dept, floor, owner, risk, due, stage,
                           summary, checks:[], prompt, status:"pending"|"approved"|"hold",
@@ -51,6 +55,7 @@
 ```
 
 - 앱은 `approvals/{id}`에 `status` · `memo` · `decidedAt`만 PATCH하고, 결재하면 `activity/act_*`에 한 줄을 남깁니다(되돌리면 `status:"pending"`, `decidedAt:null`).
+- 이월 투두는 `/quick_todo/todos.json`을 읽기만 한다(쓰기 없음). `/ai_office` 밖의 기존 경로는 그대로 둔다.
 - 부서 상태·보고 로그·오늘 일정은 **지안이 써 주면** 화면이 SSE(실시간 스트림)로 즉시 다시 그립니다. 끊기면 45초 폴링으로 대체합니다.
 - Firebase가 막혀 있거나 오프라인이면 화면 안의 시드 데이터로 그대로 보이고, 상단 상태가 `오프라인 · 기기 표시`로 바뀝니다. 이때 결재는 화면에만 반영되고 토스트로 알립니다.
 
@@ -73,6 +78,10 @@ PUT /ai_office/activity/l1040.json
 - 딥 슬레이트/옵시디언 바탕(`#0B1016`~`#1A2833`) + 유리 파티션·건축 도면 라인 + 고대비 에메랄드 `#34E0A1`(본문 그린 글씨 12px 이상)
 - 층 도면: 등각 투영(축척 32, 방 9×7) — 유리벽·책상·모니터·화분·상태판·캐릭터·`LIVE`/`DONE`/`PENDING` 배지, 6F는 대표실 문 앞에 결재 안건 수만큼 캐릭터가 줄을 섭니다.
 - 공개 저장소이므로 **실명·전화번호·이메일·계정·보유 수량·금액은 넣지 않습니다.** 호칭은 `케인리` / `대표님` / `지안 비서실장`만 씁니다.
+
+## 검증 (2026-12-20 KPI 클릭 상세 · 로컬 + 라이브)
+
+390×844 Chromium 라이브 URL(`?v=1220kpi`): 6F KPI 4개 모두 `BUTTON`·터치 높이 58~61px·`cursor:pointer`·`›`/`↗` 힌트, 오늘 일정 시트(13:20 천개의고원 · 20:30 스벅 다이어리 뉴코아강남, `2F 생활부로 이동`), 이월 투두 시트(미완료 4건 실시간 + 오늘 완료 1건, `2F 투두로 이동`→2F `3초 퀵 투두` 카드 강조), 부서 보고 현황 시트(6F~1F, 행 탭 → 해당 층 이동), `✕`(44×44)·바깥 영역·`ESC` 닫기, 결재 줄 스크롤·`hl-flash` 강조, 5F~1F KPI 클릭 동작, 전 층·시트 가로 오버플로 0px, 콘솔·페이지 에러 0. 스크린샷 `downloads/ai-office-1220-kpi/`.
 
 ## 검증 (2026-12-14 로컬)
 
