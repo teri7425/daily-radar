@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-20T05:59:56+09:00",
- "asOfDate": "2026-12-20",
+ "generatedAt": "2026-12-21T05:59:08+09:00",
+ "asOfDate": "2026-12-21",
  "title": "S-RIM Valuation Lab",
  "rates": {
   "kr": {
@@ -2033,8 +2033,8 @@
    "prefMarketCap": 0,
    "treasury": 0,
    "roe": {
-    "y0": 258.71,
-    "yn": 299.14,
+    "y0": 258.7,
+    "yn": 299.08,
     "y1": 221.65
    },
    "roeLabels": {
@@ -2054,7 +2054,7 @@
     },
     {
      "fy": "Dec 2027",
-     "eps": 23.19
+     "eps": 23.18
     }
    ],
    "per": 38.11,
