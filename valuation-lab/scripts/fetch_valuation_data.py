@@ -52,7 +52,78 @@ UA_MOBILE = "Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 (KHTML
 
 ERP_US = 5.0          # 미국 ERP 가정 (사용자 지정)
 KR_TOP_N = 30
-US_TOP_N = 30
+US_TOP_N = 30          # S-RIM 미국 유니버스
+US_DCF_TOP_N = 50      # FCF DCF 미국 시총 TOP N
+
+# ------------------------------------------------------------------ FCF DCF
+# 2026-12-22 추가: S-RIM 옆 'FCF DCF (미국 시총 TOP 50 · AI 밸류체인)' 모델
+#   - FCF = OCF − CapEx (SEC XBRL 10-K/20-F 연간 3개 회계연도)
+#   - 정상화 FCF = 최근 3개 회계연도 FCF 평균 (AI CapEx 급증 왜곡 방지)
+#   - 10년 명시적 FCF 할인 + 영구성장(Terminal Growth) → 기업가치(EV) + 순현금 = 지분가치 ÷ 주식수
+#   - 시나리오 Best/Base/Worst + 안전마진 100%/90%/80%
+#   - 할인율은 S-RIM과 동일한 US Ke(^TNX + ERP 5.0%p)
+DCF_HORIZON_YEARS = 10
+DCF_TERMINAL_GROWTH = {"worst": 2.5, "base": 3.0, "best": 3.5}   # 영구성장률(%)
+DCF_GROWTH_CAP = {"baseMin": 3.0, "baseMax": 15.0, "spread": 3.0, "worstMin": 0.0, "bestMax": 18.0}
+DCF_MARGINS = {"m100": 1.0, "m90": 0.90, "m80": 0.80}
+# ExxonMobil 홀딩스 전환(2026) — 연간 현금흐름 이력은 전신 Exxon Mobil Corp(구 CIK)에서 가져온다.
+SEC_HISTORY_CIK_FALLBACK = {"XOM": "0000034088"}
+
+# AI 밸류체인 핵심 기업 (티커 → 테마). 시총 TOP 50 안과 밖을 모두 포함하며,
+# TOP 50에 이미 있으면 'TOP50+AI' 이중 태그, 없으면 AI 전용 종목으로 편입한다.
+AI_CHAIN_THEMES = {
+    # —— 미국 시총 TOP 50 안에 있는 AI 밸류체인 핵심 ——
+    "NVDA": "AI 가속기(GPU)",
+    "AVGO": "AI ASIC·네트워킹",
+    "AMD": "AI 가속기(GPU)",
+    "MU": "AI 메모리(HBM)",
+    "INTC": "AI 반도체·파운드리",
+    "AMAT": "AI 반도체 장비",
+    "LRCX": "AI 반도체 장비",
+    "ANET": "AI 데이터센터 네트워킹",
+    "MSFT": "AI 클라우드·빅테크",
+    "GOOGL": "AI 클라우드·빅테크",
+    "AMZN": "AI 클라우드·빅테크",
+    "META": "AI 클라우드·빅테크",
+    "AAPL": "온디바이스 AI·빅테크",
+    "ORCL": "AI 클라우드 인프라",
+    "PLTR": "AI 소프트웨어",
+    "PANW": "AI 보안",
+    "CRWD": "AI 보안",
+    # —— 시총 TOP 50 밖 AI 밸류체인 추가 (14곳) ——
+    "ARM": "AI CPU IP",
+    "MRVL": "AI 커스텀 실리콘·광네트워킹",
+    "QCOM": "온디바이스 AI",
+    "SNPS": "AI 칩 설계 EDA·IP",
+    "CDNS": "AI 칩 설계 EDA",
+    "KLAC": "AI 반도체 장비(계측)",
+    "VRT": "AI 데이터센터 전력·냉각",
+    "CEG": "AI 데이터센터 전력(원전)",
+    "VST": "AI 데이터센터 전력",
+    "GEV": "AI 전력(가스터빈·전력망)",
+    "ETN": "AI 전력 관리·전기장비",
+    "NOW": "AI 업무 소프트웨어",
+    "DDOG": "AI 인프라 관측",
+    "PWR": "AI 전력망 시공",
+}
+AI_ONLY_SYMBOLS = ["ARM", "MRVL", "QCOM", "SNPS", "CDNS", "KLAC", "VRT", "CEG",
+                   "VST", "GEV", "ETN", "NOW", "DDOG", "PWR"]
+# SEC XBRL 연간 영업현금흐름(OCF) · 설비투자(CapEx) 후보 태그 (우선순위)
+DCF_OCF_TAGS = [
+    ("us-gaap", "NetCashProvidedByUsedInOperatingActivities"),
+    ("ifrs-full", "CashFlowsFromUsedInOperatingActivities"),
+    ("ifrs-full", "CashFlowsFromUsedInOperatingActivitiesContinuingOperations"),
+]
+DCF_CAPEX_TAGS = [
+    ("us-gaap", "PaymentsToAcquirePropertyPlantAndEquipment"),
+    ("us-gaap", "PaymentsToAcquireProductiveAssets"),
+    ("us-gaap", "PaymentsToAcquireOtherPropertyPlantAndEquipment"),
+    ("us-gaap", "PaymentsToAcquireOtherProductiveAssets"),
+    ("us-gaap", "PaymentsToAcquireOilAndGasPropertyAndEquipment"),
+    ("us-gaap", "PaymentsForCapitalImprovements"),
+    ("ifrs-full", "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities"),
+    ("ifrs-full", "PurchaseOfPropertyAndEquipment"),
+]
 
 NOTES = []
 CACHE_DIR = os.path.join(HERE, ".cache")
@@ -231,7 +302,7 @@ def fetch_indices():
         except Exception as e:  # noqa: BLE001
             NOTES.append(f"지수 {code} 수집 실패: {e}")
     for sym, code, name in [("%5EGSPC", "SPX", "S&P 500"), ("%5ENDX", "NDX", "NASDAQ 100"),
-                            ("%5ESOX", "SOX", "SOX(반도체)")]:
+                            ("%5EDJI", "DJI", "다우존스"), ("%5ESOX", "SOX", "SOX(반도체)")]:
         try:
             d = http_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?interval=1d&range=2d")
             meta = d["chart"]["result"][0]["meta"]
@@ -589,7 +660,7 @@ def yahoo_screener_top(size=150):
     raise RuntimeError(f"Yahoo 스크리너 실패 :: {last}")
 
 
-def us_top(n=US_TOP_N):
+def us_top(n=US_TOP_N, dedupe="legacy"):
     quotes = yahoo_screener_top(size=150)
     clean = []
     for q in quotes:
@@ -605,6 +676,8 @@ def us_top(n=US_TOP_N):
             continue
         if (q.get("financialCurrency") or "USD").upper() != "USD":
             continue  # 현지통화 재무제표(ADR·외국법인) 제외
+        if sym == "BRK-A":
+            continue  # 동일 회사 2개 클래스 — 주당가격이 비교 가능한 BRK-B를 대표로 사용
         clean.append({
             "symbol": SYMBOL_FIX.get(sym, sym),
             "yahooSymbol": sym,
@@ -620,7 +693,9 @@ def us_top(n=US_TOP_N):
     seen = set()
     out = []
     for c in clean:
-        key = re.sub(r"[^a-z]", "", c["name"].split()[0].lower())
+        # legacy: 첫 단어 기준(기존 S-RIM 유니버스 그대로 유지) · company: 법인 접미사 뗀 회사명 전체(DCF TOP 50)
+        key = (_company_key(c["name"]) if dedupe == "company"
+               else re.sub(r"[^a-z]", "", c["name"].split()[0].lower()))
         if key in seen:
             # 같은 회사의 다른 클래스(예: GOOGL/GOOG, BRK.A/BRK.B) → 시총이 큰 쪽 유지
             continue
@@ -629,6 +704,15 @@ def us_top(n=US_TOP_N):
         if len(out) >= n:
             break
     return out
+
+
+def _company_key(name):
+    """동일 회사 판별 키 — 첫 단어가 아니라 법인 접미사를 뗀 회사명 전체.
+    (첫 단어 기준이면 'GE Aerospace'와 'GE Vernova'처럼 다른 회사가 합쳐진다.)"""
+    n = (name or "").lower()
+    n = re.sub(r"\b(class\s+[a-z]|common stock|capital stock|holdings?|incorporated|inc\.?|corp\.?|"
+               r"corporation|company|ltd\.?|limited|plc|co\.?|group|ag|n\.v\.|s\.a\.?|pbc)\b", " ", n)
+    return re.sub(r"[^a-z0-9]+", " ", n).strip()
 
 
 def fy_label(date_str):
@@ -915,6 +999,314 @@ def us_detail(item):
     return out
 
 
+# ---------------------------------------------------------------- 4-b) FCF DCF (미국 TOP 50 · AI 밸류체인)
+def _raw(v):
+    """Yahoo quoteSummary의 {"raw": ...} 래퍼 해제."""
+    return v.get("raw") if isinstance(v, dict) else v
+
+
+def sec_companyfacts(cik):
+    """SEC XBRL companyfacts (한 회사 전체 fact) — 12시간 디스크 캐시."""
+    if not cik:
+        return None
+    p = os.path.join(CACHE_DIR, f"companyfacts_{cik}.json")
+    if USE_CACHE and os.path.exists(p) and time.time() - os.path.getmtime(p) < 43200:
+        try:
+            with open(p, encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        body = sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", timeout=60)
+        os.makedirs(CACHE_DIR, exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(body)
+        return json.loads(body)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _dcf_annual_map(facts, tax, tag):
+    """XBRL fact → {fiscal_end: value} — 기간 300~430일(연간)만, 같은 기간이면 최근 filed 우선."""
+    f = ((facts or {}).get("facts") or {}).get(tax) or {}
+    node = f.get(tag)
+    if not node:
+        return {}
+    units = node.get("units") or {}
+    arr = units.get("USD")
+    if arr is None:
+        arr = next(iter(units.values()), [])
+    out = {}
+    for e in arr:
+        if e.get("val") is None or not e.get("start") or not e.get("end"):
+            continue
+        try:
+            d0 = dt.date.fromisoformat(e["start"])
+            d1 = dt.date.fromisoformat(e["end"])
+        except ValueError:
+            continue
+        if not (300 <= (d1 - d0).days <= 430):
+            continue
+        form = (e.get("form") or "").upper()
+        if not (form.startswith("10-K") or form.startswith("20-F") or form.startswith("40-F")
+                or e.get("fp") == "FY"):
+            continue  # 연간 공시(10-K/20-F)만 — 10-Q의 TTM(4분기 합) 제외
+        k = e["end"]
+        if k not in out or (e.get("filed") or "") > (out[k].get("filed") or ""):
+            out[k] = e
+    return out
+
+
+def extract_fcf_years(facts):
+    """최근 3개 회계연도 OCF · CapEx · FCF 추출 (SEC XBRL)."""
+    ocf_map, ocf_tag = None, None
+    for tax, tag in DCF_OCF_TAGS:
+        m = _dcf_annual_map(facts, tax, tag)
+        if m and (ocf_map is None or max(m) > max(ocf_map)):
+            ocf_map, ocf_tag = m, f"{tax}:{tag}"
+    if not ocf_map:
+        return None
+    ends = sorted(ocf_map)[-3:]
+    capex_map, capex_tag = None, None
+    for tax, tag in DCF_CAPEX_TAGS:
+        m = _dcf_annual_map(facts, tax, tag)
+        if not m:
+            continue
+        latest = ends[-1]
+        if any(abs((dt.date.fromisoformat(k) - dt.date.fromisoformat(latest)).days) <= 10 for k in m):
+            capex_map, capex_tag = m, f"{tax}:{tag}"
+            break
+    years = []
+    if capex_map:
+        for end in ends:
+            cap = None
+            for k, v in capex_map.items():
+                if abs((dt.date.fromisoformat(k) - dt.date.fromisoformat(end)).days) <= 10:
+                    cap = float(v["val"])
+                    break
+            if cap is None:
+                continue
+            ocf = float(ocf_map[end]["val"])
+            cap = abs(cap)  # Payments 계정은 양수 표기가 원칙 — 부호가 반대인 경우만 보정
+            years.append({"fy": int(end[:4]), "end": end, "ocf": ocf, "capex": cap, "fcf": ocf - cap})
+    return {"ocfTag": ocf_tag, "capexTag": capex_tag, "years": years}
+
+
+def dcf_ev(fcf0, g, tgr, r, years=DCF_HORIZON_YEARS):
+    """10년 명시적 FCF + 영구성장 Terminal Value의 현재가치."""
+    pv_explicit = 0.0
+    for t in range(1, years + 1):
+        pv_explicit += fcf0 * (1 + g) ** t / (1 + r) ** t
+    fcf_n = fcf0 * (1 + g) ** years
+    tv = fcf_n * (1 + tgr) / (r - tgr)
+    pv_tv = tv / (1 + r) ** years
+    return pv_explicit + pv_tv, pv_explicit, pv_tv
+
+
+def us_quote(sym):
+    """시총 TOP 50 밖 종목(AI 밸류체인 등) 시세·기본정보 — us_top item과 같은 모양."""
+    ysym = sym.replace(".", "-")
+    try:
+        qs = yahoo_quote_summary(ysym, "price,summaryDetail,assetProfile")
+    except Exception:  # noqa: BLE001
+        return None
+    pr = qs.get("price") or {}
+    sd = qs.get("summaryDetail") or {}
+    ap = qs.get("assetProfile") or {}
+    mc = _raw(pr.get("marketCap")) or _raw(sd.get("marketCap"))
+    px = _raw(pr.get("regularMarketPrice")) or _raw(sd.get("regularMarketPrice"))
+    if not mc or not px:
+        return None
+    return {
+        "symbol": sym, "yahooSymbol": ysym,
+        "name": pr.get("longName") or pr.get("shortName") or sym,
+        "marketCap": float(mc), "price": float(px),
+        "changePct": _raw(pr.get("regularMarketChangePercent")),
+        "sector": ap.get("sector"), "exchange": pr.get("exchange"),
+        "regularMarketTime": pr.get("regularMarketTime"),
+    }
+
+
+def us_dcf_entry(it, us_ke):
+    """미국 종목 1개의 FCF DCF 객체 (Best·Base·Worst + 안전마진 100·90·80%)."""
+    sym = it["symbol"]
+    ysym = it.get("yahooSymbol") or sym.replace(".", "-")
+    price = num(it.get("price")) or 0.0
+    mc = num(it.get("marketCap")) or 0.0
+    entry = {
+        "ticker": sym, "name": it.get("name"), "price": price, "changePct": it.get("changePct"),
+        "marketCap": mc, "sector": it.get("sector"), "rank": it.get("_rank"),
+        "groups": list(it.get("_groups") or ["TOP50"]), "theme": it.get("_theme"),
+        "ke": us_ke, "quoteTime": et_time(it.get("regularMarketTime")),
+    }
+    dcf = {
+        "applicable": False, "reason": None, "notes": [],
+        "currency": "USD", "discountRatePct": us_ke,
+        "horizonYears": DCF_HORIZON_YEARS,
+        "terminalGrowthPct": dict(DCF_TERMINAL_GROWTH),
+        "shares": int(round(mc / price)) if price else None,
+    }
+    entry["dcf"] = dcf
+
+    # ---- Yahoo financialData(현금·차입금) · assetProfile(섹터) · earningsTrend(컨센서스 EPS 성장)
+    qs = {}
+    try:
+        qs = yahoo_quote_summary(ysym, "financialData,assetProfile,earningsTrend")
+    except Exception as e:  # noqa: BLE001
+        dcf["notes"].append(f"Yahoo financialData 조회 실패: {e}")
+    fd = qs.get("financialData") or {}
+    sector = entry.get("sector") or (qs.get("assetProfile") or {}).get("sector")
+    entry["sector"] = sector
+    cash, debt = _raw(fd.get("totalCash")), _raw(fd.get("totalDebt"))
+    dcf["cash"] = float(cash) if cash is not None else None
+    dcf["debt"] = float(debt) if debt is not None else None
+
+    # ---- 금융주 제외
+    if sector == "Financial Services":
+        dcf["reason"] = "금융주(은행·보험·결제·지주) — 영업현금흐름·CapEx가 FCF와 괴리되어 DCF 부적합 · S-RIM 권장"
+        dcf["excludeCode"] = "financial"
+        return entry
+
+    # ---- SEC XBRL에서 3개 회계연도 OCF · CapEx
+    cik = sec_cik(sym)
+    facts = sec_companyfacts(cik)
+    fx = extract_fcf_years(facts) if facts else None
+    if (not fx or not fx["years"]) and sym in SEC_HISTORY_CIK_FALLBACK:
+        hfacts = sec_companyfacts(SEC_HISTORY_CIK_FALLBACK[sym])
+        hfx = extract_fcf_years(hfacts) if hfacts else None
+        if hfx and hfx["years"]:
+            fx = hfx
+            fx["note"] = f"과거 현금흐름은 전신 법인 SEC CIK {SEC_HISTORY_CIK_FALLBACK[sym]}에서 수집"
+    if not fx or not fx["years"]:
+        has_facts = bool(facts and (facts.get("facts") or {}).get("us-gaap"))
+        dcf["reason"] = ("SEC XBRL 재무 공시가 없어 연간 OCF·CapEx 이력을 찾을 수 없음 — DCF 계산 불가" if not has_facts
+                         else "SEC XBRL에서 연간 영업현금흐름(OCF)·CapEx 이력을 찾지 못함 — DCF 보류 · S-RIM 참고")
+        dcf["excludeCode"] = "nodata"
+        return entry
+    years = fx["years"]
+    fcf_vals = [y["fcf"] for y in years]
+    avg_fcf = sum(fcf_vals) / len(fcf_vals)
+    latest = years[-1]
+    dcf["fcfYears"] = [{"fy": y["fy"], "end": y["end"], "ocf": y["ocf"], "capex": y["capex"], "fcf": y["fcf"]} for y in years]
+    dcf["latestFy"] = latest["fy"]
+    dcf["latestFcf"] = latest["fcf"]
+    dcf["avgFcf3y"] = avg_fcf
+    dcf["normalizedFcf"] = avg_fcf
+    dcf["ocfTag"] = fx["ocfTag"]
+    dcf["capexTag"] = fx["capexTag"]
+    dcf["fcfSource"] = "SEC XBRL(companyfacts, 10-K/20-F)"
+    if fx.get("note"):
+        dcf["notes"].append(fx["note"])
+
+    if avg_fcf <= 0:
+        dcf["reason"] = (f"최근 {len(years)}년 평균 FCF ${avg_fcf/1e9:,.1f}B 적자(OCF−CapEx) — "
+                         "DCF 부적합 · S-RIM 권장")
+        dcf["excludeCode"] = "negfcf"
+        return entry
+    if latest["fcf"] <= 0:
+        dcf["notes"].append(f"최근 회계연도(FY{latest['fy']}) FCF ${latest['fcf']/1e9:,.1f}B 적자 — "
+                            "CapEx 급증 영향으로 보고, 3년 평균 정상화 FCF를 사용")
+    elif latest["fcf"] < avg_fcf * 0.8:
+        dcf["notes"].append(f"최근 회계연도 FCF ${latest['fcf']/1e9:,.1f}B가 3년 평균보다 "
+                            f"{(1-latest['fcf']/avg_fcf)*100:.0f}% 낮아 3년 평균 정상화 FCF를 사용")
+
+    if dcf["cash"] is None or dcf["debt"] is None:
+        dcf["notes"].append("순현금 구성요소 일부 없음 — 없는 항목은 0으로 처리")
+    net_cash = (dcf["cash"] or 0.0) - (dcf["debt"] or 0.0)
+    dcf["netCash"] = net_cash
+    shares = dcf.get("shares")
+    if not shares:
+        dcf["reason"] = "주식수(시총 ÷ 주가)를 확인할 수 없어 DCF 보류"
+        dcf["excludeCode"] = "noshares"
+        return entry
+
+    # ---- 성장률: 컨센서스 EPS 성장률(0y → +1y)을 3~15% 밴드로 캡
+    trend = (qs.get("earningsTrend") or {}).get("trend") or []
+    eps = {}
+    for row in trend:
+        if row.get("period") in ("0y", "+1y"):
+            v = _raw((row.get("earningsEstimate") or {}).get("avg"))
+            if v is not None:
+                eps[row["period"]] = {"eps": float(v), "endDate": row.get("endDate")}
+    g_raw, basis = None, None
+    if "0y" in eps and "+1y" in eps and eps["0y"]["eps"] > 0 and eps["+1y"]["eps"] > 0:
+        g_raw = (eps["+1y"]["eps"] / eps["0y"]["eps"] - 1) * 100
+        basis = (f"컨센서스 EPS 성장률 {g_raw:+.1f}% ({fy_label_en(eps['0y']['endDate'])} "
+                 f"${eps['0y']['eps']:.2f} → {fy_label_en(eps['+1y']['endDate'])} ${eps['+1y']['eps']:.2f})")
+    elif len(years) >= 2 and years[0]["fcf"] > 0 and years[-1]["fcf"] > 0:
+        n = len(years)
+        g_raw = ((years[-1]["fcf"] / years[0]["fcf"]) ** (1 / (n - 1)) - 1) * 100
+        basis = f"컨센서스 EPS 없음 → 최근 {n}년 FCF CAGR {g_raw:+.1f}% 대체"
+    else:
+        g_raw = 5.0
+        basis = "컨센서스·과거 FCF 추세 없음 → 기본 5.0% 가정"
+    cap = DCF_GROWTH_CAP
+    base_g = round(max(cap["baseMin"], min(cap["baseMax"], g_raw)), 2)
+    best_g = round(min(base_g + cap["spread"], cap["bestMax"]), 2)
+    worst_g = round(max(base_g - cap["spread"], cap["worstMin"]), 2)
+    dcf["growthBasePct"] = base_g
+    dcf["growthBestPct"] = best_g
+    dcf["growthWorstPct"] = worst_g
+    dcf["growthRawPct"] = round(g_raw, 2)
+    dcf["growthBasis"] = basis
+    if g_raw > cap["baseMax"]:
+        dcf["notes"].append(f"컨센서스 성장률 {g_raw:.1f}%는 상한 {cap['baseMax']:.0f}%로 캡 적용")
+    elif g_raw < cap["baseMin"]:
+        dcf["notes"].append(f"컨센서스 성장률 {g_raw:.1f}%는 하한 {cap['baseMin']:.0f}%로 보정")
+
+    # ---- 시나리오 Best · Base · Worst
+    r = us_ke / 100.0
+    scenarios = {
+        "worst": (worst_g, DCF_TERMINAL_GROWTH["worst"]),
+        "base": (base_g, DCF_TERMINAL_GROWTH["base"]),
+        "best": (best_g, DCF_TERMINAL_GROWTH["best"]),
+    }
+    sc_out = {}
+    for k, (g, tgr) in scenarios.items():
+        ev, pv_exp, pv_tv = dcf_ev(avg_fcf, g / 100.0, tgr / 100.0, r)
+        eqv = ev + net_cash
+        fair = eqv / shares
+        gap = (fair - price) / price * 100 if price > 0 and fair > 0 else None
+        sc_out[k] = {"growthPct": g, "terminalGrowthPct": tgr, "ev": ev, "pvExplicit": pv_exp,
+                     "pvTerminal": pv_tv, "equityValue": eqv, "fair": fair, "gapPct": gap}
+    fair_w, fair_b, fair_bs = sc_out["worst"]["fair"], sc_out["base"]["fair"], sc_out["best"]["fair"]
+    if fair_b is None or fair_b <= 0:
+        dcf["reason"] = "DCF 지분가치가 0 이하 — 순현금(차입금) 과다로 DCF 부적합 · S-RIM 권장"
+        dcf["excludeCode"] = "negfair"
+        return entry
+    m100, m90, m80 = fair_b, fair_b * DCF_MARGINS["m90"], fair_b * DCF_MARGINS["m80"]
+    dcf["scenarios"] = sc_out
+    dcf["fairWorst"], dcf["fairBase"], dcf["fairBest"] = fair_w, fair_b, fair_bs
+    dcf["margin100"], dcf["margin90"], dcf["margin80"] = m100, m90, m80
+
+    def gap_of(v):
+        return (v - price) / price * 100 if price > 0 and v is not None and v > 0 else None
+    dcf["gapWorstPct"], dcf["gapBasePct"], dcf["gapBestPct"] = gap_of(fair_w), gap_of(fair_b), gap_of(fair_bs)
+    dcf["gap100Pct"], dcf["gap90Pct"], dcf["gap80Pct"] = gap_of(m100), gap_of(m90), gap_of(m80)
+
+    q = {
+        "base": bool(price <= m100),
+        "m90": bool(price <= m90),
+        "m80": bool(price <= m80),
+        "worst": bool(fair_w is not None and price <= fair_w),
+    }
+    dcf["qualify"] = q
+    if q["worst"]:
+        code, tag = "worst", "Worst 이하 · 최강 안전마진"
+    elif q["m80"]:
+        code, tag = "m80", "80% 이하 · 강한 안전마진"
+    elif q["m90"]:
+        code, tag = "m90", "90% 이하 · 안전마진"
+    elif q["base"]:
+        code, tag = "m100", "100% 이하 · 적정가 이하"
+    else:
+        code, tag = "over", "고평가 · Base 초과"
+    dcf["statusCode"], dcf["statusTag"] = code, tag
+    dcf["applicable"] = True
+    dcf["excludeCode"] = None
+    return entry
+
+
 # ---------------------------------------------------------------- 5) 조립
 def main():
     global USE_CACHE
@@ -923,6 +1315,7 @@ def main():
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--kr", type=int, default=KR_TOP_N)
     ap.add_argument("--us", type=int, default=US_TOP_N)
+    ap.add_argument("--dcf-top", type=int, default=US_DCF_TOP_N)
     ap.add_argument("--workers", type=int, default=6)
     args = ap.parse_args()
     USE_CACHE = not args.no_cache
@@ -951,8 +1344,10 @@ def main():
     log(f"  {len(kr_list)}종목: " + ", ".join(x["name"] for x in kr_list[:5]) + " ...")
 
     log("· 미국 시총 상위 수집")
-    us_list = us_top(args.us)
-    log(f"  {len(us_list)}종목: " + ", ".join(x["symbol"] for x in us_list[:5]) + " ...")
+    us_list = us_top(args.us)[:args.us]              # S-RIM 미국 TOP 30 (기존 유니버스 유지)
+    us_pool = us_top(max(args.us, args.dcf_top), dedupe="company")   # FCF DCF 풀 — 회사명 기준 중복 제거
+    log(f"  S-RIM {len(us_list)}종목: " + ", ".join(x["symbol"] for x in us_list[:5]) + " ...")
+    log(f"  DCF 풀 {min(args.dcf_top, len(us_pool))}종목 + AI 체인 {len(AI_ONLY_SYMBOLS)}곳")
 
     stocks = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
@@ -969,6 +1364,57 @@ def main():
             s["ke"] = (ke_kr or {}).get("valuePct") if kind == "KR" else (ke_us or {}).get("valuePct")
             stocks.append(s)
     stocks.sort(key=lambda s: (s["market"] != "KR", -(s.get("marketCapEok") or 0) if s["market"] == "KR" else -(s.get("marketCap") or 0)))
+
+    # ---- FCF DCF 유니버스: 미국 시총 TOP 50 + AI 밸류체인(중복 제거·이중 태그)
+    log("· FCF DCF 유니버스 수집 (미국 TOP " + str(args.dcf_top) + " + AI 밸류체인)")
+    dcf_items, dcf_seen = [], set()
+    for i, it in enumerate(us_pool[:args.dcf_top]):
+        d = dict(it)
+        d["_rank"] = i + 1
+        d["_groups"] = ["TOP50"]
+        d["_theme"] = AI_CHAIN_THEMES.get(it["symbol"])
+        if d["_theme"]:
+            d["_groups"].append("AI")
+        dcf_items.append(d)
+        dcf_seen.add(it["symbol"])
+    for sym in AI_ONLY_SYMBOLS:
+        if sym in dcf_seen:
+            continue  # 이미 TOP 50에 있으면 중복 편입 금지(위에서 AI 태그 완료)
+        q = us_quote(sym)
+        if not q:
+            NOTES.append(f"DCF AI 밸류체인 {sym} 시세 수집 실패")
+            continue
+        q["_rank"] = None
+        q["_groups"] = ["AI"]
+        q["_theme"] = AI_CHAIN_THEMES.get(sym)
+        dcf_items.append(q)
+        dcf_seen.add(sym)
+    dcf_entries = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
+        futs = {ex.submit(us_dcf_entry, it, (ke_us or {}).get("valuePct")): it for it in dcf_items}
+        for f in concurrent.futures.as_completed(futs):
+            it = futs[f]
+            try:
+                dcf_entries.append(f.result())
+            except Exception as e:  # noqa: BLE001
+                NOTES.append(f"DCF {it.get('symbol')} 수집 실패: {e}")
+    dcf_entries.sort(key=lambda e: (0 if e.get("rank") else 1, e.get("rank") or 0, -(e.get("marketCap") or 0)))
+
+    def _cnt(pred):
+        return sum(1 for e in dcf_entries if pred(e))
+    dcf_summary = {
+        "total": len(dcf_entries),
+        "top50": _cnt(lambda e: "TOP50" in e["groups"]),
+        "ai": _cnt(lambda e: "AI" in e["groups"]),
+        "applicable": _cnt(lambda e: e["dcf"].get("applicable")),
+        "excluded": _cnt(lambda e: not e["dcf"].get("applicable")),
+        "leBase": _cnt(lambda e: e["dcf"].get("applicable") and e["dcf"]["qualify"]["base"]),
+        "le90": _cnt(lambda e: e["dcf"].get("applicable") and e["dcf"]["qualify"]["m90"]),
+        "le80": _cnt(lambda e: e["dcf"].get("applicable") and e["dcf"]["qualify"]["m80"]),
+        "leWorst": _cnt(lambda e: e["dcf"].get("applicable") and e["dcf"]["qualify"]["worst"]),
+    }
+    log(f"  DCF {dcf_summary}")
+
 
     # 표준화
     for s in stocks:
@@ -994,6 +1440,40 @@ def main():
         "stocks": stocks,
         "counts": {"kr": sum(1 for s in stocks if s["market"] == "KR"),
                    "us": sum(1 for s in stocks if s["market"] == "US")},
+        "dcf": {
+            "generatedAt": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="seconds"),
+            "asOfDate": today.isoformat(),
+            "title": "FCF DCF — 미국 시총 TOP 50 · AI 밸류체인",
+            "summary": dcf_summary,
+            "params": {
+                "discountRatePct": (ke_us or {}).get("valuePct"),
+                "discountRateBasis": "US Ke = 미 10년물 ^TNX + ERP 5.0%p (S-RIM과 동일)",
+                "horizonYears": DCF_HORIZON_YEARS,
+                "terminalGrowthPct": dict(DCF_TERMINAL_GROWTH),
+                "growthCap": dict(DCF_GROWTH_CAP),
+                "margins": {"m100": 1.0, "m90": DCF_MARGINS["m90"], "m80": DCF_MARGINS["m80"]},
+                "fcf": "FCF = 영업현금흐름(OCF) − 설비투자(CapEx) · 정상화 FCF = 최근 3개 회계연도 FCF 평균",
+                "formula": ("기업가치 = Σ FCF₀×(1+g)^t ÷ (1+r)^t (t=1..10) + [FCF₁₀×(1+TGR) ÷ (r−TGR)] ÷ (1+r)^10 · "
+                            "지분가치 = 기업가치 + 순현금(현금−총차입금) · 적정주가 = 지분가치 ÷ 주식수"),
+                "gap": "Gap% = (적정주가 − 현재가) ÷ 현재가 × 100 (S-RIM과 동일)",
+                "statusRules": [
+                    "Worst 이하 = 현재가 ≤ Worst 시나리오 적정가 (최강 안전마진)",
+                    "80% 이하 = 현재가 ≤ Base 적정가 × 0.80 (강한 안전마진)",
+                    "90% 이하 = 현재가 ≤ Base 적정가 × 0.90 (안전마진)",
+                    "100% 이하 = 현재가 ≤ Base 적정가 (적정가 이하)",
+                    "고평가 = 현재가 > Base 적정가",
+                ],
+                "groups": {"TOP50": "미국 시총 상위 50 (미국 본토 거래소·USD 재무제표 기업)",
+                           "AI": "AI 밸류체인 핵심 기업 (TOP 50 안과 밖 포함, 중복은 이중 태그)"},
+                "sources": [
+                    "미국 시세·시총·컨센서스 EPS: Yahoo Finance",
+                    "OCF·CapEx 3개년: SEC XBRL companyfacts (10-K/20-F)",
+                    "현금·단기금융자산·총차입금: Yahoo Finance financialData (totalCash, totalDebt)",
+                    "할인율: Yahoo Finance ^TNX(미 10년물) + ERP 5.0%p",
+                ],
+            },
+            "universe": dcf_entries,
+        },
         "notes": NOTES,
         "method": {
             "excess": "초과이익 = B0 × (ROE − Ke)",

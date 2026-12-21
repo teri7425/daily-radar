@@ -109,9 +109,10 @@ async def main():
           idx: [...document.querySelectorAll('#idxbar .idx')].map(e=>e.innerText.replace(/\\n/g,' ')),
           rates: [...document.querySelectorAll('#ratebar .rate')].map(e=>e.innerText.replace(/\\n/g,' '))
         })""")
-        rec("지수 5개 표시", len(hdr["idx"]) == 5, hdr["idx"])
-        rec("KOSPI·S&P500 지수값 존재", any("코스피" in x and any(c.isdigit() for c in x) for x in hdr["idx"])
-            and any("S&P" in x for x in hdr["idx"]), hdr["idx"])
+        rec("지수 6개 표시(코스피·코스닥·S&P500·NASDAQ100·다우·SOX)", len(hdr["idx"]) == 6,
+            hdr["idx"])
+        rec("KOSPI·S&P500·다우 지수값 존재", any("코스피" in x and any(c.isdigit() for c in x) for x in hdr["idx"])
+            and any("S&P" in x for x in hdr["idx"]) and any("다우" in x and any(c.isdigit() for c in x) for x in hdr["idx"]), hdr["idx"])
         rec(f"할인율 칩 KR {ke_kr:.2f}% / US {ke_us:.2f}%",
             f"{ke_kr:.2f}%" in hdr["rates"][0] and f"{ke_us:.2f}%" in hdr["rates"][1], hdr["rates"])
 
@@ -454,6 +455,217 @@ async def main():
         # 넘침 재확인 (상세 화면)
         ov2 = await page.evaluate("({sw:document.documentElement.scrollWidth, bw:document.body.scrollWidth})")
         rec("상세 화면 가로 넘침 0px", ov2["sw"] <= 390 and ov2["bw"] <= 390, ov2)
+
+        # ================= FCF DCF (미국 시총 TOP 50 · AI 밸류체인) =================
+        await page.goto(f"http://127.0.0.1:{PORT}{PAGE_PATH}", wait_until="load")
+        await page.wait_for_timeout(600)
+        DCF = raw.get("dcf") or {}
+        DU = {e["ticker"]: e for e in DCF.get("universe", [])}
+        DS = DCF.get("summary", {})
+        rec("데이터: dcf 객체 · 유니버스 64곳(TOP50 50 + AI전용 14)",
+            len(DU) == 64 and DS.get("top50") == 50 and DS.get("ai", 0) >= 25,
+            (len(DU), DS))
+        rec("미국 TOP 50에 AI 밸류체인 이중 태그 · 50위 밖 AI 기업 포함",
+            any("TOP50" in e["groups"] and "AI" in e["groups"] for e in DU.values())
+            and any(e["groups"] == ["AI"] for e in DU.values()), DS)
+        # 할인율 = US Ke와 동일
+        rec("DCF 할인율 = US Ke(^TNX + ERP 5.0%p)",
+            abs(DCF["params"]["discountRatePct"] - ke_us) < 1e-9, DCF["params"]["discountRatePct"])
+
+        # 모델 전환
+        title_txt = await page.title()
+        foot_txt = await page.locator("footer.src").inner_text()
+        asof_note = await page.locator("#asofBarNote").inner_text()
+        rec("문구 일관성(제목·푸터·기준일 = S-RIM·FCF DCF)",
+            "FCF DCF" in title_txt and "FCF DCF" in foot_txt and "S-RIM·DCF" in asof_note,
+            (title_txt, asof_note))
+        rec("기본 모델 = S-RIM", (await page.evaluate("window.__val.dcfState().model")) == "srim")
+        await page.click('#modes button[data-model="dcf"]')
+        await page.wait_for_timeout(300)
+        st = await page.evaluate("window.__val.dcfState()")
+        vis = await page.evaluate("({dcf: !document.getElementById('viewDcf').hidden, tabsHidden: document.getElementById('tabs').hidden, listHidden: document.getElementById('viewList').hidden, simHidden: document.getElementById('viewSim').hidden})")
+        rec("FCF DCF 탭 전환(클릭)", st["model"] == "dcf" and vis["dcf"] and vis["tabsHidden"] and vis["listHidden"] and vis["simHidden"], (st, vis))
+        rec("모델 버튼 2개(S-RIM | FCF DCF)", await page.locator("#modes button").count() == 2)
+
+        # 요약·필터 칩 배지 = 데이터 집계와 일치
+        chips = await page.evaluate("""() => {
+          const o = {g:{}, c:{}};
+          document.querySelectorAll('#dcfGroups button').forEach(b=>o.g[b.dataset.g]=parseInt(b.querySelector('.cnt').innerText,10));
+          document.querySelectorAll('#dcfConds button').forEach(b=>o.c[b.dataset.c]=parseInt(b.querySelector('.cnt').innerText,10));
+          return o;
+        }""")
+        rec("그룹 칩 배지(전체·TOP50·AI)",
+            chips["g"].get("ALL") == 64 and chips["g"].get("TOP50") == DS["top50"] and chips["g"].get("AI") == DS["ai"], chips["g"])
+        rec("조건 칩 배지(Base≤ · 90%≤ · 80%≤ · Worst≤) = 데이터 집계",
+            chips["c"].get("ALL") == 64 and chips["c"].get("base") == DS["leBase"] and chips["c"].get("m90") == DS["le90"]
+            and chips["c"].get("m80") == DS["le80"] and chips["c"].get("worst") == DS["leWorst"], chips["c"])
+        n_rows = await page.locator("#dcfList .row").count()
+        rec("DCF 전체 목록 64곳", n_rows == 64, n_rows)
+        await page.evaluate("window.__val.dcfSetSort('gap')")
+        rows_gap = await page.evaluate("window.__val.dcfRows()")
+        gs = [r["gap"] for r in rows_gap if r["applicable"]]
+        rec("Base Gap% 내림차순 정렬", all(gs[i] >= gs[i+1] - 1e-9 for i in range(len(gs)-1)), gs[:4])
+        rec("적용 제외 종목(금융주·FCF 적자)은 뒤로",
+            all(not r["applicable"] for r in rows_gap[len(gs):]) and len(rows_gap) == 64, len(rows_gap) - len(gs))
+
+        # 그룹 필터
+        await page.click('#dcfGroups button[data-g="TOP50"]')
+        await page.wait_for_timeout(150)
+        top50_rows = await page.locator("#dcfList .row").count()
+        top50_tags = await page.locator("#dcfList .gtag.top").count()
+        rec("그룹 필터: 시총 TOP 50 = 50곳", top50_rows == 50 and top50_tags == 50, (top50_rows, top50_tags))
+        await page.click('#dcfGroups button[data-g="AI"]')
+        await page.wait_for_timeout(150)
+        ai_rows = await page.locator("#dcfList .row").count()
+        ai_tags = await page.locator("#dcfList .gtag.ai").count()
+        rec("그룹 필터: AI 밸류체인(중복 포함 이중 태그)", ai_rows == DS["ai"] and ai_tags == DS["ai"], (ai_rows, ai_tags))
+        cond_c = await page.evaluate("""() => { const o={}; document.querySelectorAll('#dcfConds button').forEach(b=>o[b.dataset.c]=parseInt(b.querySelector('.cnt').innerText,10)); return o; }""")
+        exp_ai = sum(1 for e in DU.values() if "AI" in e["groups"] and e["dcf"].get("applicable") and e["dcf"]["qualify"]["base"])
+        rec("그룹=AI일 때 조건 칩 배지 재집계", cond_c["base"] == exp_ai and cond_c["ALL"] == DS["ai"], (cond_c, exp_ai))
+        await page.click('#dcfGroups button[data-g="ALL"]')
+        await page.wait_for_timeout(150)
+
+        # 조건 필터
+        for cond, key, n_exp in (("base", "base", DS["leBase"]), ("m90", "m90", DS["le90"]), ("m80", "m80", DS["le80"]), ("worst", "worst", DS["leWorst"])):
+            await page.click(f'#dcfConds button[data-c="{cond}"]')
+            await page.wait_for_timeout(150)
+            rr = await page.evaluate("window.__val.dcfRows()")
+            ok = len(rr) == n_exp and all(r["qualify"] and r["qualify"][key] for r in rr)
+            rec(f"조건 필터 '{cond}' → {n_exp}곳 · 전원 충족", ok, (len(rr), [r["ticker"] for r in rr]))
+        await page.click('#dcfConds button[data-c="ALL"]')
+        await page.wait_for_timeout(150)
+
+        # 검색 · 시총 정렬
+        await page.evaluate("window.__val.dcfSetQuery('NVDA')")
+        await page.wait_for_timeout(150)
+        q_cnt = await page.locator("#dcfList .row").count()
+        q_nm = await page.locator("#dcfList .row .nm").first.inner_text()
+        rec("DCF 검색 'NVDA' 1건", q_cnt == 1 and "NVIDIA" in q_nm, (q_cnt, q_nm))
+        await page.evaluate("window.__val.dcfSetQuery('')")
+        await page.evaluate("window.__val.dcfSetSort('mcap')")
+        await page.wait_for_timeout(150)
+        first_tk = await page.evaluate("document.querySelector('#dcfList .row').dataset.dtk")
+        rec("DCF 시총순 정렬(1위 AAPL)", first_tk == "AAPL", first_tk)
+        await page.evaluate("window.__val.dcfSetSort('gap')")
+
+        # 스크린샷 1: FCF DCF 전체 화면
+        await page.evaluate("window.scrollTo(0,0)")
+        await page.wait_for_timeout(200)
+        shot_dcf_home = os.path.join(OUT, "valuation-lab-dcf-home.png")
+        await page.screenshot(path=shot_dcf_home)
+        rec("FCF DCF 전체 화면 스크린샷", os.path.exists(shot_dcf_home))
+        ovd = await page.evaluate("({sw:document.documentElement.scrollWidth, bw:document.body.scrollWidth})")
+        rec("FCF DCF 목록 가로 넘침 0px", ovd["sw"] <= 390 and ovd["bw"] <= 390, ovd)
+
+        # 스크린샷 2: AI 밸류체인 + 안전마진 80% 이하 필터 화면
+        await page.click('#dcfGroups button[data-g="AI"]')
+        await page.wait_for_timeout(120)
+        await page.click('#dcfConds button[data-c="m80"]')
+        await page.wait_for_timeout(200)
+        shot_dcf_filter = os.path.join(OUT, "valuation-lab-dcf-filter.png")
+        await page.screenshot(path=shot_dcf_filter)
+        rec("FCF DCF 필터 화면 스크린샷(AI + 80% 이하)", os.path.exists(shot_dcf_filter))
+        ovf = await page.evaluate("({sw:document.documentElement.scrollWidth, bw:document.body.scrollWidth})")
+        rec("FCF DCF 필터 화면 가로 넘침 0px", ovf["sw"] <= 390 and ovf["bw"] <= 390, ovf)
+        await page.click('#dcfGroups button[data-g="ALL"]')
+        await page.click('#dcfConds button[data-c="ALL"]')
+        await page.wait_for_timeout(150)
+
+        # 종목 상세: Best·Base·Worst + 안전마진 100·90·80% (QCOM = Worst 이하)
+        await page.evaluate("window.__val.dcfOpen('QCOM')")
+        await page.wait_for_timeout(350)
+        rec("DCF 상세 시트 열림", await page.evaluate("document.getElementById('sheet').classList.contains('open')"))
+        qe = DU["QCOM"]; qd = qe["dcf"]
+        det = await page.evaluate("""() => {
+          const trs = [...document.querySelectorAll('#dBody .tbl tr')].map(r=>r.innerText.replace(/\\s+/g,' ').trim());
+          const cells = [...document.querySelectorAll('#dBody .mcell')].map(c=>c.innerText.replace(/\\s+/g,' ').trim());
+          const kv = [...document.querySelectorAll('#dBody .kv .r')].map(r=>r.innerText.replace(/\\s+/g,' ').trim());
+          const bars = [...document.querySelectorAll('#dBody .wb')].map(b=>b.innerText.replace(/\\s+/g,' ').trim());
+          const steps = [...document.querySelectorAll('#dcfLogicBox .lgstep')].map(s=>({
+            tt:(s.querySelector('.tt')?.innerText||'').replace(/\\s+/g,' ').trim(),
+            ff:(s.querySelector('.ff')?.innerText||'').trim(),
+            v:s.querySelector('.lgr')?.dataset.v!==undefined ? parseFloat(s.querySelector('.lgr').dataset.v) : null,
+            txt:(s.querySelector('.lgr')?.innerText||'').replace(/\\s+/g,' ').trim()
+          }));
+          const body = document.getElementById('dBody').innerText;
+          return {trs, cells, kv, bars, steps, body, name: document.getElementById('dName').innerText, sub: document.getElementById('dSub').innerText};
+        }""")
+        def usd_txt(v):
+            return "$" + format(v, ",.2f")
+        rec("상세: 종목·시나리오 3종(Best/Base/Worst) 표시",
+            "QUALCOMM" in det["name"] and all(any(x.startswith(k) for x in det["trs"]) for k in ("Best", "Base", "Worst")), det["trs"][:6])
+        rec("상세: Best·Base·Worst 적정주가 = 데이터와 일치",
+            usd_txt(qd["fairBest"]) in det["body"] and usd_txt(qd["fairBase"]) in det["body"] and usd_txt(qd["fairWorst"]) in det["body"],
+            (usd_txt(qd["fairBest"]), usd_txt(qd["fairBase"]), usd_txt(qd["fairWorst"])))
+        mcells = await page.evaluate("[...document.querySelectorAll('#dBody .mcell .mv')].map(e=>e.innerText.trim())")
+        rec("상세: 안전마진 100%·90%·80% 가격선",
+            mcells == [usd_txt(qd["margin100"]), usd_txt(qd["margin90"]), usd_txt(qd["margin80"])], mcells)
+        hit_n = await page.locator("#dBody .mcell.hit").count()
+        rec("상세: 현재가 이하 가격선에 '충족' 표시(3개)", hit_n == 3, hit_n)
+        rec("상세: 현재가·Base 적정주가 하이라이트", usd_txt(qe["price"]) in det["body"] and "Base 적정주가" in det["body"])
+        rec("상세: 수치의 의미·적용 포인트", "의미" in det["body"] and "적용" in det["body"] and "정상화 FCF" in det["body"])
+        rec("상세: 가정 공개(할인율·성장률·TGR·정상화 FCF·순현금)",
+            all(k in det["body"] for k in ("할인율 r", "Base 성장률", "영구성장률", "정상화 FCF", "순현금", "주식수")), det["kv"][:6])
+        rec("상세: FCF 산출 내역 3개년(OCF·CapEx·FCF)",
+            sum(1 for x in det["trs"] if x.startswith("FY")) == len(qd["fcfYears"]) == 3, [x for x in det["trs"] if x.startswith("FY")])
+        rec("상세: 시나리오 바 4개(현재가/Best/Base/Worst)", len(det["bars"]) == 4, det["bars"])
+        # 산출 로직 5단계 · 실제 대입값 = 데이터
+        st5 = det["steps"]
+        rec("상세: 산출 로직 5단계", len(st5) == 5 and all(x["tt"] for x in st5), [x["tt"] for x in st5])
+        rec("상세: 산출 로직 값 = 데이터(정상화 FCF·PV·영구가치·지분가치·Gap)",
+            len(st5) == 5 and abs(st5[0]["v"] - qd["normalizedFcf"]) < 1 and abs(st5[1]["v"] - qd["scenarios"]["base"]["pvExplicit"]) < 1
+            and abs(st5[2]["v"] - qd["scenarios"]["base"]["pvTerminal"]) < 1 and abs(st5[3]["v"] - qd["scenarios"]["base"]["equityValue"]) < 1
+            and abs(st5[4]["v"] - qd["gapBasePct"]) < 1e-6,
+            [(x["v"], x["txt"]) for x in st5])
+        # 파이썬 재계산(DCF 공식)과 데이터 일치
+        fcf0 = sum(y["fcf"] for y in qd["fcfYears"]) / len(qd["fcfYears"])
+        rr_, gg_, tt_ = ke_us / 100.0, qd["growthBasePct"] / 100.0, 0.03
+        pv_exp = sum(fcf0 * (1 + gg_) ** t / (1 + rr_) ** t for t in range(1, 11))
+        pv_tv = fcf0 * (1 + gg_) ** 10 * (1 + tt_) / (rr_ - tt_) / (1 + rr_) ** 10
+        fair_calc = (pv_exp + pv_tv + qd["netCash"]) / qd["shares"]
+        rec("DCF 공식 재계산 일치(QCOM Base)",
+            abs(fair_calc - qd["fairBase"]) < 0.01 and abs((fair_calc - qe["price"]) / qe["price"] * 100 - qd["gapBasePct"]) < 1e-6,
+            (fair_calc, qd["fairBase"], qd["gapBasePct"]))
+        rec("안전마진 가격선 = Base × 1.0 / 0.9 / 0.8",
+            abs(qd["margin90"] - qd["fairBase"] * 0.9) < 1e-6 and abs(qd["margin80"] - qd["fairBase"] * 0.8) < 1e-6)
+        ovq = await page.evaluate("({sw:document.documentElement.scrollWidth, bw:document.body.scrollWidth, pl:document.getElementById('sheetPanel').scrollWidth})")
+        rec("DCF 상세 가로 넘침 0px", ovq["sw"] <= 390 and ovq["bw"] <= 390 and ovq["pl"] <= 391, ovq)
+        # 스크린샷 3: DCF 종목 상세 (전체 펼침)
+        await page.evaluate("""() => {
+          const s=document.getElementById('sheet'), p=document.getElementById('sheetPanel');
+          s.style.position='static'; s.style.background='#070c15'; s.style.display='block';
+          p.style.position='static'; p.style.height='auto'; p.style.overflow='visible'; p.style.maxWidth='390px';
+          document.body.style.overflow='visible';
+          document.querySelector('.app').style.display='none';
+          window.scrollTo(0,0);
+        }""")
+        await page.wait_for_timeout(250)
+        shot_dcf_detail = os.path.join(OUT, "valuation-lab-dcf-detail.png")
+        await page.screenshot(path=shot_dcf_detail, full_page=True)
+        rec("DCF 상세 스크린샷", os.path.exists(shot_dcf_detail))
+        await page.locator("#dBody .mgrid").screenshot(path=os.path.join(OUT, "valuation-lab-dcf-margins.png"))
+        await page.locator("#dcfLogicCard").screenshot(path=os.path.join(OUT, "valuation-lab-dcf-logic.png"))
+        rec("DCF 안전마진·산출로직 스크린샷", os.path.exists(os.path.join(OUT, "valuation-lab-dcf-margins.png"))
+            and os.path.exists(os.path.join(OUT, "valuation-lab-dcf-logic.png")))
+
+        # 적용 제외 종목 상세(금융주 JPM)
+        await page.goto(f"http://127.0.0.1:{PORT}{PAGE_PATH}", wait_until="load")
+        await page.wait_for_timeout(500)
+        await page.click('#modes button[data-model="dcf"]')
+        await page.wait_for_timeout(200)
+        await page.evaluate("window.__val.dcfOpen('JPM')")
+        await page.wait_for_timeout(250)
+        jb = await page.locator("#dBody").inner_text()
+        rec("DCF 제외 종목 상세(금융주) 사유 표시", "금융주" in jb and "적용 제외" in jb and "S-RIM" in jb, jb[:120])
+        await page.evaluate("window.__val.close()")
+        # S-RIM 복귀
+        await page.click('#modes button[data-model="srim"]')
+        await page.wait_for_timeout(250)
+        back = await page.evaluate("({m:window.__val.dcfState().model, rows:document.querySelectorAll('#list .row').length, dcfHidden: document.getElementById('viewDcf').hidden})")
+        rec("S-RIM 모델로 복귀(60종목 그대로)", back["m"] == "srim" and back["rows"] == 60 and back["dcfHidden"], back)
+        err_after = len(errors)
+        rec("DCF 포함 전체 JS 페이지 에러 0", err_after == 0, errors)
+        rec("DCF 포함 전체 콘솔 error 0", len(console_err) == 0, console_err[:4])
 
         await browser.close()
     httpd.shutdown()

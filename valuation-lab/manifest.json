@@ -1,7 +1,7 @@
 {
-  "name": "S-RIM Valuation Lab · 적정주가",
-  "short_name": "S-RIM Lab",
-  "description": "사경인 S-RIM — 지배주주자본과 컨센서스 ROE로 한국·미국 시총 상위 종목의 적정주가와 Gap%를 계산하는 모바일 밸류에이션 앱",
+  "name": "Valuation Lab · S-RIM · FCF DCF",
+  "short_name": "Valuation Lab",
+  "description": "S-RIM(한국·미국 TOP 30) + FCF DCF(미국 시총 TOP 50·AI 밸류체인) — 적정주가와 안전마진을 계산하는 모바일 밸류에이션 앱",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
