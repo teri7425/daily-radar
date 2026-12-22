@@ -482,6 +482,17 @@ EXTRA_ASSETS = {
 }
 
 
+# 미래성장 테마 20 (2026-12-23 사용자 지정) — 양자·우주·eVTOL·원전·전력·핀테크·플랫폼
+FUTURE_THEMES = [
+    ("quantum", "양자컴퓨팅", [("IONQ", "아이온큐"), ("RGTI", "리게티컴퓨팅"), ("QBTS", "디웨이브퀀텀")]),
+    ("space", "우주", [("RKLB", "로켓랩"), ("ASTS", "AST스페이스모바일"), ("LUNR", "인튜이티브머신스")]),
+    ("evtol", "도심항공·eVTOL", [("JOBY", "조비에비에이션"), ("ACHR", "아처에비에이션")]),
+    ("power", "원전·전력", [("OKLO", "오클로"), ("SMR", "뉴스케일파워"), ("CEG", "컨스텔레이션에너지"), ("VST", "비스트라"), ("GEV", "GE버노바"), ("ETN", "이튼"), ("CCJ", "카메코")]),
+    ("fintech", "핀테크·크립토", [("COIN", "코인베이스"), ("HOOD", "로빈후드")]),
+    ("platform", "플랫폼·소프트웨어", [("APP", "앱러빈"), ("SHOP", "쇼피파이"), ("UBER", "우버")]),
+]
+
+
 def stable_daily():
     """DefiLlama 스테이블코인 총 시가총액 일별 시리즈 → OHLC(종가 기준) bars."""
     raw = http_get("https://stablecoins.llama.fi/stablecoincharts/all", timeout=40)
@@ -640,6 +651,11 @@ def build_universe(val, only=None):
     for k, v in EXTRA_ASSETS.items():
         if k not in uni:
             uni[k] = {"name": v["name"], "mk": v["mk"], "cur": v["cur"]}
+    # 미래성장 테마 20 (미국) — 이미 유니버스에 있으면 이름·mk는 기존 유지
+    for _tid, _lbl, _items in FUTURE_THEMES:
+        for _tk, _nm in _items:
+            if _tk not in uni:
+                uni[_tk] = {"name": _nm, "mk": "US", "cur": "USD"}
     if only:
         uni = {k: v for k, v in uni.items() if k in only}
     return uni
@@ -705,6 +721,7 @@ def main():
                    "ma": MA_LIST, "bb": "20,2", "price": "수정주가(adjclose 비율 보정)"},
         "note": "Yahoo Finance chart (1d 3y·1wk 10y·1mo 25y) · 한국 수급 네이버 금융 · 미국 수급은 거래량 기반 프록시",
         "stocks": stocks, "indices": indices,
+        "themes": [{"id": tid, "label": lbl, "keys": [k for k, _ in items]} for tid, lbl, items in FUTURE_THEMES],
         "errors": errs, "elapsedSec": round(time.time() - t0, 1),
     }
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
