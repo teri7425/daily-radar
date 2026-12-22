@@ -282,6 +282,58 @@ def tf_metrics(bars, tf_key):
     return out
 
 
+def volume_profile(bars, n_last, bins=24, va_frac=0.7):
+    """매물대 — 최근 n_last봉 거래량을 가격대(bin)에 분배해 최대 매물대·가치영역(70%)·상위 매물대를 찾는다."""
+    seg = bars[-n_last:]
+    if len(seg) < 5:
+        return None
+    lo = min(b["l"] for b in seg)
+    hi = max(b["h"] for b in seg)
+    if hi <= lo:
+        return None
+    step = (hi - lo) / bins
+    vol = [0.0] * bins
+    for b in seg:
+        i0 = max(0, min(bins - 1, int((b["l"] - lo) / step)))
+        i1 = max(0, min(bins - 1, int((b["h"] - lo) / step)))
+        part = (b["v"] or 0) / (i1 - i0 + 1)
+        for i in range(i0, i1 + 1):
+            vol[i] += part
+    tot = sum(vol) or 1.0
+    pi = max(range(bins), key=lambda i: vol[i])
+    a = bb_ = pi
+    acc = vol[pi]
+    while acc < va_frac * tot and (a > 0 or bb_ < bins - 1):
+        left = vol[a - 1] if a > 0 else -1
+        right = vol[bb_ + 1] if bb_ < bins - 1 else -1
+        if right >= left:
+            bb_ += 1; acc += vol[bb_]
+        else:
+            a -= 1; acc += vol[a]
+    order = sorted(range(bins), key=lambda i: -vol[i])[:3]
+    top = [{"lo": rnd(lo + i * step), "hi": rnd(lo + (i + 1) * step), "s": rnd(vol[i] / tot * 100, 1)} for i in order]
+    cur = bars[-1]["c"]
+    above = [i for i in range(bins) if lo + (i + 0.5) * step > cur]
+    below = [i for i in range(bins) if lo + (i + 0.5) * step <= cur]
+    ri = max(above, key=lambda i: vol[i]) if above else None
+    si = max(below, key=lambda i: vol[i]) if below else None
+    res = {"lo": rnd(lo + ri * step), "hi": rnd(lo + (ri + 1) * step), "s": rnd(vol[ri] / tot * 100, 1)} if ri is not None else None
+    sup = {"lo": rnd(lo + si * step), "hi": rnd(lo + (si + 1) * step), "s": rnd(vol[si] / tot * 100, 1)} if si is not None else None
+    return {
+        "poc": rnd(lo + (pi + 0.5) * step),
+        "pocLo": rnd(lo + pi * step), "pocHi": rnd(lo + (pi + 1) * step),
+        "share": rnd(vol[pi] / tot * 100, 1),
+        "vaLo": rnd(lo + a * step), "vaHi": rnd(lo + (bb_ + 1) * step),
+        "lo": rnd(lo), "hi": rnd(hi), "top": top, "res": res, "sup": sup, "n": len(seg),
+    }
+
+
+def attach_vp(tfd, tfw, tfm, d_bars, w_bars, m_bars):
+    tfd["vp"] = volume_profile(d_bars, 120)
+    tfw["vp"] = volume_profile(w_bars, 60)
+    tfm["vp"] = volume_profile(m_bars, 48)
+
+
 def chart_series(bars, tf_key, n_last):
     """차트용 마지막 n_last 봉 + 이평선(5/20/60/120) 배열."""
     bars = bars[-n_last:]
@@ -477,6 +529,7 @@ def process_stable():
         tfd = tf_metrics(d, "d"); tfw = tf_metrics(w, "w"); tfm = tf_metrics(m, "m")
         for tfk, tfdict in (("d", tfd), ("w", tfw), ("m", tfm)):
             tfdict["partial"] = _partial(d[-1]["t"], tfk, "US")
+        attach_vp(tfd, tfw, tfm, d, w, m)
         chg30 = (d[-1]["c"] / d[-31]["c"] - 1) * 100 if len(d) > 31 else None
         chg7 = (d[-1]["c"] / d[-8]["c"] - 1) * 100 if len(d) > 8 else None
         return {
@@ -531,6 +584,7 @@ def process_stock(key, meta):
         mk = meta.get("mk")
         for tfk, tfdict, bars in (("d", tfd, d_bars), ("w", tfw, w_bars), ("m", tfm, m_bars)):
             tfdict["partial"] = _partial(bars[-1]["t"], tfk, mk)
+        attach_vp(tfd, tfw, tfm, d_bars, w_bars, m_bars)
 
         flow = None
         if meta.get("mk") == "KR":
@@ -633,6 +687,7 @@ def main():
                 continue
             for tfk, tfdict, bars in (("d", tfd, d_bars), ("w", tfw, w_bars), ("m", tfm, m_bars)):
                 tfdict["partial"] = _partial(bars[-1]["t"], tfk, "US")
+            attach_vp(tfd, tfw, tfm, d_bars, w_bars, m_bars)
             indices[iid] = {
                 "name": i.get("name"), "mk": "IDX", "cur": "IDX", "sym": sym,
                 "tf": {"m": tfm, "w": tfw, "d": tfd}, "flow": None,
