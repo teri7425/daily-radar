@@ -318,10 +318,20 @@ a{color:var(--green); text-decoration:none}
 .mhero p{margin:6px 0 0; font-size:12.5px; line-height:1.6; color:var(--txt2)}
 .mhero p b{color:#EAFFF6}
 .condm{margin:9px 0 0; border:1px solid var(--line2); border-radius:16px; background:#0B1310; overflow:hidden}
-.condm .chd{display:flex; align-items:center; gap:7px; padding:10px 12px; border-bottom:1px solid rgba(52,224,161,.24);
+.condm .chd{display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid rgba(52,224,161,.24);
   background:rgba(52,224,161,.07)}
-.condm .chd b{font-size:14px; font-weight:800; color:#EFF9F4}
-.condm .chd span{margin-left:auto; font-size:12px; color:var(--dim)}
+.condm .cht{flex:1 1 auto; min-width:0}
+.condm .chd b{display:block; font-size:14px; font-weight:800; color:#EFF9F4}
+.condm .cht span{display:block; margin-top:1px; font-size:12px; line-height:1.4; color:var(--dim)}
+.mdcopy{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  appearance:none; -webkit-appearance:none; border:1px solid rgba(52,224,161,.55); border-radius:999px;
+  background:rgba(52,224,161,.12); color:var(--green2); font-size:12px; font-weight:800; letter-spacing:-.01em;
+  padding:7px 11px; line-height:1.15; white-space:nowrap; cursor:pointer}
+.mdcopy:active{background:rgba(52,224,161,.26)}
+.mdbar{margin:10px 0 0}
+.mdcopy.full{display:flex; width:100%; padding:11px 12px; border-radius:12px; font-size:13px;
+  background:linear-gradient(180deg,rgba(52,224,161,.16),rgba(52,224,161,.08))}
+.mdcopy.done,.mdcopy.full.done{background:var(--green); border-color:var(--green); color:#06231A}
 .condrow{display:block; width:100%; text-align:left; padding:9px 12px; border-bottom:1px solid #15221C; background:none; color:inherit}
 .condrow:last-child{border-bottom:0}
 .condrow:active{background:var(--card2)}
@@ -417,6 +427,18 @@ a{color:var(--green); text-decoration:none}
 .ovchip{font-size:12px; font-weight:800; color:var(--green2); border:1px solid rgba(52,224,161,.38); background:rgba(52,224,161,.08); border-radius:999px; padding:2px 7px; white-space:nowrap; line-height:1.3}
 .mgone{display:inline-block; margin-top:5px; font-size:12px; font-weight:800; color:var(--green)}
 .mfoot{margin-top:10px; font-size:12px; line-height:1.6; color:var(--dim)}
+.mdprev{position:fixed; inset:0; z-index:120; display:none; background:rgba(3,6,5,.74)}
+.mdprev.on{display:block}
+.mdprevpanel{position:absolute; left:0; right:0; bottom:0; top:8%; max-width:430px; margin:0 auto;
+  display:flex; flex-direction:column; background:#0A100D; border:1px solid var(--line2); border-bottom:0;
+  border-radius:20px 20px 0 0; padding:11px 14px calc(14px + var(--safe)); animation:up .2s ease}
+.mdprevhead{display:flex; align-items:center; gap:7px}
+.mdprevhead b{flex:1 1 auto; min-width:0; font-size:15px; font-weight:800; color:#EFF9F4;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mdprevnote{margin:8px 0 0; font-size:12px; line-height:1.55; color:var(--muted)}
+.mdprevta{flex:1 1 auto; width:100%; min-height:0; margin-top:8px; resize:none; border:1px solid var(--line);
+  border-radius:12px; background:#08100C; color:var(--txt2); padding:10px; font-size:12px; line-height:1.6;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; word-break:break-all}
 
 /* ---------- bottom tabs ---------- */
 .tabbar{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex; max-width:430px; margin:0 auto;
@@ -578,10 +600,16 @@ a{color:var(--green); text-decoration:none}
       <div class="kick">INVEST COMMAND · 10대 모니터링 기준</div>
       <h2>기준 10가지,<br><em>통과한 기업만 한눈에</em></h2>
       <p id="mHeroP">위에서 <b>선정 조건·커트라인·출처</b>를 먼저 보고, 아래에서 <b>기준 겹침순위·충족 기업과 근거</b>를 확인합니다.</p>
+      <div class="mdbar">
+        <button class="mdcopy full" id="btnMdAll" type="button" aria-label="기준표와 충족 기업 전체를 Markdown으로 복사">📋 전체 기준+충족기업 MD 복사</button>
+      </div>
     </div>
 
     <div class="condm" id="condSummary">
-      <div class="chd"><b>기준별 조건 요약</b><span>10대 기준 · 선정 조건 · 커트라인 · 출처</span></div>
+      <div class="chd">
+        <div class="cht"><b>기준별 조건 요약</b><span>10대 기준 · 선정 조건 · 커트라인 · 출처</span></div>
+        <button class="mdcopy" id="btnMdCond" type="button" aria-label="10대 기준 조건표를 Markdown으로 복사">📋 조건표 MD</button>
+      </div>
       <div id="condRows"><div class="condrow"><span class="c1">기준을 불러오는 중…</span></div></div>
     </div>
 
@@ -622,6 +650,18 @@ a{color:var(--green); text-decoration:none}
       <button class="iconbtn" id="sheetClose" aria-label="닫기">✕</button>
     </div>
     <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="mdprev" id="mdPrev" role="dialog" aria-modal="true" aria-labelledby="mdPrevTitle">
+  <div class="mdprevpanel">
+    <div class="mdprevhead">
+      <b id="mdPrevTitle">Markdown 복사용 미리보기</b>
+      <button class="mdcopy" id="mdPrevCopy" type="button">📋 다시 복사</button>
+      <button class="iconbtn" id="mdPrevClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="mdprevnote">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
+    <textarea class="mdprevta" id="mdPrevTa" readonly aria-label="Markdown 원문"></textarea>
   </div>
 </div>
 
@@ -2046,6 +2086,315 @@ a{color:var(--green); text-decoration:none}
       'Invest Council 5인 관점 규칙 요약이 ‘진입’(TA 셋업 ≥ 80) 또는 ‘분할매수’(68~79)인 종목을 점수 순으로 정렬. 154종목(STOCKS)을 앱에서 실시간 계산.', body);
   }
 
+  /* ---- 📋 기준 MD 내보내기 (조건표만 / 전체 기준+충족기업) ---- */
+  function mdLine(v) {
+    return String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  }
+  function mdEsc(v) {
+    return String(v == null ? '' : v).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|').replace(/[ \t]+/g, ' ').trim();
+  }
+  function mdTable(head, rows) {
+    var out = ['| ' + head.map(mdEsc).join(' | ') + ' |',
+               '| ' + head.map(function () { return '---'; }).join(' | ') + ' |'];
+    rows.forEach(function (r) { out.push('| ' + r.map(mdEsc).join(' | ') + ' |'); });
+    return out.join('\n');
+  }
+  function mdDash(v) { return (v == null || v === '' || v === '-') ? '—' : v; }
+  function mdChg(v) { return isNum(v) ? pct(v, 2) : '—'; }
+  function mdFw(id) {
+    var fw = (D.mon && D.mon.framework) || [];
+    for (var i = 0; i < fw.length; i++) if (fw[i].id === id) return fw[i];
+    return null;
+  }
+  function mdHead(id, fallback) {
+    var f = mdFw(id);
+    return '## ' + (f && f.no ? f.no + '. ' : '') + (fallback || (f && f.title) || '');
+  }
+  function mdCondBlock(id, x) {
+    var f = mdFw(id), L = [];
+    if (f) {
+      if (f.cond) L.push('- **선정 조건**: ' + mdLine(f.cond));
+      if (f.cut) L.push('- **커트라인**: ' + mdLine(f.cut));
+      if (f.src) L.push('- **출처**: ' + mdLine(f.src));
+    }
+    if (x && x.basis) L.push('- **상세 기준**: ' + mdLine(x.basis));
+    if (x && x.asOf) L.push('- **기준 시각**: ' + mdLine(x.asOf));
+    return L.join('\n');
+  }
+  function mdInsBlock(x) {
+    var L = [];
+    if (x && x.meaning) L.push('**수치의 의미**: ' + mdLine(x.meaning));
+    if (x && x.act) L.push('**적용 포인트**: ' + mdLine(x.act));
+    return L.length ? '\n' + L.join('\n\n') : '';
+  }
+  function mdMeta(mon) {
+    var L = ['# Invest Command · 10대 모니터링 기준', ''];
+    L.push('- **기준일**: ' + mdDash(mon.asOf));
+    if (mon.asOfNote) L.push('- **기준일 메모**: ' + mdLine(mon.asOfNote));
+    if (mon.generatedAt) L.push('- **생성**: ' + mon.generatedAt);
+    if (mon.source) L.push('- **출처**: ' + mdLine(mon.source));
+    return L.join('\n');
+  }
+  function mdCriteriaTable(mon) {
+    return mdTable(['No', '기준', '선정 조건', '커트라인', '출처'], (mon.framework || []).map(function (f) {
+      return [f.no, f.short, f.cond, f.cut, f.src];
+    }));
+  }
+  function mdCondOnly() {
+    var mon = D.mon;
+    if (!mon || !(mon.framework && mon.framework.length)) return '';
+    return mdMeta(mon) + '\n\n## 10대 기준 조건표\n\n' + mdCriteriaTable(mon) + '\n';
+  }
+  function mdTriggers(x) {
+    var L = [mdHead('trig', x.title || '거시·트리거 12대 경계선'), '', mdCondBlock('trig', x), ''];
+    L.push('### 지표별 현재 값 · ▲ 상향 알림선 / ▼ 하향 알림선');
+    L.push('');
+    L.push(mdTable(['지표', '현재 값', '등락', '▲ 상향 알림선', '▼ 하향 알림선', '비고', '출처'], (x.items || []).map(function (it) {
+      var up = (!it.ref && it.up && it.up.length) ? it.up.map(function (t) { return '▲ ' + t; }).join(' · ') : '—';
+      var dn = (!it.ref && it.down && it.down.length) ? it.down.map(function (t) { return '▼ ' + t; }).join(' · ') : '—';
+      return [it.name, it.cur, mdChg(it.chg), up, dn, it.sub || '—', it.src || (it.ref ? '참고' : '—')];
+    })));
+    if (x.asOf) { L.push(''); L.push('기준 시각: ' + mdLine(x.asOf)); }
+    if (x.review) { L.push(''); L.push('**' + mdLine(x.review.cycle || '재점검') + (x.review.date ? ' (' + x.review.date + ')' : '') + '**: ' + mdLine(x.review.note || '')); }
+    L.push(mdInsBlock(x));
+    return '\n' + L.join('\n');
+  }
+  function mdBig(x) {
+    var L = [mdHead('big', x.title || '빅테크 & AI 인프라 핵심주'), '', mdCondBlock('big', x), ''];
+    L.push(mdTable(['종목', '티커', '시장', '가격', '등락', '상태', '충족 근거', '유의 사항'], (x.items || []).map(function (it) {
+      return [it.name, mdDash(it.ticker), mdDash(it.market), mdDash(it.price), mdChg(it.chg), it.stat || '—', it.basis || '—', it.risk || '—'];
+    })));
+    L.push(mdInsBlock(x));
+    return '\n' + L.join('\n');
+  }
+  function mdMoat(x) {
+    var L = [mdHead('moat', x.title || '모닝스타 Wide Moat 할인 TOP 5'), '', mdCondBlock('moat', x), ''];
+    L.push(mdTable(['종목', '티커', '시장', '가격', '등락', '등급', '별점', '할인율', '공정가치', '노트', '불확실성', '비고'], (x.items || []).map(function (it) {
+      return [it.name, mdDash(it.ticker), mdDash(it.market), mdDash(it.price), mdChg(it.chg), it.moat || '—',
+        it.stars ? it.stars + '★' : '—', isNum(it.disc) ? pct(it.disc, 1) : '—', it.fv || '—', it.noteDate || '—', it.unc || '—',
+        it.ref ? ('참고 — ' + (it.why || '')) : ''];
+    })));
+    if (x.extraNote) { L.push(''); L.push('※ ' + mdLine(x.extraNote)); }
+    L.push(mdInsBlock(x));
+    return '\n' + L.join('\n');
+  }
+  function mdRoe(x) {
+    var L = [mdHead('roe', x.title || 'ROE 15%+ & PEG 1 안팎 스크리닝'), '', mdCondBlock('roe', x), ''];
+    L.push(mdTable(['종목', '티커', '시장', '가격', '등락', 'ROE', 'PEG', '비고'], (x.items || []).map(function (it) {
+      return [it.name, mdDash(it.ticker), mdDash(it.market), mdDash(it.price), mdChg(it.chg),
+        isNum(it.roe) ? Number(it.roe).toFixed(1) + '%' : '—', isNum(it.peg) ? Number(it.peg).toFixed(2) : '—',
+        it.ref ? ('참고 — ' + (it.why || '')) : ''];
+    })));
+    L.push(mdInsBlock(x));
+    return '\n' + L.join('\n');
+  }
+  function mdCagr(x) {
+    var L = [mdHead('cagr', x.title || '향후 5년 CAGR 30%+ 고성장 섹터'), '', mdCondBlock('cagr', x)];
+    L.push('');
+    L.push('- **현재 섹터**: ' + mdLine(x.sector || '—'));
+    L.push('- **직전 섹터**: ' + mdLine(x.prevSector || '—'));
+    L.push('- **트리거**: ' + mdLine(x.trigger || '—'));
+    L.push('- **리스크**: ' + mdLine(x.risk || '—'));
+    L.push('');
+    L.push('### 고성장 섹터 · 기관별 시장 전망');
+    L.push('');
+    L.push(mdTable(['기관', '시점', '전망', '유의'], (x.metrics || []).map(function (m) {
+      return [m.org, m.when, m.text, m.caveat || '—'];
+    })));
+    L.push('');
+    L.push('### 대표 기업');
+    L.push('');
+    L.push(mdTable(['종목', '티커', '시장', '가격', '등락', '충족 근거(역할)'], (x.stocks || []).map(function (it) {
+      return [it.name, mdDash(it.ticker), mdDash(it.market), mdDash(it.price), mdChg(it.chg), it.role || '—'];
+    })));
+    if ((x.cyber || []).length) {
+      L.push('');
+      L.push('### 사이버보안 동반 강세');
+      L.push('');
+      L.push(mdTable(['종목', '티커', '시장', '가격', '등락', '충족 근거(역할)'], x.cyber.map(function (it) {
+        return [it.name, mdDash(it.ticker), mdDash(it.market), mdDash(it.price), mdChg(it.chg), (it.role || '—') + ' — AI 해킹 공포(미 국무부 시스템 오프라인·NemesIIS)'];
+      })));
+    }
+    if (x.extraNote) { L.push(''); L.push('※ ' + mdLine(x.extraNote)); }
+    L.push(mdInsBlock(x));
+    return '\n' + L.join('\n');
+  }
+  function mdWork(x) {
+    var L = [mdHead('work', x.title || '블라인드·글래스도어 평점 3.5+'), '', mdCondBlock('work', x), ''];
+    L.push(mdTable(['종목', '티커', '시장', '가격', '등락', '임직원 평점', '출처'], (x.items || []).map(function (it) {
+      return [it.name, mdDash(it.ticker), mdDash(it.market), mdDash(it.price), mdChg(it.chg), it.rating || '—', it.src || '—'];
+    })));
+    L.push(mdInsBlock(x));
+    return '\n' + L.join('\n');
+  }
+  function srimTopData() {
+    var arr = (D.val && D.val.stocks) || [];
+    var rows = [], weak = 0, calcN = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var x = arr[i];
+      var c = srimCalc(x);
+      if (!c || !(c.fair > 0) || c.gap == null) continue;
+      calcN++;
+      var k = x.ticker || x.code || '';
+      var sr = (BYKEY[k] && BYKEY[k].srim) || {};
+      if (sr.weak) { weak++; continue; }
+      rows.push({ key: k, market: x.market || 'KR', name: (BYKEY[k] && BYKEY[k].name) || x.ko || x.name || k, ticker: x.ticker || x.code || k, price: Number(x.price), fair: c.fair, gap: c.gap });
+    }
+    function top(m) {
+      return rows.filter(function (r) { return r.market === m; }).sort(function (a, b) { return b.gap - a.gap; }).slice(0, 5);
+    }
+    return { total: arr.length, calcN: calcN, weak: weak, kr: top('KR'), us: top('US') };
+  }
+  function mdSrimMd() {
+    var d = srimTopData();
+    var L = [mdHead('srim', 'S-RIM w=0.8 저평가 — 한국 TOP 5 / 미국 TOP 5'), ''];
+    L.push(mdCondBlock('srim', { basis: 'S-RIM Valuation Lab(w=0.8) — 적정주가 = B₀ + 초과이익 × [w ÷ (1 + Ke − w)], 초과이익은 매년 20% 감소 가정. Gap 양수 = 적정가가 현재가보다 높음(저평가). 가정 취약 종목 제외 후 한국·미국 각 상위 5종목.', asOf: '' }));
+    L.push('');
+    L.push('- **계산**: Valuation Lab ' + d.total + '종목 중 S-RIM 계산 가능 ' + d.calcN + '종목 · 가정 취약(ROE 60% 초과·B₀/주가 12% 미만 등) ' + d.weak + '종목 제외');
+    function tbl(list) {
+      if (!list.length) return '_데이터 없음_';
+      return mdTable(['순위', '종목', '티커', '시장', '현재가', '적정가', 'Gap'], list.map(function (r, i) {
+        return [i + 1, r.name, r.ticker, r.market, priceStr(r, r.price), priceStr(r, r.fair), pct(r.gap, 1)];
+      }));
+    }
+    if (!d.total) { L.push(''); L.push('_Valuation Lab valuation.json 미로드 — 실시간 계산 데이터 없음_'); }
+    L.push(''); L.push('### 한국 TOP 5'); L.push(''); L.push(tbl(d.kr));
+    L.push(''); L.push('### 미국 TOP 5'); L.push(''); L.push(tbl(d.us));
+    if (d.us.length && d.us[0].gap < 0) { L.push(''); L.push('> 미국은 상위 5종목도 모두 Gap 음수 — S-RIM(w=0.8) 보수 가정에서 저평가 종목이 없습니다.'); }
+    return '\n' + L.join('\n');
+  }
+  function mdTaMd() {
+    var cnt = { '진입': 0, '분할매수': 0, '관망': 0, '비중축소': 0 };
+    STOCKS.forEach(function (s) { var v = (s._view || icView(s)).v; cnt[v] = (cnt[v] || 0) + 1; });
+    function vOf(s) { return s._view || icView(s); }
+    var picks = STOCKS.filter(function (s) { var v = vOf(s).v; return v === '진입' || v === '분할매수'; })
+      .sort(function (a, b) { return (b._score || 0) - (a._score || 0) || (a.rank || 999) - (b.rank || 999); }).slice(0, 6);
+    var usTop = STOCKS.filter(function (s) { return s.market === 'US'; })
+      .sort(function (a, b) { return (b._score || 0) - (a._score || 0) || (a.rank || 999) - (b.rank || 999); }).slice(0, 3);
+    var usHas = STOCKS.some(function (s) { return s.market === 'US' && (vOf(s).v === '진입' || vOf(s).v === '분할매수'); });
+    var L = [mdHead('ta', 'TradingAgents 5인 위원회 유력주 — 실시간 계산'), ''];
+    L.push(mdCondBlock('ta', { basis: 'Invest Council 5인 관점 규칙 요약이 ‘진입’(TA 셋업 ≥ 80) 또는 ‘분할매수’(68~79)인 종목을 점수 순으로 정렬. 154종목(STOCKS)을 앱에서 실시간 계산.', asOf: '' }));
+    L.push('');
+    L.push('- **상태 집계**: 진입 ' + cnt['진입'] + ' · 분할매수 ' + cnt['분할매수'] + ' · 관망 ' + cnt['관망'] + ' · 비중축소 ' + cnt['비중축소'] + ' (전체 ' + STOCKS.length + '종목)');
+    function tbl(list) {
+      if (!list.length) return '_데이터 없음_';
+      return mdTable(['종목', '티커', '시장', '가격', '등락', 'TA 셋업', 'Gap', 'RSI', '판정'], list.map(function (s) {
+        var v = vOf(s);
+        return [s.name, s.ticker, s.market, priceStr(s, s.price), mdChg(s.chg),
+          s._score == null ? '—' : s._score + '/100', s._gap != null ? pct(s._gap, 1) : '—',
+          isNum(s.tech && s.tech.rsi) ? Number(s.tech.rsi).toFixed(1) : '—', v.v];
+      }));
+    }
+    L.push(''); L.push('### 위원회 상위 유력주 · 진입·분할매수 상위'); L.push('');
+    L.push(picks.length ? tbl(picks) : '_진입·분할매수 해당 종목이 없습니다._');
+    L.push(''); L.push('### 미국 상위 점수(참고) — ' + (usHas ? '진입·분할매수 포함' : '진입·분할매수 없음')); L.push('');
+    L.push(tbl(usTop));
+    if (!usHas) { L.push(''); L.push('> 미국은 진입·분할매수 해당 종목이 없습니다 — S-RIM Gap −45% 미만이고 TA 셋업 62 미만이면 ‘비중축소’ 규칙이 걸립니다(TradingAgents 셋업 규칙).'); }
+    L.push('');
+    L.push('_Invest Council 5관점 규칙 요약과 TradingAgents 셋업 점수로 로드된 data.js(STOCKS)에서 실시간 계산한 참고값입니다. 정식 5인 토론·CIO 권고안은 Invest Council에서 Gemini로 실행합니다._');
+    return '\n' + L.join('\n');
+  }
+  function mdCash(x) {
+    var L = [mdHead('cash', x.title || '현금흐름·주주환원 (FCF·배당+자사주)'), '', mdCondBlock('cash', x)];
+    L.push('');
+    L.push('- **검증 상태**: ' + (x.verified ? 'FCF 수익률 3% 이상 충족' : 'FCF 수익률 3% 이상 충족 0개 — 아래는 배당 지급 확인 종목, 겹침 집계 제외'));
+    if (x.warn) L.push('- **주의**: ' + mdLine(x.warn));
+    L.push('');
+    L.push(mdTable(['종목', '티커', '시장', '가격', '등락', '배당수익률', '근거'], (x.items || []).map(function (it) {
+      return [it.name, mdDash(it.ticker), mdDash(it.market), mdDash(it.price), mdChg(it.chg), isNum(it.div) ? Number(it.div).toFixed(2) + '%' : '—', it.basis || '—'];
+    })));
+    L.push(mdInsBlock(x));
+    return '\n' + L.join('\n');
+  }
+  function mdKrflow(x) {
+    var L = [mdHead('krflow', x.title || '한국형 S-RIM + 수급 교집합'), '', mdCondBlock('krflow', x)];
+    if (x.flowNote) { L.push(''); L.push('- **수급 스냅샷**: ' + mdLine(x.flowNote)); }
+    L.push('');
+    L.push(mdTable(['종목', '티커', '시장', '가격', '등락', 'S-RIM Gap', '적정가', '근거'], (x.items || []).map(function (it) {
+      return [it.name, mdDash(it.ticker), mdDash(it.market), mdDash(it.price), mdChg(it.chg), isNum(it.gap) ? pct(it.gap, 1) : '—', it.fair || '—', it.basis || '—'];
+    })));
+    if (x.notes) { L.push(''); L.push('> **유의**: ' + mdLine(x.notes)); }
+    L.push(mdInsBlock(x));
+    return '\n' + L.join('\n');
+  }
+  function mdFull() {
+    var mon = D.mon;
+    if (!mon || !(mon.framework && mon.framework.length)) return '';
+    var out = [mdMeta(mon), '', '## 10대 기준 조건표', '', mdCriteriaTable(mon)];
+    var ov = overlapData();
+    out.push('');
+    out.push('## 🏆 기준 겹침순위' + (ov.length ? ' TOP ' + Math.min(10, ov.length) : ''));
+    out.push('');
+    if (ov.length) {
+      out.push(mdTable(['순위', '종목', '티커', '시장', '가격', '등락', '관왕', '통과 기준', '근거', '안전마진'], ov.slice(0, 10).map(function (e, i) {
+        return [i + 1, e.name, e.ticker, e.market, e.price || '—', mdChg(e.chg), e.labels.length + '관왕', e.labels.join(', '), e.details.join(' · '), marginTxt(e)];
+      })));
+      out.push('');
+      out.push('> 겹침 계산 = monitoring.json 정적 기준(02~06·10) + 실시간 S-RIM(Valuation Lab D.val, w=0.8·가정 취약 제외·Gap 양수) + TradingAgents(STOCKS 진입·분할매수). 01 거시·트리거는 종목 기준이 아니고, 09 현금·주주환원은 FCF 미확인으로 관왕 집계에서 제외, ‘참고’ 표시 종목도 제외. 동점 시 안전마진 = Wide Moat 할인% + min(S-RIM Gap, 100) + 낮은 PEG 가점((1.5−PEG)×20).');
+    } else {
+      out.push('_겹침 데이터 없음_');
+    }
+    if (mon.triggers) out.push(mdTriggers(mon.triggers));
+    if (mon.bigtech) out.push(mdBig(mon.bigtech));
+    if (mon.wide_moat) out.push(mdMoat(mon.wide_moat));
+    if (mon.roe_peg) out.push(mdRoe(mon.roe_peg));
+    if (mon.cagr30) out.push(mdCagr(mon.cagr30));
+    if (mon.workplace) out.push(mdWork(mon.workplace));
+    out.push(mdSrimMd());
+    out.push(mdTaMd());
+    if (mon.cash) out.push(mdCash(mon.cash));
+    if (mon.krflow) out.push(mdKrflow(mon.krflow));
+    out.push('');
+    out.push('---');
+    out.push('');
+    out.push('_기준 데이터 출처: ' + mdLine(mon.source || '—') + ' · 모니터링 기준일 ' + mdDash(mon.asOf) + ' · 07~08번은 로드된 Valuation Lab·TradingAgents 데이터에서 매번 새로 계산합니다. 투자 판단의 최종 책임은 사용자에게 있습니다._');
+    return out.join('\n') + '\n';
+  }
+
+  /* ---- 📋 클립보드 복사(실패 시 미리보기 시트) ---- */
+  function mdDone(btn, n, name) {
+    var orig = btn.getAttribute('data-label');
+    if (orig == null) { orig = btn.textContent; btn.setAttribute('data-label', orig); }
+    btn.textContent = '✓ 복사됨';
+    btn.classList.add('done');
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.textContent = orig; btn.classList.remove('done'); }, 2000);
+    toast('✓ ' + name + ' 복사됨 (' + n.toLocaleString('ko-KR') + '자)');
+  }
+  function mdFallbackCopy(txt) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { ta.setSelectionRange(0, txt.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function openMdPreview(txt) {
+    var pv = $('mdPrev'), ta = $('mdPrevTa');
+    ta.value = txt;
+    pv.classList.add('on');
+    setTimeout(function () { try { ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length); } catch (e) {} }, 60);
+  }
+  function closeMdPreview() { var pv = $('mdPrev'); if (pv) pv.classList.remove('on'); }
+  function copyMd(txt, btn, name) {
+    if (!txt) { toast('기준 데이터를 불러오지 못했습니다 — 잠시 후 다시 시도해 주세요'); return; }
+    var n = txt.length;
+    function ok() { mdDone(btn, n, name); }
+    function fallback() {
+      if (mdFallbackCopy(txt)) { ok(); return; }
+      toast('자동 복사가 막혀 미리보기를 열었어요');
+      openMdPreview(txt);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok, fallback);
+    } else fallback();
+  }
+
   /* ---- 🏆 기준 겹침순위 TOP (정적 monitoring.json + 실시간 D.val/STOCKS 합산) ---- */
   function overlapData() {
     var mon = D.mon || {};
@@ -2347,7 +2696,10 @@ a{color:var(--green); text-decoration:none}
 
     /* 카드 키보드 접근 */
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { if ($('sheet').classList.contains('on')) closeSheet(); return; }
+      if (e.key === 'Escape') {
+        if ($('mdPrev').classList.contains('on')) { closeMdPreview(); return; }
+        if ($('sheet').classList.contains('on')) closeSheet(); return;
+      }
       var tgt = e.target;
       if ((e.key === 'Enter' || e.key === ' ') && tgt && tgt.classList) {
         if (tgt.classList.contains('scard')) { e.preventDefault(); openSheet(tgt.getAttribute('data-key')); }
@@ -2385,6 +2737,24 @@ a{color:var(--green); text-decoration:none}
       WATCH = []; F.watch = false; $('chipWatch').classList.remove('on');
       saveWatch(); renderChrome(); renderTab3(); renderList();
       toast('별표를 모두 해제했어요');
+    });
+
+    /* 4탭 · 기준 MD 복사 */
+    $('btnMdCond').addEventListener('click', function () {
+      copyMd(mdCondOnly(), this, '조건표 MD');
+    });
+    $('btnMdAll').addEventListener('click', function () {
+      copyMd(mdFull(), this, '전체 기준+충족기업 MD');
+    });
+    $('mdPrevClose').addEventListener('click', closeMdPreview);
+    $('mdPrev').addEventListener('click', function (e) { if (e.target === $('mdPrev')) closeMdPreview(); });
+    $('mdPrevCopy').addEventListener('click', function () {
+      var ta = $('mdPrevTa');
+      ta.focus(); ta.select();
+      try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      toast(ok ? '✓ 미리보기 전체 복사됨' : '길게 눌러 전체 선택 후 복사해 주세요');
     });
 
     window.addEventListener('resize', setStickyTop);
