@@ -71,6 +71,7 @@
   .ghead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:2px solid var(--green-line);padding-bottom:5px}
   .ghead h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.02em}
   .ghead .gcnt{font-family:var(--mono);font-size:12.5px;color:var(--green-txt);font-weight:800;white-space:nowrap}
+  .gnote{font-size:12.5px;color:var(--muted);line-height:1.5;margin:6px 0 0}
   .gops{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
   .gops .chip{padding:5px 9px;font-size:12px}
   .gops .chip.danger{color:var(--red);border-color:rgba(239,107,107,.35)}
@@ -213,7 +214,12 @@
         { id:'tech-13', name:'퍼플웨이브', qty:1, unit:'개', note:'', tag:'' },
         { id:'tech-14', name:'헤어 드라이기', qty:1, unit:'개', note:'', tag:'' }
       ]},
-      { id:'cloth', name:'의류', items:[
+      { id:'cloth', name:'의류', note:'터틀넥 3벌·일반 니트 2벌을 번갈아 입고, 안에 입는 긴팔과 발열 언더셔츠를 바꿔 입어요.', items:[
+        { id:'cloth-a', name:'구스다운 패딩', qty:1, unit:'벌', note:'', tag:'' },
+        { id:'cloth-b', name:'플리스 집업', qty:1, unit:'벌', note:'', tag:'' },
+        { id:'cloth-c', name:'터틀넥 니트', qty:3, unit:'벌', note:'', tag:'' },
+        { id:'cloth-d', name:'일반 니트', qty:2, unit:'벌', note:'', tag:'' },
+        { id:'cloth-e', name:'발열 언더셔츠', qty:2, unit:'벌', note:'니트 안에 입는 옷', tag:'' },
         { id:'cloth-1', name:'긴팔 티셔츠나 셔츠', qty:2, unit:'벌', note:'니트 안에 입는 옷', tag:'' },
         { id:'cloth-2', name:'기모 스웻팬츠', qty:1, unit:'벌', note:'', tag:'' },
         { id:'cloth-3', name:'브러쉬드 벤딩 팬츠', qty:1, unit:'벌', note:'', tag:'' },
@@ -251,6 +257,30 @@
 
   var S = load();
   var ui = { sel: null, viewAll: false, hideDone: false, editMode: false };
+
+  var CLOTH_NOTE = '터틀넥 3벌·일반 니트 2벌을 번갈아 입고, 안에 입는 긴팔과 발열 언더셔츠를 바꿔 입어요.';
+  var CLOTH_NEW = [
+    { id:'cloth-a', name:'구스다운 패딩', qty:1, unit:'벌', note:'', tag:'' },
+    { id:'cloth-b', name:'플리스 집업', qty:1, unit:'벌', note:'', tag:'' },
+    { id:'cloth-c', name:'터틀넥 니트', qty:3, unit:'벌', note:'', tag:'' },
+    { id:'cloth-d', name:'일반 니트', qty:2, unit:'벌', note:'', tag:'' },
+    { id:'cloth-e', name:'발열 언더셔츠', qty:2, unit:'벌', note:'니트 안에 입는 옷', tag:'' }
+  ];
+  function migrate(){
+    var cloth = null; S.groups.forEach(function(g){ if (g.id === 'cloth') cloth = g; });
+    if (!cloth) return;
+    var have = {}; cloth.items.forEach(function(it){ have[it.id] = 1; });
+    var add = CLOTH_NEW.filter(function(x){ return !have[x.id]; });
+    var changed = false;
+    if (add.length) {
+      var at = 0; for (var i = 0; i < cloth.items.length; i++) if (cloth.items[i].id === 'cloth-1') { at = i; break; }
+      Array.prototype.splice.apply(cloth.items, [at, 0].concat(add));
+      changed = true;
+    }
+    if (!cloth.note) { cloth.note = CLOTH_NOTE; changed = true; }
+    if (changed) save();
+  }
+  migrate();
   var sheet = { cb: null };
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -272,6 +302,7 @@
     o.groups = o.groups || [];
     o.groups.forEach(function(g){
       if (!g.id) g.id = uid('g');
+      if (g.note == null) g.note = '';
       g.items = g.items || [];
       g.items.forEach(function(it){
         if (!it.id) it.id = uid('i');
@@ -402,7 +433,7 @@
       ops = '<div class="gops">' +
         '<button type="button" class="chip" data-act="g-left" data-g="' + esc(g.id) + '"' + (idx === 0 ? ' disabled' : '') + '>← 앞으로</button>' +
         '<button type="button" class="chip" data-act="g-right" data-g="' + esc(g.id) + '"' + (idx === S.groups.length - 1 ? ' disabled' : '') + '>뒤로 →</button>' +
-        '<button type="button" class="chip" data-act="g-rename" data-g="' + esc(g.id) + '">이름 바꾸기</button>' +
+        '<button type="button" class="chip" data-act="g-rename" data-g="' + esc(g.id) + '">이름·메모</button>' +
         '<button type="button" class="chip' + (ui.editMode ? ' on' : '') + '" data-act="toggle-edit">' + (ui.editMode ? '✓ 순서 편집 끝' : '⇅ 순서 편집') + '</button>' +
         '<button type="button" class="chip danger" data-act="g-del" data-g="' + esc(g.id) + '">삭제</button>' +
       '</div>';
@@ -410,6 +441,7 @@
     }
     return '<div class="gblock' + (isSingle && ui.editMode ? ' editing' : '') + '" data-g="' + esc(g.id) + '">' +
       '<div class="ghead"><h2>' + esc(g.name) + '</h2><span class="gcnt">' + gs.done + '/' + gs.total + ' 챙김</span></div>' +
+      (g.note ? '<div class="gnote">' + esc(g.note) + '</div>' : '') +
       ops +
       '<div class="items">' + (rows || '<div class="empty">' + (ui.hideDone ? '챙긴 것만 있어서 숨겼어요.' : '항목이 없어요 — 아래에서 추가하세요.') + '</div>') + '</div>' +
       '<button type="button" class="additem" data-act="add-item" data-g="' + esc(g.id) + '">＋ 항목 추가</button>' +
@@ -504,9 +536,11 @@
 
   function openRenameGroupSheet(gid){
     var g = findGroup(gid); if (!g) return;
-    openSheet({ title:'그룹 이름 바꾸기', body: fieldHtml({k:'name', label:'그룹 이름', value:g.name}), onSave: function(){
+    var body = fieldHtml({k:'name', label:'그룹 이름', value:g.name}) +
+      fieldHtml({k:'note', label:'그룹 메모 (선택)', type:'textarea', value:g.note || '', placeholder:'예: 터틀넥 3벌·일반 니트 2벌을 번갈아 입고…'});
+    openSheet({ title:'그룹 이름·메모', body: body, onSave: function(){
       var nm = sheetVal('name').trim(); if (!nm) { alert('그룹 이름을 입력해 주세요.'); return false; }
-      g.name = nm; save(); render(); return true;
+      g.name = nm; g.note = sheetVal('note').trim(); save(); render(); return true;
     }});
     document.querySelector('#sheetBody [data-f="name"]').focus();
   }
