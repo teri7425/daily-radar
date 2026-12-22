@@ -624,8 +624,9 @@ def build_universe(val, only=None):
     """관심종목 = 한국 시총 20 + 미국 시총 50 + AI 밸류체인 + 미래성장기업 + 원자재 + 디지털자산 (+지수 별도)
     중복 종목은 ticker 키 하나로 합친다."""
     uni = {}
+    # 한국은 S-RIM 밸류에이션 유니버스(시총 상위 30) 전체를 기술적분석에도 포함한다
     kr = sorted([s for s in (val.get("stocks") or []) if s.get("market") == "KR"],
-                key=lambda s: -(s.get("marketCap") or 0))[:20]
+                key=lambda s: -(s.get("marketCap") or 0))
     for s in kr:
         k = s.get("code")
         uni[k] = {"name": s.get("name"), "mk": "KR", "cur": "KRW"}
