@@ -94,6 +94,24 @@
   .btn-map{display:inline-flex;align-items:center;gap:3px;background:var(--green);color:#04140d;font-size:13px;font-weight:900;border-radius:10px;padding:9px 12px;text-decoration:none;line-height:1.2}
   .btn-map.big{display:flex;justify-content:center;margin-top:8px;font-size:14px;padding:12px}
   .mchip{display:inline-flex;align-items:center;font-size:12px;font-weight:700;color:var(--text-2);background:var(--panel-2);border:1px solid var(--line-2);border-radius:999px;padding:7px 10px;text-decoration:none;line-height:1.2}
+  .dhotel{margin-top:8px;background:var(--green-soft);border:1px solid var(--green-line);border-radius:10px;padding:8px 9px}
+  .dh-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
+  .dh-k{font-size:11px;font-weight:800;color:var(--green-txt);letter-spacing:.02em;white-space:nowrap}
+  .dh-name{font-size:12.5px;font-weight:900;color:var(--text);font-family:var(--mono);letter-spacing:-.01em;line-height:1.35;word-break:break-word}
+  .dh-links{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .dh-link{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-height:32px;padding:6px 10px;border-radius:8px;background:var(--green-txt);color:#04140d;font-size:12px;font-weight:900;text-decoration:none;line-height:1.2;white-space:nowrap}
+  .dh-link.tel{background:transparent;color:var(--green-txt);border:1px solid var(--green-line)}
+  .ab-badge{display:inline-block;font-size:10.5px;font-weight:800;color:var(--amber);border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.1);border-radius:5px;padding:1px 5px;margin-left:3px;vertical-align:1px;white-space:nowrap}
+  .ok-strip{margin-top:8px;font-size:12px;font-weight:800;color:var(--green-txt);background:var(--green-soft);border:1px solid var(--green-line);border-radius:10px;padding:7px 9px;line-height:1.45;word-break:keep-all}
+  .ok-strip small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:1px}
+  .hlist{margin-top:4px}
+  .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .hrow:last-child{border-bottom:0}
+  .hrow .hday{display:block;font-family:var(--mono);font-size:11px;font-weight:800;color:var(--green-txt);white-space:nowrap}
+  .hrow .hname{display:block;font-size:13px;font-weight:900;color:var(--text);letter-spacing:-.01em;line-height:1.35;word-break:break-word;margin-top:1px}
+  .hrow .hcity{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:1px;font-family:var(--mono)}
+  .hrow .hlinks{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+  .hrow .dh-link{min-height:34px;padding:7px 9px;font-size:11.5px}
 
   /* maps tab */
   .route-card{margin-top:2px;background:var(--panel);border:1px solid var(--green-line);border-radius:15px;padding:11px 12px}
@@ -324,6 +342,7 @@
     <div class="hd-sub">
       <span>참좋은여행 EPP553-261226EY/2</span><span class="dot">·</span><span>2026-12-26 ~ 2027-01-03</span>
       <span class="phase-badge" id="hdPhase">출발 D-2</span>
+      <span class="phase-badge" id="hdConfirm">출발 확정 · 예약 32명(최소 20명)</span>
     </div>
   </header>
 
@@ -523,7 +542,7 @@
         <div class="gbox">
           <div class="gl">미팅</div>
           <div class="gv">12/26(토) 15:00<br>인천 T1 3층 J카운터</div>
-          <div class="gs">에티하드 근처 · 홈페이지 안내(A카운터)와 다름</div>
+          <div class="gs">확정 페이지 상단 A카운터 14번 · 본문 A카운터 1번 · 인솔자 문자 J카운터(문자 기준 우선, 출발 전날 재확인)</div>
         </div>
         <div class="gbox">
           <div class="gl">무료 수하물</div>
@@ -541,21 +560,29 @@
           <div class="gs">전부 진행 시 €510 · 3인 최대 €1,530</div>
         </div>
       </div>
+      <div class="ok-strip">✅ 출발 확정 · 예약 32명(최소 20명)<small>참좋은여행 확정 페이지 2026-12-24</small></div>
       <div class="guide-act">
         <a class="chip" href="tel:010-4602-1959">📞 인솔자에게 전화</a>
         <button type="button" class="chip" data-act="copy-kakao">💬 카톡 evaeva2 복사</button>
       </div>
     </section>
 
+    <div class="card" id="hotelCard">
+      <h3><span class="k">🏨 확정 호텔 6박</span><span class="card-s">확정 페이지 2026-12-24</span></h3>
+      <div class="hlist" id="hotelList"></div>
+      <p class="hint"><b>지도 ↗</b>는 Google Maps 검색, <b>📞 전화</b>는 바로 연결됩니다. 일정 탭 Day 2~7 카드에도 같은 숙소가 표시돼요.</p>
+    </div>
+
     <div class="card">
-      <h3><span class="k">✈️ 에티하드 항공 4구간</span><span class="card-s">인솔자 안내 12/23 기준</span></h3>
+      <h3><span class="k">✈️ 에티하드 항공 4구간</span><span class="card-s">확정 페이지 2026-12-24 · 인솔자 문자 일치</span></h3>
       <ul class="klist">
-        <li><b>12/26(토)</b> EY823 인천 18:00 → 아부다비 23:15 <span class="muted">10h 30m</span></li>
-        <li><b>12/27(일)</b> EY111 아부다비 02:35 → 바르셀로나 06:55 <span class="muted">7h 30m</span></li>
-        <li><b>01/02(토)</b> EY102 마드리드 09:45 → 아부다비 19:35 <span class="muted">6h 40m</span></li>
-        <li><b>01/03(일)</b> EY822 아부다비 22:00 → 인천 11:30 <span class="muted">8h 20m</span></li>
+        <li><b>12/26(토)</b> EY823 인천 18:00 → 아부다비 23:15 <span class="muted">10h 35m</span></li>
+        <li><b>12/27(일)</b> EY111 아부다비 02:35 → 바르셀로나 06:55 <span class="muted">7h 30m</span><span class="ab-badge">실제 탑승 Avianca 항공 (B787-8)</span></li>
+        <li><b>01/02(토)</b> EY102 마드리드 09:45 → 아부다비 19:35 <span class="muted">6h 45m</span></li>
+        <li><b>01/03(일)</b> EY822 아부다비 22:00 → 인천 11:30 <span class="muted">8h 25m</span></li>
       </ul>
-      <p class="hint">12/14 가이드 일정표에는 EY823 17:50→23:25 · EY111 07:05 도착 · EY102 09:50 출발 · EY822 21:20→10:45로 적혀 5~15분 차이가 있습니다. 인솔자 안내 문자 기준으로 표시했으니, 공항에서 탑승권 시간을 확인하세요.</p>
+      <p class="hint">참좋은여행 확정 페이지(2026-12-24)와 인솔자 문자 시간이 100% 일치합니다. EY111(아부다비→바르셀로나)은 실제 탑승 Avianca 항공(B787-8)으로 운항합니다.</p>
+      <p class="hint">🎫 <b>마일리지</b> — 대한항공(2025-03 종료)·아시아나(2026-12-16 17시 종료) 적립 불가 → 에티하드 자체 마일리지(탑승 전 가입)만 적립 가능. 탑승 후 이티켓·탑승권으로 적립 요청하세요.</p>
     </div>
 
     <div class="card">
@@ -670,13 +697,13 @@
         <li><b>현지</b> 물 포함 음료 모두 유료 · 조식 간단함 · 카톡 evaeva2 (문의 12시 이후)</li>
         <li><b>쇼핑</b> 마드리드(잡화점) · 톨레도(올리브오일·발사믹) · 바르셀로나(잡화점)</li>
         <li><b>소매치기</b> 바르셀로나(람블라스·성가족성당) · 마드리드(솔 광장) · 리스본(트램·로시우 광장) — 가방은 앞으로, 스마트폰 스트랩, 뒷주머니 금지</li>
-        <li><b>항공</b> 사전 좌석 지정 불가(당일 선착순) · 에티하드 게스트 마일리지 적립 가능(아시아나 제휴는 2026-12-16 종료)</li>
+        <li><b>항공</b> 사전 좌석 지정 불가(당일 선착순) · 에티하드 자체 마일리지만 적립(탑승 전 가입) — 대한항공·아시아나 적립 불가</li>
         <li><b>장거리 버스</b> 목베개·안대·이어폰·보조배터리·립밤·인공눈물·접이식 우산</li>
       </ul>
     </div>
 
     <div class="foot">
-      <b>스페인·포르투갈 올인원</b> — 기준일 2026-12-24 · 일정·맛집: 여행 가이드 v3(2026-12-14, 구글 지도·참좋은여행 기준) · 안내·경비: 인솔자 안내문(2026-12-23) · 지출 메모장은 이 기기의 <b>spain_euro_log_v1</b>에만 저장됩니다.
+      <b>스페인·포르투갈 올인원</b> — 기준일 2026-12-24 · 일정·맛집: 여행 가이드 v3(2026-12-14, 구글 지도·참좋은여행 기준) · 안내·경비: 인솔자 안내문(2026-12-23) · 숙소·항공 확정: 참좋은여행 확정 페이지(2026-12-24) · 지출 메모장은 이 기기의 <b>spain_euro_log_v1</b>에만 저장됩니다.
     </div>
   </section>
 </div>
@@ -719,7 +746,7 @@
       meal:'조·중 불포함 · 석 기내식 (기내박)',
       free:'',
       opt:'',
-      move:'항공 EY823 약 10시간 30분',
+      move:'항공 EY823 약 10시간 35분',
       wx:'',
       note:'',
       maps:[{l:'지도 열기 — 인천공항 T1', u:'https://www.google.com/maps/search/?api=1&query=Incheon+International+Airport+Terminal+1'}] },
@@ -727,7 +754,7 @@
     { day:2, md:'12/27', dow:'일', city:'바르셀로나',
       short:'가우디 투어 · 람블라스·보케리아 자유시간 1시간',
       bullets:[
-        '02:35 아부다비 출발 (EY111) → 06:55 바르셀로나 도착',
+        '02:35 아부다비 출발 (EY111) → 06:55 바르셀로나 도착 <span class="ab-badge">실제 탑승 Avianca 항공 (B787-8)</span>',
         '가우디 투어: <b>성가족성당</b>(내부) · <b>구엘공원</b>(내부) · 카사밀라(차창)',
         '람블라스 거리 · 보케리아 시장 자유시간 (약 1시간) — 연말 특별개장 4곳'
       ],
@@ -736,7 +763,8 @@
       opt:'바르셀로나 야간 연장투어 €70 (조건부 · 12/27은 몬주익 분수쇼 미운영)',
       move:'항공 EY111 약 7시간 30분 · 전용버스',
       wx:'5~14°C — 낮 햇살 따뜻, 해 질 무렵 쌀쌀',
-      note:'12/27(일) 휴무 타파스바(엘 킴·바르 델 플라·바르 카녜테·엘 샴파녜)는 피하고, 연말 특별개장 4곳은 〈지도/맛집〉 탭 참고.',
+      note:'12/27(일) 휴무 타파스바(엘 킴·바르 델 플라·바르 카녜테·엘 샴파녜)는 피하고, 연말 특별개장 4곳은 〈지도/맛집〉 탭 참고. EY111은 실제 탑승 Avianca 항공(B787-8).',
+      hotel:{ name:'TRAVELODGE VALLES', stay:'바르셀로나', tel:'+34937292928', telFmt:'+34 937 29 29 28', map:'https://www.google.com/maps/search/?api=1&query=Travelodge+Valles+Barcelona+Spain' },
       maps:[{l:'지도 열기 — 성가족성당', u:'https://www.google.com/maps/search/?api=1&query=Sagrada+Familia+Barcelona'},
             {l:'구엘공원', u:'https://www.google.com/maps/search/?api=1&query=Park+Guell+Barcelona'},
             {l:'보케리아 시장', u:'https://www.google.com/maps/search/?api=1&query=Mercat+de+la+Boqueria+Barcelona'},
@@ -755,6 +783,7 @@
       move:'전용버스 바르셀→몬세 1h · 몬세→시체스 1h · 시체스→발렌 3.5h',
       wx:'몬세라트·시체스 3~12°C (해발 1,200m 바람 강해 체감 영하권 — 구스다운 필수) · 발렌시아 6~16°C (포근)',
       note:'몬세라트는 바람이 강해 체감 영하권 — 구스다운·목도리·장갑 챙기세요.',
+      hotel:{ name:'MAS CAMARENA', stay:'발렌시아', tel:'+34963110950', telFmt:'+34 963 11 09 50', map:'https://www.google.com/maps/search/?api=1&query=Hotel+Mas+Camarena+Valencia+Spain' },
       maps:[{l:'지도 열기 — 몬세라트 수도원', u:'https://www.google.com/maps/search/?api=1&query=Montserrat+Monastery+Spain'},
             {l:'시체스', u:'https://www.google.com/maps/search/?api=1&query=Sitges%2C+Spain'},
             {l:'발렌시아', u:'https://www.google.com/maps/search/?api=1&query=Valencia%2C+Spain'}] },
@@ -772,6 +801,7 @@
       move:'전용버스 발렌시아→그라나다 약 4시간 30분',
       wx:'0~13°C — 아침·밤 0도 전후 급강하, 목도리·장갑 권장',
       note:'그라나다 연장투어는 현지 바 방문 포함 — 자녀 동반 가능 여부를 첫날 가이드에게 확인.',
+      hotel:{ name:'BS CAPITULACIONES', stay:'그라나다', tel:'+34958513360', telFmt:'+34 958 51 33 60', map:'https://www.google.com/maps/search/?api=1&query=Hotel+BS+Capitulaciones+Granada+Spain' },
       maps:[{l:'지도 열기 — 알함브라', u:'https://www.google.com/maps/search/?api=1&query=Alhambra+Granada'},
             {l:'알바이신 지구', u:'https://www.google.com/maps/search/?api=1&query=Albaicin+Granada'}] },
 
@@ -788,6 +818,7 @@
       move:'전용버스 그라나다→론다 1.5h · 론다→세비야 2h',
       wx:'6~17°C — 일정 중 가장 따뜻, 론다 절벽 협곡은 바람이 강해 방풍 유의',
       note:'세비야 마차투어는 패키지 €60/인보다 현장 마차 1대 €45(최대 4인, 1인 €15꼴)가 저렴합니다.',
+      hotel:{ name:'ANFITEATRO ROMANO', stay:'세비야', tel:'+34955996704', telFmt:'+34 955 99 67 04', map:'https://www.google.com/maps/search/?api=1&query=Hotel+Anfiteatro+Romano+Seville+Spain' },
       maps:[{l:'지도 열기 — 론다 누에보 다리', u:'https://www.google.com/maps/search/?api=1&query=Puente+Nuevo+Ronda'},
             {l:'세비야 대성당', u:'https://www.google.com/maps/search/?api=1&query=Seville+Cathedral'},
             {l:'세비야', u:'https://www.google.com/maps/search/?api=1&query=Seville%2C+Spain'}] },
@@ -806,6 +837,7 @@
       move:'세비야→리스본 4.5h · 리스본→호카곶 1h · 호카곶→파티마 1.5h',
       wx:'리스본·카보다로카 8~15°C (대서양 바닷바람 매우 강함 — 후드·모자) · 파티마 3~13°C (리스본보다 4~5°C 낮고 겨울비 잦음 — 접이식 우산 필수)',
       note:'파스테이스 드 벨렝은 12/31 19:00 조기 마감. 리스본 벨렘·로시우 7곳은 〈지도/맛집〉 탭 참고.',
+      hotel:{ name:'FLAG CASA DAS IRMAS DOMINICANAS', stay:'파티마', tel:'+351936665123', telFmt:'+351 936 665 123', map:'https://www.google.com/maps/search/?api=1&query=Flag+Casa+das+Irmas+Dominicanas+Fatima+Portugal' },
       maps:[{l:'지도 열기 — 벨렘 탑', u:'https://www.google.com/maps/search/?api=1&query=Belem+Tower+Lisbon'},
             {l:'카보다로카', u:'https://www.google.com/maps/search/?api=1&query=Cabo+da+Roca%2C+Portugal'},
             {l:'파티마', u:'https://www.google.com/maps/search/?api=1&query=Fatima%2C+Portugal'}] },
@@ -814,30 +846,31 @@
       short:'톨레도 외관 관람 → 마드리드 광장·프라도 외관',
       bullets:[
         '새해 첫날 <b>톨레도</b>: 대성당(외관) · 산토 토메 교회(외관) — 신정 휴관으로 외관 위주',
-        '<b>마드리드</b>: 마요르 광장 · 솔 광장 · 프라도 미술관(신정 휴관 외관)'
+        '<b>마드리드</b>: 마요르 광장 · 솔 광장 · <b>프라도 미술관(휴관 → 외관 관람)</b>'
       ],
       meal:'조 호텔식 · 중 현지식 · 석 호텔식(마드리드)',
       free:'',
       opt:'톨레도 미니열차 €40 (조건부) · 마드리드 야간 연장투어 €70 (조건부)',
       move:'전용버스 파티마→톨레도 5h · 톨레도→마드리드 1h',
       wx:'1~11°C — 내륙 고원, 일정 중 가장 추운 구간 · 보온 이너 권장',
-      note:'1/1 신정 — 대부분 상점 휴무 · 대성당·프라도 미술관은 외관 관람.',
+      note:'1/1 신정 — 대부분 상점 휴무 · 프라도 미술관은 휴관으로 외관 관람, 톨레도 대성당·산토 토메 교회도 외관.',
+      hotel:{ name:'ALCALA PLAZA', stay:'마드리드', tel:'+34918783400', telFmt:'+34 918 78 34 00', map:'https://www.google.com/maps/search/?api=1&query=Hotel+Alcala+Plaza+Madrid+Spain' },
       maps:[{l:'지도 열기 — 톨레도', u:'https://www.google.com/maps/search/?api=1&query=Toledo%2C+Spain'},
             {l:'마드리드 마요르 광장', u:'https://www.google.com/maps/search/?api=1&query=Plaza+Mayor+Madrid'}] },
 
     { day:8, md:'01/02', dow:'토', city:'마드리드 → 아부다비',
-      short:'09:45 EY102 → 19:35 아부다비 · 22:00 EY822',
+      short:'호텔 도시락 픽업 → 09:45 EY102 → 19:35 아부다비 · 22:00 EY822',
       bullets:[
-        '조식 후 마드리드 바라하스 공항 이동',
+        '호텔 도시락 픽업 후 마드리드 바라하스 공항 이동',
         '09:45 마드리드 출발 (EY102) → 19:35 아부다비 도착',
         '22:00 아부다비 출발 (EY822)'
       ],
-      meal:'조 호텔식 · 중·석 기내식 (기내박)',
+      meal:'조 호텔 도시락(픽업) · 중·석 기내식 (기내박)',
       free:'',
       opt:'',
-      move:'항공 EY102 약 6시간 40분 · EY822 약 8시간 20분',
+      move:'항공 EY102 약 6시간 45분 · EY822 약 8시간 25분',
       wx:'1~11°C (마드리드 아침)',
-      note:'',
+      note:'호텔 도시락 픽업 후 공항 이동 — 09:45 EY102 마드리드 출발.',
       maps:[{l:'지도 열기 — 마드리드 바라하스 공항', u:'https://www.google.com/maps/search/?api=1&query=Adolfo+Suarez+Madrid-Barajas+Airport'}] },
 
     { day:9, md:'01/03', dow:'일', city:'인천',
@@ -1476,6 +1509,15 @@
     if (d.wx) h += '<div class="dm wx"><b>날씨</b><span>' + d.wx + '</span></div>';
     h += '</div>';
     if (d.note) h += '<div class="dnote">※ ' + d.note + '</div>';
+    if (d.hotel) {
+      h += '<div class="dhotel">' +
+        '<div class="dh-top"><span class="dh-k">🏨 숙소</span><b class="dh-name">' + esc(d.hotel.name) + '</b></div>' +
+        '<div class="dh-links">' +
+          '<a class="dh-link" href="' + esc(d.hotel.map) + '" target="_blank" rel="noopener" aria-label="' + esc(d.hotel.name) + ' 지도 열기">지도 ↗</a>' +
+          '<a class="dh-link tel" href="tel:' + esc(d.hotel.tel) + '" aria-label="' + esc(d.hotel.name) + ' 전화 ' + esc(d.hotel.telFmt) + '">📞 전화 ' + esc(d.hotel.telFmt) + '</a>' +
+        '</div>' +
+      '</div>';
+    }
     if (d.maps && d.maps.length) {
       h += '<div class="dmap">';
       for (var i = 0; i < d.maps.length; i++) {
@@ -1504,6 +1546,26 @@
         '</button>' +
         dayBodyHtml(d) +
       '</article>';
+    }
+    host.innerHTML = html;
+  }
+  function renderHotels(){
+    var host = document.getElementById('hotelList');
+    if (!host) return;
+    var html = '';
+    for (var i = 0; i < SCHEDULE.length; i++) {
+      var d = SCHEDULE[i]; if (!d.hotel) continue;
+      html += '<div class="hrow" data-hotel="' + d.day + '">' +
+        '<div class="hmain">' +
+          '<span class="hday">Day ' + d.day + ' · ' + d.md + '(' + d.dow + ') · ' + esc(d.hotel.stay) + '</span>' +
+          '<span class="hname">' + esc(d.hotel.name) + '</span>' +
+          '<span class="hcity">' + esc(d.hotel.telFmt) + '</span>' +
+        '</div>' +
+        '<div class="hlinks">' +
+          '<a class="dh-link" href="' + esc(d.hotel.map) + '" target="_blank" rel="noopener" aria-label="' + esc(d.hotel.name) + ' 지도 열기">지도 ↗</a>' +
+          '<a class="dh-link tel" href="tel:' + esc(d.hotel.tel) + '" aria-label="' + esc(d.hotel.name) + ' 전화 ' + esc(d.hotel.telFmt) + '">📞 전화</a>' +
+        '</div>' +
+      '</div>';
     }
     host.innerHTML = html;
   }
@@ -1719,6 +1781,7 @@
   switchTab(TAB_NAMES.indexOf(qtab) >= 0 ? qtab : 'schedule', { keepScroll: true });
   render();
   renderTimeline();
+  renderHotels();
   renderEuro();
 
   if (phase.kind === 'during') {
@@ -1730,7 +1793,7 @@
 
   window.__packing = { get S(){ return S; }, stats: stats, save: save };
   window.__spain = {
-    version: '2026-12-24-all-in-one',
+    version: '2026-12-24-all-in-one-hotel',
     DATA_ASOF: DATA_ASOF,
     ROUTE_URL: ROUTE_URL,
     get phase(){ return phase; },
