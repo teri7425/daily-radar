@@ -656,6 +656,41 @@ a.brow:focus-visible{outline:2px solid var(--em); outline-offset:-2px}
   @keyframes up{from{transform:translate(-50%,16px); opacity:.4} to{transform:translate(-50%,0); opacity:1}}
   .floorgrid{display:grid; grid-template-columns:1fr 1fr; gap:0 22px}
 }
+/* ── 5F 밸류+기술 동시 충족 (valuation-lab/data/vt-signals.json 단일 원본) ── */
+.vtcard{border:1px solid rgba(52,224,161,.36); border-radius:14px; background:linear-gradient(180deg, rgba(52,224,161,.10), rgba(52,224,161,.02)); padding:12px 12px 11px; margin-top:10px}
+.vtcard .vth{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px}
+.vtcard .vth h3{margin:0; font-size:13.5px; font-weight:700; letter-spacing:-.01em; color:var(--ink); display:flex; align-items:center; gap:6px; min-width:0}
+.vtcard .vth .cnt{font-family:var(--mono); font-size:10.5px; font-weight:700; color:var(--em); border:1px solid rgba(52,224,161,.4); background:rgba(52,224,161,.1); border-radius:999px; padding:2px 8px; white-space:nowrap}
+.vtcard .vth .asofm{margin-left:auto; font-family:var(--mono); font-size:9.5px; color:var(--muted); white-space:nowrap}
+.vtcard .vtnote{margin:0 0 7px; font-size:10.8px; line-height:1.5; color:#8FA5B2; word-break:keep-all}
+.vtsum{display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin:7px 0 8px}
+.vtstat{background:rgba(255,255,255,.03); border:1px solid var(--line2); border-radius:10px; padding:6px 7px; min-width:0}
+.vtstat .k{font-size:9.2px; color:var(--muted); line-height:1.3}
+.vtstat b{display:block; font-family:var(--mono); font-size:16px; line-height:1.25; letter-spacing:-.02em; color:var(--ink); font-weight:700}
+.vtstat b small{font-family:var(--sans); font-size:9px; font-weight:600; color:var(--muted); margin-left:1px}
+.vtstat.big{border-color:rgba(52,224,161,.36); background:rgba(52,224,161,.08)}
+.vtstat.big b{color:var(--em)}
+.vtlist{display:flex; flex-direction:column; gap:6px}
+.vtrow{display:block; width:100%; text-align:left; color:inherit; font-family:inherit; background:rgba(11,16,22,.45); border:1px solid var(--line2); border-radius:10px; padding:8px 9px; min-width:0}
+.vtrow .r1{display:flex; align-items:center; gap:5px; flex-wrap:wrap; min-width:0}
+.vtrow .nm{font-size:12.4px; font-weight:700; color:var(--ink)}
+.vtrow .tk{font-family:var(--mono); font-size:9.5px; color:var(--muted)}
+.vtrow .val{margin-left:auto; font-size:10px; font-weight:700; color:var(--em); border:1px solid rgba(52,224,161,.35); background:rgba(52,224,161,.08); border-radius:7px; padding:1px 6px; white-space:normal; text-align:right}
+.vtrow .t2{margin-top:4px; font-size:11px; font-weight:700; color:var(--em2); line-height:1.45; word-break:keep-all}
+.vtrow .t3{margin-top:2px; font-size:10px; color:var(--muted); line-height:1.45; word-break:keep-all}
+.vtrow .t4{margin-top:2px; font-size:10px; color:var(--dim); line-height:1.45; word-break:keep-all}
+.vtwait{margin-top:8px; border:1px solid var(--line2); border-radius:10px; background:rgba(11,16,22,.35); padding:0 9px}
+.vtwait summary{min-height:40px; display:flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:var(--ink2); cursor:pointer; list-style:none}
+.vtwait summary::-webkit-details-marker{display:none}
+.vtwait summary::after{content:"▾"; margin-left:auto; font-size:8px; color:var(--dim)}
+.vtwait[open] summary::after{content:"▴"}
+.vtwait .wt{font-size:10px; font-weight:700; color:var(--amber); margin:6px 0 2px}
+.vtwait .wt.dn{color:var(--muted)}
+.vtwait .wt span{font-weight:600; color:var(--dim); margin-left:4px}
+.vtwait .wrow{display:flex; flex-wrap:wrap; justify-content:space-between; gap:1px 8px; padding:5px 0; border-top:1px dashed var(--line2); font-size:10px; color:var(--ink2); line-height:1.45; word-break:keep-all}
+.vtwait .wrow b{color:var(--ink); font-weight:700}
+.vtfoot{margin:7px 0 0; font-size:9.8px; color:var(--dim); line-height:1.5; word-break:keep-all}
+.vtcard .rtry{margin-top:5px; font-family:inherit; font-size:10.5px; font-weight:700; color:var(--em); background:rgba(52,224,161,.08); border:1px solid rgba(52,224,161,.35); border-radius:8px; padding:4px 9px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
 </style>
 </head>
@@ -879,7 +914,7 @@ var SEED = {
 /* ── 상태 ─────────────────────────────── */
 var state = {
   floor:"f6", data:null, feed:null, audit:null,
-  ideas:null, mag:null, trend:null, eb:null, qt:null, qtRaw:"",
+  ideas:null, mag:null, trend:null, eb:null, vt:null, vtErr:null, qt:null, qtRaw:"",
   sync:"connecting", lastRaw:"", openId:null, panel:null, doneOpen:false, streamAlive:false, streamRetry:0, streamCtrl:null, reloadTimer:null
 };
 
@@ -1106,6 +1141,68 @@ function invChecks(it){
   }
   return INV_FB.checks;
 }
+function vtRowHTML(x){
+  var t = x.tech || {}, wk = (t.weekly && t.weekly.label) || "", mo = (t.monthly && t.monthly.label) || "";
+  var r3 = [wk, mo].filter(Boolean).join(" · ");
+  var vol = (t.volX != null) ? (" · 거래량 " + Number(t.volX).toFixed(1) + "x") : "";
+  return "<div class=\"vtrow\"><div class=\"r1\">"
+    + "<span class=\"nm\">" + esc(x.name || x.key) + "</span>"
+    + "<span class=\"tk\">" + esc(x.key) + (x.market ? " · " + esc(x.market) : "") + "</span>"
+    + "<span class=\"val\">" + esc(x.valLabel || "") + "</span></div>"
+    + "<div class=\"t2\">" + esc(t.label || x.techLabel || "") + "</div>"
+    + (r3 ? "<div class=\"t3\">" + esc(r3) + "</div>" : "")
+    + "<div class=\"t4\">" + (x.flowLabel ? esc(x.flowLabel) + " · " : "")
+    + "<span class=\"mono\">일봉 " + esc(x.techDate || "—") + "</span>" + esc(vol) + "</div></div>";
+}
+function vtWaitRowHTML(x){
+  return "<div class=\"wrow\"><span><b>" + esc(x.name || x.key) + "</b> <span class=\"mono\">" + esc(x.key) + "</span> · " + esc(x.valLabel || "") + "</span>"
+    + "<span>" + esc(x.techLabel || "") + "</span></div>";
+}
+/* 5F — 밸류+기술 동시 충족: valuation-lab/data/vt-signals.json 단일 원본을 그대로 렌더링만 한다 */
+function vtSignalsHTML(){
+  var h = [], d = state.vt, i;
+  h.push("<section class=\"vtcard\" id=\"sec-vt\">");
+  if(!d){
+    h.push("<div class=\"vth\"><h3>밸류+기술 동시 충족</h3><span class=\"asofm\">기준일 " + esc(String(PAGE_ASOF || "").replace(/-/g, ".")) + "</span></div>");
+    h.push("<p class=\"vtnote\">" + (state.vtErr ? "밸류+기술 신호(vt-signals.json)를 불러오지 못했어요. 잠시 후 다시 열어 주세요." : "밸류+기술 신호(vt-signals.json)를 불러오는 중…") + "</p>");
+    if(state.vtErr) h.push("<button type=\"button\" class=\"rtry\" data-act=\"vt-reload\">다시 불러오기</button>");
+    h.push("</section>");
+    return h.join("");
+  }
+  var m = d.matched || [], w = d.waiting || [], ov = [], dn = [], rule = d.rule || {};
+  for(i = 0; i < w.length; i++) (w[i].state === "overheated" ? ov : dn).push(w[i]);
+  h.push("<div class=\"vth\"><h3>밸류+기술 동시 충족 <span class=\"cnt\">" + m.length + "종</span></h3>"
+    + "<span class=\"asofm\">기준일 " + esc(String(d.valAsOf || "").replace(/-/g, "."))
+    + " · 일봉 KR " + esc(d.krTechDate || "—") + " / US " + esc(d.usTechDate || "—") + "</span></div>");
+  h.push("<p class=\"vtnote\">" + esc(rule.short || ((rule.value || "") + " · " + (rule.tech || ""))) + "</p>");
+  h.push("<div class=\"vtsum\">"
+    + "<div class=\"vtstat big\"><div class=\"k\">밸류+기술 동시 충족</div><b>" + m.length + "<small>종</small></b></div>"
+    + "<div class=\"vtstat\"><div class=\"k\">과열 · 눌림 대기</div><b>" + ov.length + "<small>종</small></b></div>"
+    + "<div class=\"vtstat\"><div class=\"k\">추세 전환 대기</div><b>" + dn.length + "<small>종</small></b></div>"
+    + "</div>");
+  if(!m.length){
+    h.push("<p class=\"vtnote\"><b>오늘 밸류+기술 동시 충족 종목 없음</b> — 밸류만 충족한 대기 후보를 아래에 보여 드립니다.</p>");
+  } else {
+    h.push("<div class=\"vtlist\">");
+    for(i = 0; i < m.length; i++) h.push(vtRowHTML(m[i]));
+    h.push("</div>");
+  }
+  if(w.length){
+    h.push("<details class=\"vtwait\"><summary>눌림·추세 대기 " + w.length + "종 (과열 " + ov.length + " · 추세 " + dn.length + ") — 펼쳐 보기</summary>");
+    if(ov.length){
+      h.push("<div class=\"wt\">과열 · 눌림 대기<span>RSI≥70 또는 Stoch K≥80</span></div>");
+      for(i = 0; i < ov.length; i++) h.push(vtWaitRowHTML(ov[i]));
+    }
+    if(dn.length){
+      h.push("<div class=\"wt dn\">추세 전환 대기<span>일봉 반등 확인 전</span></div>");
+      for(i = 0; i < dn.length; i++) h.push(vtWaitRowHTML(dn[i]));
+    }
+    h.push("</details>");
+  }
+  h.push("<p class=\"vtfoot\">단일 원본 <b>vt-signals.json</b> (valuation-lab) · " + esc(rule.waiting || "") + " 주봉·월봉과 수급은 참고 표시입니다.</p>");
+  h.push("</section>");
+  return h.join("");
+}
 function investHTML(){
   var it = feedItem("invest-radar");
   var text = invText(it);
@@ -1115,6 +1212,7 @@ function investHTML(){
   var asof = (it && it.detail && it.detail.asOf) ? String(it.detail.asOf) : "2026-12-14 07:00 · 12/11 한·미 종가(주말 휴장) · 12/13~14 보도";
   if(!summary) summary = "한국은 12/11 종가(코스피 5,064.32 · −5.36%)에 야간선물 +1.99%가 더해진 채 월요일을 엽니다. 미국은 S&P500 7,066.17(+0.28%)·나스닥 23,587.96(+1.09%)·SOX +4.24%로 반도체가 끌었고, 원유는 4개월 최저(WTI 77.20 · 브렌트 84.77)로 밀렸습니다. 비트코인은 업비트 64,605,000원(+0.34%), 공포탐욕 7(극단적 공포)입니다.";
   var checks = invChecks(it), h = [], i, j;
+  h.push(vtSignalsHTML());
   h.push(sechead("투자부 데일리 — 한국 · 미국 · 원자재 · 비트코인", it ? "투자 레이더 " + esc(it.time) : "내장 기준값", "sec-invest"));
   h.push('<p class="ifoot" style="margin:-3px 0 9px">기준 · '+esc(asof)+'</p>');
   h.push('<article class="feed">');
@@ -2613,6 +2711,7 @@ document.addEventListener("click", function(e){
     else if(kind==="undo") undo(id);
     else if(kind==="savememo") saveMemo(id);
     else if(kind==="close") closeSheet();
+    else if(kind==="vt-reload"){ state.vtErr = null; state.vt = null; render(); loadVTSignals(); }
     return;
   }
   if(t.closest && t.closest("[data-close]")){ closeSheet(); }
@@ -2739,6 +2838,14 @@ function loadEconomyBrief(){
     if(state.floor==="f5") render();
   });
 }
+/* 5F — 밸류+기술 동시 충족 신호 실시간 로드 (단일 원본) */
+function loadVTSignals(){
+  jsonGet("../valuation-lab/data/vt-signals.json").then(function(d){
+    if(d && typeof d === "object" && d.matched && d.waiting){ state.vt = d; state.vtErr = null; }
+    else { state.vt = null; state.vtErr = "불러오기 실패"; }
+    if(state.floor==="f5") render();
+  });
+}
 (function init(){
   state.data = normalize(null);
   render();
@@ -2752,6 +2859,7 @@ function loadEconomyBrief(){
   loadMagazine();
   loadTrendIdeas();
   loadEconomyBrief();
+  loadVTSignals();
 })();
 </script>
 </body>
