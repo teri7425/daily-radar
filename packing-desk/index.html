@@ -141,6 +141,25 @@
   .sp-flag{display:inline-block;font-size:10.5px;font-weight:800;color:var(--amber);border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.1);border-radius:5px;padding:1px 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
   .citychips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
   .cchip{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:800;color:var(--text);background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:8px 11px;text-decoration:none;line-height:1.2}
+  /* maps: section jump · compact added blocks (2026-12-24) */
+  .mjump{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+  .mjump a{display:inline-flex;align-items:center;gap:2px;font-size:11.5px;font-weight:800;color:var(--green-txt);background:var(--green-soft);border:1px solid var(--green-line);border-radius:999px;padding:6px 9px;text-decoration:none;line-height:1.2;white-space:nowrap}
+  .mblock{scroll-margin-top:10px}
+  .mcard{margin-top:7px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:3px 11px 6px}
+  .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:6px}
+  .mgrid a{display:flex;align-items:center;min-height:38px;padding:7px 9px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line-2);color:var(--text);font-size:12px;font-weight:800;text-decoration:none;line-height:1.3;word-break:keep-all;letter-spacing:-.01em}
+  .mgrid a:active{background:var(--green-soft);border-color:var(--green-line)}
+  .mday{margin-top:7px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:8px 9px 9px}
+  .mday-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;font-size:12.5px;font-weight:900;color:var(--text);letter-spacing:-.01em;line-height:1.35}
+  .mday-h .mdn{font-family:var(--mono);font-size:10.5px;font-weight:800;color:var(--green-txt);background:var(--green-soft);border:1px solid var(--green-line);border-radius:6px;padding:1px 5px;white-space:nowrap}
+  .mday-h .mdc{color:var(--muted);font-weight:700;font-size:11px}
+  .mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .mrow:last-child{border-bottom:0}
+  .mrow .mt{min-width:0}
+  .mrow .mt b{display:block;font-size:13px;font-weight:900;color:var(--text);line-height:1.3;word-break:keep-all}
+  .mrow .mt span{display:block;font-size:11px;color:var(--muted);font-weight:700;line-height:1.45;margin-top:1px;word-break:keep-all}
+  .mrow .mt span em{font-style:normal;color:var(--amber);font-weight:800}
+  .mrow .go{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:7px 10px;border-radius:9px;background:var(--green-txt);color:#04140d;font-size:11.5px;font-weight:900;text-decoration:none;white-space:nowrap}
 
   /* guide tab */
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:8px}
@@ -376,7 +395,13 @@
 
   <!-- ============ 2. 지도/맛집 ============ -->
   <section class="panel" id="panel-maps" hidden>
-    <div class="route-card">
+    <nav class="mjump" aria-label="지도 섹션 바로가기">
+      <a href="#map-top">🗺️ 전체/맛집</a>
+      <a href="#map-hotels">🏨 호텔/마트</a>
+      <a href="#map-sights">📍 관광지</a>
+      <a href="#map-airports">✈️ 공항/도시</a>
+    </nav>
+    <div class="route-card mblock" id="map-top">
       <div class="rc-k">ALL ROUTE · 12 경유지</div>
       <div class="rc-title">바르셀로나 → 몬세라트 → 시체스 → 발렌시아 → 그라나다 → 론다 → 세비야 → 리스본 → 카보다로카 → 파티마 → 톨레도 → 마드리드</div>
       <a class="btn-map big" href="https://www.google.com/maps/dir/?api=1&amp;origin=Barcelona%2C%20Spain&amp;destination=Madrid%2C%20Spain&amp;waypoints=Montserrat%2C%20Spain%7CSitges%2C%20Spain%7CValencia%2C%20Spain%7CGranada%2C%20Spain%7CRonda%2C%20Spain%7CSeville%2C%20Spain%7CLisbon%2C%20Portugal%7CCabo%20da%20Roca%2C%20Portugal%7CFatima%2C%20Portugal%7CToledo%2C%20Spain" target="_blank" rel="noopener">🗺️ 전체 10도시 루트 지도 열기 ↗</a>
@@ -478,7 +503,92 @@
     </div>
     <p class="warn">※ 파스테이스 드 벨렝은 12/31 <b>19:00 조기 마감</b>(평소 21시) · 타임아웃 마켓도 저녁 조기 마감 가능.</p>
 
-    <h2 class="sec-h">주요 도시 빠른 지도 <small>12곳 · 탭하면 Google Maps</small></h2>
+    <h2 class="sec-h mblock" id="map-hotels">🏨 확정 호텔 6박 &amp; 주변 편의·쇼핑 <small>일정 탭과 같은 확정 숙소 · 탭하면 Google Maps</small></h2>
+    <div class="mcard" id="mapHotels"></div>
+    <div class="mcard" id="mapNearby" aria-label="호텔 주변 편의·쇼핑">
+      <div class="mrow">
+        <div class="mt"><b>Baricentro 쇼핑몰</b><span>12/27 바르셀로나 호텔 도보권 · <em>일요일 휴무 주의</em></span></div>
+        <a class="go" href="https://www.google.com/maps/search/?api=1&amp;query=Baricentro+Barbera+del+Valles+Spain" target="_blank" rel="noopener" aria-label="Baricentro 쇼핑몰 지도 열기">지도 ↗</a>
+      </div>
+      <div class="mrow">
+        <div class="mt"><b>이탈리카 유적지</b><span>12/30 세비야 호텔 바로 앞</span></div>
+        <a class="go" href="https://www.google.com/maps/search/?api=1&amp;query=Conjunto+Arqueologico+de+Italica+Santiponce+Spain" target="_blank" rel="noopener" aria-label="이탈리카 유적지 지도 열기">지도 ↗</a>
+      </div>
+      <div class="mrow">
+        <div class="mt"><b>Lidl 마트</b><span>1/1 마드리드 호텔 도보 1분(60m)</span></div>
+        <a class="go" href="https://www.google.com/maps/search/?api=1&amp;query=Lidl+Alcala+de+Henares+La+Dehesa+Spain" target="_blank" rel="noopener" aria-label="Lidl 마트 지도 열기">지도 ↗</a>
+      </div>
+      <div class="mrow">
+        <div class="mt"><b>La Dehesa 쇼핑몰</b><span>1/1 마드리드 호텔 바로 옆 · <em>신정 휴무 주의</em></span></div>
+        <a class="go" href="https://www.google.com/maps/search/?api=1&amp;query=Centro+Comercial+La+Dehesa+Alcala+de+Henares+Spain" target="_blank" rel="noopener" aria-label="La Dehesa 쇼핑몰 지도 열기">지도 ↗</a>
+      </div>
+    </div>
+
+    <h2 class="sec-h mblock" id="map-sights">📍 일정상 주요 관광지 전체 <small>25곳 · Day별 묶음 · 탭하면 Google Maps</small></h2>
+    <div class="mday">
+      <div class="mday-h"><span class="mdn">Day 2</span>12/27(일) <span class="mdc">바르셀로나</span></div>
+      <div class="mgrid">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Sagrada+Familia+Barcelona" target="_blank" rel="noopener">성가족성당</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Park+Guell+Barcelona" target="_blank" rel="noopener">구엘공원</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Casa+Mila+Barcelona" target="_blank" rel="noopener">카사밀라</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=La+Rambla+Barcelona" target="_blank" rel="noopener">람블라스 거리</a>
+      </div>
+    </div>
+    <div class="mday">
+      <div class="mday-h"><span class="mdn">Day 3</span>12/28(월) <span class="mdc">몬세라트 · 시체스</span></div>
+      <div class="mgrid">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Montserrat+Abbey+Spain" target="_blank" rel="noopener">몬세라트 수도원</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Sitges+Beach+Spain" target="_blank" rel="noopener">시체스 해변</a>
+      </div>
+    </div>
+    <div class="mday">
+      <div class="mday-h"><span class="mdn">Day 4</span>12/29(화) <span class="mdc">그라나다</span></div>
+      <div class="mgrid">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Alhambra+Granada" target="_blank" rel="noopener">알함브라 궁전</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Generalife+Granada" target="_blank" rel="noopener">헤네랄리페 정원</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Albaicin+Granada" target="_blank" rel="noopener">알바이신 지구</a>
+      </div>
+    </div>
+    <div class="mday">
+      <div class="mday-h"><span class="mdn">Day 5</span>12/30(수) <span class="mdc">론다 · 세비야</span></div>
+      <div class="mgrid">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Puente+Nuevo+Ronda" target="_blank" rel="noopener">누에보 다리</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Plaza+de+Toros+de+Ronda" target="_blank" rel="noopener">론다 투우장</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Seville+Cathedral" target="_blank" rel="noopener">세비야 대성당</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Plaza+de+Espa%C3%B1a+Seville" target="_blank" rel="noopener">스페인 광장</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Torre+del+Oro+Seville" target="_blank" rel="noopener">황금의 탑</a>
+      </div>
+    </div>
+    <div class="mday">
+      <div class="mday-h"><span class="mdn">Day 6</span>12/31(목) <span class="mdc">리스본 · 카보다로카 · 파티마</span></div>
+      <div class="mgrid">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Rossio+Square+Lisbon" target="_blank" rel="noopener">로시우 광장</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Jer%C3%B3nimos+Monastery+Lisbon" target="_blank" rel="noopener">제로니모스 수도원</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Bel%C3%A9m+Tower+Lisbon" target="_blank" rel="noopener">벨렘 탑</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Cabo+da+Roca+Portugal" target="_blank" rel="noopener">카보다로카</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Sanctuary+of+F%C3%A1tima+Portugal" target="_blank" rel="noopener">파티마 대성당</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Basilica+of+the+Most+Holy+Trinity+Fatima" target="_blank" rel="noopener">삼위일체 성당</a>
+      </div>
+    </div>
+    <div class="mday">
+      <div class="mday-h"><span class="mdn">Day 7</span>01/01(금) <span class="mdc">톨레도 · 마드리드</span></div>
+      <div class="mgrid">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Toledo+Cathedral" target="_blank" rel="noopener">톨레도 대성당</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Iglesia+de+Santo+Tom%C3%A9+Toledo" target="_blank" rel="noopener">산토토메 교회</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Plaza+Mayor+Madrid" target="_blank" rel="noopener">마요르 광장</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Puerta+del+Sol+Madrid" target="_blank" rel="noopener">푸에르타 델 솔</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Museo+del+Prado+Madrid" target="_blank" rel="noopener">프라도 미술관 <span style="font-size:10.5px;color:var(--muted);font-weight:700;margin-left:3px">외관</span></a>
+      </div>
+    </div>
+
+    <h2 class="sec-h mblock" id="map-airports">✈️ 공항 3곳 빠른 지도 <small>탭하면 Google Maps</small></h2>
+    <div class="mgrid">
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Incheon+International+Airport+Terminal+1" target="_blank" rel="noopener">✈️ 인천국제공항 T1</a>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Zayed+International+Airport+Abu+Dhabi" target="_blank" rel="noopener">✈️ 아부다비 자예드 국제공항</a>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Adolfo+Suarez+Madrid-Barajas+Airport" target="_blank" rel="noopener">✈️ 마드리드 바라하스 공항</a>
+    </div>
+
+    <h2 class="sec-h mblock" id="map-cities">주요 도시 빠른 지도 <small>12곳 · 탭하면 Google Maps</small></h2>
     <div class="citychips">
       <a class="cchip" href="https://www.google.com/maps/search/?api=1&amp;query=Barcelona%2C%20Spain" target="_blank" rel="noopener">📍 바르셀로나</a>
       <a class="cchip" href="https://www.google.com/maps/search/?api=1&amp;query=Montserrat%2C%20Spain" target="_blank" rel="noopener">📍 몬세라트</a>
@@ -493,7 +603,7 @@
       <a class="cchip" href="https://www.google.com/maps/search/?api=1&amp;query=Toledo%2C%20Spain" target="_blank" rel="noopener">📍 톨레도</a>
       <a class="cchip" href="https://www.google.com/maps/search/?api=1&amp;query=Madrid%2C%20Spain" target="_blank" rel="noopener">📍 마드리드</a>
     </div>
-    <p class="src">평점·영업시간: 2026-12-14 구글 지도 기준 · 출처: 여행 가이드 v3 · 기준일 2026-12-24</p>
+    <p class="src">평점·영업시간: 2026-12-14 구글 지도 기준 · 출처: 여행 가이드 v3 · 호텔·주변·관광지·공항 링크: 확정 일정(2026-12-24) · 기준일 2026-12-24</p>
   </section>
 
   <!-- ============ 3. 준비물 (기존 Packing Desk 100% 보존) ============ -->
@@ -1569,6 +1679,27 @@
     }
     host.innerHTML = html;
   }
+  /* 지도/맛집 탭의 호텔 6박 — SCHEDULE.hotel 단일 소스 재사용 */
+  function renderMapHotels(){
+    var host = document.getElementById('mapHotels');
+    if (!host) return;
+    var html = '';
+    for (var i = 0; i < SCHEDULE.length; i++) {
+      var d = SCHEDULE[i]; if (!d.hotel) continue;
+      html += '<div class="hrow" data-mhotel="' + d.day + '">' +
+        '<div class="hmain">' +
+          '<span class="hday">Day ' + d.day + ' · ' + d.md + '(' + d.dow + ') · ' + esc(d.hotel.stay) + '</span>' +
+          '<span class="hname">' + esc(d.hotel.name) + '</span>' +
+          '<span class="hcity">' + esc(d.hotel.telFmt) + '</span>' +
+        '</div>' +
+        '<div class="hlinks">' +
+          '<a class="dh-link" href="' + esc(d.hotel.map) + '" target="_blank" rel="noopener" aria-label="' + esc(d.hotel.name) + ' 지도 열기">지도 ↗</a>' +
+          '<a class="dh-link tel" href="tel:' + esc(d.hotel.tel) + '" aria-label="' + esc(d.hotel.name) + ' 전화 ' + esc(d.hotel.telFmt) + '">📞 전화</a>' +
+        '</div>' +
+      '</div>';
+    }
+    host.innerHTML = html;
+  }
   function setPhase(){
     phase = computePhase(currentToday());
     var el = document.getElementById('hdPhase');
@@ -1782,6 +1913,7 @@
   render();
   renderTimeline();
   renderHotels();
+  renderMapHotels();
   renderEuro();
 
   if (phase.kind === 'during') {
