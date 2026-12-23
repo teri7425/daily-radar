@@ -54,6 +54,29 @@
   .chip.on{border-color:var(--green-line);background:var(--green-soft);color:var(--green-txt)}
   .chip.sm{padding:6px 10px;font-size:12px}
 
+  /* guide card */
+  .guide{margin-top:8px;background:var(--panel);border:1px solid var(--green-line);border-radius:14px;padding:11px 12px}
+  .guide-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+  .guide-hd b{font-size:14px;font-weight:900;color:var(--green-txt)}
+  .guide-hd span{font-size:11.5px;color:var(--muted)}
+  .guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gbox{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 9px}
+  .gbox .gl{font-size:11px;font-weight:800;color:var(--green-txt);margin-bottom:2px}
+  .gbox .gv{font-size:12.5px;font-weight:800;color:var(--text);line-height:1.35}
+  .gbox .gs{font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px}
+  .guide details{margin-top:8px;border-top:1px solid var(--line);padding-top:7px}
+  .guide summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--green-txt);list-style:none;display:flex;align-items:center;justify-content:space-between}
+  .guide summary::-webkit-details-marker{display:none}
+  .guide summary::after{content:"펼치기 ▾";font-size:11px;color:var(--muted);font-weight:700}
+  .guide details[open] summary::after{content:"접기 ▴"}
+  .gd-sec{margin-top:8px;font-size:12px;color:var(--text-2);line-height:1.55}
+  .gd-sec h4{margin:8px 0 3px;font-size:11.5px;font-weight:800;color:var(--green-txt)}
+  .gd-sec ul{margin:0;padding-left:16px}
+  .gd-sec li{margin:2px 0}
+  .gd-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:3px}
+  .gd-tbl td{padding:3px 0;border-bottom:1px solid var(--line)}
+  .gd-tbl td:last-child{text-align:right;font-family:var(--mono);color:var(--text)}
+
   /* group grid */
   .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
   .gtile{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 8px 7px;text-align:left;cursor:pointer;min-height:60px}
@@ -156,6 +179,69 @@
     </div>
   </section>
 
+  <section class="guide" aria-label="인솔자 안내">
+    <div class="guide-hd">
+      <b>인솔자 안내</b>
+      <span>참좋은여행 이윤경 · 010-4602-1959</span>
+    </div>
+    <div class="guide-grid">
+      <div class="gbox">
+        <div class="gl">미팅</div>
+        <div class="gv">12/26(토) 15:00<br>인천 T1 3층 J카운터</div>
+        <div class="gs">에티하드 근처 · 홈페이지 안내와 다름</div>
+      </div>
+      <div class="gbox">
+        <div class="gl">무료 수하물</div>
+        <div class="gv">위탁 30kg · 기내 7kg</div>
+        <div class="gs">위탁은 바르셀로나 도착 후 수령</div>
+      </div>
+      <div class="gbox">
+        <div class="gl">개인 수신기</div>
+        <div class="gv">3.5파이 유선 이어폰</div>
+        <div class="gs">1인 1개 · C타입 충전 · 파손 10만원</div>
+      </div>
+      <div class="gbox">
+        <div class="gl">현지 경비 (1인)</div>
+        <div class="gv">공동 €90 + 옵션 €420</div>
+        <div class="gs">전부 진행 시 €510 · 3인 최대 €1,530</div>
+      </div>
+    </div>
+    <details>
+      <summary>항공편·옵션투어·주의사항 보기</summary>
+      <div class="gd-sec">
+        <h4>항공 일정 (에티하드)</h4>
+        <ul>
+          <li>12/26 EY823 인천 18:00 → 아부다비 23:15 (10h 30m)</li>
+          <li>12/27 EY111 아부다비 02:35 → 바르셀로나 06:55 (7h 30m)</li>
+          <li>01/02 EY102 마드리드 09:45 → 아부다비 19:35 (6h 40m)</li>
+          <li>01/03 EY822 아부다비 22:00 → 인천 11:30 (8h 20m)</li>
+        </ul>
+        <h4>옵션투어 가격 (1인)</h4>
+        <table class="gd-tbl">
+          <tr><td>플라멩코</td><td>€80</td></tr>
+          <tr><td>톨레도 미니열차</td><td>€40</td></tr>
+          <tr><td>마드리드 or 바르셀로나 연장투어</td><td>€70</td></tr>
+          <tr><td>리스본 툭툭</td><td>€60</td></tr>
+          <tr><td>세비야 마차</td><td>€60</td></tr>
+          <tr><td>그라나다 연장투어</td><td>€60</td></tr>
+          <tr><td>몬세라트 케이블카 or 산악열차</td><td>€50</td></tr>
+          <tr><td><b>전체 합계 (공동경비 €90 별도)</b></td><td><b>€420</b></td></tr>
+        </table>
+        <h4>짐·현지 핵심 주의사항</h4>
+        <ul>
+          <li><b>여권</b> 서명란 자필 서명 필수, 사증 낙서·메모 금지</li>
+          <li><b>기내 필수</b> 보조배터리·수신기·전자담배·노트북·상비약·귀중품·현금</li>
+          <li><b>위탁 필수</b> 100ml 초과 액체·젤류 (중동 경유 액체류 심사 엄격)</li>
+          <li><b>면세 한도</b> $800 · 주류 $400/2병 · 향수 100ml/1병 · 담배 1보루 (최종 도착지 전 개봉 금지)</li>
+          <li><b>전압</b> 스페인·포르투갈 220V(동일) · 아부다비 230V/50Hz</li>
+          <li><b>날씨 (12/19 기준)</b> 바르셀로나 15~9° · 그라나다 13~3° · 세비야 16~4° · 리스본 16~12° · 마드리드 13~4°</li>
+          <li><b>현지</b> 물 포함 음료 모두 유료 · 조식 간단함 · 와이파이 느리거나 유료 많음 · 카톡 evaeva2 (문의 12시 이후)</li>
+          <li><b>쇼핑</b> 마드리드(잡화점) · 톨레도(올리브오일·발사믹) · 바르셀로나(잡화점)</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
   <section class="grid" id="grid" aria-label="그룹"></section>
   <section id="listwrap" aria-live="polite"></section>
 
@@ -185,34 +271,40 @@
     memo: '빨래 없음',
     groups: [
       { id:'docs', name:'돈·서류', items:[
-        { id:'docs-1', name:'여권', qty:1, unit:'개', note:'', tag:'' },
+        { id:'docs-1', name:'여권', qty:1, unit:'개', note:'출국 전 서명란 자필 서명 필수 · 사증 낙서/메모 금지', tag:'기내' },
         { id:'docs-2', name:'항공권/바우처', qty:1, unit:'세트', note:'', tag:'' },
         { id:'docs-3', name:'지갑', qty:1, unit:'개', note:'', tag:'' },
-        { id:'docs-4', name:'카드', qty:1, unit:'장', note:'', tag:'' }
+        { id:'docs-4', name:'카드', qty:1, unit:'장', note:'해외결제 비자/마스터 · 비밀번호 숙지', tag:'기내' },
+        { id:'docs-5', name:'유로 현금', qty:1, unit:'세트', note:'공동경비 €90/인 + 옵션 최대 €420/인 = €510/인 (전액 유로)', tag:'기내' }
       ]},
       { id:'basic', name:'기본 준비물', items:[
         { id:'basic-1', name:'접이식 우산', qty:1, unit:'개', note:'', tag:'' },
-        { id:'basic-2', name:'상비약', qty:1, unit:'세트', note:'', tag:'' },
+        { id:'basic-7', name:'우비', qty:1, unit:'개', note:'안내문 권장 · 우산 대용/강풍 대비', tag:'' },
+        { id:'basic-2', name:'상비약', qty:1, unit:'세트', note:'복용 중인 약·혈압약·멀미약 포함', tag:'기내' },
         { id:'basic-3', name:'목베개', qty:1, unit:'개', note:'', tag:'' },
         { id:'basic-4', name:'볼펜', qty:1, unit:'개', note:'', tag:'' },
         { id:'basic-5', name:'수첩', qty:1, unit:'개', note:'', tag:'' },
-        { id:'basic-6', name:'이심 준비', qty:1, unit:'개', note:'', tag:'' }
+        { id:'basic-6', name:'이심 준비', qty:1, unit:'개', note:'유럽 호텔 와이파이 느림/유료 · 로밍·eSIM 준비', tag:'' },
+        { id:'basic-8', name:'핫팩', qty:5, unit:'개', note:'일교차·호텔 난방 약함 대비 (안내문 권장)', tag:'' },
+        { id:'basic-9', name:'간식·비상식', qty:1, unit:'세트', note:'유럽 조식 매우 간단 · 객실용(컵라면/누룽지 등)', tag:'' },
+        { id:'basic-10', name:'여행용 전기장판', qty:1, unit:'개', note:'추위 많이 타면 준비 (호텔 냉온방 약함)', tag:'선택' },
+        { id:'basic-11', name:'여행용 커피포트', qty:1, unit:'개', note:'없는 호텔 있음 · 필요 시 준비', tag:'선택' }
       ]},
       { id:'tech', name:'전자기기', items:[
         { id:'tech-1', name:'핸드폰', qty:1, unit:'개', note:'', tag:'' },
         { id:'tech-2', name:'핸드폰2', qty:1, unit:'개', note:'', tag:'' },
-        { id:'tech-3', name:'보조배터리', qty:1, unit:'개', note:'', tag:'' },
+        { id:'tech-3', name:'보조배터리', qty:1, unit:'개', note:'위탁 금지(배터리류) · 기내 가방 필수', tag:'기내' },
         { id:'tech-4', name:'충전기', qty:2, unit:'개', note:'', tag:'' },
-        { id:'tech-5', name:'충전케이블', qty:5, unit:'개', note:'', tag:'' },
-        { id:'tech-6', name:'변환 어댑터', qty:1, unit:'개', note:'', tag:'' },
+        { id:'tech-5', name:'충전케이블', qty:5, unit:'개', note:'C타입 포함 — 개인 수신기 충전용', tag:'' },
+        { id:'tech-6', name:'변환 어댑터', qty:1, unit:'개', note:'아부다비 230V/50Hz 충전용 · 스페인/포르투갈 220V', tag:'' },
         { id:'tech-7', name:'워치', qty:1, unit:'개', note:'', tag:'' },
         { id:'tech-8', name:'워치충전기', qty:1, unit:'개', note:'', tag:'' },
         { id:'tech-9', name:'버즈이어폰', qty:1, unit:'개', note:'', tag:'' },
-        { id:'tech-10', name:'일반이어폰', qty:1, unit:'개', note:'', tag:'' },
+        { id:'tech-10', name:'일반이어폰', qty:1, unit:'개', note:'3.5파이 유선만 가능(아이폰/블루투스 불가) · 1인 1개', tag:'필수' },
         { id:'tech-11', name:'골전도이어폰', qty:1, unit:'개', note:'', tag:'' },
-        { id:'tech-12', name:'아이코스', qty:1, unit:'개', note:'', tag:'' },
+        { id:'tech-12', name:'아이코스', qty:1, unit:'개', note:'전자담배·배터리류 위탁 금지', tag:'기내' },
         { id:'tech-13', name:'퍼플웨이브', qty:1, unit:'개', note:'', tag:'' },
-        { id:'tech-14', name:'헤어 드라이기', qty:1, unit:'개', note:'', tag:'' }
+        { id:'tech-14', name:'헤어 드라이기', qty:1, unit:'개', note:'없는 호텔 있음 · 220~240V/50Hz 확인', tag:'' }
       ]},
       { id:'cloth', name:'의류', note:'터틀넥 3벌·일반 니트 2벌을 번갈아 입고, 안에 입는 긴팔과 발열 언더셔츠를 바꿔 입어요.', items:[
         { id:'cloth-a', name:'구스다운 패딩', qty:1, unit:'벌', note:'', tag:'' },
@@ -225,12 +317,12 @@
         { id:'cloth-3', name:'브러쉬드 벤딩 팬츠', qty:1, unit:'벌', note:'', tag:'' },
         { id:'cloth-4', name:'기모 데님', qty:1, unit:'벌', note:'', tag:'' },
         { id:'cloth-5', name:'타이즈', qty:3, unit:'벌', note:'', tag:'' },
-        { id:'cloth-6', name:'목도리/넥워머', qty:1, unit:'개', note:'', tag:'' },
+        { id:'cloth-6', name:'목도리/넥워머', qty:1, unit:'개', note:'스카프 겸용 · 일교차 대비', tag:'' },
         { id:'cloth-7', name:'장갑', qty:1, unit:'켤레', note:'', tag:'' },
         { id:'cloth-8', name:'모자', qty:1, unit:'개', note:'', tag:'' },
         { id:'cloth-9', name:'방수 운동화', qty:1, unit:'켤레', note:'', tag:'신고 가기' },
         { id:'cloth-10', name:'슬리퍼', qty:1, unit:'개', note:'', tag:'' },
-        { id:'cloth-11', name:'크로스백', qty:1, unit:'개', note:'', tag:'' }
+        { id:'cloth-11', name:'크로스백', qty:1, unit:'개', note:'소매치기 방지 앞으로 메기 · 테이블 위/의자 뒤 금지', tag:'기내' }
       ]},
       { id:'under', name:'속옷·양말', items:[
         { id:'under-1', name:'속옷', qty:9, unit:'벌', note:'', tag:'' },
@@ -242,13 +334,13 @@
         { id:'care-2', name:'면도기 충전기', qty:1, unit:'개', note:'', tag:'' },
         { id:'care-3', name:'칫솔', qty:1, unit:'개', note:'', tag:'' },
         { id:'care-4', name:'치약', qty:1, unit:'개', note:'', tag:'' },
-        { id:'care-5', name:'세면도구', qty:1, unit:'세트', note:'', tag:'' },
+        { id:'care-5', name:'세면도구', qty:1, unit:'세트', note:'샴푸·린스 포함 · 100ml 초과 액체/젤은 위탁', tag:'위탁' },
         { id:'care-6', name:'가글', qty:1, unit:'개', note:'', tag:'' },
         { id:'care-7', name:'로션', qty:1, unit:'개', note:'', tag:'' },
         { id:'care-8', name:'보습크림', qty:1, unit:'개', note:'', tag:'' },
         { id:'care-9', name:'선크림', qty:1, unit:'개', note:'', tag:'' },
         { id:'care-10', name:'핸드크림', qty:1, unit:'개', note:'', tag:'' },
-        { id:'care-11', name:'향수', qty:1, unit:'개', note:'', tag:'' }
+        { id:'care-11', name:'향수', qty:1, unit:'개', note:'면세/액체 100ml 이하 1병 한도', tag:'' }
       ]}
     ]
   };
@@ -266,18 +358,60 @@
     { id:'cloth-d', name:'일반 니트', qty:2, unit:'벌', note:'', tag:'' },
     { id:'cloth-e', name:'발열 언더셔츠', qty:2, unit:'벌', note:'니트 안에 입는 옷', tag:'' }
   ];
+  var GUIDE_ADD = [
+    { gid:'docs', item:{ id:'docs-5', name:'유로 현금', qty:1, unit:'세트', note:'공동경비 €90/인 + 옵션 최대 €420/인 = €510/인 (전액 유로)', tag:'기내' } },
+    { gid:'basic', item:{ id:'basic-7', name:'우비', qty:1, unit:'개', note:'안내문 권장 · 우산 대용/강풍 대비', tag:'' } },
+    { gid:'basic', item:{ id:'basic-8', name:'핫팩', qty:5, unit:'개', note:'일교차·호텔 난방 약함 대비 (안내문 권장)', tag:'' } },
+    { gid:'basic', item:{ id:'basic-9', name:'간식·비상식', qty:1, unit:'세트', note:'유럽 조식 매우 간단 · 객실용(컵라면/누룽지 등)', tag:'' } },
+    { gid:'basic', item:{ id:'basic-10', name:'여행용 전기장판', qty:1, unit:'개', note:'추위 많이 타면 준비 (호텔 냉온방 약함)', tag:'선택' } },
+    { gid:'basic', item:{ id:'basic-11', name:'여행용 커피포트', qty:1, unit:'개', note:'없는 호텔 있음 · 필요 시 준비', tag:'선택' } }
+  ];
+  var GUIDE_META = {
+    'docs-1': { note:'출국 전 서명란 자필 서명 필수 · 사증 낙서/메모 금지', tag:'기내' },
+    'docs-4': { note:'해외결제 비자/마스터 · 비밀번호 숙지', tag:'기내' },
+    'basic-2': { note:'복용 중인 약·혈압약·멀미약 포함', tag:'기내' },
+    'basic-6': { note:'유럽 호텔 와이파이 느림/유료 · 로밍·eSIM 준비', tag:'' },
+    'tech-3': { note:'위탁 금지(배터리류) · 기내 가방 필수', tag:'기내' },
+    'tech-5': { note:'C타입 포함 — 개인 수신기 충전용', tag:'' },
+    'tech-6': { note:'아부다비 230V/50Hz 충전용 · 스페인/포르투갈 220V', tag:'' },
+    'tech-10': { note:'3.5파이 유선만 가능(아이폰/블루투스 불가) · 1인 1개', tag:'필수' },
+    'tech-12': { note:'전자담배·배터리류 위탁 금지', tag:'기내' },
+    'tech-14': { note:'없는 호텔 있음 · 220~240V/50Hz 확인', tag:'' },
+    'cloth-6': { note:'스카프 겸용 · 일교차 대비', tag:'' },
+    'cloth-11': { note:'소매치기 방지 앞으로 메기 · 테이블 위/의자 뒤 금지', tag:'기내' },
+    'care-5': { note:'샴푸·린스 포함 · 100ml 초과 액체/젤은 위탁', tag:'위탁' },
+    'care-11': { note:'면세/액체 100ml 이하 1병 한도', tag:'' }
+  };
   function migrate(){
-    var cloth = null; S.groups.forEach(function(g){ if (g.id === 'cloth') cloth = g; });
-    if (!cloth) return;
-    var have = {}; cloth.items.forEach(function(it){ have[it.id] = 1; });
-    var add = CLOTH_NEW.filter(function(x){ return !have[x.id]; });
     var changed = false;
-    if (add.length) {
-      var at = 0; for (var i = 0; i < cloth.items.length; i++) if (cloth.items[i].id === 'cloth-1') { at = i; break; }
-      Array.prototype.splice.apply(cloth.items, [at, 0].concat(add));
-      changed = true;
+    var byId = {}; S.groups.forEach(function(g){ byId[g.id] = g; });
+    var cloth = byId['cloth'];
+    if (cloth) {
+      var have = {}; cloth.items.forEach(function(it){ have[it.id] = 1; });
+      var add = CLOTH_NEW.filter(function(x){ return !have[x.id]; });
+      if (add.length) {
+        var at = 0; for (var i = 0; i < cloth.items.length; i++) if (cloth.items[i].id === 'cloth-1') { at = i; break; }
+        Array.prototype.splice.apply(cloth.items, [at, 0].concat(add));
+        changed = true;
+      }
+      if (!cloth.note) { cloth.note = CLOTH_NOTE; changed = true; }
     }
-    if (!cloth.note) { cloth.note = CLOTH_NOTE; changed = true; }
+    GUIDE_ADD.forEach(function(row){
+      var g = byId[row.gid]; if (!g) return;
+      var nm = row.item.name.replace(/\s+/g,'');
+      var exists = g.items.some(function(it){
+        return it.id === row.item.id || (it.name || '').replace(/\s+/g,'') === nm;
+      });
+      if (!exists) { g.items.push(clone(row.item)); changed = true; }
+    });
+    S.groups.forEach(function(g){
+      g.items.forEach(function(it){
+        var m = GUIDE_META[it.id];
+        if (!m) return;
+        if (!it.note && m.note) { it.note = m.note; changed = true; }
+        if (!it.tag && m.tag) { it.tag = m.tag; changed = true; }
+      });
+    });
     if (changed) save();
   }
   migrate();
