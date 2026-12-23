@@ -42,6 +42,15 @@ EMA(12,26,9)를 다시 계산해 추정한다(현재 값은 tf.d.macd.osc 사용
 EMA26 시드 오차를 보정한다. Stochastic·BB·이평선은 tf.{m,w,d}와 같은 식으로 계산한다.
 한국 종목 월·주봉의 진행 중 마지막 봉은 저가가 0으로 오는 데이터 결측이 있어(예: 005490 chart.m[-1].l=0)
 같은 달·같은 주의 일봉 저가로 보정한 뒤 계산한다.
+
+5) 3순위 · 기술만 충족(techOnly) — 2026-12-23 추가
+   밸류 미충족/미산출(matched·waiting에 속하지 않는 technical-mtf.json 종목) 중
+   일봉 기술 조건 ①·②·③을 모두 충족하는 종목을 techOnly 배열에 담는다.
+   - valLabel: S-RIM 계산되면 'S-RIM %+.1f%%'(weak면 뒤에 '(weak)'), 없으면 FCF DCF가 산출(applicable)됐을 때
+     'FCF DCF 고평가 (%+.1f%%)', 둘 다 없으면 '밸류 미산출'.
+   - 정렬: bottomReversal(월·주) 우선 → signalScore 내림차순. 밸류 미통과 종목이므로 참고용(투자 추천 아님).
+   - techOnlyKr / techOnlyUs: 시장별(KR/US) 정렬 상위 10종(대상이 10종 미만이면 있는 만큼).
+   - counts에 techOnly · techOnlyBottomReversal · techOnlyKr · techOnlyUs · techOnlyKrTotal · techOnlyUsTotal 추가.
 """
 import datetime as dt
 import json
@@ -86,6 +95,9 @@ RULE = {
     "signals": "월·주·일 각 타임프레임 신호: Stoch Slow K(5,3)/D(3) 최근 1~3봉 내 마지막 교차가 골든크로스(상승 화살표) · 교차 K≤30 바닥권 · 직전 골든크로스 K보다 높으면 저점 높임(Higher Low) / RSI(14)·Signal(6) 골든크로스 · 과매도(≤35) 반등 / MACD(12,26)·Signal(9) 골든크로스 또는 OSC 상향 전환 / 볼린저밴드(20,2.0) 하단×1.03 이하 터치 후 양봉·상향 반등 / ma20·60·120 ±2% 밴드 터치 후 종가 위 마감(지지) · ma5>ma20 또는 ma20>ma60 최근 골든크로스",
     "score": "signalScore = 타임프레임 가중(월×3, 주×2, 일×1) × 신호 점수: Stoch 바닥↑(저점높임) 25 · Stoch 바닥↑ 20 · Stoch ↑화살표 10 · BB하단 반등 14 · MACD 골든 12 · MACD 상향 5 · RSI 과매도 반등 14 · RSI 골든 10 · 이평선 지지 8 · 이평선 골든 8. matched 정렬은 과열 전(월·주·일 모두 RSI<70·K<80) 우선 후 signalScore 높은 순",
     "bottomReversal": "바닥 반등 신호(bottomReversal): 일봉 동시 충족 전이라도 월봉·주봉에서 Stoch 바닥권 골든크로스(상승 화살표) 또는 'BB 하단 반등 + MACD 상향 전환'이 포착된 밸류 충족 종목",
+    "techOnly": "3순위 · 기술만 충족(참고용): 밸류 미통과/미산출 종목 중 일봉 기술 조건 ① 종가 ≥ 20일선 또는 60일선 ② MACD 오실레이터 > 0 또는 직전 봉 대비 상향 ③ 과열 전(RSI<70 & Stoch K<80)을 모두 충족. 정렬은 바닥 반등(월·주) 우선 → signalScore 높은 순. 밸류를 통과하지 못한 종목이므로 투자 추천이 아니라 추세·바닥 반등 트레이딩 참고용입니다.",
+    "techOnlyShort": "밸류 미통과·미산출 · 일봉 기술 3조건(20·60선 위 · MACD>0/상향 · 과열 전) 충족 — 참고용(투자 추천 아님)",
+    "techOnlySplit": "한국 상위 10종(techOnlyKr) · 미국 상위 10종(techOnlyUs)으로 나눠 표시(해당 시장 대상이 10종 미만이면 있는 만큼만). 나머지는 접어서 표시.",
     "note": "주봉·월봉 보조지표 신호는 signalScore·bottomReversal 판정에 사용하고, 일봉 동시 충족(matched)은 기존 일봉 조건을 그대로 사용합니다. 월·주봉 마지막 봉은 진행 중(partial)일 수 있습니다.",
 }
 
@@ -497,7 +509,7 @@ def srim_of(s):
     }
 
 
-DCF_STATUS = {"worst": "Worst 이하", "m80": "80% 이하", "m90": "90% 이하", "m100": "100% 이하"}
+DCF_STATUS = {"worst": "Worst 이하", "m80": "80% 이하", "m90": "90% 이하", "m100": "100% 이하", "over": "고평가"}
 
 
 def dcf_of(u):
@@ -647,6 +659,154 @@ def _mtf_summary(sigs):
     return " / ".join(parts)
 
 
+def dcf_any_of(u):
+    """FCF DCF 산출 결과(통과 여부 무관) — techOnly 밸류 라벨용. applicable 아니면 None."""
+    if not isinstance(u, dict):
+        return None
+    d = u.get("dcf") or {}
+    if not d.get("applicable") or d.get("gapBasePct") is None:
+        return None
+    code = d.get("statusCode") or ("m100" if (d.get("qualify") or {}).get("base") else "over")
+    short = DCF_STATUS.get(code) or code
+    return {
+        "statusCode": code,
+        "statusShort": short,
+        "statusTag": d.get("statusTag") or short,
+        "gapBasePct": rnd(d.get("gapBasePct"), 2),
+        "fairBase": rnd(d.get("fairBase"), 2),
+        "qualifyBase": bool((d.get("qualify") or {}).get("base")),
+    }
+
+
+def eval_stock(s):
+    """한 종목(technical-mtf.json 항목)의 일봉 기술조건과 월·주·일 신호를 계산한다.
+
+    일봉(tf.d)이 없으면 None. matched/waiting과 techOnly가 같은 계산을 공유한다.
+    state는 밸류 충족 종목 기준(matched/overheated/downtrend)이며,
+    techOnly 판정은 sigMA·sigMACD·notOverheated를 그대로 쓴다.
+    """
+    tf = s.get("tf") or {}
+    d = tf.get("d") or {}
+    if not d:
+        return None
+
+    # ── 월·주·일 3중 타임프레임 보조지표 신호 ──
+    charts = chart_series(s)
+    sigs = {}
+    for tk in TF_KEYS:
+        ch_tk = charts.get(tk)
+        tfm = tf.get(tk) if isinstance(tf.get(tk), dict) else {}
+        sigs[tk] = eval_tf(tk, ch_tk, tfm) if ch_tk else None
+
+    sig_m = sigs.get("m") or {}
+    sig_w = sigs.get("w") or {}
+    br_why = []
+    if sig_m.get("bottomReversal"):
+        br_why += ["월 " + w0 for w0 in (sig_m.get("bottomReversalWhy") or [])]
+    if sig_w.get("bottomReversal"):
+        br_why += ["주 " + w0 for w0 in (sig_w.get("bottomReversalWhy") or [])]
+    bottom_reversal = bool(br_why)
+    heat_tfs = [tk for tk in TF_KEYS if (sigs.get(tk) or {}).get("heat")]
+
+    c = d.get("c")
+    ma = d.get("ma") or {}
+    ma20 = ma.get("20")
+    ma60 = ma.get("60")
+    above20 = (c is not None and ma20 is not None and c >= ma20)
+    above60 = (c is not None and ma60 is not None and c >= ma60)
+    sig_ma = bool(above20 or above60)
+
+    macd = d.get("macd") or {}
+    osc = macd.get("osc")
+    osc_prev = None
+    chart_c = ((s.get("chart") or {}).get("d") or {}).get("c") or []
+    if len(chart_c) >= 30 and osc is not None:
+        e12 = ema(chart_c, 12)
+        e26 = ema(chart_c, 26)
+        mline = [a - b for a, b in zip(e12, e26)]
+        sigl = ema(mline, 9)
+        osc_series = [a - b for a, b in zip(mline, sigl)]
+        osc_prev = osc_series[-2]
+    osc_pos = bool(osc is not None and osc > 0)
+    osc_up = bool(osc_prev is not None and osc is not None and osc > osc_prev)
+    sig_macd = bool(osc_pos or osc_up)
+
+    rsi = (d.get("rsi") or {}).get("v")
+    st = d.get("stoch") or {}
+    stk = st.get("k")
+    std = st.get("d")
+    is_over = bool((rsi is not None and rsi >= 70) or (stk is not None and stk >= 80))
+    not_over = bool((rsi is not None and rsi < 70) and (stk is not None and stk < 80))
+
+    if sig_ma and sig_macd and not_over:
+        state, state_label = "matched", "밸류+기술 동시 충족"
+    elif is_over:
+        state, state_label = "overheated", "과열 · 눌림 대기"
+    else:
+        state, state_label = "downtrend", "추세 전환 대기"
+
+    # 일봉 기술 한 줄
+    if osc_pos and osc_up:
+        osc_txt = "OSC+ 상승"
+    elif osc_pos:
+        osc_txt = "OSC+ (숨고르기)"
+    elif osc_up:
+        osc_txt = "OSC- 상향 전환"
+    else:
+        osc_txt = "OSC- 하락"
+    rsi_txt = "RSI %s" % ("—" if rsi is None else ("%.1f" % rsi))
+    k_txt = "K %s" % ("—" if stk is None else ("%.1f" % stk))
+    heat_txt = "과열" if is_over else "과열 전"
+    signal_label = "일봉 %s · %s · %s · %s" % (ma_pos(above20, above60), osc_txt, rsi_txt, k_txt)
+    tech_label = signal_label + "(%s)" % heat_txt
+
+    tech = {
+        "date": d.get("d"),
+        "close": rnd(c, 2),
+        "ma20": rnd(ma20, 2),
+        "ma60": rnd(ma60, 2),
+        "above20": bool(above20),
+        "above60": bool(above60),
+        "osc": rnd(osc, 2),
+        "oscPrev": rnd(osc_prev, 2),
+        "oscPos": osc_pos,
+        "oscUp": osc_up,
+        "rsi": rnd(rsi, 1),
+        "stochK": rnd(stk, 1),
+        "stochD": rnd(std, 1),
+        "volX": rnd((d.get("vol") or {}).get("x"), 2),
+        "sigMA": sig_ma,
+        "sigMACD": sig_macd,
+        "overheated": is_over,
+        "notOverheated": not_over,
+        "signals": int(sig_ma) + int(sig_macd),
+        "signalLabel": signal_label,
+        "heatLabel": heat_txt,
+        "label": tech_label,
+        "weekly": tf_trend(tf.get("w"), "주봉"),
+        "monthly": tf_trend(tf.get("m"), "월봉"),
+    }
+    return {
+        "signals": sigs,
+        "signalTags": _merge_signal_tags(sigs),
+        "signalScore": int(sum((sigs.get(tk) or {}).get("score") or 0 for tk in TF_KEYS)),
+        "bottomReversal": bottom_reversal,
+        "bottomReversalWhy": br_why,
+        "mtfHeat": bool(heat_tfs),
+        "heatTfs": heat_tfs,
+        "mtfSummary": _mtf_summary(sigs),
+        "sigMA": sig_ma,
+        "sigMACD": sig_macd,
+        "overheated": is_over,
+        "notOverheated": not_over,
+        "techDate": d.get("d"),
+        "tech": tech,
+        "techLabel": tech_label,
+        "state": state,
+        "stateLabel": state_label,
+    }
+
+
 def build():
     val = json.load(open(VAL_PATH, encoding="utf-8"))
     tech_doc = json.load(open(TECH_PATH, encoding="utf-8"))
@@ -734,134 +894,109 @@ def build():
             downtrend.append(item)
             continue
 
-        tf = s["tf"]
-
-        # ── 월·주·일 3중 타임프레임 보조지표 신호 ──
-        charts = chart_series(s)
-        sigs = {}
-        for tk in TF_KEYS:
-            ch_tk = charts.get(tk)
-            tfm = tf.get(tk) if isinstance(tf.get(tk), dict) else {}
-            sigs[tk] = eval_tf(tk, ch_tk, tfm) if ch_tk else None
-        item["signals"] = sigs
-
-        sig_m = sigs.get("m") or {}
-        sig_w = sigs.get("w") or {}
-        sig_d = sigs.get("d") or {}
-        br_why = []
-        if sig_m.get("bottomReversal"):
-            br_why += ["월 " + w0 for w0 in (sig_m.get("bottomReversalWhy") or [])]
-        if sig_w.get("bottomReversal"):
-            br_why += ["주 " + w0 for w0 in (sig_w.get("bottomReversalWhy") or [])]
-        bottom_reversal = bool(br_why)
-        heat_tfs = [tk for tk in TF_KEYS if (sigs.get(tk) or {}).get("heat")]
-
-        item["signalTags"] = _merge_signal_tags(sigs)
-        item["signalScore"] = int(sum((sigs.get(tk) or {}).get("score") or 0 for tk in TF_KEYS))
-        item["bottomReversal"] = bottom_reversal
-        item["bottomReversalWhy"] = br_why
-        item["mtfHeat"] = bool(heat_tfs)
-        item["heatTfs"] = heat_tfs
-        item["mtfSummary"] = _mtf_summary(sigs)
-
-        d = tf.get("d") or {}
-        c = d.get("c")
-        ma = d.get("ma") or {}
-        ma20 = ma.get("20")
-        ma60 = ma.get("60")
-        above20 = (c is not None and ma20 is not None and c >= ma20)
-        above60 = (c is not None and ma60 is not None and c >= ma60)
-        sig_ma = bool(above20 or above60)
-
-        macd = d.get("macd") or {}
-        osc = macd.get("osc")
-        osc_prev = None
-        chart_c = ((s.get("chart") or {}).get("d") or {}).get("c") or []
-        if len(chart_c) >= 30 and osc is not None:
-            e12 = ema(chart_c, 12)
-            e26 = ema(chart_c, 26)
-            mline = [a - b for a, b in zip(e12, e26)]
-            sigl = ema(mline, 9)
-            osc_series = [a - b for a, b in zip(mline, sigl)]
-            osc_prev = osc_series[-2]
-        osc_pos = bool(osc is not None and osc > 0)
-        osc_up = bool(osc_prev is not None and osc is not None and osc > osc_prev)
-        sig_macd = bool(osc_pos or osc_up)
-
-        rsi = (d.get("rsi") or {}).get("v")
-        st = d.get("stoch") or {}
-        stk = st.get("k")
-        std = st.get("d")
-        is_over = bool((rsi is not None and rsi >= 70) or (stk is not None and stk >= 80))
-        not_over = bool((rsi is not None and rsi < 70) and (stk is not None and stk < 80))
-
-        if sig_ma and sig_macd and not_over:
-            state, state_label = "matched", "밸류+기술 동시 충족"
-        elif is_over:
-            state, state_label = "overheated", "과열 · 눌림 대기"
-        else:
-            state, state_label = "downtrend", "추세 전환 대기"
-
-        # 일봉 기술 한 줄
-        if osc_pos and osc_up:
-            osc_txt = "OSC+ 상승"
-        elif osc_pos:
-            osc_txt = "OSC+ (숨고르기)"
-        elif osc_up:
-            osc_txt = "OSC- 상향 전환"
-        else:
-            osc_txt = "OSC- 하락"
-        rsi_txt = "RSI %s" % ("—" if rsi is None else ("%.1f" % rsi))
-        k_txt = "K %s" % ("—" if stk is None else ("%.1f" % stk))
-        heat_txt = "과열" if is_over else "과열 전"
-        signal_label = "일봉 %s · %s · %s · %s" % (ma_pos(above20, above60), osc_txt, rsi_txt, k_txt)
-        tech_label = signal_label + "(%s)" % heat_txt
+        ev = eval_stock(s)
+        item["signals"] = ev["signals"]
+        item["signalTags"] = ev["signalTags"]
+        item["signalScore"] = ev["signalScore"]
+        item["bottomReversal"] = ev["bottomReversal"]
+        item["bottomReversalWhy"] = ev["bottomReversalWhy"]
+        item["mtfHeat"] = ev["mtfHeat"]
+        item["heatTfs"] = ev["heatTfs"]
+        item["mtfSummary"] = ev["mtfSummary"]
 
         fl, flow_label, flow_label20 = flow_of(s.get("flow"))
         item["flow"] = fl
         item["flowLabel"] = flow_label
         item["flowLabel20"] = flow_label20
-        item["techDate"] = d.get("d")
-        item["tech"] = {
-            "date": d.get("d"),
-            "close": rnd(c, 2),
-            "ma20": rnd(ma20, 2),
-            "ma60": rnd(ma60, 2),
-            "above20": bool(above20),
-            "above60": bool(above60),
-            "osc": rnd(osc, 2),
-            "oscPrev": rnd(osc_prev, 2),
-            "oscPos": osc_pos,
-            "oscUp": osc_up,
-            "rsi": rnd(rsi, 1),
-            "stochK": rnd(stk, 1),
-            "stochD": rnd(std, 1),
-            "volX": rnd((d.get("vol") or {}).get("x"), 2),
-            "sigMA": sig_ma,
-            "sigMACD": sig_macd,
-            "overheated": is_over,
-            "notOverheated": not_over,
-            "signals": int(sig_ma) + int(sig_macd),
-            "signalLabel": signal_label,
-            "heatLabel": heat_txt,
-            "label": tech_label,
-            "weekly": tf_trend(tf.get("w"), "주봉"),
-            "monthly": tf_trend(tf.get("m"), "월봉"),
-        }
-        item["techLabel"] = tech_label
-        item["state"] = state
-        item["stateLabel"] = state_label
-        if state == "matched":
+        item["techDate"] = ev["techDate"]
+        item["tech"] = ev["tech"]
+        item["techLabel"] = ev["techLabel"]
+        item["state"] = ev["state"]
+        item["stateLabel"] = ev["stateLabel"]
+        if ev["state"] == "matched":
             matched.append(item)
-        elif state == "overheated":
+        elif ev["state"] == "overheated":
             overheated.append(item)
         else:
             downtrend.append(item)
 
         mk = item.get("market")
-        dd = d.get("d")
+        dd = ev["techDate"]
         if dd:
             (kr_dates if mk == "KR" else us_dates).append(dd)
+
+    # ── 3) 3순위 · 기술만 충족(techOnly): 밸류 미통과/미산출 + 일봉 기술 조건 충족 ──
+    valmap = {}
+    for sv in val.get("stocks") or []:
+        vk = sv.get("code") or sv.get("ticker")
+        if vk:
+            valmap[vk] = sv
+    dcfmap = {}
+    for u in (val.get("dcf") or {}).get("universe") or []:
+        if u.get("ticker"):
+            dcfmap[u.get("ticker")] = u
+
+    tech_only = []
+    for key, s in tech.items():
+        if key in cands:
+            continue  # 이미 밸류 충족(matched·waiting)으로 분류된 종목
+        ev = eval_stock(s)
+        if not ev or not (ev["sigMA"] and ev["sigMACD"] and ev["notOverheated"]):
+            continue
+        sv = valmap.get(key)
+        sr = srim_of(sv) if sv else None
+        dc = dcf_any_of(dcfmap.get(key)) if key in dcfmap else None
+        vbits, vmax = [], None
+        if sr and sr.get("gapPct") is not None:
+            vbits.append("S-RIM %+.1f%%" % sr["gapPct"] + ("(weak)" if sr["weak"] else ""))
+            vmax = sr["gapPct"]
+        elif dc and dc.get("gapBasePct") is not None:
+            vbits.append("FCF DCF %s (%+.1f%%)" % (dc["statusShort"], dc["gapBasePct"]))
+            vmax = dc["gapBasePct"]
+        val_label = " · ".join(vbits) if vbits else "밸류 미산출"
+        mk = s.get("mk")
+        fl, flow_label, flow_label20 = flow_of(s.get("flow"))
+        chart_d = (((s.get("chart") or {}).get("d") or {}).get("c") or [])
+        chg = None
+        if len(chart_d) >= 2 and chart_d[-2]:
+            chg = rnd((chart_d[-1] / chart_d[-2] - 1) * 100.0, 2)
+        item = {
+            "key": key,
+            "ticker": key,
+            "code": key,
+            "name": s.get("name") or key,
+            "shortName": s.get("name") or key,
+            "market": mk,
+            "mk": mk,
+            "currency": s.get("cur"),
+            "price": rnd((ev.get("tech") or {}).get("close"), 2),
+            "changePct": chg,
+            "value": {"srim": sr, "dcf": dc},
+            "valLabel": val_label,
+            "valueGapPct": rnd(vmax, 2) if vmax is not None else None,
+            "signals": ev["signals"],
+            "signalTags": ev["signalTags"],
+            "signalScore": ev["signalScore"],
+            "bottomReversal": ev["bottomReversal"],
+            "bottomReversalWhy": ev["bottomReversalWhy"],
+            "mtfHeat": ev["mtfHeat"],
+            "heatTfs": ev["heatTfs"],
+            "mtfSummary": ev["mtfSummary"],
+            "flow": fl,
+            "flowLabel": flow_label,
+            "flowLabel20": flow_label20,
+            "techDate": ev["techDate"],
+            "tech": ev["tech"],
+            "techLabel": ev["techLabel"],
+            "state": "techOnly",
+            "stateLabel": "기술만 충족 (참고용)",
+        }
+        tech_only.append(item)
+
+    # bottomReversal(월·주) 우선 → signalScore 내림차순 (동점은 technical-mtf.json 순서 유지)
+    tech_only.sort(key=lambda x: (0 if x.get("bottomReversal") else 1, -(x.get("signalScore") or 0)))
+    tech_only_kr = [x for x in tech_only if x.get("mk") == "KR"][:10]
+    tech_only_us = [x for x in tech_only if x.get("mk") == "US"][:10]
 
     def mode_date(dates):
         if not dates:
@@ -895,9 +1030,18 @@ def build():
             "downtrend": len(downtrend),
             "bottomReversal": sum(1 for x in waiting if x.get("bottomReversal")),
             "matchedBottomReversal": sum(1 for x in matched if x.get("bottomReversal")),
+            "techOnly": len(tech_only),
+            "techOnlyBottomReversal": sum(1 for x in tech_only if x.get("bottomReversal")),
+            "techOnlyKr": len(tech_only_kr),
+            "techOnlyUs": len(tech_only_us),
+            "techOnlyKrTotal": sum(1 for x in tech_only if x.get("mk") == "KR"),
+            "techOnlyUsTotal": sum(1 for x in tech_only if x.get("mk") == "US"),
         },
         "matched": matched,
         "waiting": waiting,
+        "techOnly": tech_only,
+        "techOnlyKr": tech_only_kr,
+        "techOnlyUs": tech_only_us,
     }
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
@@ -918,3 +1062,13 @@ if __name__ == "__main__":
     for x in res["waiting"]:
         print("  ", x["key"], x["name"], "|", x["stateLabel"], "| score", x.get("signalScore"), "|", x.get("signalTags"),
               "| BR", x.get("bottomReversal"), x.get("bottomReversalWhy"), "|", x["valLabel"], "|", x["techLabel"])
+    print("techOnly:", c.get("techOnly"), "(BR", c.get("techOnlyBottomReversal"), ") / KR", c.get("techOnlyKr"), "/ US", c.get("techOnlyUs"))
+    for label, arr in (("한국", res["techOnlyKr"]), ("미국", res["techOnlyUs"])):
+        print("  [%s 상위 %d]" % (label, len(arr)))
+        for i, x in enumerate(arr, 1):
+            print("   ", i, x["key"], x["name"], "| score", x.get("signalScore"), "| BR", x.get("bottomReversal"),
+                  "|", x["valLabel"], "|", " · ".join((x.get("signalTags") or [])[:3]))
+    rest = [x for x in res["techOnly"] if x["key"] not in {y["key"] for y in res["techOnlyKr"] + res["techOnlyUs"]}]
+    print("  [나머지 %d]" % len(rest))
+    for x in rest:
+        print("   ", x["mk"], x["key"], x["name"], "| score", x.get("signalScore"), "| BR", x.get("bottomReversal"), "|", x["valLabel"])
