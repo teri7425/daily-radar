@@ -619,16 +619,25 @@ def process_stock(key, meta):
         return key, {"err": str(e)[:120]}
 
 
+# Life OS '한국 고성장 섹터 6'(GROWTH_KR_DESC) — monitoring.json cagr30.stocks가 비었을 때의 고정 목록
+GROWTH_KR_FALLBACK = [
+    ("034020", "두산에너빌리티"), ("000720", "현대건설"), ("028260", "삼성물산"),
+    ("010120", "LS ELECTRIC"), ("298040", "효성중공업"), ("012450", "한화에어로스페이스"),
+]
+
+
 def _growth_stocks():
-    """Invest Command 고성장 섹터(미래성장기업) 종목 — invest-command/data/monitoring.json."""
+    """Invest Command 고성장 섹터(미래성장기업) 종목 — invest-command/data/monitoring.json.
+    cagr30.stocks가 비어 있으면(07:00 브리핑이 섹터만 바꿀 때) Life OS 고정 6종을 쓴다."""
     p = os.path.join(os.path.dirname(os.path.dirname(HERE)),
                      "invest-command", "data", "monitoring.json")
     try:
         with open(p, encoding="utf-8") as f:
             m = json.load(f)
-        return [(x.get("ticker"), x.get("name")) for x in (m.get("cagr30") or {}).get("stocks") or [] if x.get("ticker")]
+        out = [(x.get("ticker"), x.get("name")) for x in (m.get("cagr30") or {}).get("stocks") or [] if x.get("ticker")]
     except Exception:
-        return []
+        out = []
+    return out or list(GROWTH_KR_FALLBACK)
 
 
 def build_universe(val, only=None):
