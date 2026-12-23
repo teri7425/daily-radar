@@ -358,8 +358,31 @@ h1 em{font-style:normal; color:var(--em)}
   position:absolute; right:10px; top:-2px; font-family:var(--mono); font-size:9px; letter-spacing:.12em;
   color:var(--em); opacity:.9;
 }
-.apnotes{margin-top:7px; font-size:10.5px; color:#8EA4B1; border-left:2px solid rgba(52,224,161,.3); padding-left:7px; background:rgba(52,224,161,.04); border-radius:0 6px 6px 0; padding-top:4px; padding-bottom:4px}
+.apnotes{margin-top:7px; font-size:10.5px; color:#8EA4B1; border-left:2px solid rgba(52,224,161,.3); padding-left:7px; background:rgba(52,224,161,.04); border-radius:0 6px 6px 0; padding-top:4px; padding-bottom:4px; line-height:1.5; word-break:keep-all}
 .apnotes b{color:#B9D6C9; font-weight:600}
+.apnotes.apdone{border-left-color:var(--em); background:rgba(52,224,161,.07); color:#B8DCD0}
+.apnotes.apdone b{color:var(--em2)}
+.apnotes.apwait{border-left-color:var(--amber); background:rgba(232,180,85,.08); color:#EED4A2}
+.apnotes.apwait b{color:#F5CB76}
+.qsummary{display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px}
+.qstat{font-family:var(--mono); font-size:10px; padding:3px 8px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:#A9BFCC}
+.qstat.done{color:var(--em2); border-color:rgba(52,224,161,.3); background:rgba(52,224,161,.08)}
+.qstat.prog{color:#F5CB76; border-color:rgba(232,180,85,.32); background:rgba(232,180,85,.08)}
+.qstat.pend{color:var(--amber); border-color:rgba(232,180,85,.28)}
+.apmini{margin:8px 0 4px 43px; display:flex; flex-direction:column; gap:6px}
+.apmini-btn{
+  appearance:none; width:100%; text-align:left; cursor:pointer;
+  border:1px solid rgba(139,175,196,.18); border-radius:10px;
+  background:rgba(255,255,255,.025); padding:8px 10px; color:inherit;
+}
+.apmini-btn:active{border-color:rgba(52,224,161,.4); background:rgba(52,224,161,.07)}
+.apmini-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.apmini-t{font-size:11.5px; font-weight:600; color:#DCE8EE; line-height:1.35; word-break:keep-all}
+.apmini-b{font-family:var(--mono); font-size:9px; padding:2px 6px; border-radius:999px; white-space:nowrap; border:1px solid var(--line); color:#9CB0BC}
+.apmini-b.done{color:var(--em2); border-color:rgba(52,224,161,.32); background:rgba(52,224,161,.09)}
+.apmini-b.approved{color:#F5CB76; border-color:rgba(232,180,85,.36); background:rgba(232,180,85,.1)}
+.apmini-b.pending{color:var(--amber); border-color:rgba(232,180,85,.28)}
+.apmini-d{margin-top:4px; font-size:10.5px; color:#95AEB8; line-height:1.45; word-break:keep-all}
 .undo{
   appearance:none; border:0; background:none; color:var(--dim); font-size:10px; padding:5px 0 0;
   text-decoration:underline; text-underline-offset:2px;
@@ -2017,6 +2040,8 @@ function apCardHTML(a, idx){
   h.push("<div class=\"apmeta\"><span>기한 "+esc(a.due||"—")+"</span><span>"+esc(a.stage||"")+"</span><span>결재 "+esc(a.id)+"</span></div>");
   var fkC = floorKeyOf(a), fmainC = (FLOOR_MAIN[fkC] || []).slice(0, 3);
   if(fmainC.length) h.push("<div class=\"apapps\">" + appLinksHTML(fmainC) + "</div>");
+  if(a.doneNote) h.push("<p class=\"apnotes apdone\"><b>처리 결과</b> "+esc(a.doneNote)+"</p>");
+  else if(a.status==="approved") h.push("<p class=\"apnotes apwait\"><b>진행 현황</b> 승인됨 — 확정 내용·추가 메모 확인 후 실행 마무리 대기</p>");
   if(a.memo) h.push("<p class=\"apnotes\"><b>메모</b> "+esc(a.memo)+"</p>");
   if(!decided){
     h.push("<div class=\"apacts\">");
@@ -2038,10 +2063,20 @@ function apCardHTML(a, idx){
 
 function queueHTML(){
   var list = approvals(), live = [], done = [], h = [], i;
-  for(i=0;i<list.length;i++){ if(list[i].status==="done") done.push(list[i]); else live.push(list[i]); }
-  var pn = pending().length;
-  h.push("<div class=\"qhead\" id=\"sec-queue\"><h3>대표실 앞 결재 줄</h3><span class=\"pcount\">PENDING "+pn+"</span><span class=\"rule\"></span></div>");
-  h.push("<p class=\"qhint\">승인·보류는 누르는 즉시 Firebase <span class=\"mono\">/ai_office</span>에 기록되고, 급한 건은 지시문을 복사해 피클 채팅에 붙여넣으면 바로 실행됩니다.</p>");
+  var nDone = 0, nAppr = 0, nPend = 0, nHold = 0;
+  for(i=0;i<list.length;i++){
+    var st = list[i].status;
+    if(st==="done"){ done.push(list[i]); nDone++; }
+    else { live.push(list[i]); if(st==="approved") nAppr++; else if(st==="hold") nHold++; else nPend++; }
+  }
+  h.push("<div class=\"qhead\" id=\"sec-queue\"><h3>대표실 앞 결재 줄</h3><span class=\"pcount\">PENDING "+nPend+"</span><span class=\"rule\"></span></div>");
+  h.push("<div class=\"qsummary\">"
+    + "<span class=\"qstat done\">완료 "+nDone+"</span>"
+    + "<span class=\"qstat prog\">승인·진행 "+nAppr+"</span>"
+    + "<span class=\"qstat pend\">대기 "+nPend+"</span>"
+    + (nHold ? "<span class=\"qstat\">보류 "+nHold+"</span>" : "")
+    + "</div>");
+  h.push("<p class=\"qhint\">승인·보류는 누르는 즉시 Firebase <span class=\"mono\">/ai_office</span>에 기록되고, 완료 건의 처리 결과는 아래 보관함과 부서 보고 현황에서 바로 볼 수 있어요.</p>");
   if(live.length){
     for(i=0;i<live.length;i++) h.push(apCardHTML(live[i], i));
   } else {
@@ -2350,6 +2385,24 @@ function reportSheetHTML(){
       + "<span class=\"ftx\"><b>"+esc(r.name)+"</b><small>"+esc(r.note || "보고 내용 없음")+(r.at ? " · "+esc(r.at)+" 보고" : "")+"</small></span>"
       + statePill(r.state) + "<span class=\"go\" aria-hidden=\"true\">›</span></button>");
     if(fm.length) h.push("<div class=\"fapps\">" + appLinksHTML(fm) + "</div>");
+    if(r.id==="f6"){
+      var aps = approvals();
+      if(aps.length){
+        h.push("<div class=\"apmini\">");
+        for(var j=0;j<aps.length;j++){
+          var ap = aps[j], stCls = ap.status==="done" ? "done" : (ap.status==="approved" ? "approved" : (ap.status==="hold" ? "" : "pending"));
+          var stTxt = ap.status==="done" ? "완료" : (ap.status==="approved" ? "진행 대기" : (ap.status==="hold" ? "보류" : "대기"));
+          var dt = String(ap.doneAt || ap.decidedAt || "").replace("T"," ").slice(5,16);
+          var note = ap.doneNote ? ap.doneNote : (ap.status==="approved" ? "승인됨 · 후속 확정 대기 ("+(ap.stage||"")+")" : (ap.summary||""));
+          h.push("<button type=\"button\" class=\"apmini-btn\" data-apopen=\""+esc(ap.id)+"\">"
+            + "<div class=\"apmini-top\"><span class=\"apmini-t\">#"+esc(ap.no||(j+1))+" "+esc(ap.title)+"</span>"
+            + "<span class=\"apmini-b "+stCls+"\">"+stTxt+(dt ? " · "+esc(dt) : "")+"</span></div>"
+            + "<div class=\"apmini-d\">"+esc(note)+"</div>"
+            + "</button>");
+        }
+        h.push("</div>");
+      }
+    }
     h.push("</div>");
   }
   h.push("</div>");
@@ -2538,6 +2591,8 @@ function copyPrompt(id){
 /* ── 이벤트 ─────────────────────────────── */
 document.addEventListener("click", function(e){
   var t = e.target;
+  var apop = t.closest ? t.closest("[data-apopen]") : null;
+  if(apop){ openSheet(apop.getAttribute("data-apopen")); return; }
   var kp = t.closest ? t.closest("[data-kpi]") : null;
   if(kp){ handleKpi(kp.getAttribute("data-kpi")); return; }
   var tab = t.closest ? t.closest("[data-floor]") : null;
