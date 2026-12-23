@@ -1,4 +1,4 @@
-/* App Council — 보유 앱 인벤토리 (2026-12-19 기준 40종)
+/* App Council — 보유 앱 인벤토리 (2026-12-23 기준 41종)
    repo: teri7425/daily-radar (Family Desk만 별도 family 저장소, Portfolio Desk는 피클 비공개 미니앱)
    모두 단일 HTML, 390px 모바일 PWA (일부는 Firebase 실시간 동기화)
    url   = 실제 라이브 주소( https://teri7425.github.io/daily-radar/... )
@@ -95,6 +95,9 @@ window.AC_APPS = [
   { name: '여행 대시보드', path: '/travel-desk/', url: 'https://teri7425.github.io/daily-radar/travel-desk/', domain: '장소·여행', auto: '수동 갱신',
     role: '도시별 2~9일 일정, 항공편 입출국 연동, A4 엑셀 내보내기.',
     tags: ['여행일정', '항공', '엑셀'] },
+  { name: '여행 준비물 · Packing Desk', path: '/packing-desk/', url: 'https://teri7425.github.io/daily-radar/packing-desk/', domain: '장소·여행', auto: '없음 (직접 입력)',
+    role: '여행 준비물 체크리스트 — 돈·서류, 기본 준비물, 전자기기, 의류 등 그룹과 항목을 추가·삭제·순서 이동하고 개수·진행률을 보여 준다. 챙긴 것 숨기기, 그룹 메모, localStorage 저장.',
+    tags: ['여행준비물', '체크리스트', '개수', '진행률'] },
 
   /* ---- 영어 학습 ---- */
   { name: 'Growth & Reading Desk', path: '/reading-desk/', url: 'https://teri7425.github.io/daily-radar/reading-desk/', domain: '영어 학습', auto: '매일 1칼럼·3문장 (발행은 사람이)',
