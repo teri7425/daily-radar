@@ -579,7 +579,7 @@
       toast('깃허브 순위를 새로 고쳤습니다');
     }, function () {
       renderGhList();
-      st.textContent = '실시간 조회가 막혔습니다(네트워크·호출 한도). 저장된 12/07 목록을 그대로 보여 줍니다.';
+      st.textContent = '실시간 조회가 막혔습니다(네트워크·호출 한도). 저장된 목록을 그대로 보여 줍니다' + (GH.updatedAt ? ' (' + GH.updatedAt + ' 기준)' : '') + '.';
       toast('실시간 조회 실패 · 저장된 목록으로 표시');
     }).then(function () {
       b.disabled = false;
@@ -703,7 +703,7 @@
     IDEAS = {
       updatedAt: (ai ? 'AI 재추천 · ' : 'GitHub 재추천 · ') + dayStamp(),
       sourceNote: stale ? '실시간 조회가 막혀 보관한 순위로 추천'
-        : live ? '깃허브 실시간 조회 반영' : '저장된 12/07 순위 기준',
+        : live ? '깃허브 실시간 조회 반영' : ('저장된 순위 기준' + (GH.updatedAt ? ' · ' + GH.updatedAt : '')),
       keyHint: ai ? '' : '설정에서 Gemini 키를 넣으면 AI 맞춤 재추천까지 됩니다.',
       ideas: list.concat(keep).slice(0, 10)
     };
