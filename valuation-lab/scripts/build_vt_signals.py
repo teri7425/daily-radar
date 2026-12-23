@@ -22,12 +22,30 @@
   3) 밸류만 충족(waiting)
      - 과열(RSI ≥ 70 또는 Stoch K ≥ 80) -> '과열 · 눌림 대기'(overheated)
      - 그 외 (추세 미충족)            -> '추세 전환 대기'(downtrend)
+  4) 월·주·일 3중 타임프레임 보조지표 신호 (2026-12-23 고도화)
+     chart.{m,w,d}의 o·h·l·c·v·ma5/20/60/120 배열과 tf.{m,w,d} 수치로 타임프레임별 신호를 계산한다.
+     - Stochastic Slow K(5,3)/D(3): 최근 1~3봉 내 마지막 교차가 골든크로스면 '상승 화살표'.
+       교차 시점 K ≤ 30 이면 바닥권, 이번 골든크로스 K가 직전 골든크로스 K보다 높으면 저점 높임(Higher Low).
+     - RSI(14)/Signal(6): 최근 1~3봉 내 골든크로스(과매도 ≤35 반등 구분).
+     - MACD(12,26)/Signal(9): 최근 1~3봉 내 골든크로스 또는 OSC 직전 봉 대비 상향 전환.
+     - 볼린저밴드(20,2.0): 최근 1~5봉 내 저가 ≤ 하단×1.03 터치 후 현재 양봉/상향 반등.
+     - 이평선: 최근 1~3봉 저가가 ma20·60·120 ±2% 밴드 터치 & 종가가 그 위 마감(지지),
+       ma5>ma20 또는 ma20>ma60 최근 골든크로스.
+     - signalScore = 타임프레임 가중(월 3 · 주 2 · 일 1) × 신호 기본점수 합.
+     - matched 정렬 = 과열 전(월·주·일 어느 타임프레임도 RSI≥70·K≥80 아님) 우선 → signalScore 높은 순.
+     - bottomReversal(바닥 반등 신호) = 일봉 동시 충족 전이라도 월봉·주봉에서
+       Stoch 바닥권 골든크로스(상승 화살표) 또는 'BB 하단 반등 + MACD 상향 전환'이 포착된 종목.
 
 직전 봉 MACD 오실레이터는 technical-mtf.json의 chart.d.c(최근 90일 종가)로
 EMA(12,26,9)를 다시 계산해 추정한다(현재 값은 tf.d.macd.osc 사용).
+월·주봉은 chart 배열 길이가 짧아 EMA 초기값 편차가 생기므로 tf.{m,w}.macd.m 값에 맞춰
+EMA26 시드 오차를 보정한다. Stochastic·BB·이평선은 tf.{m,w,d}와 같은 식으로 계산한다.
+한국 종목 월·주봉의 진행 중 마지막 봉은 저가가 0으로 오는 데이터 결측이 있어(예: 005490 chart.m[-1].l=0)
+같은 달·같은 주의 일봉 저가로 보정한 뒤 계산한다.
 """
 import datetime as dt
 import json
+import math
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,14 +58,35 @@ OUT_PATH = os.path.join(DATA, "vt-signals.json")
 KST = dt.timezone(dt.timedelta(hours=9))
 W = 0.8
 
+TF_KEYS = ("m", "w", "d")
+TF_NAME = {"m": ("월봉", "월"), "w": ("주봉", "주"), "d": ("일봉", "일")}
+TF_W = {"m": 3, "w": 2, "d": 1}
+
+# 신호 기본점수 (여기에 타임프레임 가중 TF_W을 곱한다)
+PTS = {
+    "stoch_bottom_hl": 25,   # Stoch 바닥권 골든크로스 + 저점 높임
+    "stoch_bottom": 20,      # Stoch 바닥권 골든크로스
+    "stoch_arrow": 10,       # Stoch 골든크로스(바닥권 아님)
+    "bb_bounce": 14,         # BB 하단 터치 후 반등
+    "macd_gold": 12,         # MACD 골든크로스
+    "macd_turn": 5,          # MACD OSC 상향 전환
+    "rsi_os": 14,            # RSI 과매도(≤35) 골든크로스
+    "rsi_gold": 10,          # RSI 골든크로스
+    "ma_golden": 8,          # 이평선 골든크로스(5·20 / 20·60)
+    "ma_support": 8,         # 이평선 지지 반등(20·60·120)
+}
+
 RULE = {
     "title": "밸류에이션 + 기술평가 교차 추천",
-    "short": "밸류: S-RIM w=0.8 저평가(Gap>0, weak 제외) 또는 FCF DCF 안전마진 통과 · 기술(일봉): ① 종가 ≥ 20·60일선 ② MACD > 0 또는 상향 ③ RSI<70 & Stoch K<80 → ①②③ 충족",
+    "short": "밸류: S-RIM w=0.8 저평가(Gap>0, weak 제외) 또는 FCF DCF 안전마진 통과 · 기술(일봉): ① 종가 ≥ 20·60일선 ② MACD > 0 또는 상향 ③ RSI<70 & Stoch K<80 → ①②③ 충족. 월·주·일 3중 타임프레임 보조지표(Stoch 바닥권 골든크로스·저점 높임, RSI 골든·과매도 반등, MACD 골든·상향, BB 하단 반등, 이평선 지지·골든)를 signalScore로 합산 정렬하고, 월·주봉 바닥 반등이 잡힌 종목은 '바닥 반등 신호'로 따로 보여 줍니다.",
     "value": "밸류 충족: S-RIM w=0.8 저평가(Gap>0, weak 제외) 또는 FCF DCF 안전마진 통과(Base 100% 이하)",
     "weak": "S-RIM weak 제외: B0/주가 12% 미만 · ROE 60% 초과 · ROE 0 이하",
     "tech": "기술 충족(일봉): ① 종가 ≥ 20일선 또는 60일선 ② MACD 오실레이터 > 0 또는 직전 봉 대비 상향 ③ 과열 전(RSI<70 & Stoch K<80) — ①·② 모두 충족하고 ③이면 동시 충족",
     "waiting": "밸류만 충족: 과열(RSI≥70 또는 Stoch K≥80)이면 '과열 · 눌림 대기', 그 외 미충족은 '추세 전환 대기'",
-    "note": "주봉·월봉 추세와 수급(한국 외국인·기관 5/20일)은 참고 표시이며 판정에는 일봉만 사용합니다.",
+    "signals": "월·주·일 각 타임프레임 신호: Stoch Slow K(5,3)/D(3) 최근 1~3봉 내 마지막 교차가 골든크로스(상승 화살표) · 교차 K≤30 바닥권 · 직전 골든크로스 K보다 높으면 저점 높임(Higher Low) / RSI(14)·Signal(6) 골든크로스 · 과매도(≤35) 반등 / MACD(12,26)·Signal(9) 골든크로스 또는 OSC 상향 전환 / 볼린저밴드(20,2.0) 하단×1.03 이하 터치 후 양봉·상향 반등 / ma20·60·120 ±2% 밴드 터치 후 종가 위 마감(지지) · ma5>ma20 또는 ma20>ma60 최근 골든크로스",
+    "score": "signalScore = 타임프레임 가중(월×3, 주×2, 일×1) × 신호 점수: Stoch 바닥↑(저점높임) 25 · Stoch 바닥↑ 20 · Stoch ↑화살표 10 · BB하단 반등 14 · MACD 골든 12 · MACD 상향 5 · RSI 과매도 반등 14 · RSI 골든 10 · 이평선 지지 8 · 이평선 골든 8. matched 정렬은 과열 전(월·주·일 모두 RSI<70·K<80) 우선 후 signalScore 높은 순",
+    "bottomReversal": "바닥 반등 신호(bottomReversal): 일봉 동시 충족 전이라도 월봉·주봉에서 Stoch 바닥권 골든크로스(상승 화살표) 또는 'BB 하단 반등 + MACD 상향 전환'이 포착된 밸류 충족 종목",
+    "note": "주봉·월봉 보조지표 신호는 signalScore·bottomReversal 판정에 사용하고, 일봉 동시 충족(matched)은 기존 일봉 조건을 그대로 사용합니다. 월·주봉 마지막 봉은 진행 중(partial)일 수 있습니다.",
 }
 
 
@@ -70,6 +109,347 @@ def ema(vals, n):
     for x in vals:
         e = x if e is None else x * k + e * (1 - k)
         out.append(e)
+    return out
+
+
+def sma_series(vals, n):
+    out = [None] * len(vals)
+    s = 0.0
+    for i, x in enumerate(vals):
+        s += x
+        if i >= n:
+            s -= vals[i - n]
+        if i >= n - 1:
+            out[i] = s / n
+    return out
+
+
+def rsi_wilder(vals, n=14):
+    """fetch_technical_mtf.py의 rsi_wilder와 같은 식(Wilder 14)."""
+    out = [None] * len(vals)
+    if len(vals) <= n:
+        return out
+    g = [max(vals[i] - vals[i - 1], 0.0) for i in range(1, len(vals))]
+    l = [max(vals[i - 1] - vals[i], 0.0) for i in range(1, len(vals))]
+    ag = sum(g[:n]) / n
+    al = sum(l[:n]) / n
+    out[n] = 100.0 if al == 0 else 100 - 100 / (1 + ag / al)
+    for i in range(n + 1, len(vals)):
+        ag = (ag * (n - 1) + g[i - 1]) / n
+        al = (al * (n - 1) + l[i - 1]) / n
+        out[i] = 100.0 if al == 0 else 100 - 100 / (1 + ag / al)
+    return out
+
+
+def stoch_slow(hi, lo, cl, n_k=5, n_slow=3, n_d=3):
+    """Stochastic Slow K(5,3) / D(3) — fetch_technical_mtf.py와 같은 식."""
+    raw = [None] * len(cl)
+    for i in range(len(cl)):
+        if i < n_k - 1:
+            continue
+        hh = max(hi[i - n_k + 1:i + 1])
+        ll = min(lo[i - n_k + 1:i + 1])
+        raw[i] = 50.0 if hh == ll else (cl[i] - ll) / (hh - ll) * 100.0
+    k = [None] * len(cl)
+    for i in range(len(cl)):
+        if i >= n_slow + n_k - 2 and all(x is not None for x in raw[i - n_slow + 1:i + 1]):
+            k[i] = sum(raw[i - n_slow + 1:i + 1]) / n_slow
+    d = [None] * len(cl)
+    for i in range(len(cl)):
+        if i >= n_d - 1 and all(x is not None for x in k[i - n_d + 1:i + 1]):
+            d[i] = sum(k[i - n_d + 1:i + 1]) / n_d
+    return k, d
+
+
+def bollinger(cl, n=20, mult=2.0):
+    mid = sma_series(cl, n)
+    up = [None] * len(cl)
+    low = [None] * len(cl)
+    for i in range(n - 1, len(cl)):
+        m = mid[i]
+        if m is None:
+            continue
+        sd = math.sqrt(sum((x - m) ** 2 for x in cl[i - n + 1:i + 1]) / n)
+        up[i] = m + mult * sd
+        low[i] = m - mult * sd
+    return up, mid, low
+
+
+def _iso_week(dstr):
+    try:
+        d = dt.date(int(dstr[0:4]), int(dstr[5:7]), int(dstr[8:10]))
+        iso = d.isocalendar()
+        return (iso[0], iso[1])
+    except Exception:
+        return None
+
+
+def chart_series(s):
+    """chart.{m,w,d} 배열을 꺼내고 저가 결측(0)을 보정한다.
+
+    한국 종목의 진행 중 월·주봉 마지막 봉은 Yahoo가 저가를 0으로 주는 경우가 있어
+    (예: 005490 2026-12 월봉 l=0) 같은 달(월봉)·같은 ISO 주(주봉)의 일봉 저가로 되돌린다.
+    일봉에서도 못 찾으면 그 봉의 시가·종가 중 낮은 값으로 대신한다.
+    """
+    chart = s.get("chart") or {}
+    dch = chart.get("d") or {}
+    dd = dch.get("d") or []
+    dl = dch.get("l") or []
+    daily = [(dd[i], dl[i]) for i in range(min(len(dd), len(dl))) if dl[i] and dl[i] > 0]
+    out = {}
+    for tk in TF_KEYS:
+        ch = chart.get(tk) or {}
+        o = ch.get("o") or []
+        h = ch.get("h") or []
+        l = ch.get("l") or []
+        c = ch.get("c") or []
+        dts = ch.get("d") or []
+        n = min(len(o), len(h), len(l), len(c), len(dts))
+        if n < 12:
+            out[tk] = None
+            continue
+        o, h, l, c, dts = list(o[:n]), list(h[:n]), list(l[:n]), list(c[:n]), list(dts[:n])
+        fixed = 0
+        for i in range(n):
+            if l[i] is None or l[i] <= 0:
+                vals = []
+                if tk == "m":
+                    mkey = dts[i][:7]
+                    vals = [v for (ds, v) in daily if ds[:7] == mkey]
+                elif tk == "w":
+                    wk = _iso_week(dts[i])
+                    if wk:
+                        vals = [v for (ds, v) in daily if _iso_week(ds) == wk]
+                guess = min(vals) if vals else None
+                if guess is None:
+                    base = [x for x in (o[i], c[i]) if x is not None and x > 0]
+                    guess = min(base) if base else None
+                if guess is not None:
+                    l[i] = guess
+                    fixed += 1
+            if h[i] is None or h[i] <= 0:
+                cand = [x for x in (o[i], c[i], l[i]) if x is not None and x > 0]
+                h[i] = max(cand) if cand else h[i]
+            if h[i] is not None and l[i] is not None and h[i] < l[i]:
+                h[i] = l[i]
+        out[tk] = {
+            "d": dts, "o": o, "h": h, "l": l, "c": c,
+            "ma5": ch.get("ma5") or [], "ma20": ch.get("ma20") or [],
+            "ma60": ch.get("ma60") or [], "ma120": ch.get("ma120") or [],
+            "fixedLow": fixed,
+        }
+    return out
+
+
+def eval_tf(tk, ch, tfm):
+    """한 타임프레임(월/주/일)의 보조지표 신호를 계산한다.
+
+    ch  : chart_series()가 보정한 chart.{tk} 배열
+    tfm : technical-mtf.json의 tf.{tk} 지표 dict (MACD 앵커·partial·기준일용)
+    """
+    o, h, l, c = ch["o"], ch["h"], ch["l"], ch["c"]
+    n = len(c)
+    long_name, short = TF_NAME[tk]
+    w = TF_W[tk]
+    tfm = tfm or {}
+
+    out = {
+        "tf": tk, "label": long_name, "short": short, "date": ch["d"][-1],
+        "partial": bool(tfm.get("partial")),
+        "close": rnd(c[-1], 2),
+    }
+
+    # ── 1) Stochastic Slow K(5,3)/D(3)
+    k, d = stoch_slow(h, l, c)
+    st = {
+        "k": rnd(k[-1], 1), "d": rnd(d[-1], 1),
+        "arrow": False, "ago": None, "crossK": None, "prevCrossK": None,
+        "bottom": False, "higherLow": False,
+    }
+    for ago in range(0, 3):
+        i = n - 1 - ago
+        if i < 1:
+            break
+        if any(x is None for x in (k[i], d[i], k[i - 1], d[i - 1])):
+            continue
+        if k[i - 1] <= d[i - 1] and k[i] > d[i]:
+            # 직전 골든크로스(상승 화살표) 찾기 → 저점 높임 비교
+            prev_k = None
+            for j in range(i - 2, 0, -1):
+                if any(x is None for x in (k[j], d[j], k[j - 1], d[j - 1])):
+                    continue
+                if k[j - 1] <= d[j - 1] and k[j] > d[j]:
+                    prev_k = k[j]
+                    break
+            ck = k[i]
+            st.update(
+                arrow=True, ago=ago, crossK=rnd(ck, 1),
+                prevCrossK=rnd(prev_k, 1) if prev_k is not None else None,
+                bottom=bool(ck <= 30.0),
+                higherLow=bool(prev_k is not None and ck > prev_k),
+            )
+            break
+        if k[i - 1] >= d[i - 1] and k[i] < d[i]:
+            break  # 가장 최근 교차가 데드크로스 → 상승 화살표 아님
+    out["stoch"] = st
+
+    # ── 2) RSI(14) / Signal(6) — Signal은 직전 6봉 RSI 단순평균(tf와 같은 식)
+    r = rsi_wilder(c, 14)
+    rsig = [None] * n
+    for i in range(5, n):
+        seg = r[i - 5:i + 1]
+        if all(x is not None for x in seg):
+            rsig[i] = sum(seg) / 6.0
+    tfr = tfm.get("rsi") or {}
+    rsi = {
+        "v": rnd(tfr.get("v") if tfr.get("v") is not None else r[-1], 1),
+        "sig": rnd(tfr.get("sig") if tfr.get("sig") is not None else rsig[-1], 1),
+        "chartV": rnd(r[-1], 1),
+        "cross": False, "ago": None, "crossVal": None, "oversold": False,
+    }
+    for ago in range(0, 3):
+        i = n - 1 - ago
+        if i < 1:
+            break
+        if any(x is None for x in (r[i], r[i - 1], rsig[i], rsig[i - 1])):
+            continue
+        if r[i - 1] <= rsig[i - 1] and r[i] > rsig[i]:
+            rsi.update(
+                cross=True, ago=ago, crossVal=rnd(r[i], 1),
+                oversold=bool(min(r[i], r[i - 1]) <= 35.0),
+            )
+            break
+        if r[i - 1] >= rsig[i - 1] and r[i] < rsig[i]:
+            break
+    out["rsi"] = rsi
+
+    # ── 3) MACD(12,26) / Signal(9) — EMA26 시드 오차는 tf.macd.m에 맞춰 보정
+    e12 = ema(c, 12)
+    e26 = ema(c, 26)
+    mline = [a - b for a, b in zip(e12, e26)]
+    tmm = tfm.get("macd") or {}
+    if tmm.get("m") is not None and n > 8:
+        k26 = 2.0 / 27.0
+        corr = (tmm["m"] - mline[-1]) / ((1 - k26) ** (n - 1))
+        mline = [mline[i] + corr * ((1 - k26) ** i) for i in range(n)]
+    sigl = ema(mline, 9)
+    osc = [a - b for a, b in zip(mline, sigl)]
+    mgold = None
+    for ago in range(0, 3):
+        i = n - 1 - ago
+        if i < 1:
+            break
+        if osc[i - 1] <= 0.0 < osc[i]:
+            mgold = ago
+            break
+        if osc[i - 1] >= 0.0 > osc[i]:
+            break  # 가장 최근 부호 전환이 데드
+    mturn = bool(n >= 2 and osc[-1] > osc[-2])
+    out["macd"] = {
+        "osc": rnd(osc[-1], 2), "prevOsc": rnd(osc[-2], 2),
+        "goldAgo": mgold, "goldenCross": mgold is not None, "turnUp": mturn,
+    }
+
+    # ── 4) 볼린저밴드(20, 2.0) 하단 터치 후 반등
+    bbu, bbm, bbl = bollinger(c, 20, 2.0)
+    touch_ago = None
+    for ago in range(0, 5):
+        i = n - 1 - ago
+        if i < 0:
+            break
+        if bbl[i] is not None and l[i] <= bbl[i] * 1.03:
+            touch_ago = ago
+            break
+    bull = bool(c[-1] > o[-1])
+    rise = bool(c[-1] > c[-2])
+    bbb = bool(touch_ago is not None and (bull or rise))
+    out["bb"] = {
+        "low": rnd(bbl[-1], 2), "up": rnd(bbu[-1], 2), "mid": rnd(bbm[-1], 2),
+        "touchAgo": touch_ago, "bounce": bbb,
+    }
+
+    # ── 5) 이평선 지지 반등 & 골든크로스
+    ma_map = {"20": ch.get("ma20") or [], "60": ch.get("ma60") or [], "120": ch.get("ma120") or []}
+    support = []
+    for nm in ("20", "60", "120"):
+        arr = ma_map[nm]
+        if len(arr) < n or arr[-1] is None:
+            continue
+        if c[-1] < arr[-1]:
+            continue  # 현재 종가가 이평선 위에서 마감
+        for ago in range(0, 3):
+            i = n - 1 - ago
+            if i < 0 or arr[i] is None:
+                continue
+            a = arr[i]
+            if l[i] <= a * 1.02 and h[i] >= a * 0.98:
+                support.append(nm)
+                break
+    a5 = ch.get("ma5") or []
+    a20 = ma_map["20"]
+    a60 = ma_map["60"]
+    golden = []
+    for ago in range(0, 3):
+        i = n - 1 - ago
+        if i < 1:
+            break
+        if len(a5) >= n and a5[i] is not None and a20[i] is not None and a5[i - 1] is not None and a20[i - 1] is not None:
+            if a5[i - 1] <= a20[i - 1] and a5[i] > a20[i] and a5[-1] > a20[-1]:
+                golden.append("5·20")
+        if a20[i] is not None and a60[i] is not None and a20[i - 1] is not None and a60[i - 1] is not None:
+            if a20[i - 1] <= a60[i - 1] and a20[i] > a60[i] and a20[-1] > a60[-1]:
+                golden.append("20·60")
+    golden = [g for i, g in enumerate(golden) if g not in golden[:i]]
+    out["ma"] = {
+        "support": support, "maSupport": bool(support),
+        "golden": golden, "maGolden": bool(golden),
+    }
+    out["ma"]["label"] = ("%s선 지지" % "·".join(support)) if support else ""
+
+    # ── 태그·점수
+    tagp = []
+    if st["arrow"]:
+        if st["bottom"] and st["higherLow"]:
+            tagp.append((PTS["stoch_bottom_hl"] * w, "stoch", "%s Stoch 바닥↑(저점높임)" % short, "Stoch 바닥↑(저점높임)"))
+        elif st["bottom"]:
+            tagp.append((PTS["stoch_bottom"] * w, "stoch", "%s Stoch 바닥↑" % short, "Stoch 바닥↑"))
+        else:
+            tagp.append((PTS["stoch_arrow"] * w, "stoch", "%s Stoch ↑화살표" % short, "Stoch ↑화살표"))
+    if bbb:
+        tagp.append((PTS["bb_bounce"] * w, "bb", "%s BB하단 반등" % short, "BB하단 반등"))
+    if mgold is not None:
+        tagp.append((PTS["macd_gold"] * w, "macd", "%s MACD 골든" % short, "MACD 골든"))
+    elif mturn:
+        tagp.append((PTS["macd_turn"] * w, "macd", "%s MACD 상향" % short, "MACD 상향"))
+    if rsi["cross"]:
+        if rsi["oversold"]:
+            tagp.append((PTS["rsi_os"] * w, "rsi", "%s RSI 과매도 반등" % short, "RSI 과매도 반등"))
+        else:
+            tagp.append((PTS["rsi_gold"] * w, "rsi", "%s RSI 골든" % short, "RSI 골든"))
+    for g in golden:
+        tagp.append((PTS["ma_golden"] * w, "ma", "%s %s선 골든" % (short, g), "%s선 골든" % g))
+    if support:
+        tagp.append((PTS["ma_support"] * w, "ma", "%s %s선 지지" % (short, "·".join(support)), "%s선 지지" % "·".join(support)))
+
+    tagp.sort(key=lambda x: -x[0])
+    out["tags"] = [t[2] for t in tagp]
+    out["tagPoints"] = [int(t[0]) for t in tagp]
+    out["tagSuffix"] = [t[3] for t in tagp]
+    out["score"] = int(sum(t[0] for t in tagp))
+    out["summary"] = " · ".join(t[3] for t in tagp) if tagp else "뚜렷한 신호 없음"
+
+    # ── 바닥 반등 신호(타임프레임 단위)
+    why = []
+    if st["arrow"] and st["bottom"]:
+        why.append("Stoch 바닥↑(저점높임)" if st["higherLow"] else "Stoch 바닥↑")
+    if bbb and mturn:
+        why.append("BB하단 반등+MACD 상향")
+    out["bottomReversal"] = bool(why)
+    out["bottomReversalWhy"] = why
+    out["heat"] = bool(
+        (out["stoch"]["k"] is not None and out["stoch"]["k"] >= 80)
+        or (rsi["chartV"] is not None and rsi["chartV"] >= 70)
+    )
     return out
 
 
@@ -234,6 +614,39 @@ def tf_trend(tf, prefix):
     }
 
 
+def _merge_signal_tags(sigs):
+    """월·주·일 태그를 점수 높은 순으로 합친다(중복 텍스트 제거)."""
+    items = []
+    for tk in TF_KEYS:
+        sg = sigs.get(tk)
+        if not sg:
+            continue
+        for i, t in enumerate(sg.get("tags") or []):
+            pts = (sg.get("tagPoints") or [0] * (i + 1))[i]
+            items.append((pts, tk, t))
+    items.sort(key=lambda x: -x[0])
+    out = []
+    seen = set()
+    for pts, tk, t in items:
+        if t in seen:
+            continue
+        seen.add(t)
+        out.append(t)
+    return out
+
+
+def _mtf_summary(sigs):
+    parts = []
+    for tk in TF_KEYS:
+        sg = sigs.get(tk)
+        short = TF_NAME[tk][1]
+        if not sg:
+            parts.append("%s: —" % short)
+            continue
+        parts.append("%s: %s" % (short, sg.get("summary") or "뚜렷한 신호 없음"))
+    return " / ".join(parts)
+
+
 def build():
     val = json.load(open(VAL_PATH, encoding="utf-8"))
     tech_doc = json.load(open(TECH_PATH, encoding="utf-8"))
@@ -312,10 +725,45 @@ def build():
             item["state"] = "downtrend"
             item["stateLabel"] = "추세 전환 대기"
             item["techDate"] = None
+            item["signals"] = {"m": None, "w": None, "d": None}
+            item["signalTags"] = []
+            item["signalScore"] = 0
+            item["bottomReversal"] = False
+            item["mtfHeat"] = False
+            item["mtfSummary"] = ""
             downtrend.append(item)
             continue
 
         tf = s["tf"]
+
+        # ── 월·주·일 3중 타임프레임 보조지표 신호 ──
+        charts = chart_series(s)
+        sigs = {}
+        for tk in TF_KEYS:
+            ch_tk = charts.get(tk)
+            tfm = tf.get(tk) if isinstance(tf.get(tk), dict) else {}
+            sigs[tk] = eval_tf(tk, ch_tk, tfm) if ch_tk else None
+        item["signals"] = sigs
+
+        sig_m = sigs.get("m") or {}
+        sig_w = sigs.get("w") or {}
+        sig_d = sigs.get("d") or {}
+        br_why = []
+        if sig_m.get("bottomReversal"):
+            br_why += ["월 " + w0 for w0 in (sig_m.get("bottomReversalWhy") or [])]
+        if sig_w.get("bottomReversal"):
+            br_why += ["주 " + w0 for w0 in (sig_w.get("bottomReversalWhy") or [])]
+        bottom_reversal = bool(br_why)
+        heat_tfs = [tk for tk in TF_KEYS if (sigs.get(tk) or {}).get("heat")]
+
+        item["signalTags"] = _merge_signal_tags(sigs)
+        item["signalScore"] = int(sum((sigs.get(tk) or {}).get("score") or 0 for tk in TF_KEYS))
+        item["bottomReversal"] = bottom_reversal
+        item["bottomReversalWhy"] = br_why
+        item["mtfHeat"] = bool(heat_tfs)
+        item["heatTfs"] = heat_tfs
+        item["mtfSummary"] = _mtf_summary(sigs)
+
         d = tf.get("d") or {}
         c = d.get("c")
         ma = d.get("ma") or {}
@@ -423,9 +871,10 @@ def build():
     kr_date = mode_date(kr_dates)
     us_date = mode_date(us_dates)
 
-    matched.sort(key=lambda x: -(x.get("valueGapPct") or -999))
-    overheated.sort(key=lambda x: -(x.get("valueGapPct") or -999))
-    downtrend.sort(key=lambda x: -(x.get("valueGapPct") or -999))
+    # matched: 과열 전(월·주·일 모두 RSI<70·K<80) 우선 → signalScore 높은 순 → 밸류 괴리 큰 순
+    matched.sort(key=lambda x: (1 if x.get("mtfHeat") else 0, -(x.get("signalScore") or 0), -(x.get("valueGapPct") or -999)))
+    overheated.sort(key=lambda x: (0 if x.get("bottomReversal") else 1, -(x.get("signalScore") or 0), -(x.get("valueGapPct") or -999)))
+    downtrend.sort(key=lambda x: (0 if x.get("bottomReversal") else 1, -(x.get("signalScore") or 0), -(x.get("valueGapPct") or -999)))
     waiting = overheated + downtrend
 
     now = dt.datetime.now(KST).replace(microsecond=0)
@@ -444,6 +893,8 @@ def build():
             "waiting": len(waiting),
             "overheated": len(overheated),
             "downtrend": len(downtrend),
+            "bottomReversal": sum(1 for x in waiting if x.get("bottomReversal")),
+            "matchedBottomReversal": sum(1 for x in matched if x.get("bottomReversal")),
         },
         "matched": matched,
         "waiting": waiting,
@@ -461,7 +912,9 @@ if __name__ == "__main__":
     print("krTechDate", res["krTechDate"], "usTechDate", res["usTechDate"], "valAsOf", res["valAsOf"])
     print("matched:")
     for x in res["matched"]:
-        print("  ", x["key"], x["name"], "|", x["valLabel"], "|", x["techLabel"], "|", x.get("flowLabel") or "")
+        print("  ", x["key"], x["name"], "| score", x.get("signalScore"), "|", x.get("signalTags"),
+              "| heat", x.get("heatTfs"), "| BR", x.get("bottomReversal"), "|", x["valLabel"], "|", x["techLabel"], "|", x.get("flowLabel") or "")
     print("waiting:")
     for x in res["waiting"]:
-        print("  ", x["key"], x["name"], "|", x["stateLabel"], "|", x["valLabel"], "|", x["techLabel"])
+        print("  ", x["key"], x["name"], "|", x["stateLabel"], "| score", x.get("signalScore"), "|", x.get("signalTags"),
+              "| BR", x.get("bottomReversal"), x.get("bottomReversalWhy"), "|", x["valLabel"], "|", x["techLabel"])
