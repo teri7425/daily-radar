@@ -100,13 +100,18 @@
   .gops .chip.danger{color:var(--red);border-color:rgba(239,107,107,.35)}
 
   .items{margin-top:2px}
-  .item{padding:5px 0;border-bottom:1px solid var(--line)}
+  .item{padding:5px 0;border-bottom:1px solid var(--line);transition:background .25s ease,border-color .15s ease}
+  .item.moved{animation:flashMoved .6s ease}
+  @keyframes flashMoved{0%{background:rgba(52,224,161,.26)}100%{background:transparent}}
+  .item.drop-before{box-shadow:inset 0 3px 0 var(--green-txt)}
+  .item.drop-after{box-shadow:inset 0 -3px 0 var(--green-txt)}
   .itop{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center;column-gap:4px}
-  .editing .itop{grid-template-columns:20px 30px minmax(0,1fr) auto}
-  .grab{width:20px;height:40px;border:0;background:none;color:var(--muted);font-size:17px;line-height:1;cursor:grab;touch-action:none;padding:0;display:flex;align-items:center;justify-content:center}
-  .item.dragging{position:relative;z-index:6;background:var(--panel-2);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.5);border-bottom-color:transparent}
-  .iedit{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:5px 0 2px}
-  .ebtn{height:40px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel-2);color:var(--text-2);font-size:13px;font-weight:800;cursor:pointer}
+  .editing .itop{grid-template-columns:40px 30px minmax(0,1fr) auto}
+  .grab{width:40px;height:44px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2);color:var(--green-txt);font-size:19px;line-height:1;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;padding:0;display:flex;align-items:center;justify-content:center}
+  .grab:active{cursor:grabbing;background:var(--green-soft);border-color:var(--green-line)}
+  .item.dragging{position:relative;z-index:6;background:var(--panel-2);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.55);border-bottom-color:transparent;opacity:.96;transition:none}
+  .iedit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:5px 0 2px}
+  .ebtn{height:38px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel-2);color:var(--text-2);font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
   .ebtn.danger{color:var(--red);border-color:rgba(239,107,107,.35)}
   .ehint{font-size:11.5px;color:var(--muted);line-height:1.5;margin:6px 0 0}
   .cb{width:28px;height:28px;border-radius:8px;border:2px solid #414A4F;background:transparent;color:var(--green-txt);font-size:17px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -120,9 +125,10 @@
   .iqty{display:flex;align-items:center;gap:0}
   .qbtn{width:28px;height:34px;border:0;background:none;color:var(--muted);font-size:19px;font-weight:700;cursor:pointer;padding:0}
   .qv{min-width:42px;text-align:center;font-family:var(--mono);font-size:14.5px;font-weight:800;color:var(--text);white-space:nowrap}
-  .iops{display:grid;grid-template-columns:24px 24px;grid-auto-rows:24px;column-gap:1px}
-  .ib{border:0;background:none;color:var(--muted);font-size:13px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
-  .ib:active{color:var(--green-txt)}
+  .iops{display:grid;grid-template-columns:30px 30px;grid-auto-rows:30px;gap:2px}
+  .ib{border:1px solid transparent;border-radius:7px;background:rgba(255,255,255,.03);color:var(--muted);font-size:14px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+  .ib:active:not(:disabled){color:var(--green-txt);background:var(--green-soft);border-color:var(--green-line)}
+  .ib:disabled{opacity:.25;cursor:default}
   .ib.del{color:#8b6e6e}
 
   .additem{display:block;width:100%;margin-top:6px;border:1px dashed var(--line-2);background:transparent;color:var(--green-txt);font-size:13.5px;font-weight:800;padding:10px;border-radius:10px;cursor:pointer}
@@ -525,17 +531,20 @@
     document.getElementById('grid').innerHTML = html;
   }
 
-  function itemRow(g, it){
+  function itemRow(g, it, visIdx, visLen){
     var doneCls = it.done ? ' done' : '';
+    var movedCls = (ui.flashId === it.id) ? ' moved' : '';
     var ed = !!ui.editMode;
     var gid = esc(g.id), iid = esc(it.id);
+    var disUp = (visIdx <= 0) ? ' disabled' : '';
+    var disDn = (visIdx >= visLen - 1) ? ' disabled' : '';
     var iops = ed ? '' : ('<div class="iops">' +
         '<button type="button" class="ib" data-act="edit-item" data-g="' + gid + '" data-i="' + iid + '" aria-label="수정">✎</button>' +
         '<button type="button" class="ib del" data-act="del-item" data-g="' + gid + '" data-i="' + iid + '" aria-label="삭제">✕</button>' +
-        '<button type="button" class="ib" data-act="up" data-g="' + gid + '" data-i="' + iid + '" aria-label="위로">▴</button>' +
-        '<button type="button" class="ib" data-act="dn" data-g="' + gid + '" data-i="' + iid + '" aria-label="아래로">▾</button>' +
+        '<button type="button" class="ib" data-act="up" data-g="' + gid + '" data-i="' + iid + '" aria-label="위로"' + disUp + '>▴</button>' +
+        '<button type="button" class="ib" data-act="dn" data-g="' + gid + '" data-i="' + iid + '" aria-label="아래로"' + disDn + '>▾</button>' +
       '</div>');
-    return '<div class="item' + doneCls + '" data-i="' + iid + '" data-g="' + gid + '">' +
+    return '<div class="item' + doneCls + movedCls + '" data-i="' + iid + '" data-g="' + gid + '">' +
       '<div class="itop">' +
         (ed ? '<button type="button" class="grab" aria-label="끌어서 순서 바꾸기">⠿</button>' : '') +
         '<button type="button" class="cb" data-act="toggle" data-g="' + gid + '" data-i="' + iid + '" aria-label="' + esc(it.name) + ' 체크" aria-pressed="' + it.done + '">' + (it.done ? '✓' : '') + '</button>' +
@@ -549,8 +558,8 @@
         iops +
       '</div>' +
       (ed ? '<div class="iedit">' +
-        '<button type="button" class="ebtn" data-act="up" data-g="' + gid + '" data-i="' + iid + '">↑ 위로</button>' +
-        '<button type="button" class="ebtn" data-act="dn" data-g="' + gid + '" data-i="' + iid + '">↓ 아래로</button>' +
+        '<button type="button" class="ebtn" data-act="up" data-g="' + gid + '" data-i="' + iid + '"' + disUp + '>↑ 위</button>' +
+        '<button type="button" class="ebtn" data-act="dn" data-g="' + gid + '" data-i="' + iid + '"' + disDn + '>↓ 아래</button>' +
         '<button type="button" class="ebtn" data-act="edit-item" data-g="' + gid + '" data-i="' + iid + '">✎ 수정</button>' +
         '<button type="button" class="ebtn danger" data-act="del-item" data-g="' + gid + '" data-i="' + iid + '">✕ 삭제</button>' +
       '</div>' : '') +
@@ -560,7 +569,7 @@
   function groupBlock(g, isSingle){
     var gs = groupStats(g);
     var items = g.items.filter(function(it){ return !(ui.hideDone && it.done); });
-    var rows = items.map(function(it){ return itemRow(g, it); }).join('');
+    var rows = items.map(function(it, idx){ return itemRow(g, it, idx, items.length); }).join('');
     var ops = '';
     if (isSingle) {
       var idx = S.groups.indexOf(g);
@@ -571,7 +580,7 @@
         '<button type="button" class="chip' + (ui.editMode ? ' on' : '') + '" data-act="toggle-edit">' + (ui.editMode ? '✓ 순서 편집 끝' : '⇅ 순서 편집') + '</button>' +
         '<button type="button" class="chip danger" data-act="g-del" data-g="' + esc(g.id) + '">삭제</button>' +
       '</div>';
-      if (ui.editMode) ops += '<p class="ehint">⠿ 를 끌어서 옮기거나, <b>↑ 위로 / ↓ 아래로</b> 버튼으로 한 칸씩 옮기세요.</p>';
+      if (ui.editMode) ops += '<p class="ehint">왼쪽 <b>⠿</b> 버튼을 잡고 위아래로 끌거나, 아래 <b>↑ 위 / ↓ 아래</b>로 옮기세요.</p>';
     }
     return '<div class="gblock' + (isSingle && ui.editMode ? ' editing' : '') + '" data-g="' + esc(g.id) + '">' +
       '<div class="ghead"><h2>' + esc(g.name) + '</h2><span class="gcnt">' + gs.done + '/' + gs.total + ' 챙김</span></div>' +
@@ -710,10 +719,17 @@
     if (act === 'up' || act === 'dn') {
       f = findItem(gid, iid); if (!f) return;
       g = f.g; idx = f.i;
-      var j = act === 'up' ? idx - 1 : idx + 1;
+      var step = (act === 'up') ? -1 : 1;
+      var j = idx + step;
+      while (j >= 0 && j < g.items.length && ui.hideDone && g.items[j].done) j += step;
       if (j < 0 || j >= g.items.length) return;
       tmp = g.items[idx]; g.items[idx] = g.items[j]; g.items[j] = tmp;
-      save(); render(); return;
+      ui.flashId = iid;
+      save(); render();
+      setTimeout(function(){ if (ui.flashId === iid) ui.flashId = null; }, 650);
+      var movedEl = document.querySelector('.item[data-g="' + gid + '"][data-i="' + iid + '"]');
+      if (movedEl && movedEl.scrollIntoView) try { movedEl.scrollIntoView({ block:'nearest', behavior:'smooth' }); } catch (e) {}
+      return;
     }
     if (act === 'edit-item') { openItemSheet(gid, iid); return; }
     if (act === 'del-item') {
@@ -755,8 +771,20 @@
     }
   }
 
-  /* 순서 편집: ⠿ 핸들을 끌어서 이동 */
+  /* 순서 편집: ⠿ 핸들을 끌어서 이동 (삽입선 표시 + 챙긴 것 숨김 시에도 정확한 위치 반영) */
   var dragState = null;
+  function clearDropHints(){
+    if (!dragState) return;
+    dragState.its.forEach(function(x){ x.classList.remove('drop-before', 'drop-after'); });
+  }
+  function findDropSlot(clientY){
+    var others = dragState.its.filter(function(x){ return x !== dragState.el; });
+    for (var i = 0; i < others.length; i++) {
+      var r = others[i].getBoundingClientRect();
+      if (clientY < r.top + r.height / 2) return { others: others, slot: i, target: others[i], where: 'before' };
+    }
+    return { others: others, slot: others.length, target: others.length ? others[others.length - 1] : null, where: 'after' };
+  }
   document.addEventListener('pointerdown', function(e){
     var g = e.target.closest ? e.target.closest('.grab') : null; if (!g) return;
     var el = g.closest('.item'); if (!el) return;
@@ -769,26 +797,43 @@
   document.addEventListener('pointermove', function(e){
     if (!dragState) return;
     dragState.el.style.transform = 'translateY(' + (e.clientY - dragState.y0) + 'px)';
+    clearDropHints();
+    var info = findDropSlot(e.clientY);
+    if (info.target) info.target.classList.add(info.where === 'before' ? 'drop-before' : 'drop-after');
+    if (e.clientY < 72) window.scrollBy(0, -10);
+    else if (e.clientY > window.innerHeight - 72) window.scrollBy(0, 10);
     e.preventDefault();
   });
   document.addEventListener('pointerup', function(e){
     if (!dragState) return;
-    var d = dragState; dragState = null;
+    var d = dragState;
+    var info = findDropSlot(e.clientY);
+    clearDropHints();
+    dragState = null;
     d.el.classList.remove('dragging'); d.el.style.transform = '';
-    var others = d.its.filter(function(x){ return x !== d.el; });
-    var k = others.length;
-    for (var i = 0; i < others.length; i++) {
-      var r = others[i].getBoundingClientRect();
-      if (e.clientY < r.top + r.height / 2) { k = i; break; }
-    }
     var f = findItem(d.gid, d.id);
-    if (!f || f.i === k) { render(); return; }
-    f.g.items.splice(f.i, 1);
-    f.g.items.splice(k, 0, f.it);
+    if (!f || !info.others.length) { render(); return; }
+    var g = f.g;
+    var removed = g.items.splice(f.i, 1)[0];
+    var insertAt = g.items.length;
+    if (info.where === 'before' && info.target) {
+      var refId = info.target.getAttribute('data-i');
+      var refIdx = g.items.findIndex(function(x){ return x.id === refId; });
+      insertAt = refIdx >= 0 ? refIdx : g.items.length;
+    } else if (info.where === 'after' && info.target) {
+      var refId2 = info.target.getAttribute('data-i');
+      var refIdx2 = g.items.findIndex(function(x){ return x.id === refId2; });
+      insertAt = refIdx2 >= 0 ? refIdx2 + 1 : g.items.length;
+    }
+    if (insertAt === f.i) { g.items.splice(f.i, 0, removed); render(); return; }
+    g.items.splice(insertAt, 0, removed);
+    ui.flashId = d.id;
     save(); render();
+    setTimeout(function(){ if (ui.flashId === d.id) ui.flashId = null; }, 650);
   });
   document.addEventListener('pointercancel', function(){
     if (!dragState) return;
+    clearDropHints();
     dragState.el.classList.remove('dragging'); dragState.el.style.transform = ''; dragState = null; render();
   });
 
