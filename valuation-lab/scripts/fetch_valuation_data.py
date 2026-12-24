@@ -59,6 +59,11 @@ US_DCF_TOP_N = 50      # FCF DCF 미국 시총 TOP N
 # 2026-12-22 추가: S-RIM 옆 'FCF DCF (미국 시총 TOP 50 · AI 밸류체인)' 모델
 #   - FCF = OCF − CapEx (SEC XBRL 10-K/20-F 연간 3개 회계연도)
 #   - 정상화 FCF = 최근 3개 회계연도 FCF 평균 (AI CapEx 급증 왜곡 방지)
+# 2026-12-24 업그레이드 (SBC 차감 · 50:30:20 가중평균):
+#   - FCF = OCF − CapEx − SBC (주식보상비용, SEC XBRL ShareBasedCompensation 우선 ·
+#     없으면 AllocatedShareBasedCompensationExpense · 미공시 0 가정 + notes 표기)
+#   - 정상화 FCF = 최근 3개 회계연도 FCF 가중평균 50:30:20
+#     (3개년 0.20×FY-2 + 0.30×FY-1 + 0.50×최신FY · 2개년 0.35/0.65 · 1개년 1.00)
 #   - 10년 명시적 FCF 할인 + 영구성장(Terminal Growth) → 기업가치(EV) + 순현금 = 지분가치 ÷ 주식수
 #   - 시나리오 Best/Base/Worst + 안전마진 100%/90%/80%
 #   - 할인율은 S-RIM과 동일한 US Ke(^TNX + ERP 5.0%p)
@@ -124,6 +129,18 @@ DCF_CAPEX_TAGS = [
     ("ifrs-full", "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities"),
     ("ifrs-full", "PurchaseOfPropertyAndEquipment"),
 ]
+# SEC XBRL 주식보상비용(SBC) 후보 태그 (우선순위) — 미공시 시 0.0 + notes 'SBC 미공시(0 가정)'
+DCF_SBC_TAGS = [
+    ("us-gaap", "ShareBasedCompensation"),
+    ("us-gaap", "AllocatedShareBasedCompensationExpense"),
+]
+# 정상화 FCF 가중치 — years 오름차순(과거 → 최신)
+DCF_FCF_WEIGHTS = {3: [0.20, 0.30, 0.50], 2: [0.35, 0.65], 1: [1.0]}
+DCF_METHODOLOGY = "SBC 차감 · 3년 가중평균(50:30:20)"
+
+# 캐시 유효 시간(초) — 환경변수로 늘려 기존 캐시를 재사용할 수 있다 (기본값은 기존과 동일)
+HTTP_CACHE_TTL = int(os.environ.get("VAL_HTTP_CACHE_TTL", "1800"))
+FACTS_CACHE_TTL = int(os.environ.get("VAL_FACTS_CACHE_TTL", "43200"))
 
 NOTES = []
 CACHE_DIR = os.path.join(HERE, ".cache")
@@ -144,7 +161,7 @@ def http_get(url, referer=None, ua=UA_DESKTOP, timeout=40, tries=3, cache=True):
     """URL 본문을 문자열로 반환. cache=True면 30분 이내 캐시를 재사용."""
     if cache and USE_CACHE:
         p = _cache_path(url)
-        if os.path.exists(p) and time.time() - os.path.getmtime(p) < 1800:
+        if os.path.exists(p) and time.time() - os.path.getmtime(p) < HTTP_CACHE_TTL:
             with open(p, encoding="utf-8") as f:
                 return f.read()
     headers = {
@@ -1010,7 +1027,7 @@ def sec_companyfacts(cik):
     if not cik:
         return None
     p = os.path.join(CACHE_DIR, f"companyfacts_{cik}.json")
-    if USE_CACHE and os.path.exists(p) and time.time() - os.path.getmtime(p) < 43200:
+    if USE_CACHE and os.path.exists(p) and time.time() - os.path.getmtime(p) < FACTS_CACHE_TTL:
         try:
             with open(p, encoding="utf-8") as f:
                 return json.load(f)
@@ -1058,7 +1075,8 @@ def _dcf_annual_map(facts, tax, tag):
 
 
 def extract_fcf_years(facts):
-    """최근 3개 회계연도 OCF · CapEx · FCF 추출 (SEC XBRL)."""
+    """최근 3개 회계연도 OCF · CapEx · SBC · FCF 추출 (SEC XBRL).
+    FCF = OCF − CapEx − SBC. SBC 미공시 연도는 0.0으로 두고 sbcMissingYears에 남긴다."""
     ocf_map, ocf_tag = None, None
     for tax, tag in DCF_OCF_TAGS:
         m = _dcf_annual_map(facts, tax, tag)
@@ -1076,7 +1094,17 @@ def extract_fcf_years(facts):
         if any(abs((dt.date.fromisoformat(k) - dt.date.fromisoformat(latest)).days) <= 10 for k in m):
             capex_map, capex_tag = m, f"{tax}:{tag}"
             break
+    sbc_map, sbc_tag = None, None
+    for tax, tag in DCF_SBC_TAGS:
+        m = _dcf_annual_map(facts, tax, tag)
+        if not m:
+            continue
+        latest = ends[-1]
+        if any(abs((dt.date.fromisoformat(k) - dt.date.fromisoformat(latest)).days) <= 10 for k in m):
+            sbc_map, sbc_tag = m, f"{tax}:{tag}"
+            break
     years = []
+    sbc_missing = []
     if capex_map:
         for end in ends:
             cap = None
@@ -1088,8 +1116,29 @@ def extract_fcf_years(facts):
                 continue
             ocf = float(ocf_map[end]["val"])
             cap = abs(cap)  # Payments 계정은 양수 표기가 원칙 — 부호가 반대인 경우만 보정
-            years.append({"fy": int(end[:4]), "end": end, "ocf": ocf, "capex": cap, "fcf": ocf - cap})
-    return {"ocfTag": ocf_tag, "capexTag": capex_tag, "years": years}
+            sbc = None
+            if sbc_map:
+                for k, v in sbc_map.items():
+                    if abs((dt.date.fromisoformat(k) - dt.date.fromisoformat(end)).days) <= 10:
+                        sbc = abs(float(v["val"]))
+                        break
+            if sbc is None:
+                sbc = 0.0
+                sbc_missing.append(int(end[:4]))
+            fcf_raw = ocf - cap
+            years.append({"fy": int(end[:4]), "end": end, "ocf": ocf, "capex": cap,
+                          "sbc": sbc, "fcfRaw": fcf_raw, "fcf": fcf_raw - sbc})
+    return {"ocfTag": ocf_tag, "capexTag": capex_tag, "sbcTag": sbc_tag,
+            "sbcMissingYears": sbc_missing, "years": years}
+
+
+def weighted_fcf(vals):
+    """정상화 FCF₀ — years 오름차순 기준 가중평균 (3년 50:30:20 · 2년 35:65 · 1년 100%)."""
+    n = len(vals)
+    w = DCF_FCF_WEIGHTS.get(n)
+    if not w:
+        return sum(vals) / n if n else 0.0
+    return sum(v * wt for v, wt in zip(vals, w))
 
 
 def dcf_ev(fcf0, g, tgr, r, years=DCF_HORIZON_YEARS):
@@ -1141,6 +1190,7 @@ def us_dcf_entry(it, us_ke):
     }
     dcf = {
         "applicable": False, "reason": None, "notes": [],
+        "methodology": DCF_METHODOLOGY,
         "currency": "USD", "discountRatePct": us_ke,
         "horizonYears": DCF_HORIZON_YEARS,
         "terminalGrowthPct": dict(DCF_TERMINAL_GROWTH),
@@ -1185,30 +1235,44 @@ def us_dcf_entry(it, us_ke):
         return entry
     years = fx["years"]
     fcf_vals = [y["fcf"] for y in years]
-    avg_fcf = sum(fcf_vals) / len(fcf_vals)
+    raw_vals = [y["fcfRaw"] for y in years]
+    avg_fcf = sum(fcf_vals) / len(fcf_vals)          # 단순 3년 평균 · SBC 차감 후
+    avg_fcf_raw = sum(raw_vals) / len(raw_vals)      # 단순 3년 평균 · SBC 미차감
+    w_fcf = weighted_fcf(fcf_vals)                   # 50:30:20 가중평균 · SBC 차감 후 · 정상화 FCF₀
     latest = years[-1]
-    dcf["fcfYears"] = [{"fy": y["fy"], "end": y["end"], "ocf": y["ocf"], "capex": y["capex"], "fcf": y["fcf"]} for y in years]
+    dcf["fcfYears"] = [{"fy": y["fy"], "end": y["end"], "ocf": y["ocf"], "capex": y["capex"],
+                       "sbc": y["sbc"], "fcfRaw": y["fcfRaw"], "fcf": y["fcf"]} for y in years]
     dcf["latestFy"] = latest["fy"]
     dcf["latestFcf"] = latest["fcf"]
+    dcf["latestFcfRaw"] = latest["fcfRaw"]
+    dcf["latestSbc"] = latest["sbc"]
     dcf["avgFcf3y"] = avg_fcf
-    dcf["normalizedFcf"] = avg_fcf
+    dcf["avgFcf3yRaw"] = avg_fcf_raw
+    dcf["weightedFcf3y"] = w_fcf
+    dcf["normalizedFcf"] = w_fcf
+    dcf["fcfWeights"] = DCF_FCF_WEIGHTS.get(len(years))
     dcf["ocfTag"] = fx["ocfTag"]
     dcf["capexTag"] = fx["capexTag"]
-    dcf["fcfSource"] = "SEC XBRL(companyfacts, 10-K/20-F)"
+    dcf["sbcTag"] = fx.get("sbcTag")
+    dcf["sbcMissingYears"] = fx.get("sbcMissingYears") or []
+    dcf["fcfSource"] = "SEC XBRL(companyfacts, 10-K/20-F) · SBC 차감"
+    dcf["methodology"] = DCF_METHODOLOGY
     if fx.get("note"):
         dcf["notes"].append(fx["note"])
+    if dcf["sbcMissingYears"]:
+        miss = dcf["sbcMissingYears"]
+        dcf["notes"].append("SBC 미공시(0 가정)" + (" — FY" + ", FY".join(str(y) for y in miss) if miss else ""))
 
-    if avg_fcf <= 0:
-        dcf["reason"] = (f"최근 {len(years)}년 평균 FCF ${avg_fcf/1e9:,.1f}B 적자(OCF−CapEx) — "
-                         "DCF 부적합 · S-RIM 권장")
+    if w_fcf <= 0:
+        dcf["reason"] = "최근 3년 가중평균 FCF(SBC 차감) 적자 — DCF 부적합 · S-RIM 권장"
         dcf["excludeCode"] = "negfcf"
         return entry
     if latest["fcf"] <= 0:
-        dcf["notes"].append(f"최근 회계연도(FY{latest['fy']}) FCF ${latest['fcf']/1e9:,.1f}B 적자 — "
-                            "CapEx 급증 영향으로 보고, 3년 평균 정상화 FCF를 사용")
-    elif latest["fcf"] < avg_fcf * 0.8:
-        dcf["notes"].append(f"최근 회계연도 FCF ${latest['fcf']/1e9:,.1f}B가 3년 평균보다 "
-                            f"{(1-latest['fcf']/avg_fcf)*100:.0f}% 낮아 3년 평균 정상화 FCF를 사용")
+        dcf["notes"].append(f"최근 회계연도(FY{latest['fy']}) FCF(SBC 차감) ${latest['fcf']/1e9:,.1f}B 적자 — "
+                            "CapEx·SBC 영향으로 보고, 3년 가중평균(50:30:20) 정상화 FCF를 사용")
+    elif latest["fcf"] < w_fcf * 0.8:
+        dcf["notes"].append(f"최근 회계연도 FCF(SBC 차감) ${latest['fcf']/1e9:,.1f}B가 "
+                            f"3년 가중평균(50:30:20)보다 {(1-latest['fcf']/w_fcf)*100:.0f}% 낮아 정상화 FCF 사용")
 
     if dcf["cash"] is None or dcf["debt"] is None:
         dcf["notes"].append("순현금 구성요소 일부 없음 — 없는 항목은 0으로 처리")
@@ -1263,7 +1327,7 @@ def us_dcf_entry(it, us_ke):
     }
     sc_out = {}
     for k, (g, tgr) in scenarios.items():
-        ev, pv_exp, pv_tv = dcf_ev(avg_fcf, g / 100.0, tgr / 100.0, r)
+        ev, pv_exp, pv_tv = dcf_ev(w_fcf, g / 100.0, tgr / 100.0, r)
         eqv = ev + net_cash
         fair = eqv / shares
         gap = (fair - price) / price * 100 if price > 0 and fair > 0 else None
@@ -1444,6 +1508,7 @@ def main():
             "generatedAt": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="seconds"),
             "asOfDate": today.isoformat(),
             "title": "FCF DCF — 미국 시총 TOP 50 · AI 밸류체인",
+            "methodology": DCF_METHODOLOGY,
             "summary": dcf_summary,
             "params": {
                 "discountRatePct": (ke_us or {}).get("valuePct"),
@@ -1452,7 +1517,12 @@ def main():
                 "terminalGrowthPct": dict(DCF_TERMINAL_GROWTH),
                 "growthCap": dict(DCF_GROWTH_CAP),
                 "margins": {"m100": 1.0, "m90": DCF_MARGINS["m90"], "m80": DCF_MARGINS["m80"]},
-                "fcf": "FCF = 영업현금흐름(OCF) − 설비투자(CapEx) · 정상화 FCF = 최근 3개 회계연도 FCF 평균",
+                "fcf": ("FCF = 영업현금흐름(OCF) − 설비투자(CapEx) − 주식보상(SBC) · "
+                        "정상화 FCF₀ = 최근 3개 회계연도 가중평균 50:30:20 "
+                        "(0.20×FY-2 + 0.30×FY-1 + 0.50×최신FY · 2개년 0.35/0.65 · 1개년 1.00)"),
+                "fcfWeights": {"3y": [0.20, 0.30, 0.50], "2y": [0.35, 0.65], "1y": [1.0]},
+                "sbc": ("SBC = SEC XBRL ShareBasedCompensation 우선, 없으면 AllocatedShareBasedCompensationExpense · "
+                        "미공시 연도는 0 가정(notes에 'SBC 미공시(0 가정)' 표기)"),
                 "formula": ("기업가치 = Σ FCF₀×(1+g)^t ÷ (1+r)^t (t=1..10) + [FCF₁₀×(1+TGR) ÷ (r−TGR)] ÷ (1+r)^10 · "
                             "지분가치 = 기업가치 + 순현금(현금−총차입금) · 적정주가 = 지분가치 ÷ 주식수"),
                 "gap": "Gap% = (적정주가 − 현재가) ÷ 현재가 × 100 (S-RIM과 동일)",
@@ -1467,7 +1537,7 @@ def main():
                            "AI": "AI 밸류체인 핵심 기업 (TOP 50 안과 밖 포함, 중복은 이중 태그)"},
                 "sources": [
                     "미국 시세·시총·컨센서스 EPS: Yahoo Finance",
-                    "OCF·CapEx 3개년: SEC XBRL companyfacts (10-K/20-F)",
+                    "OCF·CapEx·SBC 3개년: SEC XBRL companyfacts (10-K/20-F)",
                     "현금·단기금융자산·총차입금: Yahoo Finance financialData (totalCash, totalDebt)",
                     "할인율: Yahoo Finance ^TNX(미 10년물) + ERP 5.0%p",
                 ],
