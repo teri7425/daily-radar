@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#070B09">
-<meta name="description" content="입사일 기준 법정 연차와 정기휴가, YE 휴가, 건강검진 휴가의 발생·사용·잔여를 관리하는 모바일 데스크. 달력에서 날짜를 눌러 바로 등록하고, 데이터는 이 브라우저에만 저장됩니다.">
+<meta name="description" content="입사일 기준 법정 연차와 정기휴가, YE 휴가, 건강검진 휴가의 발생·사용·잔여를 관리하는 모바일 데스크. 달력에서 날짜를 눌러 바로 등록하고, 연달아(기간) 휴가도 한 번에 등록할 수 있으며, 데이터는 이 브라우저에만 저장됩니다.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -123,7 +123,7 @@
   .dot{width:7px;height:7px;border-radius:2px;background:var(--em);display:inline-block;flex:0 0 auto}
   .hero-num{margin:5px 0 0;font-size:44px;font-weight:800;line-height:1;letter-spacing:-.035em;color:var(--em);font-variant-numeric:tabular-nums}
   .hero-num .unit{font-size:15px;font-weight:800;margin-left:3px;color:var(--em);letter-spacing:-.01em}
-  .hero-sub{margin:7px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .hero-sub{margin:7px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;word-break:keep-all}
   .hero-side{text-align:right;flex:0 0 auto;padding-top:2px}
   .hero-tenure{display:inline-block;font-size:12px;font-weight:700;color:var(--text2);background:#0A100D;border:1px solid var(--line2);border-radius:999px;padding:4px 9px;white-space:nowrap}
   .stack{position:relative;height:9px;border-radius:999px;background:rgba(52,224,161,.32);margin-top:12px;overflow:hidden}
@@ -242,6 +242,7 @@
     font-variant-numeric:tabular-nums;
   }
   .inp:focus{border-color:var(--em);box-shadow:0 0 0 2px rgba(52,224,161,.18)}
+  .inp:disabled{opacity:.42;cursor:not-allowed}
   .inp::placeholder{color:#66756D;font-weight:500}
   .inp-sm{min-height:36px;font-size:13.5px;padding:6px 9px;border-radius:7px}
   select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8B9A92 50%),linear-gradient(135deg,#8B9A92 50%,transparent 50%);background-position:calc(100% - 15px) 17px,calc(100% - 10px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
@@ -284,6 +285,8 @@
   .uc-edit-grid .field:first-child{flex:0 0 46%}
   .uc-edit-grid2{display:flex;gap:7px;margin-top:8px}
   .uc-edit-grid2 .field:first-child{flex:0 0 34%}
+  .uc-edit-grid2 .field:not(:first-child){flex:1 1 0}
+  .uc-edit-memo{display:block;margin-top:8px}
   .empty{padding:24px 8px;text-align:center;border:1px dashed var(--line2);border-radius:9px;color:var(--muted);font-size:12.5px;line-height:1.5}
   .card-actions{display:flex;gap:6px;margin-top:10px}
   .card-actions .btn{flex:1 1 0;padding:0 6px;font-size:12px}
@@ -515,10 +518,16 @@
           <p class="hint" id="formBalance">현재 잔여 · 연차 16.5일 · 정기휴가 0.0일 · YE휴가 2.0일 · 건강검진 0.0일</p>
         </div>
         <form class="form" id="addForm" novalidate>
-          <label class="field">
-            <span>일자 <span class="req">*</span></span>
-            <input type="date" id="addDate" class="inp" required>
-          </label>
+          <div class="form-row" style="margin-top:0">
+            <label class="field">
+              <span>일자 <span class="req">*</span></span>
+              <input type="date" id="addDate" class="inp" required>
+            </label>
+            <label class="field">
+              <span>종료일 (연달아, 선택)</span>
+              <input type="date" id="addEnd" class="inp">
+            </label>
+          </div>
           <label class="field">
             <span>구분 <span class="req">*</span></span>
             <select id="addCat" class="inp">
@@ -540,6 +549,7 @@
               <input type="text" id="addMemo" class="inp" placeholder="예: YE 휴가" maxlength="60">
             </label>
           </div>
+          <p class="hint" id="addRangeHint">종료일을 넣으면 연달아 휴가로 한 번에 등록돼요.</p>
           <button type="submit" class="btn btn-pri btn-block">+ 내역 추가</button>
         </form>
       </section>
@@ -686,10 +696,15 @@
         <input type="number" id="sheetDays" class="inp" step="0.5" min="0.5" max="30" value="1.0" inputmode="decimal">
       </label>
       <label class="field grow">
-        <span>메모</span>
-        <input type="text" id="sheetMemo" class="inp" placeholder="예: 병원 방문" maxlength="60">
+        <span>종료일 (연달아, 선택)</span>
+        <input type="date" id="sheetEnd" class="inp">
       </label>
     </div>
+    <label class="field" style="margin-top:9px">
+      <span>메모</span>
+      <input type="text" id="sheetMemo" class="inp" placeholder="예: 병원 방문" maxlength="60">
+    </label>
+    <p class="hint" id="sheetRangeHint">종료일을 넣으면 연달아 휴가로 한 번에 등록돼요.</p>
     <button type="button" class="btn btn-pri btn-block" data-act="sheet-save">이 날짜로 등록</button>
   </div>
 </div>
@@ -727,6 +742,32 @@
   const totalCapOf = (reg, ye, hc) => round2(STAT_CAP + Math.max(0, Number(reg) || 0) + Math.max(0, Number(ye) || 0) + Math.max(0, Number(hc) || 0));
   const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); };
   const wdOf = ds => { const d = new Date(ds + 'T00:00:00'); return isNaN(d) ? '' : WD[d.getDay()]; };
+  /* 날짜 계산(기간·연달아 휴가) — YYYY-MM-DD는 UTC 일수로 변환해 계산 */
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const dayNum = ds => Math.floor(Date.UTC(Number(String(ds).slice(0,4)), Number(String(ds).slice(5,7)) - 1, Number(String(ds).slice(8,10))) / 86400000);
+  const dateFromNum = n => { const d = new Date(n * 86400000); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); };
+  const validYmd = ds => DATE_RE.test(String(ds || '')) && dateFromNum(dayNum(String(ds))) === String(ds);
+  const diffDays = (a, b) => dayNum(b) - dayNum(a);
+  const rangeLen = (a, b) => diffDays(a, b) + 1;
+  const rangeEnd = u => (u && u.endDate && u.endDate > u.date) ? u.endDate : (u ? u.date : '');
+  const isRangeUsage = u => !!u && !!u.endDate && u.endDate > u.date;
+  const spanDaysOf = u => isRangeUsage(u) ? diffDays(u.date, u.endDate) + 1 : 1;
+  const shortMd = ds => Number(String(ds).slice(5,7)) + '/' + Number(String(ds).slice(8,10));
+  const shortRange = (a, b) => String(a).slice(0,4) === String(b).slice(0,4) ? shortMd(a) + '~' + shortMd(b) : a + '~' + b;
+  const dateHayOf = u => {
+    const e = rangeEnd(u);
+    if (!u || !e || e === u.date) return u ? u.date : '';
+    const out = [];
+    const s = dayNum(u.date), t = dayNum(e);
+    for (let n = s; n <= t; n++) out.push(dateFromNum(n));
+    return out.join(' ');
+  };
+  const usageDateHtml = u => {
+    const e = rangeEnd(u);
+    if (!e || e <= u.date) return esc(u.date) + '<em>(' + wdOf(u.date) + ')</em>';
+    const sameYear = e.slice(0,4) === u.date.slice(0,4);
+    return esc(u.date) + '<em>(' + wdOf(u.date) + ')</em> ~ ' + esc(sameYear ? e.slice(5) : e) + '(' + wdOf(e) + ')';
+  };
 
   /* ─────────── 계산 엔진 ─────────── */
   function computeAnnualBaseline(year, hireDateStr, regularBase, yearEndBase, healthBase){
@@ -803,8 +844,8 @@
     { id:'u-2026-hc-0427',   year:2026, date:'2026-04-27', category:'건강검진 휴가',  reason:'건강검진 휴가',     days:1.0 },
     { id:'u-2026-reg-0504',  year:2026, date:'2026-05-04', category:'정기휴가',        reason:'정기휴가',          days:1.0 },
     { id:'u-2026-half-0716', year:2026, date:'2026-07-16', category:'연차 (오전 반차)', reason:'반차 (오전)',      days:0.5 },
-    { id:'u-2026-reg-0803',  year:2026, date:'2026-08-03', category:'정기휴가',        reason:'8/3~8/5 정기휴가',  days:3.0 },
-    { id:'u-2026-ann-0806',  year:2026, date:'2026-08-06', category:'연차 (종일)',     reason:'8/6~8/7 연차',      days:2.0 },
+    { id:'u-2026-reg-0803',  year:2026, date:'2026-08-03', endDate:'2026-08-05', category:'정기휴가',        reason:'8/3~8/5 정기휴가',  days:3.0 },
+    { id:'u-2026-ann-0806',  year:2026, date:'2026-08-06', endDate:'2026-08-07', category:'연차 (종일)',     reason:'8/6~8/7 연차',      days:2.0 },
     { id:'u-2026-ann-1002',  year:2026, date:'2026-10-02', category:'연차 (종일)',     reason:'연차',              days:1.0 }
   ];
 
@@ -835,6 +876,60 @@
     return { changed:true, list: kept };
   }
 
+  /* 기간(endDate) 채우기: 기존 실제 내역 8/3 정기(3.0일)·8/6 연차(2.0일) 중 id·시작일이 그대로이고 endDate가 없는 건만.
+     다른 레코드나 사용자가 추가·수정한 레코드는 건드리지 않는다. */
+  const RANGE_BACKFILL = {
+    'u-2026-reg-0803': { start:'2026-08-03', end:'2026-08-05' },
+    'u-2026-ann-0806': { start:'2026-08-06', end:'2026-08-07' }
+  };
+  function backfillActualRanges(list){
+    let changed = false;
+    (list || []).forEach(u => {
+      if (!u || !u.id) return;
+      const b = RANGE_BACKFILL[String(u.id)];
+      if (!b || u.endDate) return;
+      if (u.date !== b.start || isHalf(u.category)) return;
+      if (diffDays(u.date, b.end) < 0) return;
+      u.endDate = b.end;
+      changed = true;
+    });
+    return changed;
+  }
+
+  /* 12월 마지막주(2026-12-27~12-31)에 하루씩 수기로 넣은 연차(종일)·YE 휴가 1.0일 건을
+     카테고리별로 날짜가 이어지면(2건 이상·하루 간격 연속) 기간 1건으로 합친다.
+     합친 건은 endDate가 생기므로 다시 실행해도 합쳐지지 않는다(멱등). */
+  function mergeYearEndSingles(list){
+    const arr = Array.isArray(list) ? list : [];
+    let changed = false;
+    const groups = [
+      { cat: CAT.F,  suffix: 'ann', reason: '12월 마지막주 연차' },
+      { cat: CAT.YE, suffix: 'ye',  reason: '12월 마지막주 YE 휴가' }
+    ];
+    groups.forEach(g => {
+      const id = 'u-2026-yearend-' + g.suffix;
+      if (arr.some(u => u && String(u.id) === id)) return;
+      const cand = arr.filter(u => u && !u.endDate && u.date >= '2026-12-27' && u.date <= '2026-12-31'
+        && round2(u.days) === 1.0 && String(u.category).trim() === g.cat);
+      if (cand.length < 2) return;
+      const dates = cand.map(u => u.date).sort();
+      let consecutive = true;
+      for (let i = 1; i < dates.length; i++) {
+        if (diffDays(dates[i - 1], dates[i]) !== 1) { consecutive = false; break; }
+      }
+      if (!consecutive) return;
+      for (let i = arr.length - 1; i >= 0; i--) {
+        if (cand.indexOf(arr[i]) >= 0) arr.splice(i, 1);
+      }
+      arr.push({
+        id: id, year: 2026, date: dates[0], endDate: dates[dates.length - 1],
+        category: g.cat, reason: g.reason, days: round2(dates.length)
+      });
+      changed = true;
+    });
+    return changed;
+  }
+
   function initialState(){
     return {
       selectedYear: 2026,
@@ -862,7 +957,7 @@
     const rawCat = String(u.category);
     const category = rawCat === '연말 휴가' ? CAT.YE : (CATS.indexOf(rawCat) >= 0 ? rawCat : CAT.F);
     const days = round2(u.days);
-    return {
+    const rec = {
       id: String(u.id || ('u-' + Date.now() + '-' + Math.random().toString(36).slice(2,6))),
       year: Number(String(date).slice(0,4)),
       date: date,
@@ -870,6 +965,12 @@
       reason: String(u.reason == null ? '' : u.reason),
       days: days > 0 ? days : 0.5
     };
+    // 기간(연달아) 종료일: 날짜 형식·시작일 이상·1년 이내·반차 아님일 때만 유지
+    if (u.endDate != null && u.endDate !== '' && !isHalf(category)) {
+      const endDate = String(u.endDate).slice(0, 10);
+      if (validYmd(endDate) && endDate >= date && diffDays(date, endDate) <= 365) rec.endDate = endDate;
+    }
+    return rec;
   }
 
   const PERSIST_KEYS = ['selectedYear','activeTab','activeFilter','sortOrder','hireDate','regularLeaveDefault','yearEndLeaveDefault','healthLeaveDefault','schedule','usages','calCursor'];
@@ -924,6 +1025,17 @@
         s.usages = rep.list.map(normalizeUsage).filter(Boolean);
         migrated = true;
         s._sampleReplaced = true;
+      }
+      // 기존 실제 내역에 기간(endDate) 채우기 + 12월 마지막주 수기 1일 건 병합
+      const backfilled = backfillActualRanges(s.usages);
+      const mergedYe = mergeYearEndSingles(s.usages);
+      if (backfilled || mergedYe) {
+        s.usages = s.usages.map(normalizeUsage).filter(Boolean);
+        migrated = true;
+      }
+      // 정규화로 무효한 endDate 등이 제거됐으면 저장값도 정리
+      if (!migrated) {
+        try { if (JSON.stringify(p.usages) !== JSON.stringify(s.usages)) migrated = true; } catch (e) {}
       }
       s.calCursor = /^\d{4}-\d{2}$/.test(String(s.calCursor || '')) ? s.calCursor : (s.selectedYear + '-12');
       s.editingUsageId = null;
@@ -1198,22 +1310,34 @@
     const today = todayStr();
 
     const byDate = {};
+    const monthStart = cursor + '-01';
+    const monthEnd = cursor + '-' + pad2(daysIn);
+    const mStartNum = dayNum(monthStart), mEndNum = dayNum(monthEnd);
+    // 기간(endDate) 레코드는 date~endDate 사이 모든 날짜 칸에 표시(월 경계·연 경계를 넘어가면 그 달에 든 날짜만)
     state.usages.forEach(u => {
-      if (Number(u.year) !== cy) return;
-      if (String(u.date).slice(0,7) !== cursor) return;
-      (byDate[u.date] = byDate[u.date] || []).push(u);
+      if (!u || !validYmd(u.date)) return;
+      const e = rangeEnd(u);
+      if (e < monthStart || u.date > monthEnd) return;
+      const s = Math.max(dayNum(u.date), mStartNum);
+      const t = Math.min(dayNum(e), mEndNum);
+      for (let n = s; n <= t; n++) {
+        const ds = dateFromNum(n);
+        (byDate[ds] = byDate[ds] || []).push(u);
+      }
     });
 
     let html = '';
     for (let i = 0; i < firstWd; i++) html += '<span class="cal-cell blank"></span>';
 
-    let monthDays = 0, monthCount = 0;
+    let monthDays = 0;
+    const seenIds = {};
     for (let d = 1; d <= daysIn; d++) {
       const ds = cy + '-' + pad2(cm) + '-' + pad2(d);
       const list = byDate[ds] || [];
-      const daySum = list.reduce((a, u) => a + (Number(u.days) || 0), 0);
-      monthDays += daySum;
-      monthCount += list.length;
+      // 칸 하루 합계: 기간 레코드는 기간 내 날짜 수에 비례해 나눠 담아 중복 집계를 막는다(보틍 1.0일/칸)
+      const daySum = round2(list.reduce((a, u) => a + (isRangeUsage(u) ? (Number(u.days) || 0) / spanDaysOf(u) : (Number(u.days) || 0)), 0));
+      monthDays = round2(monthDays + daySum);
+      list.forEach(u => { seenIds[String(u.id)] = true; });
       const wd = (firstWd + d - 1) % 7;
       const cls = ['cal-cell'];
       if (wd === 0) cls.push('sun');
@@ -1234,6 +1358,7 @@
 
     $('calGrid').innerHTML = html;
     $('calTitle').textContent = cy + '년 ' + cm + '월';
+    const monthCount = Object.keys(seenIds).length;
     const st = $('calStat');
     st.textContent = '이 달 ' + fmt(monthDays) + '일 · ' + monthCount + '건';
     st.classList.toggle('has', monthDays > 0 || monthCount > 0);
@@ -1285,7 +1410,7 @@
       return true;
     };
     let list = enriched.filter(u => {
-      const hay = (u.date + ' ' + u.category + ' ' + (u.reason || '')).toLowerCase();
+      const hay = (u.date + ' ' + (u.endDate || '') + ' ' + dateHayOf(u) + ' ' + u.category + ' ' + (u.reason || '')).toLowerCase();
       return matchFilter(state.activeFilter, u.category) && (!q || hay.indexOf(q) >= 0);
     });
 
@@ -1309,6 +1434,7 @@
 
     $('usageList').innerHTML = list.map(u => {
       if (state.editingUsageId === u.id) {
+        const edEnd = rangeEnd(u);
         return '<div class="uc editing" data-id="' + esc(u.id) + '">' +
           '<div class="uc-edit-grid">' +
             '<label class="field"><span>일자</span><input type="date" class="inp inp-sm" data-role="date" value="' + esc(u.date) + '"></label>' +
@@ -1316,8 +1442,9 @@
           '</div>' +
           '<div class="uc-edit-grid2">' +
             '<label class="field"><span>일수</span><input type="number" class="inp inp-sm" data-role="days" step="0.5" min="0.5" max="30" value="' + Number(u.days) + '" inputmode="decimal"></label>' +
-            '<label class="field"><span>메모</span><input type="text" class="inp inp-sm" data-role="reason" value="' + esc(u.reason) + '" maxlength="60"></label>' +
+            '<label class="field"><span>종료일 (연달아)</span><input type="date" class="inp inp-sm" data-role="end" value="' + esc(edEnd > u.date ? edEnd : '') + '"' + (isHalf(u.category) ? ' disabled' : '') + '></label>' +
           '</div>' +
+          '<label class="field uc-edit-memo"><span>메모</span><input type="text" class="inp inp-sm" data-role="reason" value="' + esc(u.reason) + '" maxlength="60"></label>' +
           '<div class="uc-actions">' +
             '<button type="button" class="btn btn-pri" data-act="save-edit" data-id="' + esc(u.id) + '">저장</button>' +
             '<button type="button" class="btn" data-act="cancel-edit">취소</button>' +
@@ -1326,8 +1453,9 @@
       }
 
       if (state.confirmDeleteId === u.id) {
+        const delEnd = rangeEnd(u);
         return '<div class="uc confirm" data-id="' + esc(u.id) + '">' +
-          '<p class="uc-reason">' + esc(u.date) + ' ' + esc(catShort(u.category)) + ' ' + fmt(u.days) + '일 내역을 삭제할까요?</p>' +
+          '<p class="uc-reason">' + esc(u.date) + (delEnd > u.date ? ' ~ ' + esc(delEnd) : '') + ' ' + esc(catShort(u.category)) + ' ' + fmt(u.days) + '일 내역을 삭제할까요?</p>' +
           '<p class="uc-meta">삭제하면 잔여일수가 다시 늘어납니다.</p>' +
           '<div class="uc-actions">' +
             '<button type="button" class="btn btn-danger" data-act="del-confirm" data-id="' + esc(u.id) + '">삭제</button>' +
@@ -1338,7 +1466,7 @@
 
       return '<div class="uc" data-id="' + esc(u.id) + '">' +
         '<div class="uc-top">' +
-          '<span class="uc-date">' + esc(u.date) + '<em>(' + wdOf(u.date) + ')</em></span>' +
+          '<span class="uc-date">' + usageDateHtml(u) + '</span>' +
           '<span class="tag ' + catCls(u.category) + '">' + catShort(u.category) + '</span>' +
           '<span class="uc-days">−' + fmt(u.days) + '일</span>' +
         '</div>' +
@@ -1395,6 +1523,7 @@
     const rem = getYearSummary(state.selectedYear);
     $('formBalance').textContent = '현재 잔여 · 연차 ' + fmt(rem.statutoryRemaining) + '일 · 정기휴가 ' + fmt(rem.regularRemaining) + '일 · YE휴가 ' + fmt(rem.yearEndRemaining) + '일 · 건강검진 ' + fmt(rem.healthRemaining) + '일';
     if (!$('addDate').value) $('addDate').value = (todayStr() >= AS_OF ? todayStr() : AS_OF);
+    syncAddRangeUI(false);
   }
 
   /* ─────────── 시트 ─────────── */
@@ -1429,10 +1558,16 @@
   function openSheet(ds){
     sheetDate = ds;
     sheetCat = CAT.F;
+    sheetDaysManual = false;
     const y = Number(ds.slice(0,4)), m = Number(ds.slice(5,7)), d = Number(ds.slice(8,10));
     $('sheetTitle').textContent = m + '월 ' + d + '일 (' + WD[new Date(y, m - 1, d).getDay()] + ')';
     $('sheetDays').value = '1.0';
     $('sheetMemo').value = '';
+    $('sheetEnd').value = '';
+    $('sheetEnd').disabled = false;
+    $('sheetEnd').min = ds;
+    const hintEl = $('sheetRangeHint');
+    if (hintEl) hintEl.textContent = ADD_HINT_DEFAULT;
     updateSeg();
     $('sheetBd').classList.add('on');
     $('sheet').classList.add('on');
@@ -1448,14 +1583,17 @@
   function addUsage(dateStr, category, days, reason, opts){
     const y = Number(dateStr.slice(0,4));
     ensureYear(y);
-    state.usages.push({
+    const endRaw = opts && opts.endDate ? String(opts.endDate) : '';
+    const rec = {
       id: 'u-' + Date.now() + '-' + Math.random().toString(36).slice(2,6),
       year: y,
       date: dateStr,
       category: category,
       reason: String(reason || '').trim(),
       days: round2(days)
-    });
+    };
+    if (!isHalf(category) && endRaw && validYmd(endRaw) && endRaw >= dateStr) rec.endDate = endRaw;
+    state.usages.push(rec);
     state.selectedYear = y;
     state.calCursor = dateStr.slice(0,7);
     state.editingUsageId = null;
@@ -1463,11 +1601,81 @@
     saveState();
     renderAll();
     const s = getYearSummary(y);
-    toast(dateStr + ' ' + catShort(category) + ' ' + fmt(days) + '일 등록 · 총 잔여 ' + fmt(s.totalRemaining) + '일');
+    const spanTxt = rec.endDate ? dateStr + ' ~ ' + rec.endDate : dateStr;
+    toast(spanTxt + ' ' + catShort(category) + ' ' + fmt(days) + '일 등록 · 총 잔여 ' + fmt(s.totalRemaining) + '일');
     if (opts && opts.scrollList) {
       const el = $('usageList');
       if (el && window.scrollY < el.offsetTop) window.scrollTo({ top: el.offsetTop - 70, behavior: 'smooth' });
     }
+  }
+
+  /* ─────────── 연달아(기간) 입력 UI ─────────── */
+  let addDaysManual = false;
+  let sheetDaysManual = false;
+  const ADD_HINT_DEFAULT = '종료일을 넣으면 연달아 휴가로 한 번에 등록돼요.';
+  const HALF_HINT = '반차는 하루 단위예요. 종료일 없이 0.5일로 등록합니다.';
+
+  function syncAddRangeUI(showToast){
+    const dateEl = $('addDate'), endEl = $('addEnd'), daysEl = $('addDays'), hintEl = $('addRangeHint');
+    if (!dateEl || !endEl || !daysEl || !hintEl) return;
+    const cat = $('addCat').value;
+    if (isHalf(cat)) {
+      endEl.value = ''; endEl.disabled = true; endEl.removeAttribute('min');
+      hintEl.textContent = HALF_HINT;
+      return;
+    }
+    endEl.disabled = false;
+    if (dateEl.value) endEl.min = dateEl.value; else endEl.removeAttribute('min');
+    if (!endEl.value) { hintEl.textContent = ADD_HINT_DEFAULT; return; }
+    if (!dateEl.value) { hintEl.textContent = '일자를 먼저 선택해 주세요.'; return; }
+    if (endEl.value < dateEl.value) {
+      endEl.value = '';
+      hintEl.textContent = '종료일은 시작일과 같거나 이후여야 해요.';
+      if (showToast) toast('종료일은 시작일과 같거나 이후여야 합니다.', 'err');
+      return;
+    }
+    const n = rangeLen(dateEl.value, endEl.value);
+    if (n > 30) {
+      endEl.value = '';
+      hintEl.textContent = '연달아 휴가는 최대 30일까지 넣을 수 있어요.';
+      if (showToast) toast('연달아 휴가는 최대 30일까지 입력할 수 있습니다.', 'err');
+      return;
+    }
+    if (!addDaysManual) daysEl.value = n.toFixed(1);
+    hintEl.textContent = shortRange(dateEl.value, endEl.value) + ' · ' + n + '일 연달아 (일수는 직접 고칠 수 있어요)';
+  }
+
+  function syncSheetRangeUI(showToast){
+    const dateStr = sheetDate;
+    const endEl = $('sheetEnd'), daysEl = $('sheetDays'), hintEl = $('sheetRangeHint');
+    if (!dateStr || !endEl || !daysEl || !hintEl) return;
+    if (isHalf(sheetCat)) {
+      endEl.value = ''; endEl.disabled = true; endEl.removeAttribute('min');
+      hintEl.textContent = HALF_HINT;
+      updateSeg();
+      return;
+    }
+    endEl.disabled = false;
+    endEl.min = dateStr;
+    if (!endEl.value) { hintEl.textContent = ADD_HINT_DEFAULT; updateSeg(); return; }
+    if (endEl.value < dateStr) {
+      endEl.value = '';
+      hintEl.textContent = '종료일은 시작일과 같거나 이후여야 해요.';
+      if (showToast) toast('종료일은 시작일과 같거나 이후여야 합니다.', 'err');
+      updateSeg();
+      return;
+    }
+    const n = rangeLen(dateStr, endEl.value);
+    if (n > 30) {
+      endEl.value = '';
+      hintEl.textContent = '연달아 휴가는 최대 30일까지 넣을 수 있어요.';
+      if (showToast) toast('연달아 휴가는 최대 30일까지 입력할 수 있습니다.', 'err');
+      updateSeg();
+      return;
+    }
+    if (!sheetDaysManual) daysEl.value = n.toFixed(1);
+    hintEl.textContent = shortRange(dateStr, endEl.value) + ' · ' + n + '일 연달아 (일수는 직접 고칠 수 있어요)';
+    updateSeg();
   }
 
   /* ─────────── 내보내기 ─────────── */
@@ -1485,14 +1693,14 @@
   function exportCsv(){
     const sum = getYearSummary(state.selectedYear);
     let rs = sum.statutoryGranted, rr = sum.regularGranted, ry = sum.yearEndGranted, rh = sum.healthGranted;
-    const headers = ['연도','일자','휴가구분','메모','사용일수','법정연차잔여','정기휴가잔여','YE휴가잔여','건강검진잔여','총잔여일수'];
+    const headers = ['연도','일자','종료일','휴가구분','메모','사용일수','법정연차잔여','정기휴가잔여','YE휴가잔여','건강검진잔여','총잔여일수'];
     const rows = sum.usages.map(u => {
       const d = Number(u.days) || 0;
       if (isHealth(u.category)) rh = round2(rh - d);
       else if (isYearEnd(u.category)) ry = round2(ry - d);
       else if (isReg(u.category)) rr = round2(rr - d);
       else rs = round2(rs - d);
-      return [sum.year, u.date, '"' + String(u.category).replace(/"/g,'""') + '"',
+      return [sum.year, u.date, isRangeUsage(u) ? u.endDate : '', '"' + String(u.category).replace(/"/g,'""') + '"',
         '"' + String(u.reason || '').replace(/"/g,'""') + '"',
         fmt(d), fmt(rs), fmt(rr), fmt(ry), fmt(rh), fmt(round2(rs + rr + ry + rh))].join(',');
     });
@@ -1579,6 +1787,9 @@
         const repImp = replaceLegacySampleUsages(usages);
         const legacySample = repImp.changed;
         const finalUsages = repImp.changed ? repImp.list.map(normalizeUsage).filter(Boolean) : usages;
+        // 구버전 백업에 기간(endDate)·12월 마지막주 수기 1일 건이 있으면 같은 규칙으로 보완
+        backfillActualRanges(finalUsages);
+        mergeYearEndSingles(finalUsages);
 
         state.pendingImport = {
           hireDate: /^\d{4}-\d{2}-\d{2}$/.test(String(d.hireDate)) ? String(d.hireDate) : '2014-01-20',
@@ -1652,15 +1863,27 @@
       case 'cat':
         sheetCat = t.dataset.cat;
         $('sheetDays').value = DEF_DAYS[sheetCat] || '1.0';
-        updateSeg();
+        sheetDaysManual = false;
+        syncSheetRangeUI(false);
         break;
       case 'sheet-save': {
-        const days = parseFloat($('sheetDays').value);
         if (!sheetDate) return;
+        const cat = sheetCat;
+        let days = parseFloat($('sheetDays').value);
+        const endRaw = $('sheetEnd').value;
+        let endDate = '';
+        if (!isHalf(cat) && endRaw) {
+          if (endRaw < sheetDate) { toast('종료일은 시작일과 같거나 이후여야 합니다.', 'err'); return; }
+          const n = rangeLen(sheetDate, endRaw);
+          if (n > 30) { toast('연달아 휴가는 최대 30일까지 입력할 수 있습니다.', 'err'); return; }
+          endDate = endRaw;
+          if (!sheetDaysManual) days = n;
+        }
         if (isNaN(days) || days <= 0 || days > 30) { toast('일수는 0.5일 이상 30일 이하로 입력해 주세요.', 'err'); return; }
         const memo = $('sheetMemo').value.trim();
+        const d0 = sheetDate;
         closeSheet();
-        addUsage(sheetDate, sheetCat, days, memo);
+        addUsage(d0, cat, days, memo, { endDate: endDate });
         break;
       }
       case 'filter':
@@ -1685,18 +1908,28 @@
         const catEl = card.querySelector('[data-role="cat"]');
         const daysEl = card.querySelector('[data-role="days"]');
         const reasonEl = card.querySelector('[data-role="reason"]');
+        const endEl = card.querySelector('[data-role="end"]');
         const date = dateEl.value;
+        const cat = catEl.value;
         const days = parseFloat(daysEl.value);
-        if (!date || isNaN(days) || days <= 0) { toast('일자와 일수(0.5일 이상)를 확인해 주세요.', 'err'); return; }
+        const endRaw = endEl ? endEl.value : '';
+        if (!date || isNaN(days) || days <= 0 || days > 30) { toast('일자와 일수(0.5일 이상 30일 이하)를 확인해 주세요.', 'err'); return; }
+        let endDate = '';
+        if (!isHalf(cat) && endRaw) {
+          if (endRaw < date) { toast('종료일은 시작일과 같거나 이후여야 합니다.', 'err'); return; }
+          if (rangeLen(date, endRaw) > 30) { toast('연달아 휴가는 최대 30일까지 입력할 수 있습니다.', 'err'); return; }
+          endDate = endRaw;
+        }
         const target = state.usages.find(u => u.id === id);
         if (!target) return;
         const newYear = Number(date.slice(0,4));
         ensureYear(newYear);
         target.date = date;
         target.year = newYear;
-        target.category = catEl.value;
+        target.category = cat;
         target.days = round2(days);
         target.reason = reasonEl.value.trim();
+        if (endDate) target.endDate = endDate; else delete target.endDate;
         state.editingUsageId = null;
         state.selectedYear = newYear;
         state.calCursor = date.slice(0,7);
@@ -1822,6 +2055,56 @@
       const opt = t.options[t.selectedIndex];
       const d = opt ? opt.getAttribute('data-days') : null;
       if (d) $('addDays').value = d;
+      addDaysManual = false;
+      syncAddRangeUI(false);
+      return;
+    }
+    if (t.id === 'addDate' || t.id === 'addEnd') {
+      addDaysManual = false;
+      syncAddRangeUI(true);
+      return;
+    }
+    if (t.id === 'sheetDays') {
+      sheetDaysManual = true;
+      updateSeg();
+      return;
+    }
+    if (t.id === 'sheetEnd') {
+      sheetDaysManual = false;
+      syncSheetRangeUI(true);
+      return;
+    }
+    if (t.hasAttribute && t.hasAttribute('data-role') && t.closest && t.closest('.uc.editing')) {
+      const card = t.closest('.uc.editing');
+      const dateEl = card.querySelector('[data-role="date"]');
+      const catEl = card.querySelector('[data-role="cat"]');
+      const daysEl = card.querySelector('[data-role="days"]');
+      const endEl = card.querySelector('[data-role="end"]');
+      if (dateEl && catEl && daysEl && endEl) {
+        const role = t.dataset.role;
+        const cat = catEl.value;
+        if (isHalf(cat)) {
+          endEl.value = ''; endEl.disabled = true; endEl.removeAttribute('min');
+          if (role === 'cat' && parseFloat(daysEl.value) > 0.5) daysEl.value = '0.5';
+          return;
+        }
+        endEl.disabled = false;
+        if (dateEl.value) endEl.min = dateEl.value; else endEl.removeAttribute('min');
+        if ((role === 'end' || role === 'date' || role === 'cat') && endEl.value && dateEl.value) {
+          if (endEl.value < dateEl.value) {
+            endEl.value = '';
+            toast('종료일은 시작일과 같거나 이후여야 합니다.', 'err');
+            return;
+          }
+          const n = rangeLen(dateEl.value, endEl.value);
+          if (n > 30) {
+            endEl.value = '';
+            toast('연달아 휴가는 최대 30일까지 입력할 수 있습니다.', 'err');
+            return;
+          }
+          daysEl.value = n.toFixed(1);
+        }
+      }
       return;
     }
     if (t.id === 'sortSel') {
@@ -1832,10 +2115,6 @@
     }
     if (t.id === 'restoreFile') {
       handleRestoreFile(t.files && t.files[0]);
-      return;
-    }
-    if (t.id === 'sheetDays') {
-      updateSeg();
       return;
     }
     if (t.hasAttribute && t.hasAttribute('data-sched')) {
@@ -1867,7 +2146,11 @@
       state.searchQuery = e.target.value;
       renderUsage(getYearSummary(state.selectedYear));
     }
+    if (e.target.id === 'addDays') {
+      addDaysManual = true;
+    }
     if (e.target.id === 'sheetDays') {
+      sheetDaysManual = true;
       updateSeg();
     }
   });
@@ -1876,12 +2159,24 @@
     e.preventDefault();
     const date = $('addDate').value;
     const cat = $('addCat').value;
-    const days = parseFloat($('addDays').value);
+    let days = parseFloat($('addDays').value);
     const memo = $('addMemo').value.trim();
+    const endRaw = $('addEnd').value;
     if (!date) { toast('일자를 선택해 주세요.', 'err'); return; }
+    let endDate = '';
+    if (!isHalf(cat) && endRaw) {
+      if (endRaw < date) { toast('종료일은 시작일과 같거나 이후여야 합니다.', 'err'); return; }
+      const n = rangeLen(date, endRaw);
+      if (n > 30) { toast('연달아 휴가는 최대 30일까지 입력할 수 있습니다.', 'err'); return; }
+      endDate = endRaw;
+      if (!addDaysManual) days = n;
+    }
     if (isNaN(days) || days <= 0 || days > 30) { toast('일수는 0.5일 이상 30일 이하로 입력해 주세요.', 'err'); return; }
     $('addMemo').value = '';
-    addUsage(date, cat, days, memo, { scrollList: true });
+    $('addEnd').value = '';
+    addDaysManual = false;
+    addUsage(date, cat, days, memo, { scrollList: true, endDate: endDate });
+    syncAddRangeUI(false);
   });
 
   document.addEventListener('keydown', function(e){
