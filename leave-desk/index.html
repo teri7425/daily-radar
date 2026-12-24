@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#070B09">
-<meta name="description" content="입사일 기준 법정 연차와 정기휴가, 연말 휴가의 발생·사용·잔여를 관리하는 모바일 데스크. 달력에서 날짜를 눌러 바로 등록하고, 데이터는 이 브라우저에만 저장됩니다.">
+<meta name="description" content="입사일 기준 법정 연차와 정기휴가, YE 휴가의 발생·사용·잔여를 관리하는 모바일 데스크. 달력에서 날짜를 눌러 바로 등록하고, 데이터는 이 브라우저에만 저장됩니다.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="연차관리">
-<title>연차·정기·연말휴가 관리 · Leave Desk</title>
+<title>연차·정기·YE휴가 관리 · Leave Desk</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
@@ -366,7 +366,7 @@
       <img class="brand-logo" src="./assets/icon-192.png" alt="" width="40" height="40" decoding="async">
       <div class="brand-txt">
         <h1>Leave Desk</h1>
-        <p>연차·정기·연말휴가 관리 · <b>기준 2026-12-01</b></p>
+        <p>연차·정기·YE휴가 관리 · <b>기준 2026-12-01</b></p>
       </div>
     </div>
 
@@ -417,7 +417,7 @@
           <span><i class="lg lg-rem"></i>잔여 <b id="lgRem">18.5일</b></span>
           <span><i class="lg lg-used"></i>사용 <b id="lgUsed">8.5일</b></span>
         </div>
-        <p class="hero-next" id="heroNext">2027년 만 13년 도달 시 <b>법정 연차 21.0일 + 정기휴가 5.0일 + 연말 휴가 2.0일 = 총 28.0일</b> 예정</p>
+        <p class="hero-next" id="heroNext">2027년 만 13년 도달 시 <b>법정 연차 21.0일 + 정기휴가 5.0일 + YE 휴가 2.0일 = 총 28.0일</b> 예정</p>
       </section>
 
       <section class="kpis" aria-label="핵심 지표">
@@ -439,14 +439,14 @@
           <p class="kpi-sub" id="kRegSub">사용 5.0일 · 100.0%</p>
         </div>
         <div class="card kpi">
-          <p class="kpi-label">연말 휴가 잔여</p>
+          <p class="kpi-label">YE 휴가 잔여</p>
           <p class="kpi-num ye" id="kYe">2.0<span class="unit">/ 2.0일</span></p>
           <p class="kpi-sub" id="kYeSub">사용 0.0일 · 0.0%</p>
         </div>
         <div class="card kpi">
           <p class="kpi-label">누적 사용일수</p>
           <p class="kpi-num a" id="kUsed">8.5<span class="unit">일</span></p>
-          <p class="kpi-sub" id="kUsedSub">정기 5.0 + 연차·반차 3.5 + 연말 0.0 · 5건</p>
+          <p class="kpi-sub" id="kUsedSub">정기 5.0 + 연차·반차 3.5 + YE 0.0 · 5건</p>
         </div>
       </section>
 
@@ -476,7 +476,7 @@
           <span><i class="ch ch-reg">정기</i>정기휴가</span>
           <span><i class="ch ch-half">반차</i>반차</span>
           <span><i class="ch ch-ann">연차</i>연차</span>
-          <span><i class="ch ch-ye">연말</i>연말 휴가</span>
+          <span><i class="ch ch-ye">YE</i>YE 휴가</span>
           <span class="cal-legend-hint">날짜를 탭하면 등록</span>
         </div>
       </section>
@@ -498,7 +498,7 @@
         <div class="sec-head">
           <p class="sec-kicker">Usage Entry</p>
           <h2 class="sec-title">휴가 사용 내역 추가</h2>
-          <p class="hint" id="formBalance">현재 잔여 · 연차 16.5일 · 정기휴가 0.0일 · 연말휴가 2.0일</p>
+          <p class="hint" id="formBalance">현재 잔여 · 연차 16.5일 · 정기휴가 0.0일 · YE휴가 2.0일</p>
         </div>
         <form class="form" id="addForm" novalidate>
           <label class="field">
@@ -512,7 +512,7 @@
               <option value="연차 (오전 반차)" data-days="0.5">연차 (오전 반차) — 0.5일</option>
               <option value="연차 (오후 반차)" data-days="0.5">연차 (오후 반차) — 0.5일</option>
               <option value="정기휴가" data-days="1.0">정기휴가 — 정기휴가 차감</option>
-              <option value="연말 휴가" data-days="1.0">연말 휴가 — 연말 휴가 차감</option>
+              <option value="YE 휴가" data-days="1.0">YE 휴가 — YE 휴가 차감</option>
             </select>
           </label>
           <div class="form-row">
@@ -522,7 +522,7 @@
             </label>
             <label class="field grow">
               <span>메모</span>
-              <input type="text" id="addMemo" class="inp" placeholder="예: 연말 휴가" maxlength="60">
+              <input type="text" id="addMemo" class="inp" placeholder="예: YE 휴가" maxlength="60">
             </label>
           </div>
           <button type="submit" class="btn btn-pri btn-block">+ 내역 추가</button>
@@ -542,7 +542,7 @@
             <button type="button" class="pill" data-act="filter" data-filter="연차">연차</button>
             <button type="button" class="pill" data-act="filter" data-filter="반차">반차</button>
             <button type="button" class="pill" data-act="filter" data-filter="정기휴가">정기휴가</button>
-            <button type="button" class="pill" data-act="filter" data-filter="연말휴가">연말</button>
+            <button type="button" class="pill" data-act="filter" data-filter="YE휴가">YE휴가</button>
           </div>
           <div class="tools-row">
             <input type="search" id="ledgerSearch" class="inp inp-sm" placeholder="메모·일자 검색" autocomplete="off">
@@ -579,7 +579,7 @@
       <section class="card">
         <div class="sec-head">
           <p class="sec-kicker">Policy Parameters</p>
-          <h2 class="sec-title">입사일 · 정기휴가 · 연말 휴가 기준</h2>
+          <h2 class="sec-title">입사일 · 정기휴가 · YE 휴가 기준</h2>
         </div>
         <div class="form-row" style="margin-top:0">
           <label class="field">
@@ -593,7 +593,7 @@
             <input type="number" id="pReg" class="inp" step="0.5" min="0" max="20" inputmode="decimal">
           </label>
           <label class="field">
-            <span>연말 휴가 (일/년)</span>
+            <span>YE 휴가 (일/년)</span>
             <input type="number" id="pYearEnd" class="inp" step="0.5" min="0" max="10" inputmode="decimal">
           </label>
         </div>
@@ -604,14 +604,14 @@
       <section class="card">
         <div class="sec-head">
           <p class="sec-kicker">Statutory &amp; Company Cap</p>
-          <h2 class="sec-title">법정 25.0일 + 정기 5.0일 + 연말 2.0일 = 최대 32.0일</h2>
+          <h2 class="sec-title">법정 25.0일 + 정기 5.0일 + YE 2.0일 = 최대 32.0일</h2>
         </div>
         <p class="body-text">
           근로기준법 제60조에 따라 1년 이상 근속 시 기본 <b>15.0일</b>이 발생하고, 3년차부터 2년마다 <b>1.0일</b>씩 가산되며 법정 연차 상한은 <b>25.0일</b>입니다.
-          여기에 회사가 별도로 부여하는 정기휴가 <b>5.0일</b>과 연말 휴가 <b>2.0일</b>이 더해집니다.
-          2014-01-20 입사 기준 2026년(만 12년)은 법정 연차 <span class="g">20.0일</span> + 정기휴가 <span class="g">5.0일</span> + 연말 휴가 <span class="g">2.0일</span> = 총 <span class="g">27.0일</span>,
-          2027년(만 13년)은 연차 <span class="g">21.0일</span> + 정기휴가 5.0일 + 연말 휴가 2.0일 = <span class="g">28.0일</span>이 발생합니다.
-          법정 연차가 상한 25.0일에 이르면 정기휴가 5.0일과 연말 휴가 2.0일을 더해 <b>32.0일</b>이 최종 상한입니다.
+          여기에 회사가 별도로 부여하는 정기휴가 <b>5.0일</b>과 YE 휴가(year-end 휴가) <b>2.0일</b>이 더해집니다.
+          2014-01-20 입사 기준 2026년(만 12년)은 법정 연차 <span class="g">20.0일</span> + 정기휴가 <span class="g">5.0일</span> + YE 휴가 <span class="g">2.0일</span> = 총 <span class="g">27.0일</span>,
+          2027년(만 13년)은 연차 <span class="g">21.0일</span> + 정기휴가 5.0일 + YE 휴가 2.0일 = <span class="g">28.0일</span>이 발생합니다.
+          법정 연차가 상한 25.0일에 이르면 정기휴가 5.0일과 YE 휴가 2.0일을 더해 <b>32.0일</b>이 최종 상한입니다.
         </p>
       </section>
 
@@ -631,7 +631,7 @@
 
     <footer class="foot">
       <p><b>기준</b> 2026-12-01 · 입사일 <span id="footHire">2014-01-20</span> (만 12년 근속, 13년차)</p>
-      <p><b>산정</b> 법정 연차 20.0일 + 정기휴가 5.0일 + 연말 휴가 2.0일 = 27.0일 발생 / 정기휴가 5.0일 + 연차 2.0일 + 반차 1.5일 = 8.5일 사용 / 잔여 18.5일(연차 16.5 + 정기 0.0 + 연말 2.0).</p>
+      <p><b>산정</b> 법정 연차 20.0일 + 정기휴가 5.0일 + YE 휴가 2.0일 = 27.0일 발생 / 정기휴가 5.0일 + 연차 2.0일 + 반차 1.5일 = 8.5일 사용 / 잔여 18.5일(연차 16.5 + 정기 0.0 + YE 2.0).</p>
       <p>모든 변경은 이 브라우저에만 저장됩니다(<code>leave_desk_v1</code>). 기기를 옮길 때는 JSON 백업으로 내보내고 복원하세요.</p>
     </footer>
   </main>
@@ -655,7 +655,7 @@
       <button type="button" data-act="cat" data-cat="연차 (오전 반차)">오전 반차</button>
       <button type="button" data-act="cat" data-cat="연차 (오후 반차)">오후 반차</button>
       <button type="button" data-act="cat" data-cat="정기휴가">정기휴가</button>
-      <button type="button" data-act="cat" data-cat="연말 휴가">연말 휴가</button>
+      <button type="button" data-act="cat" data-cat="YE 휴가">YE 휴가</button>
     </div>
     <div class="form-row">
       <label class="field" style="flex:0 0 104px">
@@ -682,7 +682,7 @@
   const STORE_KEY = 'leave_desk_v1';
   const STAT_CAP = 25.0;
   const YEAR_END_DEFAULT = 2.0;
-  const CAT = { F:'연차 (종일)', AM:'연차 (오전 반차)', PM:'연차 (오후 반차)', REG:'정기휴가', YE:'연말 휴가' };
+  const CAT = { F:'연차 (종일)', AM:'연차 (오전 반차)', PM:'연차 (오후 반차)', REG:'정기휴가', YE:'YE 휴가' };
   const CATS = [CAT.F, CAT.AM, CAT.PM, CAT.REG, CAT.YE];
   const DEF_DAYS = { [CAT.F]:'1.0', [CAT.AM]:'0.5', [CAT.PM]:'0.5', [CAT.REG]:'1.0', [CAT.YE]:'1.0' };
   const WD = ['일','월','화','수','목','금','토'];
@@ -697,7 +697,7 @@
   const isReg = c => String(c).trim() === CAT.REG;
   const isYearEnd = c => String(c).trim() === CAT.YE;
   const isHalf = c => String(c).includes('반차');
-  const catShort = c => isReg(c) ? '정기' : isYearEnd(c) ? '연말' : isHalf(c) ? '반차' : '연차';
+  const catShort = c => isReg(c) ? '정기' : isYearEnd(c) ? 'YE' : isHalf(c) ? '반차' : '연차';
   const catCls = c => isReg(c) ? 'ch-reg' : isYearEnd(c) ? 'ch-ye' : isHalf(c) ? 'ch-half' : 'ch-ann';
   const totalCapOf = (reg, ye) => round2(STAT_CAP + Math.max(0, Number(reg) || 0) + Math.max(0, Number(ye) || 0));
   const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); };
@@ -729,15 +729,15 @@
   }
 
   function genNote(year, info){
-    const yePart = info.yearEnd > 0 ? ' + 연말 휴가 ' + fmt(info.yearEnd) + '일' : '';
+    const yePart = info.yearEnd > 0 ? ' + YE 휴가 ' + fmt(info.yearEnd) + '일' : '';
     if (year === 2026 && info.tenureYears === 12 && info.regular === 5 && info.yearEnd === 2) {
-      return '2026-12-01 기준 · 만 12년 근속 (연차 20.0일 + 정기휴가 5.0일 + 연말 휴가 2.0일 = 27.0일)';
+      return '2026-12-01 기준 · 만 12년 근속 (연차 20.0일 + 정기휴가 5.0일 + YE 휴가 2.0일 = 27.0일)';
     }
     if (year === 2027 && info.tenureYears === 13 && info.regular === 5 && info.yearEnd === 2) {
-      return '만 13년 도달 · 법정 연차 +1.0일 가산 (연차 21.0일 + 정기휴가 5.0일 + 연말 휴가 2.0일 = 28.0일)';
+      return '만 13년 도달 · 법정 연차 +1.0일 가산 (연차 21.0일 + 정기휴가 5.0일 + YE 휴가 2.0일 = 28.0일)';
     }
     if (info.statutory >= STAT_CAP) {
-      return '법정 연차 상한(25.0일) + 정기휴가 ' + fmt(info.regular) + '일' + (info.yearEnd > 0 ? ' + 연말 휴가 ' + fmt(info.yearEnd) + '일' : '') + ' (총 상한 ' + fmt(info.total) + '일)';
+      return '법정 연차 상한(25.0일) + 정기휴가 ' + fmt(info.regular) + '일' + (info.yearEnd > 0 ? ' + YE 휴가 ' + fmt(info.yearEnd) + '일' : '') + ' (총 상한 ' + fmt(info.total) + '일)';
     }
     return '만 ' + info.tenureYears + '년 근속 (' + (info.tenureYears + 1) + '년차) · 연차 ' + fmt(info.statutory) + '일 + 정기휴가 ' + fmt(info.regular) + '일' + yePart;
   }
@@ -797,7 +797,8 @@
     if (!u || !u.date) return null;
     const date = String(u.date).slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-    const category = CATS.indexOf(String(u.category)) >= 0 ? String(u.category) : CAT.F;
+    const rawCat = String(u.category);
+    const category = rawCat === '연말 휴가' ? CAT.YE : (CATS.indexOf(rawCat) >= 0 ? rawCat : CAT.F);
     const days = round2(u.days);
     return {
       id: String(u.id || ('u-' + Date.now() + '-' + Math.random().toString(36).slice(2,6))),
@@ -858,7 +859,8 @@
       s.pendingImport = null;
       s.searchQuery = typeof s.searchQuery === 'string' ? s.searchQuery : '';
       if (['overview','usage','policy'].indexOf(s.activeTab) < 0) s.activeTab = 'overview';
-      if (['ALL','연차','반차','정기휴가','연말휴가'].indexOf(s.activeFilter) < 0) s.activeFilter = 'ALL';
+      if (s.activeFilter === '연말휴가') s.activeFilter = 'YE휴가';
+      if (['ALL','연차','반차','정기휴가','YE휴가'].indexOf(s.activeFilter) < 0) s.activeFilter = 'ALL';
       if (['desc','asc','days'].indexOf(s.sortOrder) < 0) s.sortOrder = 'desc';
       s._migrated = migrated;
       return s;
@@ -1041,7 +1043,7 @@
 
     const nxt = computeAnnualBaseline(sum.year + 1, state.hireDate, state.regularLeaveDefault, state.yearEndLeaveDefault);
     $('heroNext').innerHTML = (sum.year + 1) + '년 만 ' + nxt.tenureYears + '년 도달 시 <b>법정 연차 ' +
-      fmt(nxt.statutory) + '일 + 정기휴가 ' + fmt(nxt.regular) + '일 + 연말 휴가 ' + fmt(nxt.yearEnd) + '일 = 총 ' + fmt(nxt.total) + '일</b> 예정';
+      fmt(nxt.statutory) + '일 + 정기휴가 ' + fmt(nxt.regular) + '일 + YE 휴가 ' + fmt(nxt.yearEnd) + '일 = 총 ' + fmt(nxt.total) + '일</b> 예정';
   }
 
   function renderKpi(sum){
@@ -1061,7 +1063,7 @@
     $('kYeSub').textContent = '사용 ' + fmt(sum.yearEndUsed) + '일 · ' + sum.yearEndUsedPct.toFixed(1) + '%';
 
     $('kUsed').innerHTML = fmt(sum.totalUsed) + '<span class="unit">일</span>';
-    $('kUsedSub').textContent = '정기 ' + fmt(sum.regularUsed) + ' + 연차·반차 ' + fmt(sum.statutoryUsed) + ' + 연말 ' + fmt(sum.yearEndUsed) + ' · ' + sum.usages.length + '건';
+    $('kUsedSub').textContent = '정기 ' + fmt(sum.regularUsed) + ' + 연차·반차 ' + fmt(sum.statutoryUsed) + ' + YE ' + fmt(sum.yearEndUsed) + ' · ' + sum.usages.length + '건';
   }
 
   function renderWaterfall(sum){
@@ -1072,12 +1074,12 @@
     const steps = [
       { label:'법정 연차 발생', sub:'', val:sum.statutoryGranted, base:0, cls:'b1', valCls:'', text:fmt(sum.statutoryGranted) + '일' },
       { label:'+ 정기휴가 발생', sub:'', val:sum.regularGranted, base:sum.statutoryGranted, cls:'b2', valCls:'g', text:'+' + fmt(sum.regularGranted) + '일' },
-      { label:'+ 연말 휴가 발생', sub:'', val:sum.yearEndGranted, base:round2(sum.statutoryGranted + sum.regularGranted), cls:'b7', valCls:'g', text:'+' + fmt(sum.yearEndGranted) + '일' },
+      { label:'+ YE 휴가 발생', sub:'', val:sum.yearEndGranted, base:round2(sum.statutoryGranted + sum.regularGranted), cls:'b7', valCls:'g', text:'+' + fmt(sum.yearEndGranted) + '일' },
       { label:'= 총 발생', sub:'', val:sum.totalGranted, base:0, cls:'b3', valCls:'', text:fmt(sum.totalGranted) + '일' },
       { label:'− 정기휴가 사용', sub:'', val:sum.regularUsed, base:baseDeductReg, cls:'b4', valCls:'a', text:'−' + fmt(sum.regularUsed) + '일' },
       { label:'− 연차·반차 사용', sub:'', val:sum.statutoryUsed, base:baseDeductAnn, cls:'b5', valCls:'a', text:'−' + fmt(sum.statutoryUsed) + '일' },
-      { label:'− 연말 휴가 사용', sub:'', val:sum.yearEndUsed, base:baseDeductYe, cls:'b8', valCls:'a', text:'−' + fmt(sum.yearEndUsed) + '일' },
-      { label:'잔여', sub:'법정 연차 ' + fmt(sum.statutoryRemaining) + ' + 정기 ' + fmt(sum.regularRemaining) + ' + 연말 ' + fmt(sum.yearEndRemaining), val:sum.totalRemaining, base:0, cls:'b6', valCls:'g', text:fmt(sum.totalRemaining) + '일' }
+      { label:'− YE 휴가 사용', sub:'', val:sum.yearEndUsed, base:baseDeductYe, cls:'b8', valCls:'a', text:'−' + fmt(sum.yearEndUsed) + '일' },
+      { label:'잔여', sub:'법정 연차 ' + fmt(sum.statutoryRemaining) + ' + 정기 ' + fmt(sum.regularRemaining) + ' + YE ' + fmt(sum.yearEndRemaining), val:sum.totalRemaining, base:0, cls:'b6', valCls:'g', text:fmt(sum.totalRemaining) + '일' }
     ];
 
     $('wfTitle').textContent = '총 발생 ' + fmt(sum.totalGranted) + '일에서 ' + fmt(sum.totalUsed) + '일을 빼면 잔여 ' + fmt(sum.totalRemaining) + '일';
@@ -1095,7 +1097,7 @@
     }).join('');
 
     $('wfNote').innerHTML = '정기휴가 ' + fmt(sum.regularUsed) + '일 사용(잔여 ' + fmt(sum.regularRemaining) + '일) · 법정 연차 ' +
-      fmt(sum.statutoryUsed) + '일 사용(연차 ' + fmt(sum.fullAnnualUsed) + ' + 반차 ' + fmt(sum.halfDayUsed) + ') · 연말 휴가 ' +
+      fmt(sum.statutoryUsed) + '일 사용(연차 ' + fmt(sum.fullAnnualUsed) + ' + 반차 ' + fmt(sum.halfDayUsed) + ') · YE 휴가 ' +
       fmt(sum.yearEndUsed) + '일 사용(잔여 ' + fmt(sum.yearEndRemaining) + '일) 후 <b>' +
       fmt(sum.totalRemaining) + '일</b>이 남았습니다.';
   }
@@ -1188,7 +1190,7 @@
       if (f === 'ALL') return true;
       if (f === '반차') return isHalf(c);
       if (f === '정기휴가') return isReg(c);
-      if (f === '연말휴가') return isYearEnd(c);
+      if (f === 'YE휴가') return isYearEnd(c);
       if (f === '연차') return !isReg(c) && !isYearEnd(c) && !isHalf(c);
       return true;
     };
@@ -1251,7 +1253,7 @@
           '<span class="uc-days">−' + fmt(u.days) + '일</span>' +
         '</div>' +
         '<p class="uc-reason' + (u.reason ? '' : ' none') + '">' + esc(u.reason || EMPTY_REASON) + '</p>' +
-        '<p class="uc-meta">이 건 후 잔여 · 연차 <b>' + fmt(u.runStat) + '일</b> · 정기 <b>' + fmt(u.runReg) + '일</b> · 연말 <b>' + fmt(u.runYe) + '일</b></p>' +
+        '<p class="uc-meta">이 건 후 잔여 · 연차 <b>' + fmt(u.runStat) + '일</b> · 정기 <b>' + fmt(u.runReg) + '일</b> · YE <b>' + fmt(u.runYe) + '일</b></p>' +
         '<div class="uc-actions">' +
           '<button type="button" class="btn btn-ghost" data-act="edit" data-id="' + esc(u.id) + '">수정</button>' +
           '<button type="button" class="btn btn-ghost" data-act="del" data-id="' + esc(u.id) + '">삭제</button>' +
@@ -1268,9 +1270,9 @@
     const cur = computeAnnualBaseline(state.selectedYear, state.hireDate, state.regularLeaveDefault, state.yearEndLeaveDefault);
     const nxt = computeAnnualBaseline(state.selectedYear + 1, state.hireDate, state.regularLeaveDefault, state.yearEndLeaveDefault);
     $('paramSummary').innerHTML =
-      '<div class="ps-row"><span>' + state.selectedYear + '년 (만 ' + cur.tenureYears + '년)</span><b>연차 ' + fmt(cur.statutory) + ' + 정기 ' + fmt(cur.regular) + ' + 연말 ' + fmt(cur.yearEnd) + ' = ' + fmt(cur.total) + '일</b></div>' +
-      '<div class="ps-row hl"><span>' + (state.selectedYear + 1) + '년 (만 ' + nxt.tenureYears + '년)</span><b>연차 ' + fmt(nxt.statutory) + ' + 정기 ' + fmt(nxt.regular) + ' + 연말 ' + fmt(nxt.yearEnd) + ' = ' + fmt(nxt.total) + '일</b></div>' +
-      '<div class="ps-row"><span>총 상한 (법정 25.0 + 정기 ' + fmt(state.regularLeaveDefault) + ' + 연말 ' + fmt(state.yearEndLeaveDefault) + ')</span><b>' + fmt(totalCapOf(state.regularLeaveDefault, state.yearEndLeaveDefault)) + '일</b></div>';
+      '<div class="ps-row"><span>' + state.selectedYear + '년 (만 ' + cur.tenureYears + '년)</span><b>연차 ' + fmt(cur.statutory) + ' + 정기 ' + fmt(cur.regular) + ' + YE ' + fmt(cur.yearEnd) + ' = ' + fmt(cur.total) + '일</b></div>' +
+      '<div class="ps-row hl"><span>' + (state.selectedYear + 1) + '년 (만 ' + nxt.tenureYears + '년)</span><b>연차 ' + fmt(nxt.statutory) + ' + 정기 ' + fmt(nxt.regular) + ' + YE ' + fmt(nxt.yearEnd) + ' = ' + fmt(nxt.total) + '일</b></div>' +
+      '<div class="ps-row"><span>총 상한 (법정 25.0 + 정기 ' + fmt(state.regularLeaveDefault) + ' + YE ' + fmt(state.yearEndLeaveDefault) + ')</span><b>' + fmt(totalCapOf(state.regularLeaveDefault, state.yearEndLeaveDefault)) + '일</b></div>';
 
     const years = Object.keys(state.schedule).map(Number).sort((a,b) => a - b);
     $('yearList').innerHTML = years.map(y => {
@@ -1285,7 +1287,7 @@
         '<div class="y-grid">' +
           '<label class="field"><span>연차 발생(일)</span><input type="number" class="inp" step="0.5" min="0" max="30" value="' + s.statutoryGranted + '" data-sched="statutory" data-year="' + y + '" inputmode="decimal"></label>' +
           '<label class="field"><span>정기휴가 발생(일)</span><input type="number" class="inp" step="0.5" min="0" max="20" value="' + s.regularGranted + '" data-sched="regular" data-year="' + y + '" inputmode="decimal"></label>' +
-          '<label class="field"><span>연말 휴가 발생(일)</span><input type="number" class="inp" step="0.5" min="0" max="10" value="' + s.yearEndGranted + '" data-sched="yearEnd" data-year="' + y + '" inputmode="decimal"></label>' +
+          '<label class="field"><span>YE 휴가 발생(일)</span><input type="number" class="inp" step="0.5" min="0" max="10" value="' + s.yearEndGranted + '" data-sched="yearEnd" data-year="' + y + '" inputmode="decimal"></label>' +
         '</div>' +
         '<div class="y-stats">' +
           '<span>합계 <b>' + fmt(s.totalGranted) + '일</b></span>' +
@@ -1299,7 +1301,7 @@
 
   function syncAddForm(sum){
     const rem = getYearSummary(state.selectedYear);
-    $('formBalance').textContent = '현재 잔여 · 연차 ' + fmt(rem.statutoryRemaining) + '일 · 정기휴가 ' + fmt(rem.regularRemaining) + '일 · 연말휴가 ' + fmt(rem.yearEndRemaining) + '일';
+    $('formBalance').textContent = '현재 잔여 · 연차 ' + fmt(rem.statutoryRemaining) + '일 · 정기휴가 ' + fmt(rem.regularRemaining) + '일 · YE휴가 ' + fmt(rem.yearEndRemaining) + '일';
     if (!$('addDate').value) $('addDate').value = (todayStr() >= AS_OF ? todayStr() : AS_OF);
   }
 
@@ -1312,12 +1314,12 @@
     const stat = s.statutoryRemaining - ((!isReg(cat) && !ye) ? d : 0);
     const reg = s.regularRemaining - (isReg(cat) ? d : 0);
     const yr = s.yearEndRemaining - (ye ? d : 0);
-    let out = '등록 후 잔여 · 연차 <b>' + fmt(stat) + '일</b> · 정기 <b>' + fmt(reg) + '일</b> · 연말 <b>' + fmt(yr) + '일</b>';
+    let out = '등록 후 잔여 · 연차 <b>' + fmt(stat) + '일</b> · 정기 <b>' + fmt(reg) + '일</b> · YE <b>' + fmt(yr) + '일</b>';
     if (isReg(cat) && (s.regularRemaining <= 0 || reg < 0)) {
       out += '<span class="warn">정기휴가 잔여 ' + fmt(s.regularRemaining) + '일</span>';
     }
     if (ye && (s.yearEndRemaining <= 0 || yr < 0)) {
-      out += '<span class="warn">연말 휴가 잔여 ' + fmt(s.yearEndRemaining) + '일</span>';
+      out += '<span class="warn">YE 휴가 잔여 ' + fmt(s.yearEndRemaining) + '일</span>';
     }
     return out;
   }
@@ -1386,7 +1388,7 @@
   function exportCsv(){
     const sum = getYearSummary(state.selectedYear);
     let rs = sum.statutoryGranted, rr = sum.regularGranted, ry = sum.yearEndGranted;
-    const headers = ['연도','일자','휴가구분','메모','사용일수','법정연차잔여','정기휴가잔여','연말휴가잔여','총잔여일수'];
+    const headers = ['연도','일자','휴가구분','메모','사용일수','법정연차잔여','정기휴가잔여','YE휴가잔여','총잔여일수'];
     const rows = sum.usages.map(u => {
       const d = Number(u.days) || 0;
       if (isYearEnd(u.category)) ry = round2(ry - d);
@@ -1417,12 +1419,12 @@
   function copySummary(){
     const sum = getYearSummary(state.selectedYear);
     const text = [
-      '[' + sum.year + '년 연차·정기·연말휴가 잔여 현황 · ' + AS_OF + ' 기준]',
+      '[' + sum.year + '년 연차·정기·YE휴가 잔여 현황 · ' + AS_OF + ' 기준]',
       '- 입사일: ' + state.hireDate + ' (만 ' + sum.tenureYears + '년 근속)',
       '- 총 잔여일수: ' + fmt(sum.totalRemaining) + '일 (총 발생 ' + fmt(sum.totalGranted) + '일 / 총 사용 ' + fmt(sum.totalUsed) + '일, ' + sum.totalUsedPct.toFixed(1) + '% 사용)',
       '- 법정 연차: 잔여 ' + fmt(sum.statutoryRemaining) + '일 / 발생 ' + fmt(sum.statutoryGranted) + '일 (사용 ' + fmt(sum.statutoryUsed) + '일: 연차 ' + fmt(sum.fullAnnualUsed) + '일 + 반차 ' + fmt(sum.halfDayUsed) + '일)',
       '- 정기휴가: 잔여 ' + fmt(sum.regularRemaining) + '일 / 발생 ' + fmt(sum.regularGranted) + '일 (사용 ' + fmt(sum.regularUsed) + '일, ' + sum.regularUsedPct.toFixed(1) + '% 사용)',
-      '- 연말 휴가: 잔여 ' + fmt(sum.yearEndRemaining) + '일 / 발생 ' + fmt(sum.yearEndGranted) + '일 (사용 ' + fmt(sum.yearEndUsed) + '일, ' + sum.yearEndUsedPct.toFixed(1) + '% 사용)'
+      '- YE 휴가: 잔여 ' + fmt(sum.yearEndRemaining) + '일 / 발생 ' + fmt(sum.yearEndGranted) + '일 (사용 ' + fmt(sum.yearEndUsed) + '일, ' + sum.yearEndUsedPct.toFixed(1) + '% 사용)'
     ].join('\n');
 
     const fallback = () => {
@@ -1655,7 +1657,7 @@
         const r = parseFloat($('pReg').value);
         if (isNaN(r) || r < 0 || r > 20) { toast('정기휴가 기본일수는 0~20일로 입력해 주세요.', 'err'); return; }
         const yeR = parseFloat($('pYearEnd').value);
-        if (isNaN(yeR) || yeR < 0 || yeR > 10) { toast('연말 휴가 기본일수는 0~10일로 입력해 주세요.', 'err'); return; }
+        if (isNaN(yeR) || yeR < 0 || yeR > 10) { toast('YE 휴가 기본일수는 0~10일로 입력해 주세요.', 'err'); return; }
         state.hireDate = h;
         state.regularLeaveDefault = round2(r);
         state.yearEndLeaveDefault = round2(yeR);
@@ -1676,7 +1678,7 @@
         });
         saveState();
         renderAll();
-        toast('입사일(' + h + ') · 정기휴가(' + fmt(r) + '일) · 연말 휴가(' + fmt(yeR) + '일) 기준으로 재계산했습니다.');
+        toast('입사일(' + h + ') · 정기휴가(' + fmt(r) + '일) · YE 휴가(' + fmt(yeR) + '일) 기준으로 재계산했습니다.');
         break;
       }
       case 'add-year': {
