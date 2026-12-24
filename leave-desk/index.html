@@ -817,10 +817,22 @@
     { id:'u-2026-reg-1',  year:2026, date:'2026-07-27', category:'정기휴가',         reason:'하계 정기휴가 전액 사용 (5.0일)', days:5.0 }
   ];
 
+  const LEGACY_SAMPLE_IDS = LEGACY_SAMPLE_USAGES.map(u => u.id);
+
   function isLegacySampleUsages(list){
-    if (!Array.isArray(list) || list.length !== LEGACY_SAMPLE_USAGES.length) return false;
-    const norm = arr => arr.map(normalizeUsage).filter(Boolean).map(u => [u.id, u.date, u.category, round2(u.days), u.reason].join('|')).sort().join('\n');
-    try { return norm(list) === norm(LEGACY_SAMPLE_USAGES); } catch (e) { return false; }
+    return Array.isArray(list) && list.some(u => u && LEGACY_SAMPLE_IDS.indexOf(String(u.id)) >= 0);
+  }
+
+  /* 구 초기 견본(id가 u-2026-*-1 등)만 골라 지우고 실제 내역 7건을 채워 넣는다. 사용자가 추가·수정한 다른 내역은 그대로 둔다. */
+  function replaceLegacySampleUsages(list){
+    const arr = Array.isArray(list) ? list.slice() : [];
+    const hasLegacy = arr.some(u => u && LEGACY_SAMPLE_IDS.indexOf(String(u.id)) >= 0);
+    if (!hasLegacy) return { changed:false, list: arr };
+    const kept = arr.filter(u => !(u && LEGACY_SAMPLE_IDS.indexOf(String(u.id)) >= 0));
+    const have = {};
+    kept.forEach(u => { if (u && u.id) have[String(u.id)] = true; });
+    ACTUAL_USAGES.forEach(a => { if (!have[a.id]) kept.push(Object.assign({}, a)); });
+    return { changed:true, list: kept };
   }
 
   function initialState(){
@@ -906,10 +918,12 @@
         sch[y] = row;
       });
       if (Object.keys(sch).length) s.schedule = sch;
-      // 구 초기 견본 5건이 그대로 저장된 기기만 사용자의 실제 내역 7건으로 이관 (수정·추가된 상태는 보존)
-      if (isLegacySampleUsages(p.usages)) {
-        s.usages = ACTUAL_USAGES.map(u => Object.assign({}, u));
+      // 구 초기 견본 5건이 남아 있는 기기는 그 5건만 실제 내역 7건으로 교체 (그 외 사용자가 추가한 내역은 보존)
+      const rep = replaceLegacySampleUsages(s.usages);
+      if (rep.changed) {
+        s.usages = rep.list.map(normalizeUsage).filter(Boolean);
         migrated = true;
+        s._sampleReplaced = true;
       }
       s.calCursor = /^\d{4}-\d{2}$/.test(String(s.calCursor || '')) ? s.calCursor : (s.selectedYear + '-12');
       s.editingUsageId = null;
@@ -928,6 +942,8 @@
   }
 
   let state = loadState();
+  let bootSampleReplaced = false;
+  if (state._sampleReplaced) { bootSampleReplaced = true; delete state._sampleReplaced; }
   if (state._migrated) { delete state._migrated; saveState(); }
   let sheetDate = null;
   let sheetCat = CAT.F;
@@ -1560,7 +1576,9 @@
           schedule[y] = row;
         });
         if (!Object.keys(schedule).length) throw new Error('schedule');
-        const legacySample = isLegacySampleUsages(d.usages);
+        const repImp = replaceLegacySampleUsages(usages);
+        const legacySample = repImp.changed;
+        const finalUsages = repImp.changed ? repImp.list.map(normalizeUsage).filter(Boolean) : usages;
 
         state.pendingImport = {
           hireDate: /^\d{4}-\d{2}-\d{2}$/.test(String(d.hireDate)) ? String(d.hireDate) : '2014-01-20',
@@ -1568,7 +1586,7 @@
           yearEndLeaveDefault: yeDef,
           healthLeaveDefault: hcDef,
           schedule: schedule,
-          usages: legacySample ? ACTUAL_USAGES.map(u => Object.assign({}, u)) : usages,
+          usages: finalUsages,
           exportedAt: parsed && parsed.exportedAt ? String(parsed.exportedAt) : '',
           fileName: file.name
         };
@@ -1876,6 +1894,7 @@
     $('ledgerSearch').value = state.searchQuery || '';
     renderAll();
     switchTab(state.activeTab || 'overview', { save: false });
+    if (bootSampleReplaced) setTimeout(function(){ toast('임시 내역 5건을 실제 사용 내역 7건으로 바꿨습니다.'); }, 350);
   }
 
   init();
