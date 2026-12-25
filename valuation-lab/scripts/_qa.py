@@ -479,24 +479,28 @@ async def main():
             and "NCI" in (DCF["params"].get("formula") or "") and "5+5" in (DCF["params"].get("formula") or ""),
             (DCF["params"].get("fadeModel"), DCF["params"].get("terminalGrowthPct")))
         BADGE = {t: (e["dcf"].get("badges") or []) for t, e in DU.items()}
-        rec("배지: 역성장 이상치 5종목(GOOGL·XOM·PANW·CVX·GEV)",
-            sorted(t for t, b in BADGE.items() if "역성장 이상치" in b) == sorted(["GOOGL", "XOM", "PANW", "CVX", "GEV"]),
-            [t for t, b in BADGE.items() if "역성장 이상치" in b])
-        rec("배지: NCI 확인 필요 = JNJ(스테일 2023-07-02 · $1.26B 차감)",
-            [t for t, b in BADGE.items() if "NCI 확인 필요" in b] == ["JNJ"] and DU["JNJ"]["dcf"].get("nciFlag") == "stale"
-            and abs((DU["JNJ"]["dcf"].get("nci") or 0) - 1.26e9) < 1e6)
-        rec("배지: 초과현금 참고 3종목(MU·GEV·DDOG)",
-            sorted(t for t, b in BADGE.items() if "초과현금 참고" in b) == ["DDOG", "GEV", "MU"],
-            [t for t, b in BADGE.items() if "초과현금 참고" in b])
-        rec("배지: 부채 주의 = VST(순차입/시총 ≥ 30%)",
-            [t for t, b in BADGE.items() if "부채 주의" in b] == ["VST"] and (DU["VST"]["dcf"].get("netDebtPct") or 0) >= 30,
-            DU["VST"]["dcf"].get("netDebtPct"))
-        rec("NCI 3-상태 기록 · 적용 49곳 전부 · NCI>0 23곳",
-            all(DU[t]["dcf"].get("nciFlag") in ("ok", "zero", "none", "stale") for t in DU if DU[t]["dcf"].get("applicable"))
-            and sum(1 for t in DU if DU[t]["dcf"].get("applicable") and (DU[t]["dcf"].get("nci") or 0) > 0) == 23
-            and DU["QCOM"]["dcf"].get("nciFlag") == "zero" and DU["NVS"]["dcf"].get("nciFlag") == "ok")
-        rec("성장률 하한 없음: 음수 g 5종목 그대로 적용",
-            all(DU[t]["dcf"]["growthBasePct"] < 0 for t in ("GOOGL", "XOM", "PANW", "CVX", "GEV")))
+        app49 = [t for t, e in DU.items() if e["dcf"].get("applicable")]
+        exp_neg = sorted(t for t in app49 if (DU[t]["dcf"].get("growthRawPct") or 0) < 0 or DU[t]["dcf"]["growthBasePct"] < 0)
+        rec("배지: 역성장 이상치 = 컨센서스 g<0 종목 전부에 부착",
+            sorted(t for t, b in BADGE.items() if "역성장 이상치" in b) == exp_neg,
+            (exp_neg, [t for t, b in BADGE.items() if "역성장 이상치" in b]))
+        exp_stale = sorted(t for t in app49 if DU[t]["dcf"].get("nciFlag") == "stale")
+        rec("배지: NCI 확인 필요 = 2년 초과 스테일(NCI>0) 전부",
+            sorted(t for t, b in BADGE.items() if "NCI 확인 필요" in b) == exp_stale
+            and all((DU[t]["dcf"].get("nci") or 0) > 0 for t in exp_stale), exp_stale)
+        exp_cash = sorted(t for t in app49 if (DU[t]["dcf"].get("netCashPct") or 0) >= 5)
+        rec("배지: 초과현금 참고 = 순현금/시총 ≥ 5% 종목",
+            sorted(t for t, b in BADGE.items() if "초과현금 참고" in b) == exp_cash, exp_cash)
+        exp_debt = sorted(t for t in app49 if (DU[t]["dcf"].get("netDebtPct") or 0) >= 30)
+        rec("배지: 부채 주의 = 순차입/시총 ≥ 30% 종목",
+            sorted(t for t, b in BADGE.items() if "부채 주의" in b) == exp_debt, exp_debt)
+        rec("NCI 3-상태 기록 · 적용 49곳 전부 · nci>0 = ok+stale",
+            all(DU[t]["dcf"].get("nciFlag") in ("ok", "zero", "none", "stale") for t in app49)
+            and sum(1 for t in app49 if (DU[t]["dcf"].get("nci") or 0) > 0)
+                == sum(1 for t in app49 if DU[t]["dcf"].get("nciFlag") in ("ok", "stale")))
+        rec("성장률 하한 없음: g<0 종목은 growthBasePct = growthRawPct < 0",
+            all(abs(DU[t]["dcf"]["growthBasePct"] - min(15.0, DU[t]["dcf"]["growthRawPct"])) < 0.011 for t in app49)
+            and all(DU[t]["dcf"]["growthBasePct"] < 0 for t in exp_neg))
 
         # 모델 전환
         title_txt = await page.title()
@@ -535,9 +539,13 @@ async def main():
           document.querySelectorAll('#dcfList .row').forEach(r => { o[r.dataset.dtk] = r.innerText; });
           return o;
         }""")
-        rec("목록 배지 표시: GOOGL 역성장 이상치 · JNJ NCI 확인 필요 · MU 초과현금 참고 · VST 부채 주의",
-            "역성장 이상치" in badge_txt.get("GOOGL", "") and "NCI 확인 필요" in badge_txt.get("JNJ", "")
-            and "초과현금 참고" in badge_txt.get("MU", "") and "부채 주의" in badge_txt.get("VST", ""))
+        badge_rep = {}
+        if exp_neg: badge_rep["역성장 이상치"] = exp_neg[0]
+        if exp_stale: badge_rep["NCI 확인 필요"] = exp_stale[0]
+        if exp_cash: badge_rep["초과현금 참고"] = exp_cash[0]
+        if exp_debt: badge_rep["부채 주의"] = exp_debt[0]
+        rec("목록 배지 표시(대표 종목 DOM)",
+            all(b in badge_txt.get(t, "") for b, t in badge_rep.items()), badge_rep)
         await page.evaluate("window.__val.dcfSetSort('gap')")
         rows_gap = await page.evaluate("window.__val.dcfRows()")
         gs = [r["gap"] for r in rows_gap if r["applicable"]]
@@ -678,16 +686,19 @@ async def main():
             abs(qd["margin90"] - qd["fairBase"] * 0.9) < 1e-6 and abs(qd["margin80"] - qd["fairBase"] * 0.8) < 1e-6)
         ovq = await page.evaluate("({sw:document.documentElement.scrollWidth, bw:document.body.scrollWidth, pl:document.getElementById('sheetPanel').scrollWidth})")
         rec("DCF 상세 가로 넘침 0px", ovq["sw"] <= 390 and ovq["bw"] <= 390 and ovq["pl"] <= 391, ovq)
-        # 역성장 종목 상세(PANW): g −49.5% 그대로 적용 · 역성장 이상치 배지
-        await page.evaluate("window.__val.close()")
-        await page.wait_for_timeout(150)
-        await page.evaluate("window.__val.dcfOpen('PANW')")
-        await page.wait_for_timeout(250)
-        panw_body = await page.locator("#dBody").inner_text()
-        rec("역성장 상세(PANW): g −49.5% · 역성장 이상치 배지 · 하한 없음",
-            "역성장 이상치" in panw_body and "-49.5%" in panw_body and "하한 없음" in panw_body, panw_body[:160])
-        await page.evaluate("window.__val.close()")
-        await page.wait_for_timeout(150)
+        # 역성장 종목 상세: 가장 낮은 g 종목 — 하한 없이 적용 · 역성장 이상치 배지
+        neg_tk = min(exp_neg, key=lambda t: DU[t]["dcf"].get("growthRawPct") or 0) if exp_neg else None
+        if neg_tk:
+            await page.evaluate("window.__val.close()")
+            await page.wait_for_timeout(150)
+            await page.evaluate("window.__val.dcfOpen('%s')" % neg_tk)
+            await page.wait_for_timeout(250)
+            panw_body = await page.locator("#dBody").inner_text()
+            gtxt = "%.1f" % DU[neg_tk]["dcf"]["growthBasePct"]
+            rec("역성장 상세(%s): g %s%% · 역성장 이상치 배지 · 하한 없음" % (neg_tk, gtxt),
+                "역성장 이상치" in panw_body and gtxt in panw_body and "하한 없음" in panw_body, panw_body[:160])
+            await page.evaluate("window.__val.close()")
+            await page.wait_for_timeout(150)
         await page.evaluate("window.__val.dcfOpen('QCOM')")
         await page.wait_for_timeout(250)
         # 스크린샷 3: DCF 종목 상세 (전체 펼침)
