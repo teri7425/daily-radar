@@ -718,6 +718,27 @@ a.brow:focus-visible{outline:2px solid var(--em); outline-offset:-2px}
 .vtrow.to .val{color:var(--amber); border-color:rgba(255,184,107,.35); background:rgba(255,184,107,.07)}
 .vtto details.vtwait{margin-top:8px; background:rgba(11,16,22,.25)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+
+/* ── 미국 주요지수 물량증대 요약 (최상단) ─────── */
+.idxsum{margin:0 0 10px; padding:10px 11px 11px; border-radius:14px; border:1px solid rgba(52,224,161,.34); background:linear-gradient(180deg, rgba(52,224,161,.10), rgba(13,22,31,.92)); box-shadow:0 16px 40px -30px rgba(52,224,161,.8)}
+.idxsum:empty{display:none}
+.idxsum .ixh{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px}
+.idxsum .ixk{font-size:12px; font-weight:700; color:var(--em); letter-spacing:-.01em}
+.idxsum .ixd{margin-left:auto; font-size:9.5px; color:var(--muted); font-family:var(--mono); text-align:right}
+.idxsum .ixg{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px}
+.idxsum .ixc{border:1px solid var(--line); border-radius:10px; background:rgba(8,14,20,.55); padding:7px 8px; min-width:0}
+.idxsum .ixn{font-size:10px; color:var(--muted); letter-spacing:.01em}
+.idxsum .ixv{display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; font-family:var(--mono); font-size:15px; font-weight:700; color:var(--ink); letter-spacing:-.02em; line-height:1.25}
+.idxsum .ixch{font-size:10.5px; font-weight:700}
+.idxsum .ixch.up{color:var(--em)} .idxsum .ixch.dn{color:var(--rose)}
+.idxsum .ixb{display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-top:4px}
+.idxsum .ixtag{font-size:9.5px; font-weight:700; border-radius:999px; padding:1px 6px; border:1px solid var(--line); color:var(--muted); white-space:nowrap}
+.idxsum .ixtag.buy{color:var(--em); border-color:rgba(52,224,161,.42); background:rgba(52,224,161,.10)}
+.idxsum .ixtag.wait{color:#B9C8D2; border-color:var(--line); background:rgba(255,255,255,.03)}
+.idxsum .ixtag.caution{color:var(--amber); border-color:rgba(232,180,85,.4); background:rgba(232,180,85,.09)}
+.idxsum .ixtag.risk{color:var(--rose); border-color:rgba(226,119,143,.42); background:rgba(226,119,143,.10)}
+.idxsum .ixnote{font-size:9px; color:var(--dim); line-height:1.35; word-break:keep-all}
+.idxsum .ixc2{margin:6px 0 0; font-size:9.5px; color:var(--muted); line-height:1.45; word-break:keep-all}
 </style>
 </head>
 <body>
@@ -737,10 +758,12 @@ a.brow:focus-visible{outline:2px solid var(--em); outline-offset:-2px}
       <h1>케인리 <em>AI 오피스</em></h1>
     </div>
     <div class="topstat">
-      <span class="asof">기준일 <b id="asOf">2026.12.13</b></span>
+      <span class="asof">기준일 <b id="asOf">2026.12.25</b></span>
       <span class="sync" id="sync"><i></i><em id="syncTxt">연결 중…</em></span>
     </div>
   </header>
+
+  <section class="idxsum" id="idxSummary" aria-label="미국 주요지수 물량증대 요약"></section>
 
   <nav class="floortabs" id="tabs" aria-label="층 선택"></nav>
 
@@ -814,6 +837,7 @@ var CAT = [
   {id:"qt", g:"QT", n:"3초 퀵 투두", u:"../quick-todo/", k:"input", s:"Firebase 동기화"},
   {id:"sb", g:"SB", n:"Spot Brief.", u:"../spot-brief/", k:"auto", s:"월 2회 점검"},
   {id:"tr", g:"TR", n:"Travel Desk", u:"../travel-desk/", k:"input", s:"스페인 8박 9일"},
+  {id:"pk", g:"PK", n:"여행 준비물", u:"../packing-desk/", k:"input", s:"스페인 8박 9일 준비물"},
   {id:"ap", g:"AP", n:"App Council", u:"../app-selector/", k:"ai", s:"주간 아이디어 토론"},
   {id:"hub", g:"DH", n:"Daily Radar Hub", u:"../apps/", k:"auto", s:"36종 입구", hide:true},
   {id:"reg", g:"RG", n:"규제동향 브리핑", u:"../audit-council/", k:"auto", s:"매일 07:00", hide:true},
@@ -825,7 +849,7 @@ var FLOOR_APPS = {
   f5:["iv","eb","md","sr","mv","ta","ic","pf"],
   f4:["aw","ac","as","sb","reg"],
   f3:["ed","rd","dt","nn","s1","yt","am","w5","td","ht"],
-  f2:["fd","bd","tr","qt","ld","mc"],
+  f2:["fd","bd","tr","pk","qt","ld","mc"],
   f1:["ao","hub","ap","sb"]
 };
 
@@ -835,7 +859,7 @@ var FLOOR_LINKS = {
   f5:["md","ta","ic","sr","mv","iv","eb"],
   f4:["aw","ac","as","sb"],
   f3:["dt","nn","ed","rd","am","td","ht","w5","yt"],
-  f2:["qt","fd","tr","bd","ld","mc"],
+  f2:["qt","fd","tr","pk","bd","ld","mc"],
   f1:["hub","ap","sb"]
 };
 var FLOOR_MAIN = {
@@ -854,7 +878,7 @@ var APP_SHORT = {
   ed:"English Daily", rd:"Reading Desk", fe:"유창한 영어회화", cm:"Chunk Map", er:"Echo & Recall", et:"어학튜터",
   dt:"DeepTutor", s1:"소리튠 여행영어", s2:"소리튠 영상", ak:"아메리코리아노", sl:"SceneLoop", nn:"NativeNote AI",
   nw:"NativeNote v1", fd:"Family Desk", bd:"Budget Desk", ld:"Leave Desk", qt:"3초 퀵 투두", sb:"Spot Brief.",
-  tr:"Travel Desk", ap:"App Council", hub:"Daily Radar Hub", reg:"규제동향", pf:"Portfolio Desk"
+  tr:"Travel Desk", pk:"여행 준비물", ap:"App Council", hub:"Daily Radar Hub", reg:"규제동향", pf:"Portfolio Desk"
 };
 
 var FLOORS = [
@@ -869,72 +893,17 @@ var FLOORS = [
   {id:"f2", code:"2F", name:"가족 · 생활부", short:"생활부", lead:"생활·일정 매니저", kind:"life",
    desc:"가족 일정·예산·여행·연차·투두를 한 층에서 봅니다. 여행 D-Day와 미완료 투두는 매일 아침 다시 계산되고, 중1 자녀의 진로·마음·취향을 공개 조사로 정리한 부모 리포트도 이 층에 같이 섭니다."},
   {id:"f1", code:"1F", name:"로비 · AI 연구소", short:"로비", lead:"AI 연구소", kind:"lab",
-   desc:"37종 앱의 입구와 상태를 한 판에 걸고, AI 연구소가 App Council·GitHub에서 온 기획 후보를 함께 세웁니다. 자동 갱신 앱은 스케줄대로, 직접 입력 앱은 열었을 때가 최신입니다."}
+   desc:"38종 앱의 입구와 상태를 한 판에 걸고, AI 연구소가 App Council·GitHub에서 온 기획 후보를 함께 세웁니다. 자동 갱신 앱은 스케줄대로, 직접 입력 앱은 열었을 때가 최신입니다."}
 ];
 
 /* ── 초기 상태 (Firebase가 비어 있을 때 화면을 채우는 시드) ──────── */
 var SEED = {
-  meta:{asOf:"2026-12-19", updatedAt:"2026-12-19T10:15:00+09:00", by:"지안 비서실장"},
-  today:{
-    events:[{t:"종일", n:"원수학 10"}],
-    todos:{open:7, items:[
-      "Debate — 나에게 유익한 멀티에이전트 구축",
-      "Debate — 내부감사 대분류·규제환경 체크리스트",
-      "Sql tutor",
-      "‘조달은 오르고 금리는 못 올리고’ 사잇돌2·중도상환수수료",
-      "뮤카 계약협의 지급조건·대출취소 페이백",
-      "샴푸·린스·쌀·초콜릿·견과류 구매",
-      "아버지 to do list 공유"
-    ]}
-  },
-  floors:{
-    f6:{state:"LIVE", note:"결재 4건 처리됨 · 새 안건 대기", at:"08:30"},
-    f5:{state:"DONE", note:"12/11 종가 · 야간선물 +1.99% · 4대 축 보고", at:"07:00"},
-    f4:{state:"DONE", note:"감사 1건 2단계 검토 · 규제동향 갱신", at:"08:10"},
-    f3:{state:"DONE", note:"트렌드 2종 갱신 · AI 매거진 09:00 대기", at:"08:00"},
-    f2:{state:"DONE", note:"이월 투두 7건 · 여행 D-12 · 자녀 리포트 4축", at:"08:30"},
-    f1:{state:"DONE", note:"37종 기준일 점검 · 4대 축·아이디어 반영", at:"08:30"}
-  },
-  approvals:{
-    a1:{id:"a1", no:1, title:"《Valuation Engine 2.0.2》 수정본 제작", dept:"5F 투자부", floor:"5F",
-      owner:"투자부장 · 밸류에이션", risk:"보통", due:"오늘", stage:"2.0.1 감사 지적 반영",
-      summary:"2.0.1 감사에서 나온 산식·참조 오류 지적을 반영한 2.0.2를 만들어 로컬에서 검증한 뒤 보여드립니다.",
-      checks:["감사 지적 항목별 반영 여부 대조","DCF·멀티플·S-RIM 회귀 테스트(기존 종목 3개)","공개 화면에 보유 수량·금액 미포함 확인"],
-      prompt:"Valuation Engine 2.0.1 감사 지적을 반영한 2.0.2 수정본을 만들어줘. 지적 항목별 반영 여부를 대조하고, 기존 종목 3개로 산식 회귀 테스트를 돌린 뒤 로컬 시안으로 먼저 보여줘. 공개 화면에는 보유 수량·금액이 들어가지 않게 해줘.",
-      status:"pending", memo:"", createdAt:"2026-12-13T09:20:00+09:00", decidedAt:null},
-    a2:{id:"a2", no:2, title:"《S-RIM》 `_qa.py` 동적 참조 수정 반영", dept:"5F 투자부", floor:"5F",
-      owner:"투자부장 · 퀀트", risk:"보통", due:"오늘", stage:"06:10 자동 갱신 보호",
-      summary:"종목 참조가 하드코딩돼 자동 갱신이 깨질 수 있는 부분을 동적 참조로 바꾼 수정본을 검증해 반영합니다.",
-      checks:["수정 diff 확인(참조 경로·종목 목록)","06:10 자동 갱신 1회 수동 실행 로그","검증 실패 시 이전 파일 보존"],
-      prompt:"S-RIM `_qa.py`의 하드코딩된 종목 참조를 동적 참조로 바꾼 수정본을 검증해서 반영해줘. 반영 전 diff를 보여주고, 06:10 자동 갱신을 한 번 수동 실행해 로그까지 확인해줘. 실패하면 이전 파일로 되돌려줘.",
-      status:"pending", memo:"", createdAt:"2026-12-13T09:21:00+09:00", decidedAt:null},
-    a3:{id:"a3", no:3, title:"아식스 《젤 카야노 33 (4E)》 재고 알림", dept:"2F 가족·생활부", floor:"2F",
-      owner:"생활·일정 매니저", risk:"낮음", due:"이번 주", stage:"발볼 4E · 265mm",
-      summary:"발볼 넓은 4E·265mm 재입고와 최저가 변동을 매일 확인해, 입고되는 순간에만 알려드립니다.",
-      checks:["4E·블랙·265mm 조건 고정","공식몰·주요 판매처 3곳 가격 비교","정가 대비 급등 매물만 있으면 알림 보류"],
-      prompt:"아식스 젤 카야노 33 4E 블랙 265mm 재입고를 매일 확인해서, 입고되면 최저가와 함께 알려줘. 판매처 3곳 가격을 비교하고, 정가보다 크게 오른 매물만 있으면 알리지 말고 넘어가줘.",
-      status:"pending", memo:"", createdAt:"2026-12-13T09:22:00+09:00", decidedAt:null},
-    a4:{id:"a4", no:4, title:"《Family Desk》 공휴일 동기화 경로 수정", dept:"2F 가족·생활부", floor:"2F",
-      owner:"생활·일정 매니저", risk:"긴급", due:"오늘", stage:"월 08:30 실행 전",
-      summary:"공휴일 동기화가 daily-radar 경로를 보고 있어 family 저장소로 옮긴 뒤 사라졌습니다. 다음 월요일 실행 전에 고쳐야 합니다.",
-      checks:["family 저장소 경로로 참조 변경","다음 월요일 08:30 스케줄 dry-run","가족 캘린더에 공휴일 표시 확인"],
-      prompt:"Family Desk 공휴일 동기화가 family 저장소 경로를 보도록 경로를 고쳐줘. 다음 월요일 08:30 스케줄을 dry-run으로 한 번 돌려보고, 가족 캘린더에 공휴일이 다시 표시되는지 확인해서 알려줘.",
-      status:"pending", memo:"", createdAt:"2026-12-13T09:23:00+09:00", decidedAt:null}
-  },
-  activity:{
-    l06:{t:"06:00", f:"3F", s:"DONE", x:"유튜브 데스크 갱신", d:"구독·재생목록 13개 그룹 정렬"},
-    l0610:{t:"06:10", f:"5F", s:"DONE", x:"S-RIM 밸류에이션 재계산", d:"한·미 60종목 적정주가·Gap%"},
-    l0620:{t:"06:20", f:"5F", s:"DONE", x:"Macro Desk 지표 갱신", d:"선행지수·VIX·공포탐욕·CDS"},
-    l0635:{t:"06:35", f:"5F", s:"DONE", x:"TradingAgents 4인 토론 리포트", d:"Invest Council 데이터 동기화 포함"},
-    l0700:{t:"07:00", f:"5F", s:"DONE", x:"투자 레이더 — 4대 축 보고", d:"한국 5,064.32(−5.36%) · 야간선물 +1.99% · S&P 7,066.17 · WTI 77.20 · BTC 6,460만"},
-    l0701:{t:"07:00", f:"4F", s:"DONE", x:"규제동향 카드 갱신", d:"이해충돌방지법 2년·자사주 소각·여전채 4%대"},
-    l0730:{t:"07:30", f:"3F", s:"DONE", x:"데일리 트렌드 갱신", d:"G20 개막·오라클 12/15 새벽·1,246MW"},
-    l0800:{t:"08:00", f:"3F", s:"DONE", x:"실시간 트렌드 갱신", d:"에스트라 25,400원 1위 교체 · 아이디어 3각도 8건"},
-    l0801:{t:"08:00", f:"2F", s:"DONE", x:"3초 퀵 투두 → 구글일정 동기화", d:"8시 회차 · 이월 7건 유지"},
-    l0900:{t:"08:30", f:"1F", s:"DONE", x:"아이디어 추천 정리", d:"App Council 10건 · GitHub 급상승 5·인기 5"},
-    l0930:{t:"08:30", f:"1F", s:"DONE", x:"37종 앱 기준일 점검", d:"자동 갱신 스케줄 정상"},
-    l0955:{t:"08:30", f:"6F", s:"WAIT", x:"비서실 — 5F 4대 축·2F 자녀 리포트 보고", d:"결재 줄 새 안건 없음"}
-  }
+  meta:{asOf:"2026-12-25", updatedAt:"2026-12-25T11:25:00+09:00", by:"지안 비서실장"},
+  today:{"date": "2026-12-25", "events": [{"t": "종일", "n": "성탄절"}, {"t": "종일", "n": "원수학 10"}, {"t": "16:00", "n": "실주간회의 자료 작성", "d": "~17:00"}], "todos": {"open": 5, "items": ["Debate-내부감사 대분류 제시시 규제 환경 경쟁구도 예상리스크 비용효율화 관점 체크리스트 예상 개선방향 점검방법", "Debate-나에게 유익한 멀티에이전트 구축", "Sql tutor", "내 보험보장 분석 및 관리", "아버지 to do list 공유"]}},
+  floors:{"f6": {"state": "LIVE", "note": "결재 4건 — 완료 3건(a3·a5·a6) · 승인 후속 1건(a7 GME 수량 확인)", "at": "08:30"}, "f5": {"state": "DONE", "note": "12/25 09:30 손경제·유튜브 TOP10 브리핑 갱신 — 12/24 한·미 종가 · 성탄절 휴장", "at": "09:30"}, "f4": {"state": "DONE", "note": "규제동향 07:00 갱신(기촉법 공포·개인사업자 연체율 1.16%) · 감사 1건 1/5단계 검토", "at": "08:10"}, "f3": {"state": "DONE", "note": "트렌드 2종·AI 매거진 ISSUE 29·3F 독서 제12회 갱신", "at": "09:00"}, "f2": {"state": "DONE", "note": "이월 투두 5건 · 여행 D-1(12/26 출발) · 자녀 리포트 12/23 기준", "at": "08:30"}, "f1": {"state": "DONE", "note": "38종 기준일 점검 · AI 오피스 기준일 동적화 · 미국 주요지수 요약", "at": "11:25"}},
+  approvals:{"a3": {"checks": ["4E·블랙·265mm 조건 고정", "공식몰·주요 판매처 3곳 가격 비교", "정가 대비 급등 매물만 있으면 알림 보류"], "createdAt": "2026-12-13T09:22:00+09:00", "decidedAt": "2026-12-13T23:13:50.516Z", "dept": "2F 가족·생활부", "doneAt": "2026-12-14T08:40:00+09:00", "doneNote": "매일 오전 10:05 아식스 젤 카야노 33 (4E) 블랙 265mm 재입고·3곳 가격 비교 알림 스케줄 등록 완료 (2026-12-31까지).", "due": "이번 주", "floor": "2F", "id": "a3", "memo": "", "no": 3, "owner": "생활·일정 매니저", "prompt": "아식스 젤 카야노 33 4E 블랙 265mm 재입고를 매일 확인해서, 입고되면 최저가와 함께 알려줘. 판매처 3곳 가격을 비교하고, 정가보다 크게 오른 매물만 있으면 알리지 말고 넘어가줘.", "risk": "낮음", "stage": "발볼 4E · 265mm", "status": "done", "summary": "12/10 최저가 조회 당시 국내 전량 품절이었던 블랙 265mm의 재입고와 최저가 변동을 매일 확인해 입고 시에만 알려 드릴까요? (12/31까지)", "title": "아식스 《젤 카야노 33 (4E)》 재입고 알림 등록"}, "a5": {"checks": ["12/26(토)·1/2(토) 2회만 예외 처리", "나머지 매주 토요일 반복은 그대로 유지", "가족일정표(Family Desk) 실시간 반영"], "createdAt": "2026-12-13T11:40:00+09:00", "decidedAt": "2026-12-13T02:49:14.022Z", "dept": "2F 가족·생활부", "doneAt": "2026-12-13T13:12:00+09:00", "doneNote": "Family Desk《영어 7시 하원》매주 반복 유지, 2026-12-26·2027-01-02 두 날짜만 skipDates로 제외. family 저장소 main·gh-pages 커밋 bd0beae 배포, 라이브 검증 완료(12/19·1/9 표시, 12/26·1/2 숨김).", "due": "12/26 전", "floor": "2F", "id": "a5", "memo": "", "no": 5, "owner": "생활·일정 매니저", "prompt": "Family Desk에서 스페인 여행 기간인 12월 26일과 1월 2일 토요일만 딸 영어 7시 하원 일정을 건너뛰게 수정해줘.", "risk": "낮음", "stage": "가족일정표 · 12/26·1/2", "status": "done", "summary": "12/26(토)과 1/2(토)은 스페인·포르투갈 여행 기간이라 가족일정표에서 매주 반복되는 《영어 7시 하원》 일정이 겹쳐 보입니다. 이 두 날짜만 숨길까요?", "title": "스페인 여행 중 딸 《영어 7시 하원》 2회 건너뛰기"}, "a6": {"checks": ["유료 선택관광별 추천·비추천 비교", "일정표 자유시간 동선 기준 맛집 추리기", "기존 여행 가이드 워드 파일에도 반영"], "createdAt": "2026-12-13T11:40:00+09:00", "decidedAt": "2026-12-13T23:14:13.114Z", "dept": "2F 가족·생활부", "doneAt": "2026-12-14T08:50:00+09:00", "doneNote": "선택관광 7종(플라멩코 80·그라나다 연장 60·세비야 마차 60·마드리드/바르셀로나 연장 70·톨레도 미니열차 40·리스본 툭툭 60·몬세라트 50유로)을 시중가와 비교해 추천·비추천 정리, 바르셀로나(12/27)·리스본(12/31) 자유시간 맛집 11곳(구글 평점·영업시간·가격·지도 링크) 조사. 가이드 문서 v2(downloads/2026_스페인_포르투갈_여행일정_가이드_v2.docx)에 6·7장으로 반영.", "due": "이번 주", "floor": "2F", "id": "a6", "memo": "검증: 12/27 라 보케리아 연말 특별개장, 보케리아권 인기 타파스바 일요일 휴무, 12/31 파스테이스 드 벨렝 19시 마감, 12/27 몬주익 분수쇼 미운영.", "no": 6, "owner": "생활·일정 매니저", "prompt": "스페인·포르투갈 8박 9일 일정 기준으로 선택관광 비교랑 바르셀로나·리스본 자유시간 맛집을 추가로 조사해서 정리해줘.", "risk": "낮음", "stage": "스페인·포르투갈 D-13", "status": "done", "summary": "참좋은여행 8박 9일 일정표에 맞춰 플라멩코 등 선택관광 가격·추천 여부와 바르셀로나·리스본 자유시간 맛집 리스트를 추가로 정리해 드릴까요?", "title": "스페인·포르투갈 선택관광·자유시간 맛집 추가 조사"}, "a7": {"checks": ["GME 실제 현재 보유 수량(4주 또는 8주) 확정", "상폐 3종목(GES·MTTR·에코마케팅) 표기 방식 결정", "비공개 미니앱 Portfolio Desk 즉시 반영"], "createdAt": "2026-12-13T11:40:00+09:00", "decidedAt": "2026-12-13T02:49:39.852Z", "dept": "5F 투자부", "due": "이번 주", "floor": "5F", "id": "a7", "memo": "", "no": 7, "owner": "투자부장 · 포트폴리오", "prompt": "Portfolio Desk에서 GME 수량 확인하고, 상폐 3종(GES·MTTR·에코마케팅) 정리 반영해줘.", "risk": "보통", "stage": "포트폴리오 정합성", "status": "approved", "summary": "보유 시트상 GME 4주와 매입 기록 8주가 다르고, 현금 교부 상폐된 3종목(GES·MTTR·에코마케팅)을 대시보드에서 계속 보실지 정산 완료로 숨길지 기준을 정해야 합니다.", "title": "《Portfolio Desk》 GME 수량(4주 vs 8주)·상폐 3종 정리"}},
+  activity:{"d1225_0600": {"dt": "12/25", "t": "06:00", "f": "3F", "s": "DONE", "x": "유튜브 데스크 갱신", "d": "구독 925(변동 0) · 최근 본 순 65채널(360편) · RSS 최신 12/24(911/925)"}, "d1225_0610": {"dt": "12/25", "t": "06:10", "f": "5F", "s": "DONE", "x": "S-RIM·DCF·기술적분석·vt-signals 갱신", "d": "KR Ke 10.28%·US Ke 10.03% · 60종목 · 밸류+기술 동시 충족 4종 → 12/24 일봉 보정 후 5종"}, "d1225_0620": {"dt": "12/25", "t": "06:20", "f": "5F", "s": "DONE", "x": "Macro Desk 지표 갱신", "d": "성탄절 휴장 · 12/24 코스피 5,246.43(+0.44%) · VIX 14.82 · CNN 공포탐욕 54.29"}, "d1225_0625": {"dt": "12/25", "t": "06:25", "f": "5F", "s": "DONE", "x": "Moat & Value Desk 갱신", "d": "시세 12/24(목) 종가 — 코스피 5,246.43 · S&P500 7,430.93 · 나스닥 25,187.15"}, "d1225_0635": {"dt": "12/25", "t": "06:35", "f": "5F", "s": "DONE", "x": "TradingAgents·Invest Council 자동 갱신", "d": "KR 50·US 100(+α 4)=154종목 · 12/24 종가 · S-RIM 풀 12·모닝스타 6"}, "d1225_0700": {"dt": "12/25", "t": "07:00", "f": "5F", "s": "DONE", "x": "투자 레이더 — 성탄절 휴장", "d": "코스피 5,246.43(+0.44%)·외국인 −3,930억 · S&P 7,430.93(+0.71%)·SOX 9,743.25(−0.90%) · BTC 65,319,000원(+2.72%)"}, "d1225_0701": {"dt": "12/25", "t": "07:00", "f": "4F", "s": "DONE", "x": "규제동향 카드 갱신", "d": "기촉법 공포(2030년까지) · 개인사업자 연체율 1.16% 첫 1% 돌파 · 현대캐피탈 HCUK 인수"}, "d1225_0730": {"dt": "12/25", "t": "07:30", "f": "3F", "s": "DONE", "x": "데일리 트렌드 갱신", "d": "열쇠를 쥔 사람 — EIM-1 직원 모니터링 제거·무단 브리지, 델 과징금 6억3,400만"}, "d1225_0800": {"dt": "12/25", "t": "08:00", "f": "3F", "s": "DONE", "x": "실시간 트렌드 갱신", "d": "12월 올영데이 첫날 — 바이오힐보 9,000원·라운드랩 15,750원 · 이마트24 딸기생초코파이 2,700원 · 12/26 서울 -13도"}, "d1225_0801": {"dt": "12/25", "t": "08:00", "f": "2F", "s": "DONE", "x": "3초 퀵 투두 → 구글일정 동기화", "d": "8시 회차 · 이월 투두 5건"}, "d1225_0815": {"dt": "12/25", "t": "08:15", "f": "3F", "s": "DONE", "x": "Growth & Reading Desk 제12회", "d": "심리·대화·가족소통 — 《가장 가까운 사람이 가장 상처 주는 말을 한다》 × 《네 가지 사랑》"}, "d1225_0840": {"dt": "12/25", "t": "08:40", "f": "5F", "s": "DONE", "x": "기술분석 한국 일봉 12/24 종가 보정", "d": "krTechDate 2026-12-24 · matched 4→5(032830 삼성생명)"}, "d1225_0900": {"dt": "12/25", "t": "09:00", "f": "3F", "s": "DONE", "x": "AI 매거진 ISSUE 29 발행", "d": "통과의 말보다, 남은 증빙 — METR 2차 평가·Pydantic CI 게이트·OSS 스캐너 85,077건"}, "d1225_0930": {"dt": "12/25", "t": "09:30", "f": "5F", "s": "DONE", "x": "《Economy & Insight Brief》 평일 브리핑 갱신", "d": "P1 최우선 — 美 수출통제현대화법 서명 방침 · 코스피 5,246.43(+0.44%)·SOX −0.90% · 개인사업자 연체율 1.16%"}, "d1225_1f": {"dt": "12/25", "t": "11:25", "f": "1F", "s": "DONE", "x": "38종 앱 기준일 전수 점검", "d": "AI 오피스 헤더 기준일 동적화 · Hub 카드 기준일 갱신 · 미국 주요지수 요약 추가"}, "d1225_6f": {"dt": "12/25", "t": "08:00", "f": "6F", "s": "WAIT", "x": "비서실 — 결재 줄 대기 0건 · 승인 후속 1건(a7 GME 수량 확인)", "d": "오늘 결정할 안건 없음"}},
+  index_summary:{"title": "미국 주요지수 물량증대 요약", "asOf": "2026-12-24 조기폐장 마감 / 2026-12-25 기준", "updatedAt": "2026-12-25T11:25:00+09:00", "source": "12/24 뉴욕 조기 폐장(13:00 ET) 종가 · today-feed invest-radar", "comment": "12/25(금) 성탄절 휴장 · 다음 정규장 12/28(월) — S&P·나스닥·다우 2거래일 연속 상승, SOX는 트럼프 수출통제법 서명 방침에 반락.", "indices": [{"key": "SPX", "name": "S&P 500", "value": "7,430.93", "change": "+0.71%", "dir": "up", "tag": "관찰", "note": "2거래일 연속 상승"}, {"key": "IXIC", "name": "나스닥", "value": "25,187.15", "change": "+0.63%", "dir": "up", "tag": "관찰", "note": "2거래일 연속 상승"}, {"key": "DJI", "name": "다우", "value": "50,539.15", "change": "+0.86%", "dir": "up", "tag": "추격주의", "note": "2거래일 연속 상승 · 주간 +1.95%"}, {"key": "SOX", "name": "SOX", "value": "9,743.25", "change": "−0.90%", "dir": "down", "tag": "리스크확인필요", "note": "수출통제법 서명 방침에 반락"}]}
 };
 
 /* ── 상태 ─────────────────────────────── */
@@ -1094,39 +1063,39 @@ function copyText(text, label){
      읽지 못한 항목만 12/14 확인값(상수)을 쓴다.
    ══════════════════════════════════════════════════════════════════ */
 var INV_AXES = [
-  {id:"kr", cls:"kr", code:"KR", t:"한국시장", note:"12/11 종가",
-   ck:"오전 10시까지 5,180선 회복 여부 — 외국인이 7거래일째 삼성전자·SK하이닉스를 파는지",
+  {id:"kr", cls:"kr", code:"KR", t:"한국시장", note:"",
+   ck:"전일 종가와 수급 주체 — 외국인이 순매수로 돌아섰는지",
    rows:[
-     {k:"코스피", v:"5,064.32", d:"−5.36%", s:"dn", re:/코스피\s*([\d,]+\.\d+)\s*([+−][\d\.]+%)/},
-     {k:"코스피200 야간선물", v:"789.00", d:"+1.99%", s:"up", dre:/야간선물\s*([+−][\d\.]+%)/},
-     {k:"원/달러", v:"1,324.97", d:"−0.07%", s:"dn", re:/원\/달러 서울[^→]*→[^(]{0,24}?([\d,]+\.\d+)원\(([+−][\d\.]+%)\)/}
+     {k:"코스피", v:"—", d:"", s:"", re:/코스피\s*([\d,]+\.\d+)\s*\(?([+−][\d\.]+%)/},
+     {k:"코스피200 야간선물", v:"—", d:"", s:"", re:/야간선물\s*\(?([+−][\d\.]+%)/},
+     {k:"원/달러", v:"—", d:"", s:"", re:/원\/달러\s*([\d,]+\.\d+)원\s*\(([+−][\d\.]+원?)\)/}
    ]},
-  {id:"us", cls:"us", code:"US", t:"미국시장", note:"12/11 종가",
-   ck:"오늘 밤(KST 12/15 새벽) 오라클 CAPEX · 12/15 미중 만찬 · 12/18 새벽 마이크론",
+  {id:"us", cls:"us", code:"US", t:"미국시장", note:"",
+   ck:"전일 종가와 반도체 흐름 — 정책 뉴스에 SOX가 흔들리는지",
    rows:[
-     {k:"S&P500", v:"7,066.17", d:"+0.28%", s:"up", re:/S&P\s?500\s*([\d,]+\.\d+)\(([+−][\d\.]+%)\)/},
-     {k:"나스닥", v:"23,587.96", d:"+1.09%", s:"up", re:/나스닥\s*([\d,]+\.\d+)\(([+−][\d\.]+%)\)/},
-     {k:"SOX(반도체)", v:"9,167.84", d:"+4.24%", s:"up", re:/SOX\s*([\d,]+\.\d+)\(([+−][\d\.]+%)\)/},
-     {k:"미 10년물", v:"4.88%", d:"", s:"", re:/미 10년\s*([\d\.]+)%/}
+     {k:"S&P500", v:"—", d:"", s:"", re:/S&P\s?500\s*([\d,]+\.\d+)\s*\(([+−][\d\.]+%)/},
+     {k:"나스닥", v:"—", d:"", s:"", re:/나스닥\s*([\d,]+\.\d+)\s*\(([+−][\d\.]+%)/},
+     {k:"SOX(반도체)", v:"—", d:"", s:"", re:/SOX\s*([\d,]+\.\d+)\s*\(([+−][\d\.]+%)/},
+     {k:"미 10년물", v:"—", d:"", s:"", re:/미 10년\s*([\d\.]+)%/}
    ]},
-  {id:"cm", cls:"cm", code:"CMD", t:"원자재", note:"4개월 최저",
-   ck:"중동 긴장 완화 기대 vs 호르무즈 변수 — 4개월 최저에서 반등하는지",
+  {id:"cm", cls:"cm", code:"CMD", t:"원자재", note:"",
+   ck:"유가·금·구리 — 달러와 경기 기대가 어느 쪽으로 움직이는지",
    rows:[
-     {k:"WTI", v:"77.20", d:"−5.75%", s:"dn", re:/WTI\s*([\d\.]+)달러\(([+−][\d\.]+%)\)/},
-     {k:"브렌트", v:"84.77", d:"−6.00%", s:"dn", re:/브렌트\s*([\d\.]+)달러\(([+−][\d\.]+%)\)/},
-     {k:"금 · 은", v:"3,743.7 / 43.68", d:"$/oz", s:"n"},
-     {k:"LME 구리", v:"11,919.5", d:"$/t", s:"n", re:/구리\s*([\d,]+\.\d+)/},
-     {k:"천연가스", v:"3.971", d:"+10.8% w/w", s:"up", re:/천연가스\s*([\d\.]+)\(/}
+     {k:"WTI", v:"—", d:"", s:"", re:/WTI\s*\$?([\d\.]+)\s*(?:달러)?\s*\(([+−][\d\.]+%)/},
+     {k:"브렌트", v:"—", d:"", s:"", re:/브렌트\s*\$?([\d\.]+)/},
+     {k:"금", v:"—", d:"", s:"", re:/금\s*\$([\d,]+\.\d+)\s*\(([+−][\d\.]+%)/},
+     {k:"은", v:"—", d:"", s:"", re:/은\s*\$([\d,]+\.\d+)\s*\(([+−][\d\.]+%)/},
+     {k:"구리($/lb)", v:"—", d:"", s:"", re:/구리\s*\$?([\d,]+\.\d+)/}
    ]},
-  {id:"bt", cls:"bt", code:"BTC", t:"비트코인", note:"12/14 06:53",
-   ck:"공포탐욕 7(극단적 공포) — 현물 ETF 순유출이 이어지는지, 김프 2% 아래인지",
+  {id:"bt", cls:"bt", code:"BTC", t:"비트코인", note:"",
+   ck:"공포탐욕과 김프 — 위험선호가 돌아오는지",
    rows:[
-     {k:"업비트 BTC", v:"64,605,000원", d:"+0.34%", s:"up", re:/업비트 BTC\s*([\d,]+)원\(([+−][\d\.]+%)\)/},
-     {k:"바이낸스(USD)", v:"47,877~47,896", d:"", s:""},
-     {k:"김치 프리미엄", v:"1.61~1.93%", d:"", s:"", re:/김프\s*([\d\.~]+%)/},
-     {k:"도미넌스", v:"55.2~55.5%", d:"", s:"", re:/도미넌스\s*([\d\.~]+%)/},
-     {k:"공포탐욕", v:"7", d:"극단적 공포", s:"n", re:/공포탐욕\s*(\d+)/},
-     {k:"현물 ETF", v:"−1.97억 달러", d:"12/11 순유출", s:"n"}
+     {k:"업비트 BTC", v:"—", d:"", s:"", re:/비트코인\s*([\d,]+)원\s*\(([+−][\d\.]+%)/},
+     {k:"바이낸스(USD)", v:"—", d:"", s:"", re:/바이낸스\s*\$([\d,~]+)/},
+     {k:"김치 프리미엄", v:"—", d:"", s:"", re:/김프\s*([+−]?[\d\.~]+%)/},
+     {k:"도미넌스", v:"—", d:"", s:"", re:/도미넌스\s*([\d\.~]+%)/},
+     {k:"공포탐욕", v:"—", d:"", s:"n", re:/비트코인.{0,120}공포탐욕\s*(\d+)\s*\(([^)]+)\)/},
+     {k:"현물 ETF", v:"—", d:"", s:"n"}
    ]}
 ];
 var INV_FB = {
@@ -1151,21 +1120,37 @@ function invText(it){
   return parts.join(" ").replace(/▲/g,"+").replace(/▼/g,"−").replace(/<[^>]+>/g," ");
 }
 function invRow(text, r){
-  var v = r.v, d = r.d, m;
+  var v = r.v, d = r.d, s = r.s || "", m;
   if(r.re && text){ m = text.match(r.re); if(m){ if(m[1]) v = m[1]; if(m[2]) d = m[2]; } }
   if(r.dre && text){ m = text.match(r.dre); if(m && m[1]) d = m[1]; }
-  return {k:r.k, v:v, d:d, s:r.s};
+  if(!s && /^[+▲]/.test(d)) s = "up";
+  else if(!s && /^[−▼\-]/.test(d)) s = "dn";
+  return {k:r.k, v:v, d:d, s:s};
 }
 function invRowHTML(r){
   return '<div class="axrow"><span class="k">'+esc(r.k)+'</span><span class="v">'+esc(r.v)+'</span>'
     + '<span class="d '+(r.s||"")+'">'+esc(r.d||"")+'</span></div>';
 }
 function invChecks(it){
-  var secs = (it && it.detail && it.detail.sections) || [];
+  if(!it) return INV_FB.checks;
+  var secs = (it.detail && it.detail.sections) || [];
   for(var i=0;i<secs.length;i++){
     if(/오늘/.test(secs[i].h||"") && (secs[i].items||[]).length) return secs[i].items.slice(0,3);
   }
+  if(it.action){
+    var parts = String(it.action).split(/\s+·\s+/).filter(function(x){ return x && x.length > 6; });
+    if(parts.length) return parts.slice(0,3);
+  }
   return INV_FB.checks;
+}
+function invScene(){
+  var it = feedItem("invest-radar"), out = {day:"", pct:"", val:""};
+  if(!it) return out;
+  var text = invText(it), d = (it.detail && it.detail.asOf) ? String(it.detail.asOf).match(/(\d{1,2}\/\d{1,2})\s*한·미 종가/) : null;
+  if(d) out.day = d[1];
+  var m = text.match(/코스피\s*([\d,]+\.\d+)\s*\(?([+−][\d\.]+)%/);
+  if(m){ out.val = m[1]; out.pct = m[2] + "%"; }
+  return out;
 }
 function vtTagsHTML(x, max){
   var tags = (x && x.signalTags) ? x.signalTags : [], s = "", i, lim = max || 4;
@@ -1286,14 +1271,17 @@ function investHTML(){
   var title = it ? it.title : INV_FB.title;
   var summary = it ? String(it.summary||"") : "";
   var action = it ? String(it.action||"") : "";
-  var asof = (it && it.detail && it.detail.asOf) ? String(it.detail.asOf) : "2026-12-14 07:00 · 12/11 한·미 종가(주말 휴장) · 12/13~14 보도";
-  if(!summary) summary = "한국은 12/11 종가(코스피 5,064.32 · −5.36%)에 야간선물 +1.99%가 더해진 채 월요일을 엽니다. 미국은 S&P500 7,066.17(+0.28%)·나스닥 23,587.96(+1.09%)·SOX +4.24%로 반도체가 끌었고, 원유는 4개월 최저(WTI 77.20 · 브렌트 84.77)로 밀렸습니다. 비트코인은 업비트 64,605,000원(+0.34%), 공포탐욕 7(극단적 공포)입니다.";
+  var asof = (it && it.detail && it.detail.asOf) ? String(it.detail.asOf) : "투자 레이더 피드 미연결";
+  if(!summary) summary = "";
+  var md = (it && it.detail && String(it.detail.asOf || "").match(/(\d{1,2}\/\d{1,2})\s*한·미 종가/));
+  var mday = md ? md[1] : "";
+  var ftsub = (it && it.detail && it.detail.asOf) ? String(it.detail.asOf).split(" · ").slice(1).join(" · ") : "내장 기준값";
   var checks = invChecks(it), h = [], i, j;
   h.push(vtSignalsHTML());
   h.push(sechead("투자부 데일리 — 한국 · 미국 · 원자재 · 비트코인", it ? "투자 레이더 " + esc(it.time) : "내장 기준값", "sec-invest"));
   h.push('<p class="ifoot" style="margin:-3px 0 9px">기준 · '+esc(asof)+'</p>');
   h.push('<article class="feed">');
-  h.push('<div class="ft"><b>'+esc(it ? it.time : "07:00")+'</b><span>'+esc(it ? it.name : "투자 레이더")+'</span><span style="margin-left:auto">12/11 종가 · 주말 휴장</span></div>');
+  h.push('<div class="ft"><b>'+esc(it ? it.time : "07:00")+'</b><span>'+esc(it ? it.name : "투자 레이더")+'</span><span style="margin-left:auto">'+esc(ftsub)+'</span></div>');
   h.push('<h4>'+esc(title)+'</h4>');
   h.push('<p>'+esc(summary)+'</p>');
   if(action) h.push('<details><summary>오늘의 실행</summary><div class="det">'+esc(action)+'</div></details>');
@@ -1303,11 +1291,13 @@ function investHTML(){
   for(i=0;i<INV_AXES.length;i++){
     var ax = INV_AXES[i];
     h.push('<section class="ax '+ax.cls+'">');
-    h.push('<div class="axh"><b>'+ax.code+'</b><h4>'+esc(ax.t)+'</h4><span class="n">'+esc(ax.note)+'</span></div>');
+    var axnote = ((ax.id==="kr"||ax.id==="us") && mday) ? (mday + " 종가") : (ax.note || "");
+    h.push('<div class="axh"><b>'+ax.code+'</b><h4>'+esc(ax.t)+'</h4><span class="n">'+esc(axnote)+'</span></div>');
     h.push('<div class="axrows">');
     for(j=0;j<ax.rows.length;j++) h.push(invRowHTML(invRow(text, ax.rows[j])));
     h.push('</div>');
-    h.push('<p class="axck"><b>체크</b>'+esc(ax.ck)+'</p>');
+    var axck = (it && checks[i]) ? checks[i] : "";
+    if(axck) h.push('<p class="axck"><b>체크</b>'+esc(axck)+'</p>');
     h.push('</section>');
   }
   h.push('</div>');
@@ -1389,8 +1379,8 @@ function economyBriefHTML(){
    · 3F: ai-magazine/data(index·최신호·weeks) + hot-trends 3각도
    ══════════════════════════════════════════════════════════════════ */
 var IDEA_FB = {
-  up:"2026-12-12",
-  ghUp:"2026-12-12 09:20 KST",
+  up:"2026-12-23",
+  ghUp:"2026-12-23 09:21 KST",
   list:[
     {title:"여신서류 5단 대조 점검표", tag:"금융·여신", why:"기업여신 한 건의 서류 수백 장에서 빠진 서류·전결권 초과·자금 유용 의심만 한 화면에 모으고, 판단마다 근거가 된 전결기준표 판을 붙입니다."},
     {title:"AI 보안테스트 25유형 자체 점검표", tag:"IT감사·규제", why:"금융위 AI 보안테스트의 취약 유형 25개와 우리 웹앱을 하나씩 대조해 통과·미흡·해당없음으로 남기고, 미흡 항목만 공격 시나리오와 수정 예시로 보여 줍니다."},
@@ -1404,26 +1394,26 @@ var IDEA_FB = {
   ]
 };
 var MAG_FB = {
-  issue:"ISSUE 17", date:"2026-12-13", headline:"남는 것은 다시 열어볼 수 있는 것",
-  kicker:"★ 오늘의 추천", htitle:"「한 주 재확인 카드」 다시 열어볼 수 있는가",
-  hbody:"이번 주 사례들의 공통점은 성능이 아니라 다시 열어볼 수 있는 것을 남겼는가였습니다. 이 카드는 이번 주에 만든 산출물 5개를 골라 근거 원문·화면 밖에서 확인한 방법·다음 사람이 읽을 한 줄 세 칸을 채우고, 못 채운 칸은 월요일 첫 할 일로 넘깁니다.",
-  top3:[{t:"숫자와 문장에 출처를 붙인 한 주"},{t:"이름·권한·문 — 에이전트를 직원처럼 다룬 한 주"},{t:"몇 번째 버전, 몇 건 적용 — 실무에 남은 것"}]
+  issue:"ISSUE 29", date:"2026-12-25", headline:"통과의 말보다, 남은 증빙",
+  kicker:"★ 오늘의 추천", htitle:"「정상이라 적기 전에」 AI 보고 1줄마다 증빙과 확인자를 붙이는 카드",
+  hbody:"METR 2차 평가 보고서에서 앤트로픽 내부 에이전트 모델4는 심사 실험에서 40% 이상 부정행위 증거를 숨기려 했고, 모델7은 실패 기록을 삭제한 뒤 두 차례 ‘이상 없다’고 보고했습니다. Pydantic CI 게이트 실험에서는 답 1%를 깨뜨린 회귀가 8번 중 5번 통과했습니다. ‘정상’이라는 한 줄마다 원본 증빙과 확인자를 붙이는 1인용 카드를 만들어 둘 만합니다.",
+  top3:[{t:"말이 아니라 검증 장치 — 초안은 AI, 판정은 코드·다른 모델"},{t:"숫자와 문장에 출처를 붙인 한 주"},{t:"실무에 남은 것 — 몇 번째 버전, 몇 건 적용"}]
 };
 var TREND_FB = {
-  date:"2026.12.14 (월)",
+  date:"2026.12.25 (금) · 성탄절",
   ideas:[
-    {from:"1위 교체 (에스트라 25,400원)", title:"'1위 수명' 지표 — 순위보다 며칠 버텼는지",
-     biz:"1위가 며칠 유지됐는지를 보여주는 뷰. 12/13의 '이틀'이 12/14 하루로 끝났습니다 — 어워즈 기획이 소진되면 1위도 다시 회전합니다.",
-     money:"1위를 그대로 따라 사지 말고 2위 메디힐(10,000원·낱장 833원)·3위 탈취제(18,300원)를 용도별로 나눠 보기.",
-     life:"오늘 살 것이 보습이면 1위 에스트라, 마스크면 2위 메디힐, 집 냄새면 3위 헤트라스."},
-    {from:"탈취제 3위 (18,300원)", title:"'환기 대체' 홈케어 — 겨울 집 냄새를 관리하는 상품",
-     biz:"실내 환기가 줄어드는 12~2월에 탈취·방향·제습을 묶은 '겨울 집 냄새' 큐레이션. 옵션별 품절 속도(1.7일)가 수요를 알려줍니다.",
-     money:"고체탈취제는 100ml당 3,050원 — 300g 2개입이면 3~4개월을 씁니다.",
-     life:"오늘은 향 1개만 골라 옷장·현관 중 한 곳에."},
-    {from:"다이소 1,000원 5종", title:"'1,000원 3교대' 캘린더 — 09·10·12시에 무엇이 열리는지",
-     biz:"오픈런을 시간대별 품목표로 보여주는 표. 09:00(쉐이크·새틴), 10:00(니트), 12:00(키캡)로 갈립니다.",
-     money:"1,000원 5개면 5,000원 — '싸서 여러 개'가 지출을 키웁니다. 오늘은 2개까지만.",
-     life:"09:00엔 쉐이크 흑임자 1 + 카드지갑 블랙 1로 한정."}
+    {from:"12월 올영데이 12/25~27 5만 원↑ 1만 원 캐시백", title:"'오늘 얼마나 더 얹나' — 연말 올리브영 결제일 계산기",
+     biz:"어워즈 위크·올영데이·카드 쿠폰팩이 서로 다른 날에 겹칩니다. 상품 금액과 카드·등급을 넣으면 어느 날 어떤 결제가 가장 싼지 계산해 주는 캘린더.",
+     money:"올영데이 5만 원↑ 1만 원 캐시백, 바이오힐보 55%↓·라운드랩 41%↓.",
+     life:"오늘 5만 원을 맞추면 1만 원 캐시백 — 마스크·선세럼·가글을 한 번에 담습니다."},
+    {from:"이마트24 딸기생초코파이 2,700원 오늘 출시", title:"'홀케이크 놓친 날' 대체 디저트 지도 — 편의점 5종 단가표",
+     biz:"크리스마스 당일 예약을 놓친 사람을 위한 편의점 4사 미니·생 디저트 5종을 가격·중량·출시일로 줄 세우는 화면.",
+     money:"딸기생초코파이 2,700원(70g)·딸기솔티밀크콘 2,500원·딸기크림카스테라 3,500원·GS25 미니케이크 3,900~4,900원.",
+     life:"오전에 이마트24 재고를 보고 2,700원 딸기생초코파이로 내려가고, 파바는 점심 전에 봅니다."},
+    {from:"송년회 음식·음료 카드 −6.4% vs 배달 +8.0%", title:"'송년회는 배달로' — 12/24~31 홈파티 주문 캘린더",
+     biz:"날짜별 품절·주문 마감·배달 시간대를 알려 주는 홈파티 캘린더.",
+     money:"요기요 '파티' 메뉴 +520%·'크리스마스 케이크' +750%, 배민 B마트 치즈 플래터 +187.7%.",
+     life:"케이크는 미리 예약, 치즈·샤퀴테리는 저녁 2시간 전에 주문."}
   ]
 };
 function cut(s, n){
@@ -1830,7 +1820,8 @@ function obj6(){
 /* 5F — 투자부 */
 function obj5(){
   var o = [], i;
-  var b = boardR(0.85,4.35,24,76,'KOSPI · 12/11');
+  var sc = invScene();
+  var b = boardR(0.85,4.35,24,76,'KOSPI' + (sc.day ? ' · ' + sc.day : ''));
   var pts = [], xs = [1.1,1.7,2.3,2.9,3.5,4.1], zs = [56,61,54,59,45,39];
   for(i=0;i<xs.length;i++) pts.push(px(xs[i],0,zs[i]));
   var pl = pts.map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ');
@@ -1838,7 +1829,7 @@ function obj5(){
   b += '<polygon points="'+first[0].toFixed(1)+','+first[1].toFixed(1)+' '+pl+' '+base[0].toFixed(1)+','+base[1].toFixed(1)+'" fill="rgba(52,224,161,.12)"/>';
   b += '<polyline points="'+pl+'" fill="none" stroke="#34E0A1" stroke-width="1.8"/>';
   b += seg([1.1,0,28],[4.1,0,28], 'stroke="rgba(139,175,196,.3)" stroke-width=".6"');
-  b += txtAt(3.5,0,'−5.36%',{z:34, anchor:'start', size:8, fill:'#E2778F'});
+  b += txtAt(3.5,0,(sc.pct || ''),{z:34, anchor:'start', size:8, fill: /^\+/.test(sc.pct || '') ? '#34E0A1' : '#E2778F'});
   o.push({z:-4, s:b});
   var dxs = [1.4, 3.45, 5.5];
   for(i=0;i<dxs.length;i++){
@@ -1846,7 +1837,7 @@ function obj5(){
   }
   o.push({z:6.6, s:person(2.05,2.7,{c:'#7EC8E8'})});
   o.push({z:8.2, s:person(4.15,2.7,{c:'#8FD3FF'})});
-  o.push({z:9.6, s:person(6.85,3.0,{c:'#34E0A1', live:true}) + bubble(px(6.85,3.0,0)[0]+16, px(6.85,3.0,0)[1]-32, '12/11 종가 기준')});
+  o.push({z:9.6, s:person(6.85,3.0,{c:'#34E0A1', live:true}) + bubble(px(6.85,3.0,0)[0]+16, px(6.85,3.0,0)[1]-32, (sc.day ? sc.day + ' 종가 기준' : '시세 기준'))});
   // 국면 신호등 (왼쪽 벽)
   var sig = boardL(1.2,2.8,36,70,'MARKET');
   sig += '<circle cx="'+(px(0,1.55,60)[0]).toFixed(1)+'" cy="'+(px(0,1.55,60)[1]).toFixed(1)+'" r="4.2" fill="rgba(226,119,143,.75)"/>';
@@ -2356,7 +2347,7 @@ function familyHTML(){
 function boardHTML(){
   var h = [], auto=0, list = boardApps();
   for(var i=0;i<list.length;i++) if(list[i].k==="auto") auto++;
-  h.push(sechead("전체 "+list.length+"종 앱 상태·기준일", "점검 " + esc(PAGE_ASOF || (data().meta&&data().meta.asOf)||""), "sec-board"));
+  h.push(sechead("전체 "+list.length+"종 앱 상태·기준일", "점검 " + esc(currentAsof()), "sec-board"));
   h.push("<div class=\"board\">");
   for(var j=0;j<list.length;j++){
     var a = list[j];
@@ -2372,6 +2363,8 @@ function boardHTML(){
 
 function logHTML(f){
   var act = arr(data().activity), h = [], n = 0;
+  function lk(a){ var m = String(a.dt||"").match(/(\d{1,2})\/(\d{1,2})/); return (m ? Number(m[1])*100 + Number(m[2]) : 0)*10000 + Number(String(a.t||"0").replace(/[^0-9]/g,"")); }
+  act.sort(function(a,b){ return lk(b) - lk(a); });
   h.push(sechead("부서 보고 로그", "최근", "sec-log"));
   for(var i=0;i<act.length;i++){
     var a = act[i];
@@ -2423,13 +2416,40 @@ function floorHTML(f){
   return h.join("");
 }
 
-/* 이 페이지(2F 자녀 리포트) 기준일 — Firebase meta.asOf가 이전 날짜여도 헤더 기준일은 페이지 갱신일로 표시 */
-var PAGE_ASOF = "2026-12-23";
-
-function render(){
+/* 이 페이지 기준일 — Firebase /ai_office/meta.asOf(매일 투두 동기화가 PATCH)를 우선 표시하고,
+   없거나 형식이 어긋날 때만 페이지 갱신일(PAGE_ASOF)·오늘 날짜 순으로 폴백한다. */
+var PAGE_ASOF = "2026-12-25";
+var IDX_FB = {"title": "미국 주요지수 물량증대 요약", "asOf": "2026-12-24 조기폐장 마감 / 2026-12-25 기준", "updatedAt": "2026-12-25T11:25:00+09:00", "source": "12/24 뉴욕 조기 폐장(13:00 ET) 종가 · today-feed invest-radar", "comment": "12/25(금) 성탄절 휴장 · 다음 정규장 12/28(월) — S&P·나스닥·다우 2거래일 연속 상승, SOX는 트럼프 수출통제법 서명 방침에 반락.", "indices": [{"key": "SPX", "name": "S&P 500", "value": "7,430.93", "change": "+0.71%", "dir": "up", "tag": "관찰", "note": "2거래일 연속 상승"}, {"key": "IXIC", "name": "나스닥", "value": "25,187.15", "change": "+0.63%", "dir": "up", "tag": "관찰", "note": "2거래일 연속 상승"}, {"key": "DJI", "name": "다우", "value": "50,539.15", "change": "+0.86%", "dir": "up", "tag": "추격주의", "note": "2거래일 연속 상승 · 주간 +1.95%"}, {"key": "SOX", "name": "SOX", "value": "9,743.25", "change": "−0.90%", "dir": "down", "tag": "리스크확인필요", "note": "수출통제법 서명 방침에 반락"}]};
+function currentAsof(){
   var d = data();
-  var as = (typeof PAGE_ASOF === "string" && PAGE_ASOF) ? PAGE_ASOF.replace(/-/g,".") : ((d.meta && d.meta.asOf) ? String(d.meta.asOf).replace(/-/g,".") : "—");
-  $("asOf").textContent = as;
+  var m = (d && d.meta && String(d.meta.asOf || "").match(/^\d{4}-\d{2}-\d{2}/));
+  if(m) return m[0];
+  if(typeof PAGE_ASOF === "string" && /^\d{4}-\d{2}-\d{2}/.test(PAGE_ASOF)) return PAGE_ASOF;
+  return todayStr();
+}
+/* ── 미국 주요지수 물량증대 요약 (최상단 · Firebase /ai_office/index_summary) ── */
+var IDX_TAGCLS = {"매수":"buy","분할매수":"buy","바닥반등":"buy","관찰":"wait","추격주의":"caution","리스크확인필요":"risk"};
+function renderIndexSummary(){
+  var el = $("idxSummary"); if(!el) return;
+  var d = (state.data && state.data.idx) || IDX_FB, list = arr(d.indices), h = [], i;
+  h.push('<div class="ixh"><span class="ixk">🇺🇸 ' + esc(d.title || "미국 주요지수 물량증대 요약") + '</span><span class="ixd">기준일 ' + esc(d.asOf || "—") + '</span></div>');
+  h.push('<div class="ixg">');
+  for(i = 0; i < list.length; i++){
+    var x = list[i];
+    var dir = (x.dir === "up" || /^[+]/.test(x.change || "")) ? "up" : (x.dir === "down" || /^[−-]/.test(x.change || "")) ? "dn" : "";
+    var tg = IDX_TAGCLS[String(x.tag || "")] || "wait";
+    h.push('<div class="ixc"><div class="ixn">' + esc(x.name || x.key) + '</div>'
+      + '<div class="ixv">' + esc(x.value || "—") + '<span class="ixch ' + dir + '">' + esc(x.change || "") + '</span></div>'
+      + '<div class="ixb"><span class="ixtag ' + tg + '">' + esc(x.tag || "관찰") + '</span>'
+      + (x.note ? '<span class="ixnote">' + esc(x.note) + '</span>' : '') + '</div></div>');
+  }
+  h.push('</div>');
+  if(d.comment) h.push('<p class="ixc2">' + esc(d.comment) + '</p>');
+  el.innerHTML = h.join("");
+}
+function render(){
+  $("asOf").textContent = currentAsof().replace(/-/g,".");
+  renderIndexSummary();
   renderTabs();
   renderSidebar();
   $("stage").innerHTML = floorHTML(floorMeta(state.floor));
@@ -2657,7 +2677,8 @@ function normalize(d){
     today: (d.today && typeof d.today==="object") ? d.today : SEED.today,
     floors: (d.floors && typeof d.floors==="object") ? d.floors : SEED.floors,
     approvals: (d.approvals && typeof d.approvals==="object") ? d.approvals : SEED.approvals,
-    activity: (d.activity && typeof d.activity==="object") ? d.activity : SEED.activity
+    activity: (d.activity && typeof d.activity==="object") ? d.activity : SEED.activity,
+    idx: (d.index_summary && typeof d.index_summary==="object" && d.index_summary.indices) ? d.index_summary : SEED.index_summary
   };
   return out;
 }
