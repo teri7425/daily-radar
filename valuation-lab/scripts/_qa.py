@@ -471,6 +471,32 @@ async def main():
         # 할인율 = US Ke와 동일
         rec("DCF 할인율 = US Ke(^TNX + ERP 5.0%p)",
             abs(DCF["params"]["discountRatePct"] - ke_us) < 1e-9, DCF["params"]["discountRatePct"])
+        # G3 합의 규칙: FCFE 5+5 둔화 · tgr 2.5% · 하한 없음/상한 15% · NCI
+        rec("DCF G3 파라미터 메타(5+5 · tgr 2.5 · 하한 없음 · 캡 15 · NCI)",
+            DCF["params"].get("fadeModel") == "5+5"
+            and DCF["params"].get("terminalGrowthPct") == {"worst": 2.0, "base": 2.5, "best": 3.0}
+            and DCF["params"].get("growthFloorPct") is None and DCF["params"].get("growthCapPct") == 15
+            and "NCI" in (DCF["params"].get("formula") or "") and "5+5" in (DCF["params"].get("formula") or ""),
+            (DCF["params"].get("fadeModel"), DCF["params"].get("terminalGrowthPct")))
+        BADGE = {t: (e["dcf"].get("badges") or []) for t, e in DU.items()}
+        rec("배지: 역성장 이상치 5종목(GOOGL·XOM·PANW·CVX·GEV)",
+            sorted(t for t, b in BADGE.items() if "역성장 이상치" in b) == sorted(["GOOGL", "XOM", "PANW", "CVX", "GEV"]),
+            [t for t, b in BADGE.items() if "역성장 이상치" in b])
+        rec("배지: NCI 확인 필요 = JNJ(스테일 2023-07-02 · $1.26B 차감)",
+            [t for t, b in BADGE.items() if "NCI 확인 필요" in b] == ["JNJ"] and DU["JNJ"]["dcf"].get("nciFlag") == "stale"
+            and abs((DU["JNJ"]["dcf"].get("nci") or 0) - 1.26e9) < 1e6)
+        rec("배지: 초과현금 참고 3종목(MU·GEV·DDOG)",
+            sorted(t for t, b in BADGE.items() if "초과현금 참고" in b) == ["DDOG", "GEV", "MU"],
+            [t for t, b in BADGE.items() if "초과현금 참고" in b])
+        rec("배지: 부채 주의 = VST(순차입/시총 ≥ 30%)",
+            [t for t, b in BADGE.items() if "부채 주의" in b] == ["VST"] and (DU["VST"]["dcf"].get("netDebtPct") or 0) >= 30,
+            DU["VST"]["dcf"].get("netDebtPct"))
+        rec("NCI 3-상태 기록 · 적용 49곳 전부 · NCI>0 23곳",
+            all(DU[t]["dcf"].get("nciFlag") in ("ok", "zero", "none", "stale") for t in DU if DU[t]["dcf"].get("applicable"))
+            and sum(1 for t in DU if DU[t]["dcf"].get("applicable") and (DU[t]["dcf"].get("nci") or 0) > 0) == 23
+            and DU["QCOM"]["dcf"].get("nciFlag") == "zero" and DU["NVS"]["dcf"].get("nciFlag") == "ok")
+        rec("성장률 하한 없음: 음수 g 5종목 그대로 적용",
+            all(DU[t]["dcf"]["growthBasePct"] < 0 for t in ("GOOGL", "XOM", "PANW", "CVX", "GEV")))
 
         # 모델 전환
         title_txt = await page.title()
@@ -486,6 +512,9 @@ async def main():
         vis = await page.evaluate("({dcf: !document.getElementById('viewDcf').hidden, tabsHidden: document.getElementById('tabs').hidden, listHidden: document.getElementById('viewList').hidden, simHidden: document.getElementById('viewSim').hidden})")
         rec("FCF DCF 탭 전환(클릭)", st["model"] == "dcf" and vis["dcf"] and vis["tabsHidden"] and vis["listHidden"] and vis["simHidden"], (st, vis))
         rec("모델 버튼 2개(S-RIM | FCF DCF)", await page.locator("#modes button").count() == 2)
+        dcf_note = await page.evaluate("document.getElementById('dcfNote').innerText")
+        rec("DCF 노트 문구(FCFE · 5+5 둔화 · 지분가치 = 현재가치 − NCI · 하한 없음 · 참고 배지)",
+            all(s in dcf_note for s in ("FCFE", "5+5 둔화", "비지배지분(NCI)", "하한 없음", "참고 배지")), dcf_note[:160])
 
         # 요약·필터 칩 배지 = 데이터 집계와 일치
         chips = await page.evaluate("""() => {
@@ -501,6 +530,14 @@ async def main():
             and chips["c"].get("m80") == DS["le80"] and chips["c"].get("worst") == DS["leWorst"], chips["c"])
         n_rows = await page.locator("#dcfList .row").count()
         rec("DCF 전체 목록 64곳", n_rows == 64, n_rows)
+        badge_txt = await page.evaluate("""() => {
+          const o = {};
+          document.querySelectorAll('#dcfList .row').forEach(r => { o[r.dataset.dtk] = r.innerText; });
+          return o;
+        }""")
+        rec("목록 배지 표시: GOOGL 역성장 이상치 · JNJ NCI 확인 필요 · MU 초과현금 참고 · VST 부채 주의",
+            "역성장 이상치" in badge_txt.get("GOOGL", "") and "NCI 확인 필요" in badge_txt.get("JNJ", "")
+            and "초과현금 참고" in badge_txt.get("MU", "") and "부채 주의" in badge_txt.get("VST", ""))
         await page.evaluate("window.__val.dcfSetSort('gap')")
         rows_gap = await page.evaluate("window.__val.dcfRows()")
         gs = [r["gap"] for r in rows_gap if r["applicable"]]
@@ -601,7 +638,8 @@ async def main():
         rec("상세: 안전마진 100%·90%·80% 가격선",
             mcells == [usd_txt(qd["margin100"]), usd_txt(qd["margin90"]), usd_txt(qd["margin80"])], mcells)
         hit_n = await page.locator("#dBody .mcell.hit").count()
-        rec("상세: 현재가 이하 가격선에 '충족' 표시(3개)", hit_n == 3, hit_n)
+        exp_hits = sum(1 for v in (qd["margin100"], qd["margin90"], qd["margin80"]) if qe["price"] <= v)
+        rec("상세: 현재가 이하 가격선에 '충족' 표시", hit_n == exp_hits, (hit_n, exp_hits))
         rec("상세: 현재가·Base 적정주가 하이라이트", usd_txt(qe["price"]) in det["body"] and "Base 적정주가" in det["body"])
         rec("상세: 수치의 의미·적용 포인트", "의미" in det["body"] and "적용" in det["body"] and "정상화 FCF" in det["body"])
         rec("상세: 가정 공개(할인율·성장률·TGR·정상화 FCF·순현금)",
@@ -617,19 +655,41 @@ async def main():
             and abs(st5[2]["v"] - qd["scenarios"]["base"]["pvTerminal"]) < 1 and abs(st5[3]["v"] - qd["scenarios"]["base"]["equityValue"]) < 1
             and abs(st5[4]["v"] - qd["gapBasePct"]) < 1e-6,
             [(x["v"], x["txt"]) for x in st5])
-        # 파이썬 재계산(DCF 공식)과 데이터 일치
-        fcf0 = sum(y["fcf"] for y in qd["fcfYears"]) / len(qd["fcfYears"])
-        rr_, gg_, tt_ = ke_us / 100.0, qd["growthBasePct"] / 100.0, 0.03
-        pv_exp = sum(fcf0 * (1 + gg_) ** t / (1 + rr_) ** t for t in range(1, 11))
-        pv_tv = fcf0 * (1 + gg_) ** 10 * (1 + tt_) / (rr_ - tt_) / (1 + rr_) ** 10
-        fair_calc = (pv_exp + pv_tv + qd["netCash"]) / qd["shares"]
-        rec("DCF 공식 재계산 일치(QCOM Base)",
-            abs(fair_calc - qd["fairBase"]) < 0.01 and abs((fair_calc - qe["price"]) / qe["price"] * 100 - qd["gapBasePct"]) < 1e-6,
+        # 파이썬 재계산(DCF 공식: FCFE 5+5 둔화 − NCI)과 데이터 일치
+        wsum = qd["fcfWeights"] or [1.0] * len(qd["fcfYears"])
+        fcf0w = sum(y["fcf"] * wt for y, wt in zip(qd["fcfYears"], wsum))
+        rr_, gg_, tt_ = ke_us / 100.0, qd["growthBasePct"] / 100.0, qd["scenarios"]["base"]["terminalGrowthPct"] / 100.0
+        pv_exp, fcf_t = 0.0, fcf0w
+        for t in range(1, 11):
+            gt = gg_ if t <= 5 else gg_ + (tt_ - gg_) * (t - 5) / 5.0
+            fcf_t *= (1 + gt)
+            pv_exp += fcf_t / (1 + rr_) ** t
+        pv_tv = fcf_t * (1 + tt_) / (rr_ - tt_) / (1 + rr_) ** 10
+        fair_calc = (pv_exp + pv_tv - (qd.get("nci") or 0.0)) / qd["shares"]
+        rec("DCF 공식 재계산 일치(QCOM Base · FCFE 5+5 − NCI)",
+            abs(fair_calc - qd["fairBase"]) < 0.01 and abs((fair_calc - qe["price"]) / qe["price"] * 100 - qd["gapBasePct"]) < 1e-6
+            and abs(fcf0w - qd["normalizedFcf"]) < 1 and abs(pv_exp - qd["scenarios"]["base"]["pvExplicit"]) < 1
+            and abs(pv_tv - qd["scenarios"]["base"]["pvTerminal"]) < 1,
             (fair_calc, qd["fairBase"], qd["gapBasePct"]))
+        logic_txt = await page.evaluate("document.getElementById('dcfLogicBox').innerText")
+        rec("산출 로직 문구: 5+5 둔화 · 지분가치 = PV − NCI · 순현금 가감 없음",
+            all(s in logic_txt for s in ("5+5 둔화", "비지배지분(NCI)", "순현금 가감 없음(FCFE)")), logic_txt[:200])
         rec("안전마진 가격선 = Base × 1.0 / 0.9 / 0.8",
             abs(qd["margin90"] - qd["fairBase"] * 0.9) < 1e-6 and abs(qd["margin80"] - qd["fairBase"] * 0.8) < 1e-6)
         ovq = await page.evaluate("({sw:document.documentElement.scrollWidth, bw:document.body.scrollWidth, pl:document.getElementById('sheetPanel').scrollWidth})")
         rec("DCF 상세 가로 넘침 0px", ovq["sw"] <= 390 and ovq["bw"] <= 390 and ovq["pl"] <= 391, ovq)
+        # 역성장 종목 상세(PANW): g −49.5% 그대로 적용 · 역성장 이상치 배지
+        await page.evaluate("window.__val.close()")
+        await page.wait_for_timeout(150)
+        await page.evaluate("window.__val.dcfOpen('PANW')")
+        await page.wait_for_timeout(250)
+        panw_body = await page.locator("#dBody").inner_text()
+        rec("역성장 상세(PANW): g −49.5% · 역성장 이상치 배지 · 하한 없음",
+            "역성장 이상치" in panw_body and "-49.5%" in panw_body and "하한 없음" in panw_body, panw_body[:160])
+        await page.evaluate("window.__val.close()")
+        await page.wait_for_timeout(150)
+        await page.evaluate("window.__val.dcfOpen('QCOM')")
+        await page.wait_for_timeout(250)
         # 스크린샷 3: DCF 종목 상세 (전체 펼침)
         await page.evaluate("""() => {
           const s=document.getElementById('sheet'), p=document.getElementById('sheetPanel');

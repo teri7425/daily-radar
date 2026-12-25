@@ -64,13 +64,26 @@ US_DCF_TOP_N = 50      # FCF DCF 미국 시총 TOP N
 #     없으면 AllocatedShareBasedCompensationExpense · 미공시 0 가정 + notes 표기)
 #   - 정상화 FCF = 최근 3개 회계연도 FCF 가중평균 50:30:20
 #     (3개년 0.20×FY-2 + 0.30×FY-1 + 0.50×최신FY · 2개년 0.35/0.65 · 1개년 1.00)
-#   - 10년 명시적 FCF 할인 + 영구성장(Terminal Growth) → 기업가치(EV) + 순현금 = 지분가치 ÷ 주식수
 #   - 시나리오 Best/Base/Worst + 안전마진 100%/90%/80%
 #   - 할인율은 S-RIM과 동일한 US Ke(^TNX + ERP 5.0%p)
+# 2026-12-25 G3 합의 규칙 ('미국주식 G3 합의', Keynes AI HQ — KR S-RIM은 변경 없음):
+#   - FCFE 통일: 지분가치 = 현재가치(PV) − 비지배지분(NCI). 기존 'EV + 순현금(현금−총차입금)' 가감 제거
+#     (OCF는 이자 차감 후이므로 순부채 가감은 이중 차감). 순현금은 '초과현금 참고' 배지로만 표시
+#   - 5+5 둔화: 1~5년차 g 유지 → 6~10년차 g→tgr 선형 둔화 → 10년차 Terminal Value [FCF₁₀×(1+tgr) ÷ (Ke−tgr)]
+#   - 영구성장률 tgr: Worst 2.0% / Base 2.5% / Best 3.0% (기본 2.5%)
+#   - 성장률 g: 컨센서스 EPS 0y→+1y, 하한 없음(기존 3% 하한 삭제) · 상한 15% 캡 유지. g<0은 '역성장 이상치' 배지
+#   - NCI: SEC XBRL companyfacts(us-gaap:MinorityInterest · ifrs-full:NoncontrollingInterests) 최신 instant 값 장부가 차감
+#     3-상태: 최신값(>0) 차감 / 태그 부재·0은 0 / 2년 초과 스테일은 마지막 값 차감 + 'NCI 확인 필요' 배지
+#   - 유지: FCF₀ = OCF − CapEx − SBC 3년 가중평균 50:30:20 · Ke = 미 10년물 + ERP 5.0%p
 DCF_HORIZON_YEARS = 10
-DCF_TERMINAL_GROWTH = {"worst": 2.5, "base": 3.0, "best": 3.5}   # 영구성장률(%)
-DCF_GROWTH_CAP = {"baseMin": 3.0, "baseMax": 15.0, "spread": 3.0, "worstMin": 0.0, "bestMax": 18.0}
+DCF_FADE_YEARS = 5                                                # 1~5년 g 유지 → 6~10년 g→tgr 선형 둔화 (5+5)
+DCF_TERMINAL_GROWTH = {"worst": 2.0, "base": 2.5, "best": 3.0}   # 영구성장률(%) — G3 기본 2.5%
+DCF_GROWTH_CAP = {"baseMin": None, "baseMax": 15.0, "spread": 3.0, "worstMin": None, "bestMax": 18.0}
 DCF_MARGINS = {"m100": 1.0, "m90": 0.90, "m80": 0.80}
+DCF_NCI_TAGS = [("us-gaap", "MinorityInterest"), ("ifrs-full", "NoncontrollingInterests")]
+DCF_NCI_STALE_DAYS = 730          # 2년 초과 스테일 → 마지막 값 차감 + 'NCI 확인 필요' 배지
+DCF_EXCESS_CASH_PCT = 5.0         # 순현금/시총 ≥ 5% → '초과현금 참고' 배지 (본 공식 미반영)
+DCF_HIGH_DEBT_PCT = 30.0          # 순차입/시총 ≥ 30% → '부채 주의' 배지 (단독 판정 금지 안내)
 # ExxonMobil 홀딩스 전환(2026) — 연간 현금흐름 이력은 전신 Exxon Mobil Corp(구 CIK)에서 가져온다.
 SEC_HISTORY_CIK_FALLBACK = {"XOM": "0000034088"}
 
@@ -136,7 +149,7 @@ DCF_SBC_TAGS = [
 ]
 # 정상화 FCF 가중치 — years 오름차순(과거 → 최신)
 DCF_FCF_WEIGHTS = {3: [0.20, 0.30, 0.50], 2: [0.35, 0.65], 1: [1.0]}
-DCF_METHODOLOGY = "SBC 차감 · 3년 가중평균(50:30:20)"
+DCF_METHODOLOGY = "FCFE · 5+5 둔화 · tgr 2.5% · NCI 차감 · SBC 차감 · 3년 가중평균(50:30:20)"
 
 # 캐시 유효 시간(초) — 환경변수로 늘려 기존 캐시를 재사용할 수 있다 (기본값은 기존과 동일)
 HTTP_CACHE_TTL = int(os.environ.get("VAL_HTTP_CACHE_TTL", "1800"))
@@ -779,7 +792,23 @@ def _days_since(date_str, today):
 def sec_cik_map():
     global _SEC_TICKERS
     if _SEC_TICKERS is None:
-        raw = json.loads(sec_get("https://www.sec.gov/files/company_tickers.json"))
+        raw = None
+        lp = os.path.join(CACHE_DIR, "company_tickers.json")
+        try:
+            raw = json.loads(sec_get("https://www.sec.gov/files/company_tickers.json"))
+            os.makedirs(CACHE_DIR, exist_ok=True)
+            with open(lp, "w", encoding="utf-8") as f:
+                f.write(json.dumps(raw))
+        except Exception:  # noqa: BLE001
+            for cand in (lp, "/workspace/work/company_tickers.json"):
+                try:
+                    with open(cand, encoding="utf-8") as f:
+                        raw = json.load(f)
+                    break
+                except Exception:  # noqa: BLE001
+                    continue
+        if not raw:
+            raw = {}
         m = {}
         for v in raw.values():
             t = str(v.get("ticker") or "").upper()
@@ -1141,13 +1170,54 @@ def weighted_fcf(vals):
     return sum(v * wt for v, wt in zip(vals, w))
 
 
-def dcf_ev(fcf0, g, tgr, r, years=DCF_HORIZON_YEARS):
-    """10년 명시적 FCF + 영구성장 Terminal Value의 현재가치."""
+def extract_nci(facts, today):
+    """비지배지분(NCI) — SEC XBRL companyfacts 최신 instant 값(장부가).
+    태그: us-gaap:MinorityInterest → ifrs-full:NoncontrollingInterests (최신 기준일 우선).
+    반환 dict: value(차감액 USD) · end(기준일) · tag · flag
+      flag 'ok'    최신값(>0) → 차감
+      flag 'zero'  최신값 0 이하 → 0으로 처리
+      flag 'none'  태그 부재 → 0으로 처리
+      flag 'stale' 2년 초과 스테일 & 값>0 → 마지막 값 차감 + 'NCI 확인 필요' 배지
+    """
+    if not facts:
+        return {"value": 0.0, "end": None, "tag": None, "flag": "none"}
+    best = None
+    for prio, (tax, tag) in enumerate(DCF_NCI_TAGS):
+        node = ((facts.get("facts") or {}).get(tax) or {}).get(tag)
+        if not node:
+            continue
+        units = node.get("units") or {}
+        arr = units.get("USD") or next(iter(units.values()), [])
+        for e in arr:
+            if e.get("val") is None or e.get("start") or not e.get("end"):
+                continue  # instant(시점 잔액)만
+            form = (e.get("form") or "").upper()
+            if not (form.startswith(("10-K", "10-Q", "20-F", "40-F", "6-K")) or e.get("fp") == "FY"):
+                continue
+            k = (e["end"], e.get("filed") or "", -prio)
+            if best is None or k > best[0]:
+                best = (k, float(e["val"]), f"{tax}:{tag}", e["end"])
+    if best is None:
+        return {"value": 0.0, "end": None, "tag": None, "flag": "none"}
+    _, val, tag, end = best
+    if val <= 0:
+        return {"value": 0.0, "end": end, "tag": tag, "flag": "zero"}
+    try:
+        age = (today - dt.date.fromisoformat(end)).days
+    except ValueError:
+        age = DCF_NCI_STALE_DAYS + 1
+    return {"value": val, "end": end, "tag": tag, "flag": "stale" if age > DCF_NCI_STALE_DAYS else "ok"}
+
+
+def dcf_ev(fcf0, g, tgr, r, years=DCF_HORIZON_YEARS, fade_years=DCF_FADE_YEARS):
+    """FCFE 5+5 둔화: 1~5년차 g 유지 → 6~10년차 g→tgr 선형 둔화 → 10년차 Terminal Value의 현재가치."""
     pv_explicit = 0.0
+    fcf = fcf0
     for t in range(1, years + 1):
-        pv_explicit += fcf0 * (1 + g) ** t / (1 + r) ** t
-    fcf_n = fcf0 * (1 + g) ** years
-    tv = fcf_n * (1 + tgr) / (r - tgr)
+        gt = g if t <= fade_years else g + (tgr - g) * (t - fade_years) / float(years - fade_years)
+        fcf *= (1 + gt)
+        pv_explicit += fcf / (1 + r) ** t
+    tv = fcf * (1 + tgr) / (r - tgr)
     pv_tv = tv / (1 + r) ** years
     return pv_explicit + pv_tv, pv_explicit, pv_tv
 
@@ -1193,7 +1263,10 @@ def us_dcf_entry(it, us_ke):
         "methodology": DCF_METHODOLOGY,
         "currency": "USD", "discountRatePct": us_ke,
         "horizonYears": DCF_HORIZON_YEARS,
+        "fadeModel": "5+5", "fadeYears": DCF_FADE_YEARS,
         "terminalGrowthPct": dict(DCF_TERMINAL_GROWTH),
+        "nci": None, "nciEnd": None, "nciTag": None, "nciFlag": None,
+        "badges": [],
         "shares": int(round(mc / price)) if price else None,
     }
     entry["dcf"] = dcf
@@ -1221,12 +1294,15 @@ def us_dcf_entry(it, us_ke):
     cik = sec_cik(sym)
     facts = sec_companyfacts(cik)
     fx = extract_fcf_years(facts) if facts else None
+    nci_facts = facts
     if (not fx or not fx["years"]) and sym in SEC_HISTORY_CIK_FALLBACK:
         hfacts = sec_companyfacts(SEC_HISTORY_CIK_FALLBACK[sym])
         hfx = extract_fcf_years(hfacts) if hfacts else None
         if hfx and hfx["years"]:
             fx = hfx
             fx["note"] = f"과거 현금흐름은 전신 법인 SEC CIK {SEC_HISTORY_CIK_FALLBACK[sym]}에서 수집"
+            if not nci_facts:
+                nci_facts = hfacts
     if not fx or not fx["years"]:
         has_facts = bool(facts and (facts.get("facts") or {}).get("us-gaap"))
         dcf["reason"] = ("SEC XBRL 재무 공시가 없어 연간 OCF·CapEx 이력을 찾을 수 없음 — DCF 계산 불가" if not has_facts
@@ -1263,6 +1339,16 @@ def us_dcf_entry(it, us_ke):
         miss = dcf["sbcMissingYears"]
         dcf["notes"].append("SBC 미공시(0 가정)" + (" — FY" + ", FY".join(str(y) for y in miss) if miss else ""))
 
+    # ---- 비지배지분(NCI): SEC XBRL 최신 instant 값(장부가) — FCFE 지분가치 = PV − NCI
+    nci_info = extract_nci(nci_facts, dt.date.today())
+    dcf["nci"] = nci_info["value"]
+    dcf["nciEnd"] = nci_info["end"]
+    dcf["nciTag"] = nci_info["tag"]
+    dcf["nciFlag"] = nci_info["flag"]
+    if nci_info["flag"] == "stale":
+        dcf["notes"].append(f"NCI 확인 필요 — 최신 공시 기준일 {nci_info['end']} (2년 초과 스테일 · 마지막 값 "
+                            f"${nci_info['value']/1e9:,.2f}B 차감)")
+
     if w_fcf <= 0:
         dcf["reason"] = "최근 3년 가중평균 FCF(SBC 차감) 적자 — DCF 부적합 · S-RIM 권장"
         dcf["excludeCode"] = "negfcf"
@@ -1284,7 +1370,7 @@ def us_dcf_entry(it, us_ke):
         dcf["excludeCode"] = "noshares"
         return entry
 
-    # ---- 성장률: 컨센서스 EPS 성장률(0y → +1y)을 3~15% 밴드로 캡
+    # ---- 성장률: 컨센서스 EPS 성장률(0y → +1y) · 하한 없음 · 상한 15% 캡 (G3)
     trend = (qs.get("earningsTrend") or {}).get("trend") or []
     eps = {}
     for row in trend:
@@ -1305,9 +1391,9 @@ def us_dcf_entry(it, us_ke):
         g_raw = 5.0
         basis = "컨센서스·과거 FCF 추세 없음 → 기본 5.0% 가정"
     cap = DCF_GROWTH_CAP
-    base_g = round(max(cap["baseMin"], min(cap["baseMax"], g_raw)), 2)
+    base_g = round(min(cap["baseMax"], g_raw), 2)          # G3: 하한 없음 · 상한 15% 캡
     best_g = round(min(base_g + cap["spread"], cap["bestMax"]), 2)
-    worst_g = round(max(base_g - cap["spread"], cap["worstMin"]), 2)
+    worst_g = round(base_g - cap["spread"], 2)             # G3: 하한 없음
     dcf["growthBasePct"] = base_g
     dcf["growthBestPct"] = best_g
     dcf["growthWorstPct"] = worst_g
@@ -1315,8 +1401,8 @@ def us_dcf_entry(it, us_ke):
     dcf["growthBasis"] = basis
     if g_raw > cap["baseMax"]:
         dcf["notes"].append(f"컨센서스 성장률 {g_raw:.1f}%는 상한 {cap['baseMax']:.0f}%로 캡 적용")
-    elif g_raw < cap["baseMin"]:
-        dcf["notes"].append(f"컨센서스 성장률 {g_raw:.1f}%는 하한 {cap['baseMin']:.0f}%로 보정")
+    elif g_raw < 0:
+        dcf["notes"].append(f"역성장 이상치 — 컨센서스 EPS 성장률 {g_raw:.1f}% (하한 없이 적용 · 0y→+1y 역성장)")
 
     # ---- 시나리오 Best · Base · Worst
     r = us_ke / 100.0
@@ -1326,16 +1412,17 @@ def us_dcf_entry(it, us_ke):
         "best": (best_g, DCF_TERMINAL_GROWTH["best"]),
     }
     sc_out = {}
+    nci_val = dcf.get("nci") or 0.0
     for k, (g, tgr) in scenarios.items():
         ev, pv_exp, pv_tv = dcf_ev(w_fcf, g / 100.0, tgr / 100.0, r)
-        eqv = ev + net_cash
+        eqv = ev - nci_val                   # G3 FCFE: 지분가치 = 현재가치(PV) − NCI (순현금 가감 없음)
         fair = eqv / shares
         gap = (fair - price) / price * 100 if price > 0 and fair > 0 else None
         sc_out[k] = {"growthPct": g, "terminalGrowthPct": tgr, "ev": ev, "pvExplicit": pv_exp,
                      "pvTerminal": pv_tv, "equityValue": eqv, "fair": fair, "gapPct": gap}
     fair_w, fair_b, fair_bs = sc_out["worst"]["fair"], sc_out["base"]["fair"], sc_out["best"]["fair"]
     if fair_b is None or fair_b <= 0:
-        dcf["reason"] = "DCF 지분가치가 0 이하 — 순현금(차입금) 과다로 DCF 부적합 · S-RIM 권장"
+        dcf["reason"] = "FCFE 지분가치(PV − NCI)가 0 이하 — DCF 부적합 · S-RIM 권장"
         dcf["excludeCode"] = "negfair"
         return entry
     m100, m90, m80 = fair_b, fair_b * DCF_MARGINS["m90"], fair_b * DCF_MARGINS["m80"]
@@ -1347,6 +1434,23 @@ def us_dcf_entry(it, us_ke):
         return (v - price) / price * 100 if price > 0 and v is not None and v > 0 else None
     dcf["gapWorstPct"], dcf["gapBasePct"], dcf["gapBestPct"] = gap_of(fair_w), gap_of(fair_b), gap_of(fair_bs)
     dcf["gap100Pct"], dcf["gap90Pct"], dcf["gap80Pct"] = gap_of(m100), gap_of(m90), gap_of(m80)
+
+    # ---- 참고 배지 (본 공식 미반영 · 판정은 qualify 그대로)
+    badges = []
+    if g_raw < 0:
+        badges.append("역성장 이상치")
+    if dcf.get("nciFlag") == "stale":
+        badges.append("NCI 확인 필요")
+    if mc > 0:
+        dcf["netCashPct"] = round(net_cash / mc * 100, 2)
+        dcf["netDebtPct"] = round(-net_cash / mc * 100, 2)
+        if dcf["netCashPct"] >= DCF_EXCESS_CASH_PCT:
+            badges.append("초과현금 참고")
+            dcf["notes"].append(f"초과현금 참고 — 순현금/시총 {dcf['netCashPct']:.1f}% (FCFE 공식 미반영 · 판정 미포함)")
+        if dcf["netDebtPct"] >= DCF_HIGH_DEBT_PCT:
+            badges.append("부채 주의")
+            dcf["notes"].append(f"부채 주의 — 순차입/시총 {dcf['netDebtPct']:.1f}% (참고 배지 · 단독 판정 금지)")
+    dcf["badges"] = badges
 
     q = {
         "base": bool(price <= m100),
@@ -1514,8 +1618,24 @@ def main():
                 "discountRatePct": (ke_us or {}).get("valuePct"),
                 "discountRateBasis": "US Ke = 미 10년물 ^TNX + ERP 5.0%p (S-RIM과 동일)",
                 "horizonYears": DCF_HORIZON_YEARS,
+                "fadeModel": "5+5",
+                "fadeYears": DCF_FADE_YEARS,
                 "terminalGrowthPct": dict(DCF_TERMINAL_GROWTH),
+                "terminalGrowthBasePct": DCF_TERMINAL_GROWTH["base"],
+                "growthFloorPct": None,
+                "growthCapPct": DCF_GROWTH_CAP["baseMax"],
                 "growthCap": dict(DCF_GROWTH_CAP),
+                "growthRule": "컨센서스 EPS 성장률(0y→+1y) · 하한 없음 · 상한 15% 캡 · g<0은 '역성장 이상치' 배지",
+                "nci": ("NCI = SEC XBRL companyfacts us-gaap:MinorityInterest / ifrs-full:NoncontrollingInterests "
+                        "최신 instant 값(장부가) 차감 · 최신값(>0) 차감 / 태그 부재·0은 0 / "
+                        "2년 초과 스테일은 마지막 값 차감 + 'NCI 확인 필요' 배지"),
+                "nciStaleDays": DCF_NCI_STALE_DAYS,
+                "badges": {
+                    "역성장 이상치": "컨센서스 EPS 성장률(0y→+1y) < 0 — 하한 없이 적용",
+                    "NCI 확인 필요": "NCI 최신 공시 기준일이 2년 초과 스테일 — 마지막 값 차감",
+                    "초과현금 참고": f"순현금/시총 ≥ {DCF_EXCESS_CASH_PCT:.0f}% — 본 공식 미반영(참고)",
+                    "부채 주의": f"순차입/시총 ≥ {DCF_HIGH_DEBT_PCT:.0f}% — 참고 배지 · 단독 판정 금지",
+                },
                 "margins": {"m100": 1.0, "m90": DCF_MARGINS["m90"], "m80": DCF_MARGINS["m80"]},
                 "fcf": ("FCF = 영업현금흐름(OCF) − 설비투자(CapEx) − 주식보상(SBC) · "
                         "정상화 FCF₀ = 최근 3개 회계연도 가중평균 50:30:20 "
@@ -1523,8 +1643,10 @@ def main():
                 "fcfWeights": {"3y": [0.20, 0.30, 0.50], "2y": [0.35, 0.65], "1y": [1.0]},
                 "sbc": ("SBC = SEC XBRL ShareBasedCompensation 우선, 없으면 AllocatedShareBasedCompensationExpense · "
                         "미공시 연도는 0 가정(notes에 'SBC 미공시(0 가정)' 표기)"),
-                "formula": ("기업가치 = Σ FCF₀×(1+g)^t ÷ (1+r)^t (t=1..10) + [FCF₁₀×(1+TGR) ÷ (r−TGR)] ÷ (1+r)^10 · "
-                            "지분가치 = 기업가치 + 순현금(현금−총차입금) · 적정주가 = 지분가치 ÷ 주식수"),
+                "formula": ("FCFE: 1~5년 FCF₀×(1+g)^t → 6~10년 g→tgr 선형 둔화(5+5) → "
+                            "Σ FCF_t ÷ (1+r)^t (t=1..10) + [FCF₁₀×(1+tgr) ÷ (r−tgr)] ÷ (1+r)^10 · "
+                            "지분가치 = 현재가치(PV) − 비지배지분(NCI) · 적정주가 = 지분가치 ÷ 주식수 (순현금 가감 없음)"),
+                "methodology": DCF_METHODOLOGY,
                 "gap": "Gap% = (적정주가 − 현재가) ÷ 현재가 × 100 (S-RIM과 동일)",
                 "statusRules": [
                     "Worst 이하 = 현재가 ≤ Worst 시나리오 적정가 (최강 안전마진)",
@@ -1538,7 +1660,8 @@ def main():
                 "sources": [
                     "미국 시세·시총·컨센서스 EPS: Yahoo Finance",
                     "OCF·CapEx·SBC 3개년: SEC XBRL companyfacts (10-K/20-F)",
-                    "현금·단기금융자산·총차입금: Yahoo Finance financialData (totalCash, totalDebt)",
+                    "비지배지분(NCI) 최신 instant 값: SEC XBRL companyfacts (MinorityInterest / NoncontrollingInterests)",
+                    "현금·단기금융자산·총차입금(참고 배지용): Yahoo Finance financialData (totalCash, totalDebt)",
                     "할인율: Yahoo Finance ^TNX(미 10년물) + ERP 5.0%p",
                 ],
             },

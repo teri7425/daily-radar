@@ -33,27 +33,30 @@ w = 1.0 / 0.9 / 0.8 / 0.7  (기본 선택 0.8)
 - **미국 시총 TOP 50**: 미국 본토 거래소(NMS/NYQ/NCM/NGM/ASE…) · USD 재무제표 기업을 시총 내림차순으로 50곳. 회사명 기준으로 중복 클래스(GOOGL/GOOG, BRK.A/BRK.B)를 제거한다(같은 회사면 시총이 큰 쪽 1개, BRK는 BRK-B).
 - **AI 밸류체인**: TOP 50 안의 AI 핵심 기업 17곳은 `TOP50 + AI` 이중 태그, TOP 50 밖 AI 밸류체인 14곳(`ARM, MRVL, QCOM, SNPS, CDNS, KLAC, VRT, CEG, VST, GEV, ETN, NOW, DDOG, PWR`)은 `AI` 전용으로 편입. 중복 제거 후 총 64곳.
 
-### 계산
+### 계산 (2026-12-25 G3 합의 — FCFE · 5+5 둔화 · NCI 차감)
 ```
-FCF_t            = FCF₀ × (1 + g)^t
-정상화 FCF FCF₀   = 최근 3개 회계연도 FCF(OCF − CapEx) 평균   ← AI CapEx 급증 왜곡 방지
+정상화 FCF FCF₀   = 최근 3개 회계연도 FCF(OCF − CapEx − SBC) 가중평균 50:30:20   ← AI CapEx·SBC 왜곡 방지
+FCF_t            = FCF₀ × (1 + g_1) × … × (1 + g_t)      ← g_1..g_5 = g, g_6..g_10 = g→tgr 선형 둔화 (5+5)
 PV(명시적 10년)   = Σ FCF_t ÷ (1 + r)^t            (t = 1..10)
-PV(영구가치)      = [FCF₁₀ × (1 + TGR) ÷ (r − TGR)] ÷ (1 + r)^10
-기업가치 EV       = PV(명시적) + PV(영구가치)
-지분가치          = EV + 순현금 (현금·단기금융자산 − 총차입금)
+PV(영구가치)      = [FCF₁₀ × (1 + tgr) ÷ (r − tgr)] ÷ (1 + r)^10
+현재가치 PV       = PV(명시적) + PV(영구가치)
+지분가치          = PV − 비지배지분(NCI, SEC XBRL 장부가)     ← 순현금(현금−총차입금) 가감 제거(FCFE)
 적정주가          = 지분가치 ÷ 주식수 (시총 ÷ 주가)
 Gap%            = (적정주가 − 현재가) ÷ 현재가 × 100   ← S-RIM과 동일한 정의
 ```
 - **할인율 r** = US Ke = `^TNX`(미 10년물) + ERP 5.0%p (S-RIM과 동일, 현재 약 10%).
 - **시나리오 3종**
-  - `Base`: 성장률 `g` = 컨센서스 EPS 성장률(Yahoo 0y → +1y), **3%~15% 밴드로 캡** · TGR 3.0%
-  - `Best`: `g = Base + 3%p`(최대 18%) · TGR 3.5%
-  - `Worst`: `g = Base − 3%p`(최소 0%) · TGR 2.5%
+  - `Base`: 성장률 `g` = 컨센서스 EPS 성장률(Yahoo 0y → +1y), **하한 없음 · 상한 15% 캡** · tgr 2.5%
+  - `Best`: `g = Base + 3%p`(최대 18%) · tgr 3.0%
+  - `Worst`: `g = Base − 3%p`(하한 없음) · tgr 2.0%
   - 컨센서스 EPS가 없으면 최근 FCF CAGR로 대체, 그것도 없으면 5.0% 가정(모두 상세 화면에 근거 표기).
+  - `g < 0`은 하한 없이 적용하되 **`역성장 이상치`** 배지를 붙인다.
+- **비지배지분(NCI)**: SEC XBRL `companyfacts`의 `us-gaap:MinorityInterest` / `ifrs-full:NoncontrollingInterests` 최신 instant 값(장부가) 차감. 3-상태 — 최신값(>0) 차감 / 태그 부재·0은 0 / **2년 초과 스테일**은 마지막 값 차감 + `NCI 확인 필요` 배지. 필드: `dcf.universe[].nci`, `nciEnd`, `nciTag`, `nciFlag`.
+- **참고 배지(본 공식 미반영 · 판정 미포함)**: `netCash / marketCap ≥ 5%` → `초과현금 참고` / `netDebt / marketCap ≥ 30%` → `부채 주의`(단독 판정 금지 안내).
 - **안전마진 매수 참고 가격선(Base 기준)**: `100% = fairBase`, `90% = fairBase × 0.90`, `80% = fairBase × 0.80`.
 - **상태 배지**: `현재가 ≤ Worst 적정가` → Worst 이하(최강 안전마진) / `≤ 80% 선` → 80% 이하(강한 안전마진) / `≤ 90% 선` → 90% 이하(안전마진) / `≤ Base` → 100% 이하(적정가 이하) / 그 외 → 고평가(Base 초과).
 - **DCF 제외(applicable=false)**: 금융주(은행·보험·결제·지주 — OCF·CapEx가 FCF와 괴리, S-RIM 권장), 최근 3년 평균 FCF 적자(CapEx 급증·적자), SEC XBRL 연간 이력 없음(신규 상장 등). 사유를 카드·상세에 표시하고 조건 충족 집계에서 제외한다.
-- 상세 화면: Best/Base/Worst 적정주가 표·바, 안전마진 100·90·80% 카드(현재가 이하면 `충족` 배지), 3개년 OCF·CapEx·FCF 표, 가정 공개(할인율·성장률·TGR·정상화 FCF·순현금·주식수), **산출 로직 5단계 실제 대입**.
+- 상세 화면: Best/Base/Worst 적정주가 표·바, 안전마진 100·90·80% 카드(현재가 이하면 `충족` 배지), 3개년 OCF·CapEx·SBC·FCF 표, 가정 공개(할인율·성장률·tgr·5+5 둔화·NCI·참고 순현금·주식수), **산출 로직 5단계 실제 대입**(현재가치 − NCI).
 
 ### 데이터 출처
 
@@ -66,8 +69,9 @@ Gap%            = (적정주가 − 현재가) ÷ 현재가 × 100   ← S-RIM�
 | 미국 시세·시총 | Yahoo Finance | 스크리너(시총 내림차순, 미국 본토 거래소·USD 재무제표만) + quoteSummary |
 | 미국 재무(S-RIM) | SEC XBRL `data.sec.gov` | 자기자본(분기 잔액)·순이익(연간, 없으면 TTM 4분기 합) |
 | 미국 컨센서스 | Yahoo Finance `earningsTrend` | S-RIM: EPS 추정 → EPS ÷ BPS로 ROE 환산 / DCF: EPS 성장률(0y→+1y) |
-| 미국 FCF 3개년 | SEC XBRL `companyfacts` | 10-K/20-F 연간 OCF(`NetCashProvidedByUsedInOperatingActivities` 등) − CapEx(`PaymentsToAcquirePropertyPlantAndEquipment`·`ProductiveAssets`·`OtherProductiveAssets` 등, IFRS 포함). XOM은 전신 Exxon Mobil Corp(CIK 0000034088) 이력 사용 |
-| 순현금 | Yahoo Finance `financialData` | `totalCash`(현금·단기금융자산) − `totalDebt`(총차입금) |
+| 미국 FCF 3개년 | SEC XBRL `companyfacts` | 10-K/20-F 연간 OCF(`NetCashProvidedByUsedInOperatingActivities` 등) − CapEx(`PaymentsToAcquirePropertyPlantAndEquipment`·`ProductiveAssets`·`OtherProductiveAssets` 등, IFRS 포함) − SBC(`ShareBasedCompensation` 우선, 미공시 0 가정). XOM은 전신 Exxon Mobil Corp(CIK 0000034088) 이력 사용 |
+| 비지배지분(NCI) | SEC XBRL `companyfacts` | `us-gaap:MinorityInterest` · `ifrs-full:NoncontrollingInterests` 최신 instant 값(장부가, USD) |
+| 순현금(참고 배지용) | Yahoo Finance `financialData` | `totalCash`(현금·단기금융자산) − `totalDebt`(총차입금) · FCFE 공식 미반영 |
 | 지수 | 네이버 금융(코스피/코스닥), Yahoo Finance(S&P 500·NASDAQ 100·다우존스·SOX) | |
 
 S-RIM 기대값 계산 세부:
