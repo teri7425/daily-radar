@@ -1,9 +1,9 @@
 {
- "generatedAt": "2026-12-25T16:56:41+09:00",
- "valAsOf": "2026-12-25",
- "valGeneratedAt": "2026-12-25T16:54:16+09:00",
- "techGeneratedAt": "2026-12-25T08:46:56+09:00",
- "techAsOf": "2026-12-25",
+ "generatedAt": "2026-12-26T06:04:36+09:00",
+ "valAsOf": "2026-12-26",
+ "valGeneratedAt": "2026-12-26T06:04:17+09:00",
+ "techGeneratedAt": "2026-12-26T06:04:35+09:00",
+ "techAsOf": "2026-12-26",
  "krTechDate": "2026-12-24",
  "usTechDate": "2026-12-24",
  "rule": {
@@ -48,8 +48,8 @@
    "changePct": 0.0,
    "value": {
     "srim": {
-     "fair": 605661.09,
-     "gapPct": 117.08,
+     "fair": 606065.87,
+     "gapPct": 117.23,
      "roePct": 2.99,
      "kePct": 10.28,
      "w": 0.8,
@@ -59,8 +59,8 @@
     "dcf": null
    },
    "shortName": "POSCO홀딩스",
-   "valLabel": "S-RIM +117.1%",
-   "valueGapPct": 117.08,
+   "valLabel": "S-RIM +117.2%",
+   "valueGapPct": 117.23,
    "signals": {
     "m": {
      "tf": "m",
@@ -97,7 +97,7 @@
      },
      "bb": {
       "low": 202413.88,
-      "up": 421496.39,
+      "up": 421496.41,
       "mid": 311955.14,
       "touchAgo": null,
       "bounce": false
@@ -339,7 +339,7 @@
     "monthly": {
      "date": "2026-12",
      "close": 278000.0,
-     "ma20": 311955.13,
+     "ma20": 311955.14,
      "ma60": 315395.19,
      "above20": false,
      "above60": false,
@@ -1379,7 +1379,7 @@
      "bb": {
       "low": 164324.66,
       "up": 623036.09,
-      "mid": 393680.38,
+      "mid": 393680.37,
       "touchAgo": null,
       "bounce": false
      },
@@ -2035,9 +2035,9 @@
       "turnUp": false
      },
      "bb": {
-      "low": 89152.69,
+      "low": 89152.7,
       "up": 182565.34,
-      "mid": 135859.01,
+      "mid": 135859.02,
       "touchAgo": null,
       "bounce": false
      },
@@ -2791,8 +2791,8 @@
      "partial": false,
      "close": 152.6,
      "stoch": {
-      "k": 92.6,
-      "d": 68.9,
+      "k": 92.2,
+      "d": 68.8,
       "arrow": false,
       "ago": null,
       "crossK": null,
@@ -2903,7 +2903,7 @@
     "oscPos": true,
     "oscUp": true,
     "rsi": 50.7,
-    "stochK": 91.8,
+    "stochK": 91.6,
     "stochD": 68.6,
     "volX": 0.25,
     "sigMA": true,
@@ -2911,9 +2911,9 @@
     "overheated": true,
     "notOverheated": false,
     "signals": 2,
-    "signalLabel": "일봉 20선 위 · OSC+ 상승 · RSI 50.7 · K 91.8",
+    "signalLabel": "일봉 20선 위 · OSC+ 상승 · RSI 50.7 · K 91.6",
     "heatLabel": "과열",
-    "label": "일봉 20선 위 · OSC+ 상승 · RSI 50.7 · K 91.8(과열)",
+    "label": "일봉 20선 위 · OSC+ 상승 · RSI 50.7 · K 91.6(과열)",
     "weekly": {
      "date": "2026-12-25",
      "close": 152.55,
@@ -2945,7 +2945,7 @@
      "label": "월봉 20·60선 위 · OSC- · 데드 2봉 전"
     }
    },
-   "techLabel": "일봉 20선 위 · OSC+ 상승 · RSI 50.7 · K 91.8(과열)",
+   "techLabel": "일봉 20선 위 · OSC+ 상승 · RSI 50.7 · K 91.6(과열)",
    "state": "overheated",
    "stateLabel": "과열 · 눌림 대기"
   },
@@ -3008,8 +3008,8 @@
       "turnUp": false
      },
      "bb": {
-      "low": 57960.79,
-      "up": 655740.54,
+      "low": 57960.78,
+      "up": 655740.55,
       "mid": 356850.67,
       "touchAgo": null,
       "bounce": false
@@ -4535,7 +4535,7 @@
    "changePct": 0.23,
    "value": {
     "srim": {
-     "fair": 128076.66,
+     "fair": 128076.67,
      "gapPct": 49.1,
      "roePct": 9.81,
      "kePct": 10.28,
@@ -4577,14 +4577,14 @@
      },
      "macd": {
       "osc": -1344.88,
-      "prevOsc": -476.0,
+      "prevOsc": -476.01,
       "goldAgo": null,
       "goldenCross": false,
       "turnUp": false
      },
      "bb": {
-      "low": 52109.88,
-      "up": 112975.11,
+      "low": 52109.9,
+      "up": 112975.1,
       "mid": 82542.5,
       "touchAgo": null,
       "bounce": false
@@ -4649,7 +4649,7 @@
      "bb": {
       "low": 75175.24,
       "up": 116491.31,
-      "mid": 95833.28,
+      "mid": 95833.27,
       "touchAgo": 1,
       "bounce": true
      },
@@ -5451,8 +5451,8 @@
    "changePct": 5.52,
    "value": {
     "srim": {
-     "fair": 117566.91,
-     "gapPct": -61.52,
+     "fair": 117529.85,
+     "gapPct": -61.53,
      "roePct": 6.58,
      "kePct": 10.28,
      "w": 0.8,
@@ -5462,7 +5462,7 @@
     "dcf": null
    },
    "valLabel": "S-RIM -61.5%",
-   "valueGapPct": -61.52,
+   "valueGapPct": -61.53,
    "signals": {
     "m": {
      "tf": "m",
@@ -5833,8 +5833,8 @@
       "turnUp": true
      },
      "bb": {
-      "low": 437360.52,
-      "up": 1845331.09,
+      "low": 437360.5,
+      "up": 1845331.11,
       "mid": 1141345.81,
       "touchAgo": null,
       "bounce": false
@@ -6061,7 +6061,7 @@
      "date": "2026-12-24",
      "close": 981000.0,
      "ma20": 1016785.35,
-     "ma60": 1255487.26,
+     "ma60": 1255487.27,
      "above20": false,
      "above60": false,
      "osc": 13273.99,
@@ -7346,8 +7346,8 @@
    "market": "CRYPTO",
    "mk": "CRYPTO",
    "currency": "USD",
-   "price": 49254.78,
-   "changePct": 4.8,
+   "price": 49364.4,
+   "changePct": 0.36,
    "value": {
     "srim": null,
     "dcf": null
@@ -7361,9 +7361,9 @@
      "short": "월",
      "date": "2026-12",
      "partial": true,
-     "close": 49254.8,
+     "close": 49364.4,
      "stoch": {
-      "k": 32.7,
+      "k": 32.8,
       "d": 55.8,
       "arrow": false,
       "ago": null,
@@ -7373,7 +7373,7 @@
       "higherLow": false
      },
      "rsi": {
-      "v": 39.0,
+      "v": 39.1,
       "sig": 46.6,
       "chartV": 39.3,
       "cross": false,
@@ -7382,16 +7382,16 @@
       "oversold": false
      },
      "macd": {
-      "osc": -4348.63,
+      "osc": -4341.64,
       "prevOsc": -3444.6,
       "goldAgo": null,
       "goldenCross": false,
       "turnUp": false
      },
      "bb": {
-      "low": 43857.51,
-      "up": 123214.33,
-      "mid": 83535.92,
+      "low": 43881.91,
+      "up": 123200.89,
+      "mid": 83541.4,
       "touchAgo": 0,
       "bounce": false
      },
@@ -7415,11 +7415,11 @@
      "tf": "w",
      "label": "주봉",
      "short": "주",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "partial": true,
-     "close": 49254.8,
+     "close": 49364.4,
      "stoch": {
-      "k": 25.8,
+      "k": 25.9,
       "d": 20.5,
       "arrow": true,
       "ago": 1,
@@ -7429,25 +7429,25 @@
       "higherLow": true
      },
      "rsi": {
-      "v": 31.4,
+      "v": 31.5,
       "sig": 30.5,
-      "chartV": 30.8,
+      "chartV": 31.0,
       "cross": true,
       "ago": 0,
-      "crossVal": 30.8,
+      "crossVal": 31.0,
       "oversold": true
      },
      "macd": {
-      "osc": -3355.74,
+      "osc": -3348.75,
       "prevOsc": -3641.77,
       "goldAgo": null,
       "goldenCross": false,
       "turnUp": true
      },
      "bb": {
-      "low": 42915.56,
-      "up": 97299.17,
-      "mid": 70107.37,
+      "low": 42937.81,
+      "up": 97287.88,
+      "mid": 70112.85,
       "touchAgo": 1,
       "bounce": true
      },
@@ -7489,39 +7489,39 @@
      "tf": "d",
      "label": "일봉",
      "short": "일",
-     "date": "2026-12-24",
+     "date": "2026-12-25",
      "partial": false,
-     "close": 49254.8,
+     "close": 49364.4,
      "stoch": {
-      "k": 71.0,
-      "d": 61.6,
+      "k": 72.4,
+      "d": 64.9,
       "arrow": true,
-      "ago": 0,
-      "crossK": 71.0,
+      "ago": 1,
+      "crossK": 70.2,
       "prevCrossK": 24.4,
       "bottom": false,
       "higherLow": true
      },
      "rsi": {
-      "v": 47.6,
-      "sig": 40.1,
-      "chartV": 47.6,
+      "v": 47.9,
+      "sig": 41.7,
+      "chartV": 47.9,
       "cross": false,
       "ago": null,
       "crossVal": null,
       "oversold": false
      },
      "macd": {
-      "osc": 1069.3,
-      "prevOsc": 906.9,
+      "osc": 1154.4,
+      "prevOsc": 1065.0,
       "goldAgo": null,
       "goldenCross": false,
       "turnUp": true
      },
      "bb": {
-      "low": 43066.48,
-      "up": 49994.76,
-      "mid": 46530.62,
+      "low": 43577.7,
+      "up": 50111.42,
+      "mid": 46844.56,
       "touchAgo": null,
       "bounce": false
      },
@@ -7583,69 +7583,69 @@
    "flow": {
     "kind": "us",
     "src": "Yahoo 가격·거래량 기반 프록시",
-    "mfi": 49.7,
-    "obv20": -0.15,
-    "ud": 0.98,
-    "vx5": 0.81
+    "mfi": 57.5,
+    "obv20": 3.83,
+    "ud": 1.47,
+    "vx5": 0.97
    },
-   "flowLabel": "MFI 49.7 · OBV20 -0.15 · 상승/하락 거래량비 0.98",
+   "flowLabel": "MFI 57.5 · OBV20 +3.83 · 상승/하락 거래량비 1.47",
    "flowLabel20": "",
-   "techDate": "2026-12-24",
+   "techDate": "2026-12-25",
    "tech": {
-    "date": "2026-12-24",
-    "close": 49254.78,
-    "ma20": 46530.64,
-    "ma60": 60725.8,
+    "date": "2026-12-25",
+    "close": 49364.4,
+    "ma20": 46844.58,
+    "ma60": 60213.97,
     "above20": true,
     "above60": false,
-    "osc": 1069.3,
-    "oscPrev": 909.23,
+    "osc": 1154.4,
+    "oscPrev": 1067.19,
     "oscPos": true,
     "oscUp": true,
-    "rsi": 47.6,
-    "stochK": 71.0,
-    "stochD": 61.6,
-    "volX": 1.1,
+    "rsi": 47.9,
+    "stochK": 72.4,
+    "stochD": 64.9,
+    "volX": 0.96,
     "sigMA": true,
     "sigMACD": true,
     "overheated": false,
     "notOverheated": true,
     "signals": 2,
-    "signalLabel": "일봉 20선 위 · OSC+ 상승 · RSI 47.6 · K 71.0",
+    "signalLabel": "일봉 20선 위 · OSC+ 상승 · RSI 47.9 · K 72.4",
     "heatLabel": "과열 전",
-    "label": "일봉 20선 위 · OSC+ 상승 · RSI 47.6 · K 71.0(과열 전)",
+    "label": "일봉 20선 위 · OSC+ 상승 · RSI 47.9 · K 72.4(과열 전)",
     "weekly": {
-     "date": "2026-12-25",
-     "close": 49254.78,
-     "ma20": 70107.36,
-     "ma60": 73933.57,
+     "date": "2026-12-26",
+     "close": 49364.4,
+     "ma20": 70112.84,
+     "ma60": 73935.4,
      "above20": false,
      "above60": false,
-     "osc": -3357.41,
+     "osc": -3350.42,
      "cross": {
       "dir": "dead",
       "ago": 7
      },
-     "rsi": 31.4,
+     "rsi": 31.5,
      "label": "주봉 20·60선 아래 · OSC- · 데드 7봉 전"
     },
     "monthly": {
      "date": "2026-12",
-     "close": 49254.78,
-     "ma20": 83535.92,
-     "ma60": 58987.15,
+     "close": 49364.4,
+     "ma20": 83541.4,
+     "ma60": 58988.98,
      "above20": false,
      "above60": false,
-     "osc": -4350.5,
+     "osc": -4343.51,
      "cross": {
       "dir": "dead",
       "ago": 14
      },
-     "rsi": 39.0,
+     "rsi": 39.1,
      "label": "월봉 20·60선 아래 · OSC-"
     }
    },
-   "techLabel": "일봉 20선 위 · OSC+ 상승 · RSI 47.6 · K 71.0(과열 전)",
+   "techLabel": "일봉 20선 위 · OSC+ 상승 · RSI 47.9 · K 72.4(과열 전)",
    "state": "techOnly",
    "stateLabel": "기술만 충족 (참고용)"
   },
@@ -8320,16 +8320,16 @@
       "oversold": false
      },
      "macd": {
-      "osc": -48058.62,
+      "osc": -48058.63,
       "prevOsc": -45519.82,
       "goldAgo": null,
       "goldenCross": false,
       "turnUp": false
      },
      "bb": {
-      "low": 248211.19,
+      "low": 248211.2,
       "up": 718036.0,
-      "mid": 483123.59,
+      "mid": 483123.6,
       "touchAgo": 0,
       "bounce": true
      },
@@ -8539,7 +8539,7 @@
      "date": "2026-12-24",
      "close": 278500.0,
      "ma20": 353725.0,
-     "ma60": 493131.82,
+     "ma60": 493131.81,
      "above20": false,
      "above60": false,
      "osc": -2074.34,
@@ -9185,7 +9185,7 @@
    "market": "CMDT",
    "mk": "CMDT",
    "currency": "USD",
-   "price": 5.51,
+   "price": 5.45,
    "changePct": 1.85,
    "value": {
     "srim": null,
@@ -9351,8 +9351,8 @@
       "higherLow": false
      },
      "rsi": {
-      "v": 47.4,
-      "sig": 41.9,
+      "v": 44.3,
+      "sig": 41.4,
       "chartV": 46.3,
       "cross": false,
       "ago": null,
@@ -9423,18 +9423,18 @@
    "flow": {
     "kind": "us",
     "src": "Yahoo 가격·거래량 기반 프록시",
-    "mfi": 81.9,
-    "obv20": 12.49,
-    "ud": 4.33,
-    "vx5": 1.91
+    "mfi": 48.5,
+    "obv20": 7.15,
+    "ud": 2.11,
+    "vx5": 0.42
    },
-   "flowLabel": "MFI 81.9 · OBV20 +12.49 · 상승/하락 거래량비 4.33",
+   "flowLabel": "MFI 48.5 · OBV20 +7.15 · 상승/하락 거래량비 2.11",
    "flowLabel20": "",
    "techDate": "2026-12-24",
    "tech": {
     "date": "2026-12-24",
-    "close": 5.51,
-    "ma20": 5.45,
+    "close": 5.45,
+    "ma20": 5.44,
     "ma60": 6.02,
     "above20": true,
     "above60": false,
@@ -9442,18 +9442,18 @@
     "oscPrev": 0.03,
     "oscPos": true,
     "oscUp": true,
-    "rsi": 47.4,
-    "stochK": 70.3,
-    "stochD": 74.7,
-    "volX": 8.54,
+    "rsi": 44.3,
+    "stochK": 74.4,
+    "stochD": 76.1,
+    "volX": 0.4,
     "sigMA": true,
     "sigMACD": true,
     "overheated": false,
     "notOverheated": true,
     "signals": 2,
-    "signalLabel": "일봉 20선 위 · OSC+ 상승 · RSI 47.4 · K 70.3",
+    "signalLabel": "일봉 20선 위 · OSC+ 상승 · RSI 44.3 · K 74.4",
     "heatLabel": "과열 전",
-    "label": "일봉 20선 위 · OSC+ 상승 · RSI 47.4 · K 70.3(과열 전)",
+    "label": "일봉 20선 위 · OSC+ 상승 · RSI 44.3 · K 74.4(과열 전)",
     "weekly": {
      "date": "2026-12-25",
      "close": 5.51,
@@ -9482,7 +9482,7 @@
      "label": "월봉 20·60선 위 · OSC+"
     }
    },
-   "techLabel": "일봉 20선 위 · OSC+ 상승 · RSI 47.4 · K 70.3(과열 전)",
+   "techLabel": "일봉 20선 위 · OSC+ 상승 · RSI 44.3 · K 74.4(과열 전)",
    "state": "techOnly",
    "stateLabel": "기술만 충족 (참고용)"
   },
@@ -10398,8 +10398,8 @@
    "market": "CRYPTO",
    "mk": "CRYPTO",
    "currency": "USD",
-   "price": 1561.3,
-   "changePct": 2.44,
+   "price": 1572.59,
+   "changePct": 0.81,
    "value": {
     "srim": null,
     "dcf": null
@@ -10413,10 +10413,10 @@
      "short": "월",
      "date": "2026-12",
      "partial": true,
-     "close": 1561.3,
+     "close": 1572.6,
      "stoch": {
-      "k": 29.2,
-      "d": 53.8,
+      "k": 29.4,
+      "d": 53.9,
       "arrow": false,
       "ago": null,
       "crossK": null,
@@ -10425,25 +10425,25 @@
       "higherLow": false
      },
      "rsi": {
-      "v": 41.6,
+      "v": 41.7,
       "sig": 45.9,
-      "chartV": 41.7,
+      "chartV": 41.8,
       "cross": false,
       "ago": null,
       "crossVal": null,
       "oversold": false
      },
      "macd": {
-      "osc": -104.15,
+      "osc": -103.43,
       "prevOsc": -86.55,
       "goldAgo": null,
       "goldenCross": false,
       "turnUp": false
      },
      "bb": {
-      "low": 950.34,
-      "up": 4238.41,
-      "mid": 2594.38,
+      "low": 952.32,
+      "up": 4237.56,
+      "mid": 2594.94,
       "touchAgo": null,
       "bounce": false
      },
@@ -10467,12 +10467,12 @@
      "tf": "w",
      "label": "주봉",
      "short": "주",
-     "date": "2026-12-25",
+     "date": "2026-12-26",
      "partial": true,
-     "close": 1561.3,
+     "close": 1572.6,
      "stoch": {
-      "k": 41.7,
-      "d": 29.5,
+      "k": 42.3,
+      "d": 29.7,
       "arrow": false,
       "ago": null,
       "crossK": null,
@@ -10481,25 +10481,25 @@
       "higherLow": false
      },
      "rsi": {
-      "v": 34.7,
-      "sig": 32.8,
-      "chartV": 33.6,
+      "v": 35.1,
+      "sig": 32.9,
+      "chartV": 34.1,
       "cross": true,
       "ago": 1,
       "crossVal": 32.7,
       "oversold": true
      },
      "macd": {
-      "osc": -86.3,
+      "osc": -85.58,
       "prevOsc": -97.92,
       "goldAgo": null,
       "goldenCross": false,
       "turnUp": true
      },
      "bb": {
-      "low": 1258.49,
-      "up": 3009.66,
-      "mid": 2134.07,
+      "low": 1260.52,
+      "up": 3008.76,
+      "mid": 2134.64,
       "touchAgo": 1,
       "bounce": true
      },
@@ -10537,39 +10537,39 @@
      "tf": "d",
      "label": "일봉",
      "short": "일",
-     "date": "2026-12-24",
+     "date": "2026-12-25",
      "partial": false,
-     "close": 1561.3,
+     "close": 1572.6,
      "stoch": {
-      "k": 68.4,
-      "d": 67.3,
+      "k": 66.6,
+      "d": 65.5,
       "arrow": true,
-      "ago": 0,
-      "crossK": 68.4,
+      "ago": 1,
+      "crossK": 67.7,
       "prevCrossK": 37.9,
       "bottom": false,
       "higherLow": true
      },
      "rsi": {
-      "v": 51.1,
-      "sig": 48.7,
-      "chartV": 51.0,
+      "v": 52.0,
+      "sig": 48.9,
+      "chartV": 52.0,
       "cross": true,
-      "ago": 0,
-      "crossVal": 51.0,
+      "ago": 1,
+      "crossVal": 50.9,
       "oversold": false
      },
      "macd": {
-      "osc": 31.34,
-      "prevOsc": 30.67,
+      "osc": 31.42,
+      "prevOsc": 31.26,
       "goldAgo": null,
       "goldenCross": false,
       "turnUp": true
      },
      "bb": {
-      "low": 1330.23,
-      "up": 1595.28,
-      "mid": 1462.75,
+      "low": 1349.64,
+      "up": 1600.21,
+      "mid": 1474.92,
       "touchAgo": null,
       "bounce": false
      },
@@ -10627,69 +10627,69 @@
    "flow": {
     "kind": "us",
     "src": "Yahoo 가격·거래량 기반 프록시",
-    "mfi": 53.3,
-    "obv20": 0.88,
-    "ud": 1.09,
-    "vx5": 0.83
+    "mfi": 59.8,
+    "obv20": 5.37,
+    "ud": 1.73,
+    "vx5": 0.97
    },
-   "flowLabel": "MFI 53.3 · OBV20 +0.88 · 상승/하락 거래량비 1.09",
+   "flowLabel": "MFI 59.8 · OBV20 +5.37 · 상승/하락 거래량비 1.73",
    "flowLabel20": "",
-   "techDate": "2026-12-24",
+   "techDate": "2026-12-25",
    "tech": {
-    "date": "2026-12-24",
-    "close": 1561.3,
-    "ma20": 1462.76,
-    "ma60": 1779.49,
+    "date": "2026-12-25",
+    "close": 1572.59,
+    "ma20": 1474.93,
+    "ma60": 1767.0,
     "above20": true,
     "above60": false,
-    "osc": 31.34,
-    "oscPrev": 30.75,
+    "osc": 31.42,
+    "oscPrev": 31.33,
     "oscPos": true,
     "oscUp": true,
-    "rsi": 51.1,
-    "stochK": 68.4,
-    "stochD": 67.3,
-    "volX": 1.01,
+    "rsi": 52.0,
+    "stochK": 66.6,
+    "stochD": 65.5,
+    "volX": 0.87,
     "sigMA": true,
     "sigMACD": true,
     "overheated": false,
     "notOverheated": true,
     "signals": 2,
-    "signalLabel": "일봉 20선 위 · OSC+ 상승 · RSI 51.1 · K 68.4",
+    "signalLabel": "일봉 20선 위 · OSC+ 상승 · RSI 52.0 · K 66.6",
     "heatLabel": "과열 전",
-    "label": "일봉 20선 위 · OSC+ 상승 · RSI 51.1 · K 68.4(과열 전)",
+    "label": "일봉 20선 위 · OSC+ 상승 · RSI 52.0 · K 66.6(과열 전)",
     "weekly": {
-     "date": "2026-12-25",
-     "close": 1561.3,
-     "ma20": 2134.08,
-     "ma60": 2261.6,
+     "date": "2026-12-26",
+     "close": 1572.59,
+     "ma20": 2134.64,
+     "ma60": 2261.79,
      "above20": false,
      "above60": false,
-     "osc": -86.36,
+     "osc": -85.64,
      "cross": {
       "dir": "dead",
       "ago": 7
      },
-     "rsi": 34.7,
+     "rsi": 35.1,
      "label": "주봉 20·60선 아래 · OSC- · 데드 7봉 전"
     },
     "monthly": {
      "date": "2026-12",
-     "close": 1561.3,
-     "ma20": 2594.37,
-     "ma60": 2394.99,
+     "close": 1572.59,
+     "ma20": 2594.94,
+     "ma60": 2395.18,
      "above20": false,
      "above60": false,
-     "osc": -104.3,
+     "osc": -103.58,
      "cross": {
       "dir": "dead",
       "ago": 12
      },
-     "rsi": 41.6,
+     "rsi": 41.7,
      "label": "월봉 20·60선 아래 · OSC- · 데드 12봉 전"
     }
    },
-   "techLabel": "일봉 20선 위 · OSC+ 상승 · RSI 51.1 · K 68.4(과열 전)",
+   "techLabel": "일봉 20선 위 · OSC+ 상승 · RSI 52.0 · K 66.6(과열 전)",
    "state": "techOnly",
    "stateLabel": "기술만 충족 (참고용)"
   },
@@ -17114,8 +17114,8 @@
    "changePct": 5.52,
    "value": {
     "srim": {
-     "fair": 117566.91,
-     "gapPct": -61.52,
+     "fair": 117529.85,
+     "gapPct": -61.53,
      "roePct": 6.58,
      "kePct": 10.28,
      "w": 0.8,
@@ -17125,7 +17125,7 @@
     "dcf": null
    },
    "valLabel": "S-RIM -61.5%",
-   "valueGapPct": -61.52,
+   "valueGapPct": -61.53,
    "signals": {
     "m": {
      "tf": "m",
@@ -17496,8 +17496,8 @@
       "turnUp": true
      },
      "bb": {
-      "low": 437360.52,
-      "up": 1845331.09,
+      "low": 437360.5,
+      "up": 1845331.11,
       "mid": 1141345.81,
       "touchAgo": null,
       "bounce": false
@@ -17724,7 +17724,7 @@
      "date": "2026-12-24",
      "close": 981000.0,
      "ma20": 1016785.35,
-     "ma60": 1255487.26,
+     "ma60": 1255487.27,
      "above20": false,
      "above60": false,
      "osc": 13273.99,
@@ -18135,16 +18135,16 @@
       "oversold": false
      },
      "macd": {
-      "osc": -48058.62,
+      "osc": -48058.63,
       "prevOsc": -45519.82,
       "goldAgo": null,
       "goldenCross": false,
       "turnUp": false
      },
      "bb": {
-      "low": 248211.19,
+      "low": 248211.2,
       "up": 718036.0,
-      "mid": 483123.59,
+      "mid": 483123.6,
       "touchAgo": 0,
       "bounce": true
      },
@@ -18354,7 +18354,7 @@
      "date": "2026-12-24",
      "close": 278500.0,
      "ma20": 353725.0,
-     "ma60": 493131.82,
+     "ma60": 493131.81,
      "above20": false,
      "above60": false,
      "osc": -2074.34,
