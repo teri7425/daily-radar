@@ -723,7 +723,8 @@ a.brow:focus-visible{outline:2px solid var(--em); outline-offset:-2px}
 .idxsum{margin:0 0 10px; padding:10px 11px 11px; border-radius:14px; border:1px solid rgba(52,224,161,.34); background:linear-gradient(180deg, rgba(52,224,161,.10), rgba(13,22,31,.92)); box-shadow:0 16px 40px -30px rgba(52,224,161,.8)}
 .idxsum:empty{display:none}
 .idxsum .ixh{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px}
-.idxsum .ixk{font-size:12px; font-weight:700; color:var(--em); letter-spacing:-.01em}
+.idxsum .ixk{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--em); letter-spacing:-.01em}
+.idxsum .ixk i{font-style:normal; font-family:var(--mono); font-size:8.5px; letter-spacing:.06em; color:var(--em-ink); background:var(--em); border-radius:4px; padding:1px 4px; line-height:1.3}
 .idxsum .ixd{margin-left:auto; font-size:9.5px; color:var(--muted); font-family:var(--mono); text-align:right}
 .idxsum .ixg{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px}
 .idxsum .ixc{border:1px solid var(--line); border-radius:10px; background:rgba(8,14,20,.55); padding:7px 8px; min-width:0}
@@ -2432,7 +2433,7 @@ var IDX_TAGCLS = {"매수":"buy","분할매수":"buy","바닥반등":"buy","관�
 function renderIndexSummary(){
   var el = $("idxSummary"); if(!el) return;
   var d = (state.data && state.data.idx) || IDX_FB, list = arr(d.indices), h = [], i;
-  h.push('<div class="ixh"><span class="ixk">🇺🇸 ' + esc(d.title || "미국 주요지수 물량증대 요약") + '</span><span class="ixd">기준일 ' + esc(d.asOf || "—") + '</span></div>');
+  h.push('<div class="ixh"><span class="ixk"><i>US</i>' + esc(d.title || "미국 주요지수 물량증대 요약") + '</span><span class="ixd">기준일 ' + esc(d.asOf || "—") + '</span></div>');
   h.push('<div class="ixg">');
   for(i = 0; i < list.length; i++){
     var x = list[i];
