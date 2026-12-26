@@ -1,4 +1,4 @@
-/* App Council — 보유 앱 인벤토리 (2026-12-23 기준 41종)
+/* App Council — 보유 앱 인벤토리 (2026-12-26 기준 41종)
    repo: teri7425/daily-radar (Family Desk만 별도 family 저장소, Portfolio Desk는 피클 비공개 미니앱)
    모두 단일 HTML, 390px 모바일 PWA (일부는 Firebase 실시간 동기화)
    url   = 실제 라이브 주소( https://teri7425.github.io/daily-radar/... )
