@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-26T06:04:17+09:00",
- "asOfDate": "2026-12-26",
+ "generatedAt": "2026-12-27T06:00:05+09:00",
+ "asOfDate": "2026-12-27",
  "title": "S-RIM Valuation Lab",
  "rates": {
   "kr": {
@@ -2527,8 +2527,8 @@
   "us": 30
  },
  "dcf": {
-  "generatedAt": "2026-12-26T06:04:17+09:00",
-  "asOfDate": "2026-12-26",
+  "generatedAt": "2026-12-27T06:00:05+09:00",
+  "asOfDate": "2026-12-27",
   "title": "FCF DCF — 미국 시총 TOP 50 · AI 밸류체인",
   "methodology": "FCFE · 5+5 둔화 · tgr 2.5% · NCI 차감 · SBC 차감 · 3년 가중평균(50:30:20)",
   "summary": {
