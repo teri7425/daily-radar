@@ -313,6 +313,32 @@
   .gd-tbl td{padding:3px 0;border-bottom:1px solid var(--line)}
   .gd-tbl td:last-child{text-align:right;font-family:var(--mono);color:var(--text)}
 
+  /* confirmed cost card (2026-12-28) */
+  .card.confirm{border-color:var(--green-line);background:linear-gradient(180deg,rgba(16,185,129,.10),rgba(16,185,129,0) 84px),var(--panel)}
+  .cbig{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .ctbl{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:12.5px}
+  .ctbl th{font-size:10.5px;font-weight:800;color:var(--muted);text-align:right;padding:4px 0 5px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+  .ctbl th:first-child{text-align:left;width:50%}
+  .ctbl th:nth-child(2){width:22%}
+  .ctbl th:nth-child(3){width:28%}
+  .ctbl td{padding:6px 0;border-bottom:1px solid var(--line);color:var(--text-2);text-align:right;font-family:var(--mono);font-weight:700;white-space:nowrap;font-size:12.5px}
+  .ctbl td:first-child{text-align:left;font-family:var(--sans);font-weight:700;color:var(--text);white-space:normal;word-break:keep-all;padding-right:4px;line-height:1.35}
+  .ctbl td .cm{font-size:10.5px;font-weight:700;color:var(--muted);margin-left:2px;white-space:nowrap}
+  .ctbl tr.sub td{font-weight:800;color:var(--text);background:rgba(255,255,255,.03)}
+  .ctbl tr.tot td{font-weight:900;color:var(--green-txt);font-size:13.5px;border-bottom:0}
+  .ctbl tr.tot td:first-child{color:var(--green-txt);font-size:13px}
+  .cwon{margin-top:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+  .cwon-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;font-size:11.5px;font-weight:800;color:var(--green-txt);margin-bottom:3px}
+  .cwon-h span{font-size:10.5px;font-weight:700;color:var(--muted)}
+  .cwon-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:1px 8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:12px}
+  .cwon-row:last-child{border-bottom:0;padding-bottom:0}
+  .cwon-k{color:var(--muted);font-weight:700;white-space:nowrap}
+  .cwon-k b{color:var(--text);font-family:var(--mono);font-weight:800;margin-left:2px}
+  .cwon-v{color:var(--text-2);font-family:var(--mono);font-weight:700;white-space:nowrap}
+  .cwon-v b{color:var(--green-txt);font-weight:800}
+  .cwon-v i{font-style:normal;color:var(--muted);font-size:11px;margin-left:5px}
+  .hint.ok{color:var(--green-txt);font-weight:700}
+
   /* group grid */
   .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
   .gtile{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 8px 7px;text-align:left;cursor:pointer;min-height:60px}
@@ -399,7 +425,7 @@
   <header class="hd">
     <div class="hd-top">
       <span class="eyebrow">SPAIN · PORTUGAL 8N 9D</span>
-      <span class="asof" id="asof">기준일 2026-12-26 16:05</span>
+      <span class="asof" id="asof">기준일 2026-12-28 16:55</span>
     </div>
     <div class="hd-title">스페인·포르투갈 올인원</div>
     <div class="hd-sub">
@@ -695,6 +721,32 @@
 
   <!-- ============ 4. 안내/경비 ============ -->
   <section class="panel" id="panel-guide" hidden>
+    <section class="card confirm" id="costConfirmed" aria-label="확정 경비 5명 기준">
+      <h3><span class="k">💶 확정 경비 — 선택관광 4종 + 가이드 경비</span><span class="card-s">5명 기준 · 2026-12-28 확정</span></h3>
+      <div class="cbig">
+        <div class="es main"><span class="es-k">현장 지불 합계 (5명)</span><b class="es-v">€1,550</b></div>
+        <div class="es"><span class="es-k">1인당 (€310 × 5)</span><b class="es-v">€310</b></div>
+      </div>
+      <table class="ctbl">
+        <thead><tr><th>항목</th><th>1인</th><th>5명 합계</th></tr></thead>
+        <tbody>
+          <tr><td>가이드·기사 경비 <span class="cm">필수·현금</span></td><td>€90</td><td>€450</td></tr>
+          <tr><td>그라나다 야간 연장투어 <span class="cm">12/29</span></td><td>€60</td><td>€300</td></tr>
+          <tr><td>바르셀로나 야간 연장투어 <span class="cm">12/27</span></td><td>€70</td><td>€350</td></tr>
+          <tr><td>몬세라트 케이블카 <span class="cm">12/28</span></td><td>€50</td><td>€250</td></tr>
+          <tr><td>톨레도 미니열차 <span class="cm">01/01</span></td><td>€40</td><td>€200</td></tr>
+          <tr class="sub"><td>선택관광 4종 소계</td><td>€220</td><td>€1,100</td></tr>
+          <tr class="tot"><td>현장 지불 합계</td><td>€310</td><td>€1,550</td></tr>
+        </tbody>
+      </table>
+      <div class="cwon">
+        <div class="cwon-h">💵 원화 환산<span>2026-12-28 하나은행 21:01 KST 고시</span></div>
+        <div class="cwon-row"><span class="cwon-k">매매기준율 <b>1,428.77원</b></span><span class="cwon-v">5명 <b>약 2,214,594원</b><i>1인 약 442,919원</i></span></div>
+        <div class="cwon-row"><span class="cwon-k">현찰 살 때 <b>1,457.20원</b></span><span class="cwon-v">5명 <b>약 2,258,660원</b><i>1인 약 451,732원</i></span></div>
+      </div>
+      <p class="hint">패키지 + 선택관광·가이드비 포함 총 여행비 <b>1인당 약 350만 원</b>(5명 약 1,750만 원) · 원화 금액은 환율에 따라 달라질 수 있습니다. 기존 선택관광 7종·유로 경비 가이드는 아래에 그대로 참고하세요.</p>
+    </section>
+
     <section class="guide" aria-label="인솔자 안내">
       <div class="guide-hd">
         <b>인솔자 안내</b>
@@ -750,6 +802,7 @@
     <div class="card">
       <h3><span class="k">🎟️ 유료 선택관광 7종</span><span class="card-s">1인 합계 €420 · 3인 €1,260(약 185만 원)</span></h3>
       <p class="hint">패키지가에는 이동·예약·해설이 포함된 금액이며, 시중가는 직접 예약 시 공식 요금입니다.</p>
+      <p class="hint ok">✅ 2026-12-28 확정 — 그라나다 야간 연장 · 바르셀로나 야간 연장 · 몬세라트 케이블카 · 톨레도 미니열차 4종(€220/인). 합계는 맨 위 <b>확정 경비</b> 카드 참고.</p>
 
       <div class="tour">
         <div class="tt"><b>그라나다 연장투어</b><span class="badge rec">강력 추천</span></div>
@@ -865,7 +918,7 @@
     </div>
 
     <div class="foot">
-      <b>스페인·포르투갈 올인원</b> — 기준일 2026-12-26 16:05 · 일정·맛집: 여행 가이드 v3(2026-12-14, 구글 지도·참좋은여행 기준) · 안내·경비: 인솔자 안내문(2026-12-23) · 숙소·항공 확정: 참좋은여행 확정 페이지(2026-12-24) · 지출 메모장은 이 기기의 <b>spain_euro_log_v1</b>에만 저장됩니다.
+      <b>스페인·포르투갈 올인원</b> — 기준일 2026-12-28 16:55 · 일정·맛집: 여행 가이드 v3(2026-12-14, 구글 지도·참좋은여행 기준) · 안내·경비: 인솔자 안내문(2026-12-23) · 확정 경비: 2026-12-28 확인 · 숙소·항공 확정: 참좋은여행 확정 페이지(2026-12-24) · 지출 메모장은 이 기기의 <b>spain_euro_log_v1</b>에만 저장됩니다.
     </div>
   </section>
 </div>
@@ -894,7 +947,7 @@
   'use strict';
   var LS = 'packingdesk.v1';
   var EURO_LS = 'spain_euro_log_v1';
-  var DATA_ASOF = '2026-12-26 16:05';
+  var DATA_ASOF = '2026-12-28 16:55';
   var TRIP_START = '2026-12-26', TRIP_END = '2027-01-03';
   var ROUTE_URL = 'https://www.google.com/maps/dir/?api=1&origin=Barcelona%2C%20Spain&destination=Madrid%2C%20Spain&waypoints=Montserrat%2C%20Spain%7CSitges%2C%20Spain%7CValencia%2C%20Spain%7CGranada%2C%20Spain%7CRonda%2C%20Spain%7CSeville%2C%20Spain%7CLisbon%2C%20Portugal%7CCabo%20da%20Roca%2C%20Portugal%7CFatima%2C%20Portugal%7CToledo%2C%20Spain';
 
@@ -2240,7 +2293,7 @@
 
   window.__packing = { get S(){ return S; }, stats: stats, save: save };
   window.__spain = {
-    version: '2026-12-28-intro-tab',
+    version: '2026-12-28-guide-cost',
     DATA_ASOF: DATA_ASOF,
     ROUTE_URL: ROUTE_URL,
     get phase(){ return phase; },
