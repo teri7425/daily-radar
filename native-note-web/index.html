@@ -457,7 +457,7 @@
         <div style="margin-top:10px">
           <label class="lbl" for="aiEngine">엔진</label>
           <select id="aiEngine">
-            <option value="gemini">Google Gemini · gemini-3.8-flash</option>
+            <option value="gemini">Google Gemini · gemini-3.5-flash-lite</option>
             <option value="openai">OpenAI · gpt-4o-mini</option>
           </select>
         </div>
@@ -471,8 +471,10 @@
         </div>
         <div class="rowbtns">
           <button class="btn small primary" data-act="save-ai">키 저장</button>
+          <button class="btn small ghost" data-act="test-ai" id="aiTestBtn">연결 테스트</button>
           <button class="btn small ghost" data-act="clear-ai">삭제</button>
         </div>
+        <div id="aiConnStatus" class="notice" hidden></div>
       </div>
 
       <div class="panel">
@@ -1488,22 +1490,27 @@
   }
 
   /* ---------------- AI settings & conversion ---------------- */
+  /* 키에 섞여 들어온 공백·줄바꿈·제어문자·보이지 않는 문자를 제거 (붙여넣기 오류로 인한 Failed to fetch/401 방지) */
+  function cleanAIKey(k) {
+    return String(k == null ? '' : k).replace(/[\s\u200B-\u200D\u2060\uFEFF\u0000-\u001F]+/g, '');
+  }
+  function normEngine(v) { return v === 'openai' ? 'openai' : 'gemini'; }
   function loadAI() {
     try {
       var d = JSON.parse(localStorage.getItem(AI_KEY) || 'null');
-      if (d && typeof d === 'object') return { engine: d.engine === 'openai' ? 'openai' : 'gemini', key: d.key || '' };
+      if (d && typeof d === 'object') return { engine: normEngine(d.engine), key: cleanAIKey(d.key) };
     } catch (e) {}
     return { engine:'gemini', key:'' };
   }
   function saveAI(c) {
-    try { localStorage.setItem(AI_KEY, JSON.stringify(c)); } catch (e) {}
+    try { localStorage.setItem(AI_KEY, JSON.stringify({ engine: normEngine(c && c.engine), key: cleanAIKey(c && c.key) })); } catch (e) {}
   }
   function renderAI() {
     var cfg = loadAI();
     $('aiEngine').value = cfg.engine;
     $('aiKey').placeholder = cfg.engine === 'openai' ? 'sk-...' : 'AIza...';
     if (cfg.key) {
-      $('aiKeyStatus').textContent = (cfg.engine === 'openai' ? 'OpenAI · gpt-4o-mini' : 'Gemini · ' + GEMINI_MODELS[0]) + ' 키 저장됨';
+      $('aiKeyStatus').textContent = (cfg.engine === 'openai' ? 'OpenAI · ' + OPENAI_MODEL : 'Gemini · ' + GEMINI_MODELS[0]) + ' 키 저장됨';
       $('aiKeyMask').textContent = '****' + cfg.key.slice(-4);
       $('aiNotice').hidden = true;
     } else {
@@ -1513,20 +1520,32 @@
     }
   }
   function saveAIKey() {
-    var key = $('aiKey').value.trim();
-    var engine = $('aiEngine').value;
+    var raw = $('aiKey').value;
+    var key = cleanAIKey(raw);
+    var engine = normEngine($('aiEngine').value);
     if (!key) { toast('API 키를 입력해 주세요'); $('aiKey').focus(); return; }
     if (engine === 'openai' && !/^sk-/.test(key)) toast('OpenAI 키는 보통 sk- 로 시작합니다');
     if (engine === 'gemini' && key.length < 20) toast('키가 너무 짧습니다. 다시 확인해 주세요');
+    var hadJunk = raw !== key;
     saveAI({ engine: engine, key: key });
     $('aiKey').value = '';
     renderAI();
-    toast('AI 키를 이 브라우저에만 저장했습니다');
+    setConnStatus('', '');
+    toast(hadJunk ? 'AI 키의 공백·줄바꿈을 제거해 이 브라우저에만 저장했습니다' : 'AI 키를 이 브라우저에만 저장했습니다');
   }
   function clearAIKey() {
-    saveAI({ engine: $('aiEngine').value, key: '' });
+    saveAI({ engine: normEngine($('aiEngine').value), key: '' });
     renderAI();
+    setConnStatus('', '');
     toast('저장된 AI 키를 삭제했습니다');
+  }
+  function setConnStatus(kind, html) {
+    var el = $('aiConnStatus');
+    if (!el) return;
+    if (!kind) { el.hidden = true; el.className = 'notice'; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.className = 'notice ' + (kind === 'ok' ? 'ok' : 'err');
+    el.innerHTML = html;
   }
 
   var AI_SYSTEM = [
@@ -1541,72 +1560,249 @@
     return String(t || '').replace(/```json/gi, '').replace(/```/g, '').trim();
   }
 
-  function callAI(korean, cfg) {
-    if (cfg.engine === 'openai') {
-      return fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          temperature: 0.6,
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: AI_SYSTEM },
-            { role: 'user', content: '한글 문장: ' + korean }
-          ]
-        })
-      }).then(function (res) {
-        if (!res.ok) return res.text().then(function (t) { throw new Error('OpenAI ' + res.status + ' · ' + String(t).slice(0, 140)); });
-        return res.json();
-      }).then(function (data) {
-        var txt = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-        if (!txt) throw new Error('OpenAI 응답이 비어 있습니다');
-        return { data: JSON.parse(stripFences(txt)), model: 'gpt-4o-mini' };
-      });
+  /* ---- AI 네트워크 공통: 타임아웃 · 오류 분류 · 일시 오류 1회 재시도 ---- */
+  var OPENAI_MODEL = 'gpt-4o-mini';
+  /* Gemini: 실제 기기에서 가장 빠르고 안정적으로 응답한 gemini-3.5-flash-lite를 1순위로 두고,
+     404(신규 사용자 차단·단종)·503(과부하)·429(한도 초과)거나 네트워크 오류면
+     같은 모델 1회 재시도(600ms) 후 순서대로 대체 모델로 폴백. 느린 gemini-3.8-flash는 맨 뒤 */
+  var GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash-lite', 'gemini-3.8-flash'];
+  var GEMINI_RETRY = [404, 429, 503];
+  var AI_TIMEOUT_MS = 12000;
+  var AI_RETRY_WAIT_MS = 600;
+
+  function delay(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+  /* fetch + 응답 헤더까지의 대기 시간 제한(AbortController 지원 시). 시간 초과는 AbortError로 거부된다 */
+  function fetchWithTimeout(url, options, timeoutMs) {
+    timeoutMs = timeoutMs || AI_TIMEOUT_MS;
+    if (typeof AbortController === 'undefined') return fetch(url, options || {});
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs);
+    var opts = {};
+    if (options) { for (var k in options) { if (Object.prototype.hasOwnProperty.call(options, k)) opts[k] = options[k]; } }
+    opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (res) {
+      clearTimeout(timer);
+      return res;
+    }, function (err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+  function isTimeoutErr(err) {
+    if (!err) return false;
+    var n = String(err.name || '');
+    if (n === 'AbortError' || n === 'TimeoutError') return true;
+    return /timed out|timeout|aborted/i.test(String(err.message || ''));
+  }
+  function isNetworkErr(err) {
+    if (!err || isTimeoutErr(err)) return false;
+    if (err.name === 'TypeError' || (typeof TypeError !== 'undefined' && err instanceof TypeError)) return true;
+    return /Failed to fetch|NetworkError|Load failed|fetch failed|net::ERR/i.test(String(err.message || err));
+  }
+  function isRetryableErr(err) {
+    return !!(err && (err.retryCode || isNetworkErr(err) || isTimeoutErr(err)));
+  }
+  /* 시도 목록에 쓰는 짧은 유형 */
+  function errKindShort(err) {
+    if (err && err.retryCode) return 'HTTP ' + err.retryCode;
+    if (err && err.httpStatus) return 'HTTP ' + err.httpStatus;
+    if (isTimeoutErr(err)) return '타임아웃';
+    if (isNetworkErr(err)) return '네트워크';
+    return '응답 오류';
+  }
+  /* 최종 안내에 쓰는 한국어 오류 유형 */
+  function errKindKo(err) {
+    if (isTimeoutErr(err)) return '시간 초과(' + Math.round(AI_TIMEOUT_MS / 1000) + '초)';
+    if (isNetworkErr(err)) return '네트워크 차단/로밍 일시 끊김';
+    if (err && (err.retryCode || err.httpStatus)) return 'HTTP ' + (err.retryCode || err.httpStatus) + ' (모델 과부하·한도 초과·미제공)';
+    return '응답 처리 오류';
+  }
+  function errHintKo(err) {
+    if (isTimeoutErr(err)) return '응답이 ' + Math.round(AI_TIMEOUT_MS / 1000) + '초 안에 오지 않았습니다. 연결이 느린 곳이면 잠시 후 다시 시도해 주세요.';
+    if (isNetworkErr(err)) return '요청이 브라우저 밖으로 나가지 못했습니다. 해외 로밍·모바일 데이터 일시 끊김, 광고차단·VPN을 확인해 주세요.';
+    return '잠시 후 다시 시도해 주세요.';
+  }
+  function fatalHttpHint(err) {
+    if (err && (err.httpStatus === 400 || err.httpStatus === 401 || err.httpStatus === 403)) {
+      return new Error((err.message || err) + ' · API 키가 올바른지, 해당 모델 사용 권한이 있는지 확인해 주세요');
     }
+    return err;
+  }
+
+  function callAI(korean, cfg) {
+    if (cfg.engine === 'openai') return callOpenAI(korean, cfg);
     return callGemini(korean, cfg);
   }
 
-  /* Gemini: 기본 모델이 404(신규 사용자 차단·단종)·503(과부하)·429(한도 초과)면 순서대로 대체 모델로 재시도 */
-  var GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'];
-  var GEMINI_RETRY = [404, 429, 503];
+  /* OpenAI: 타임아웃 적용, 네트워크 오류·시간 초과면 600ms 뒤 1회 재시도 */
+  function openAIOnce(cfg, body, light) {
+    return fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+      body: body
+    }, AI_TIMEOUT_MS).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (t) {
+          var eHttp = new Error('OpenAI ' + res.status + ' · ' + String(t).slice(0, 140));
+          eHttp.httpStatus = res.status;
+          throw eHttp;
+        });
+      }
+      if (light) return { ok: true };
+      return res.json().then(function (data) {
+        var txt = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        if (!txt) throw new Error('OpenAI 응답이 비어 있습니다');
+        return JSON.parse(stripFences(txt));
+      });
+    });
+  }
+
+  function callOpenAI(korean, cfg) {
+    var body = JSON.stringify({
+      model: OPENAI_MODEL,
+      temperature: 0.6,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: AI_SYSTEM },
+        { role: 'user', content: '한글 문장: ' + korean }
+      ]
+    });
+    function finalErr(err) {
+      if (isRetryableErr(err)) {
+        return new Error('엔진 OpenAI 연결 실패 · 오류 유형: ' + errKindKo(err) + ' · 모델 ' + OPENAI_MODEL +
+          ' · ' + AI_RETRY_WAIT_MS + 'ms 뒤 1회 재시도까지 실패했습니다 · ' + errHintKo(err));
+      }
+      return fatalHttpHint(err);
+    }
+    return openAIOnce(cfg, body, false).then(function (data) {
+      return { data: data, model: OPENAI_MODEL };
+    }, function (err) {
+      if (!isRetryableErr(err)) throw finalErr(err);
+      console.warn('OpenAI ' + OPENAI_MODEL + ' ' + errKindShort(err) + ' → ' + AI_RETRY_WAIT_MS + 'ms 후 1회 재시도');
+      return delay(AI_RETRY_WAIT_MS).then(function () { return openAIOnce(cfg, body, false); }).then(function (data) {
+        return { data: data, model: OPENAI_MODEL };
+      }, function (err2) {
+        throw finalErr(err2);
+      });
+    });
+  }
+
+  function geminiOnce(model, key, body, light) {
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
+    return fetchWithTimeout(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: body
+    }, AI_TIMEOUT_MS).then(function (res) {
+      if (GEMINI_RETRY.indexOf(res.status) >= 0) {
+        var eRetry = new Error('gemini_retry_' + res.status);
+        eRetry.retryCode = res.status; eRetry.code = res.status; eRetry.model = model;
+        throw eRetry;
+      }
+      if (!res.ok) {
+        return res.text().then(function (t) {
+          var eHttp = new Error('Gemini ' + res.status + ' (' + model + ') · ' + String(t).slice(0, 140));
+          eHttp.httpStatus = res.status; eHttp.model = model;
+          throw eHttp;
+        });
+      }
+      if (light) return { ok: true };
+      return res.json().then(function (data) {
+        var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+        var txt = (parts || []).map(function (p) { return p.text || ''; }).join('');
+        if (!txt) throw new Error('Gemini 응답이 비어 있습니다 (' + model + ')');
+        return JSON.parse(stripFences(txt));
+      });
+    });
+  }
+
+  /* 모델 순서대로 시도: 일시 오류(네트워크·404/429/503)는 600ms 뒤 같은 모델 1회 재시도 후 다음 모델로 폴백.
+     타임아웃은 같은 모델을 한 번 더 기다리지 않고 곧바로 다음 모델로 넘어간다(빠른 응답 우선).
+     모두 실패하면 엔진·오류 유형·시도 모델을 담은 한국어 오류를 던진다 */
+  function geminiWithFallback(key, body, light) {
+    var tried = [];
+    function finalFail(err) {
+      if (isRetryableErr(err)) {
+        throw new Error('엔진 Gemini 연결 실패 · 오류 유형: ' + errKindKo(err) + ' · 시도 모델: ' + tried.join(' → ') +
+          ' · ' + errHintKo(err));
+      }
+      throw fatalHttpHint(err);
+    }
+    function attempt(i) {
+      var model = GEMINI_MODELS[i];
+      return geminiOnce(model, key, body, light).then(function (data) {
+        return { data: data, model: model, tried: tried.slice() };
+      }, function (err) {
+        if (!isRetryableErr(err)) throw fatalHttpHint(err);
+        if (isTimeoutErr(err)) {
+          tried.push(model + ' (' + errKindShort(err) + ')');
+          if (i + 1 < GEMINI_MODELS.length) {
+            console.warn('Gemini ' + model + ' 타임아웃 → ' + GEMINI_MODELS[i + 1] + ' 로 곧바로 폴백');
+            return attempt(i + 1);
+          }
+          finalFail(err);
+        }
+        console.warn('Gemini ' + model + ' ' + errKindShort(err) + ' → ' + AI_RETRY_WAIT_MS + 'ms 후 같은 모델 1회 재시도');
+        return delay(AI_RETRY_WAIT_MS).then(function () {
+          return geminiOnce(model, key, body, light);
+        }).then(function (data) {
+          return { data: data, model: model, tried: tried.slice() };
+        }, function (err2) {
+          tried.push(model + ' (' + errKindShort(err2) + ')');
+          if (isRetryableErr(err2) && i + 1 < GEMINI_MODELS.length) {
+            console.warn('Gemini ' + model + ' ' + errKindShort(err2) + ' → ' + GEMINI_MODELS[i + 1] + ' 로 폴백');
+            return attempt(i + 1);
+          }
+          finalFail(err2);
+        });
+      });
+    }
+    return attempt(0);
+  }
 
   function callGemini(korean, cfg) {
     var body = JSON.stringify({
       contents: [{ parts: [{ text: AI_SYSTEM + '\n\n한글 문장: ' + korean }] }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
     });
-    function attempt(i) {
-      var model = GEMINI_MODELS[i];
-      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(cfg.key);
-      return fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: body
-      }).then(function (res) {
-        if (GEMINI_RETRY.indexOf(res.status) >= 0) {
-          var eRetry = new Error('gemini_retry_' + res.status); eRetry.code = res.status; eRetry.model = model; throw eRetry;
-        }
-        if (!res.ok) return res.text().then(function (t) { throw new Error('Gemini ' + res.status + ' (' + model + ') · ' + String(t).slice(0, 140)); });
-        return res.json();
-      }).then(function (data) {
-        var parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-        var txt = (parts || []).map(function (p) { return p.text || ''; }).join('');
-        if (!txt) throw new Error('Gemini 응답이 비어 있습니다 (' + model + ')');
-        return { data: JSON.parse(stripFences(txt)), model: model };
-      }, function (err) {
-        if (err && GEMINI_RETRY.indexOf(err.code) >= 0) {
-          if (i + 1 < GEMINI_MODELS.length) {
-            console.warn('Gemini ' + model + ' ' + err.code + ' → ' + GEMINI_MODELS[i + 1] + ' 로 재시도');
-            return attempt(i + 1);
-          }
-          if (err.code === 404) throw new Error('Gemini 모델을 찾을 수 없습니다 (' + GEMINI_MODELS.join(' → ') + ') · 키와 모델 접근 권한을 확인해 주세요');
-          throw new Error('Gemini ' + err.code + ' (' + model + ') · 대체 모델 전부 응답하지 않았습니다 (' + GEMINI_MODELS.join(' → ') + ') · 잠시 후 다시 시도해 주세요');
-        }
-        throw err;
-      });
+    return geminiWithFallback(cfg.key, body, false).then(function (r) {
+      if (!r.data || typeof r.data !== 'object') throw new Error('Gemini 결과 형식이 올바르지 않습니다 (' + r.model + ')');
+      return { data: r.data, model: r.model };
+    });
+  }
+
+  /* AI 엔진 설정의 '연결 테스트': 실제 요청 경로로 짧게 핑을 보내 키·네트워크 상태를 확인 */
+  function testAIConnection() {
+    var cfg = loadAI();
+    if (!cfg.key) {
+      setConnStatus('err', '저장된 API 키가 없습니다. 위에 키를 입력하고 <b>키 저장</b>을 먼저 눌러 주세요.');
+      toast('AI 키를 먼저 저장해 주세요');
+      $('aiKey').focus();
+      return;
     }
-    return attempt(0);
+    var btn = $('aiTestBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    setConnStatus('', '');
+    var t0 = Date.now();
+    var p;
+    if (cfg.engine === 'openai') {
+      var oBody = JSON.stringify({ model: OPENAI_MODEL, max_tokens: 1, messages: [{ role: 'user', content: 'ping' }] });
+      p = openAIOnce(cfg, oBody, true).then(function () { return { engine: 'OpenAI', model: OPENAI_MODEL }; });
+    } else {
+      var gBody = JSON.stringify({ contents: [{ parts: [{ text: 'ping' }] }] });
+      p = geminiWithFallback(cfg.key, gBody, true).then(function (r) { return { engine: 'Gemini', model: r.model }; });
+    }
+    p.then(function (r) {
+      var sec = ((Date.now() - t0) / 1000).toFixed(1);
+      setConnStatus('ok', '✅ 연결 정상 · ' + r.engine + ' ' + esc(r.model) + ' · ' + sec + '초');
+      toast(r.engine + ' 연결 정상');
+    }).catch(function (err) {
+      setConnStatus('err', '❌ 연결 실패 · ' + esc(err && err.message || err));
+    }).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = '연결 테스트'; }
+    });
   }
 
   function convert() {
@@ -1623,6 +1819,7 @@
     btn.disabled = true;
     btn.textContent = '표현을 만드는 중…';
     var box = $('aiResults');
+    var engineLabel = cfg.engine === 'openai' ? 'OpenAI · ' + OPENAI_MODEL : 'Gemini · ' + GEMINI_MODELS[0];
 
     callAI(ko, cfg).then(function (res) {
       var obj = res && res.data;
@@ -1633,8 +1830,12 @@
       renderVariants(ko, list);
       toast('원어민 표현 ' + list.length + '개를 만들었습니다 · ' + (res.model || cfg.engine));
     }).catch(function (err) {
-      box.innerHTML = '<div class="notice err" style="margin:0 14px">AI 호출에 실패했습니다: ' + esc(err.message || err) +
-        '<br>키·엔진·네트워크를 확인하거나, 직접 입력으로 추가해 주세요.</div>';
+      var raw = String((err && err.message) || err);
+      if (isNetworkErr(err) && !/^엔진 /.test(raw)) {
+        raw = '엔진 ' + (cfg.engine === 'openai' ? 'OpenAI' : 'Gemini') + ' · 오류 유형: ' + errKindKo(err) + ' · ' + raw;
+      }
+      box.innerHTML = '<div class="notice err" style="margin:0 14px">AI 호출에 실패했습니다 · ' + esc(engineLabel) + '<br>' + esc(raw) +
+        '<br>점검: 해외 로밍·모바일 데이터 일시 끊김(Wi‑Fi/데이터 껐다 켜기) · 광고차단/VPN · API 키 오입력 → 위 <b>AI 엔진 설정</b>의 <b>연결 테스트</b>로 확인할 수 있습니다.</div>';
     }).then(function () {
       btn.disabled = false;
       btn.textContent = '원어민 표현 3가지 추출';
@@ -2252,6 +2453,7 @@
       case 'preview': previewText(el.dataset.text); break;
       case 'save-ai': saveAIKey(); break;
       case 'clear-ai': clearAIKey(); break;
+      case 'test-ai': testAIConnection(); break;
       case 'convert': convert(); break;
       case 'sample-ko': $('koInput').value = el.dataset.text; break;
       case 'to-manual': toManual(); break;
@@ -2306,6 +2508,7 @@
       var cfg = loadAI();
       saveAI({ engine: t.value, key: cfg.key });
       renderAI();
+      setConnStatus('', '');
       $('aiKey').placeholder = t.value === 'openai' ? 'sk-...' : 'AIza...';
     }
     if (t.id === 'importFile') { handleImportFile(t.files && t.files[0]); t.value = ''; }
