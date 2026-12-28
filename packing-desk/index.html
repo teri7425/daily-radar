@@ -49,9 +49,9 @@
   /* panel + bottom tabs */
   .panel{margin-top:8px}
   .panel[hidden]{display:none!important}
-  .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;z-index:60;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:rgba(11,13,14,.965);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line-2);padding-bottom:calc(3px + env(safe-area-inset-bottom))}
-  .tabs .tb{position:relative;border:0;background:none;padding:7px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:800;color:var(--muted);cursor:pointer;min-height:50px;letter-spacing:-.01em}
-  .tabs .tb .ti{font-size:18px;line-height:1.15}
+  .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(11,13,14,.965);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line-2);padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+  .tabs .tb{position:relative;border:0;background:none;padding:7px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;font-weight:800;color:var(--muted);cursor:pointer;min-height:50px;letter-spacing:-.02em;white-space:nowrap}
+  .tabs .tb .ti{font-size:17px;line-height:1.15}
   .tabs .tb.on{color:var(--green-txt)}
   .tabs .tb.on::before{content:"";position:absolute;top:-1px;left:20%;right:20%;height:3px;border-radius:0 0 4px 4px;background:var(--green-txt)}
 
@@ -160,6 +160,50 @@
   .mrow .mt span{display:block;font-size:11px;color:var(--muted);font-weight:700;line-height:1.45;margin-top:1px;word-break:keep-all}
   .mrow .mt span em{font-style:normal;color:var(--amber);font-weight:800}
   .mrow .go{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:7px 10px;border-radius:9px;background:var(--green-txt);color:#04140d;font-size:11.5px;font-weight:900;text-decoration:none;white-space:nowrap}
+
+  /* intro tab */
+  .intro-lead{margin:0 2px;font-size:12.5px;color:var(--muted);line-height:1.55;word-break:keep-all}
+  .intro-lead b{color:var(--text);font-weight:800}
+  .intro-chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 2px 4px;margin:0 -2px;scrollbar-width:none}
+  .intro-chips::-webkit-scrollbar{display:none}
+  .ichip{flex:none;border:1px solid var(--line-2);background:var(--panel);color:var(--text-2);border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1.2;letter-spacing:-.01em}
+  .ichip.on{border-color:var(--green-line);background:var(--green-soft);color:var(--green-txt)}
+  .intro-card{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px 12px 13px}
+  .intro-card:first-child{margin-top:6px}
+  .ic-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+  .ic-day{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#04140d;background:var(--green-txt);border-radius:7px;padding:2px 7px;white-space:nowrap}
+  .ic-date{font-size:12px;font-weight:800;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+  .ic-region{display:block;width:100%;font-size:19px;font-weight:900;letter-spacing:-.02em;line-height:1.3;margin-top:5px;color:var(--text);word-break:keep-all}
+  .ic-summary{margin:5px 0 0;font-size:13.5px;font-weight:800;color:var(--green-txt);line-height:1.5;word-break:keep-all}
+  .ic-sec{margin-top:11px}
+  .ic-h{margin:0;font-size:12.5px;font-weight:900;color:var(--green-txt);letter-spacing:.01em;display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;line-height:1.35}
+  .ic-h .ic-cnt{font-size:10.5px;font-weight:700;color:var(--muted);font-family:var(--mono)}
+  .ety-badge{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:900;color:#04140d;background:var(--green-txt);border-radius:6px;padding:2px 7px;line-height:1.3;letter-spacing:-.01em}
+  .ety{margin-top:6px;background:var(--green-soft);border:1px solid var(--green-line);border-radius:11px;padding:2px 10px}
+  .ety-row{padding:7px 0;border-bottom:1px solid rgba(52,224,161,.16)}
+  .ety-row:last-child{border-bottom:0}
+  .ety-row b{display:block;font-size:12.5px;font-weight:900;color:var(--text);line-height:1.4;letter-spacing:-.01em;word-break:keep-all}
+  .ety-row span{display:block;font-size:12.5px;color:var(--text-2);line-height:1.6;margin-top:2px;word-break:keep-all}
+  .ety-row span b{display:inline;font-size:inherit;color:var(--green-txt);font-weight:900;line-height:inherit}
+  .ic-hist{margin:5px 0 0;padding-left:16px;font-size:12.5px;line-height:1.62;color:var(--text-2)}
+  .ic-hist li{margin:2px 0;word-break:keep-all}
+  .ic-hist b{color:var(--text)}
+  .ispot{margin-top:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+  .ispot-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px}
+  .ispot-top b{font-size:13.5px;font-weight:900;color:var(--text);letter-spacing:-.01em;line-height:1.4;word-break:keep-all}
+  .ispot-en{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--muted);margin-left:4px;letter-spacing:-.02em;word-break:normal}
+  .ivis{flex:none;font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 6px;border:1px solid;white-space:nowrap;line-height:1.4}
+  .ivis.in{color:#04140d;background:var(--green-txt);border-color:var(--green-txt)}
+  .ivis.out{color:var(--amber);border-color:rgba(217,164,65,.45);background:rgba(217,164,65,.1)}
+  .ivis.free{color:var(--text-2);border-color:var(--line-2);background:var(--panel-3)}
+  .ispot-d{margin:4px 0 0;font-size:12.5px;color:var(--text-2);line-height:1.6;word-break:keep-all}
+  .ispot-t{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.55;word-break:keep-all}
+  .ispot-t b{color:var(--green-txt);font-weight:800;margin-right:3px}
+  .itips{margin-top:11px;display:grid;gap:4px;background:var(--panel-3);border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+  .itip{display:grid;grid-template-columns:46px minmax(0,1fr);gap:6px;font-size:12.3px;line-height:1.55}
+  .itip b{color:var(--green-txt);font-size:11.5px;font-weight:800;padding-top:1px;word-break:keep-all}
+  .itip.wx b{color:var(--amber)}
+  .itip span{color:var(--text-2);word-break:keep-all}
 
   /* guide tab */
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:8px}
@@ -481,6 +525,14 @@
     </div>
     <p class="sched-hint" id="schedHint"></p>
     <div class="timeline" id="timeline" aria-label="9일 타임라인"></div>
+  </section>
+
+  <!-- ============ 1-2. 소개 ============ -->
+  <section class="panel" id="panel-intro" data-panel="intro" hidden>
+    <p class="intro-lead">📖 <b>일정별 지역·관광지 소개</b> — Day 2~7 지역의 이름 유래·역사·볼거리와 현장 팁을 미리 읽어 두세요. 아래 칩으로 Day를 골라 볼 수 있어요.</p>
+    <div class="intro-chips" id="introChips" role="group" aria-label="Day별 소개 필터"></div>
+    <div id="introList" aria-live="polite"></div>
+    <p class="src">지역·관광지 소개 — 여행 가이드 v3(2026-12-14) 일정 기준 · 정리 2026-12-28 · 외부 이미지 없이 오프라인에서도 열립니다.</p>
   </section>
 
   <!-- ============ 2. 지도/맛집 ============ -->
@@ -913,6 +965,7 @@
   <button type="button" class="tb" role="tab" data-act="tab" data-tab="maps" aria-selected="false"><span class="ti">🗺️</span><span>지도/맛집</span></button>
   <button type="button" class="tb" role="tab" data-act="tab" data-tab="packing" aria-selected="false"><span class="ti">🧳</span><span>준비물</span></button>
   <button type="button" class="tb" role="tab" data-act="tab" data-tab="guide" aria-selected="false"><span class="ti">📋</span><span>안내/경비</span></button>
+  <button type="button" class="tb" role="tab" data-act="tab" data-tab="intro" aria-selected="false"><span class="ti">📖</span><span>소개</span></button>
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -1087,6 +1140,206 @@
       maps:[{l:'지도 열기 — 인천공항 T1', u:'https://www.google.com/maps/search/?api=1&query=Incheon+International+Airport+Terminal+1'}] }
   ];
 
+  /* ── 소개 탭: 일정별 지역·관광지 소개 (지역 유래 포함) ── */
+  var INTRO_DATA = [
+    { day:2, md:'12/27', dow:'일', chip:'Day 2 바르셀로나', region:'바르셀로나',
+      summary:'가우디의 도시 — 지중해의 빛 아래 곡선 건축이 이어지는 카탈루냐의 수도',
+      ety:[{n:'Barcelona · 바르셀로나', t:'카르타고 명장 하밀카르·한니발의 <b>바르카 가문(Barca)</b>이 세운 정착지 <b>바르키노(Barcino)</b>에서 왔다고 전해진다. "바르카의 도시"라는 이 설이 가장 널리 회자하며, 이베리아어 바르케노(Barkeno) 기원설도 함께 전한다.'}],
+      hist:[
+        '로마 시대 식민지 <b>바르키노</b>에서 출발해 중세 아라곤 왕국의 중심 항구로 성장했다.',
+        '19세기 말~20세기 초 카탈루냐 근대화(르나이센사)와 함께 가우디·도메네크 등 모더니즘 건축이 꽃폈다.',
+        '1992년 올림픽을 계기로 해안과 구도심을 재생 — 가우디의 작품 7곳이 유네스코 세계유산이다.'
+      ],
+      spots:[
+        {name:'성가족성당', en:'Sagrada Família', vis:'내부', vc:'in',
+          d:'1882년 착공해 가우디가 40년 넘게 평생을 바친 속죄 성당. 나무 줄기처럼 뻗은 기둥과 스테인드글라스가 숲속처럼 빛을 쏟아내고, 가우디 서거 100주년(2026)에 맞춘 중앙 탑 공사가 이어져 "짓는 중인 걸작"으로 불린다.',
+          tip:'오전에는 동쪽 탄생의 파사드 쪽 푸른 빛, 오후에는 서쪽 수난의 파사드 쪽 붉은 빛이 내부를 물들인다. 내부 관람 일정 — 수신기와 3.5파이 이어폰 챙기기.'},
+        {name:'구엘공원', en:'Park Güell', vis:'내부', vc:'in',
+          d:'구엘 백작의 주거 단지 계획(1900~1914)이 공원으로 바뀐 곳. 도마뱀(카멜레온) 분수와 트렌카디스 모자이크 벤치, 지중해가 내려다보이는 전망대가 대표 장면이다.',
+          tip:'언덕 위라 바람이 세다 — 목도리·구스다운 필수. 내부 관람은 시간 지정 입장.'},
+        {name:'카사밀라', en:'Casa Milà · La Pedrera', vis:'차창(외관)', vc:'out',
+          d:'파도처럼 굽이치는 석조 파사드와 옥상의 기사 얼굴 같은 굴뚝들. "채석장(La Pedrera)"이라는 별명처럼 돌을 깎아 만든 듯한 가우디 후기 건축의 걸작이다.',
+          tip:'일정은 차창 관람 — 버스에서 올려다보는 각도가 좋다.'},
+        {name:'람블라스 거리', en:'La Rambla', vis:'자유시간', vc:'free',
+          d:'카탈루냐 광장에서 콜롬버스 기념비가 선 바다까지 약 1.2km 이어지는 가로수 대로. 꽃집·노점·광장이 이어지며 바르셀로나 사람들의 산책길로 불린다.',
+          tip:'소매치기 다발 구역 — 가방은 앞으로, 휴대폰은 손에 꼭 쥐기.'},
+        {name:'보케리아 시장', en:'Mercat de la Boqueria', vis:'자유시간', vc:'free',
+          d:'13세기부터 기록이 남은 도심 시장. 하몽·해산물·과일주스·타파스 노점이 빽빽하고, 입구보다 안쪽 통로가 덜 붐빈다.',
+          tip:'일요일인 12/27은 연말 특별개장일 — 자유시간 약 1시간, 하몽 콘·과일컵이 간식으로 좋다.'}
+      ],
+      tips:[
+        {k:'날씨', v:'5~14°C · 낮 햇살은 따뜻하고 해 질 무렵(일몰 17:28경)부터 쌀쌀 — 방풍 아우터', wx:true},
+        {k:'휴관', v:'12/27(일) 휴무 타파스바 4곳(엘 킴·바르 델 플라·바르 카녜테·엘 샴파녜) — 연말 특별개장 4곳은 〈지도/맛집〉 탭'},
+        {k:'자유시간', v:'람블라스·보케리아 약 1시간'},
+        {k:'입장', v:'성가족성당·구엘공원 내부 관람 / 카사밀라는 차창'}
+      ] },
+
+    { day:3, md:'12/28', dow:'월', chip:'Day 3 몬세라트·시체스·발렌시아', region:'몬세라트 · 시체스 · 발렌시아',
+      summary:'톱니산 위 성지에서 지중해 해안마을을 지나, 빠에야의 고향 발렌시아로',
+      ety:[
+        {n:'Montserrat · 몬세라트', t:'카탈루냐어로 <b>Mont(산) + Serrat(톱니)</b> — 멀리서 보면 톱니처럼 뾰족한 산의 생김새가 그대로 지명이 됐다.'},
+        {n:'Sitges · 시체스', t:'곡식 저장고(지하 창고)를 뜻하는 카탈루냐어 <b>sitja</b>에서 유래 — 곡물을 저장하던 땅이 마을이 됐다.'},
+        {n:'Valencia · 발렌시아', t:'로마 시대 이름 <b>Valentia</b> — 라틴어로 "용기·강인함"을 뜻하며 "용기 있는 땅"으로 번역된다.'}
+      ],
+      hist:[
+        '몬세라트 수도원은 11세기 암자에서 시작해 베네딕도회의 성지가 됐고, 12세기 로마네스크 「검은 성모상(라 모레네타)」이 모셔져 있다.',
+        '시체스는 19세기 말 카탈루냐 모더니즘 작가·화가들이 모여든 해안 휴양지 — 흰 벽 구시가지와 영화제로 유명하다.',
+        '발렌시아는 마드리드·바르셀로나와 함께 스페인 3대 도시이자 쌀 요리 빠에야의 본고장. 1957년 대홍수 뒤 투리아 강을 터널로 돌려 그 자리에 강 공원(구강)이 생겼다.'
+      ],
+      spots:[
+        {name:'몬세라트 수도원', en:'Montserrat Abbey', vis:'내부', vc:'in',
+          d:'최고봉 1,236m 톱니산 중턱(해발 약 720m)에 자리한 수도원. 절벽 틈에 아치처럼 걸린 건물과 산 아래로 펼쳐지는 카탈루냐 평원이 압권이고, 검은 성모상(내부 관람은 제외)으로 순례객이 이어진다.',
+          tip:'선택관광 몬세라트 케이블카/산악열차 €50 — 전용버스 구간과 겹치는지 현장에서 먼저 확인. 꼭대기는 바람이 강해 체감 영하권, 구스다운·장갑 필수.'},
+        {name:'시체스', en:'Sitges', vis:'해변·구시가지', vc:'free',
+          d:'흰 벽 골목이 이어지는 해안 구시가지와 산세바스티안 해변. 17세기 산 바르톨로메와 산타 테클라 교회가 언덕 위에서 바다를 내려다본다.',
+          tip:'12월 해변은 산책하기 좋지만 바닷바람이 차다 — 모자·방풍 아우터.'},
+        {name:'발렌시아 시청 광장', en:'Plaza del Ayuntamiento', vis:'연말 행사', vc:'free',
+          d:'발렌시아의 중심 광장. 연말 시즌에는 아이스링크·회전목마·미니기차(11/27~1/6)가 설치되고, 시청 크리스탈 홀의 성탄 벨렌(Municipal Belén, 12/1~1/3)이 열린다.',
+          tip:'일정은 발렌시아 이동·저녁 식사 중심 — 시간이 되면 잠깐 들러볼 만하다. 12/28은 스페인 만우절(Día de los Santos Inocentes, 공휴일 아님).'}
+      ],
+      tips:[
+        {k:'날씨', v:'몬세라트·시체스 3~12°C(해발 1,200m 체감 영하권) · 발렌시아 6~16°C(포근)', wx:true},
+        {k:'이동', v:'바르셀→몬세 1h · 몬세→시체스 1h · 시체스→발렌 3.5h'},
+        {k:'입장', v:'몬세라트 수도원 내부(검은 성모상 내부 제외) / 시체스 해변·구시가지 산책'},
+        {k:'식사', v:'조 호텔식 · 중 현지식 · 석 중국식'}
+      ] },
+
+    { day:4, md:'12/29', dow:'화', chip:'Day 4 그라나다', region:'그라나다',
+      summary:'이슬람 800년의 마지막 왕국이 남긴 붉은 궁전, 알함브라의 도시',
+      ety:[{n:'Granada · 그라나다', t:'스페인어로 <b>석류</b>를 뜻하며 석류 문장(열매)이 도시 휘장이 됐다. 아랍어 「가르나타」·라틴어 「그라나툼(Granatum)」에서 왔다는 유래설도 함께 전한다.'}],
+      hist:[
+        '13~15세기 나스르 왕조 그라나다 토후국의 수도 — 1492년 레콩키스타로 스페인 마지막 이슬람 왕국이 막을 내렸다.',
+        '알함브라(아랍어 「붉은 성」)와 헤네랄리페, 알바이신 지구가 함께 1984년 유네스코 세계유산에 올랐다.',
+        '정복 뒤 카를로스 5세가 르네상스 양식의 궁전을 알함브라 옆에 세워 이슬람·기독교 건축이 한자리에 공존한다.'
+      ],
+      spots:[
+        {name:'알함브라 궁전', en:'Alhambra', vis:'내부', vc:'in',
+          d:'코마레스 궁전의 사자 중정과 아라베스크 벽면, 물과 빛을 축으로 설계된 나스르 왕조의 궁전. 옆에 선 카를로스 5세 궁전은 원형 중정이 인상적인 르네상스 건축이다.',
+          tip:'시간 지정 입장권 — 여권 지참 권장. 내부 동선이 길어 편한 신발(《호카 본디 9 와이드》)이 필수.'},
+        {name:'헤네랄리페 정원', en:'Generalife', vis:'내부', vc:'in',
+          d:'"건축가의 정원"이라는 아랍어 이름 그대로, 왕들이 여름을 보낸 별궁과 물의 계단·사이프러스 가로수 정원. 알함브라 너머 언덕에서 궁전 전경이 내려다보인다.',
+          tip:'그늘이 적어 겨울 햇살은 따뜻하지만 바람이 불면 춥다 — 목도리·장갑.'},
+        {name:'알바이신 지구 · 산니콜라스 전망대', en:'Albaicín · Mirador San Nicolás', vis:'조망·연장투어', vc:'free',
+          d:'흰 벽과 붉은 기와가 언덕을 채운 옛 무어인 지구. 산니콜라스 전망대에서 바라보는 해 질 녘 알함브라는 그라나다 여행의 하이라이트로 꼽힌다.',
+          tip:'그라나다 연장투어 €60(저녁 1h30, 알바이신·산니콜라스·바) 강력 추천 — 현지 바 방문이 포함돼 자녀 동반 여부를 첫날 가이드에게 확인.'}
+      ],
+      tips:[
+        {k:'날씨', v:'0~13°C · 아침·밤 0도 전후로 급강하 — 목도리·장갑·보온 이너', wx:true},
+        {k:'이동', v:'발렌시아→그라나다 전용버스 약 4시간 30분'},
+        {k:'입장', v:'알함브라 내부(카를로스 5세 궁전 등) · 헤네랄리페 정원 · 알바이신 조망'},
+        {k:'식사', v:'조 호텔식 · 중 현지식 · 석 현지식'}
+      ] },
+
+    { day:5, md:'12/30', dow:'수', chip:'Day 5 론다·세비야', region:'론다 · 세비야',
+      summary:'절벽 위 다리 도시 론다를 지나, 플라멩코와 대성당의 도시 세비야로',
+      ety:[
+        {n:'Ronda · 론다', t:'켈트·로마 시대 이름 <b>Arunda</b>에서 유래 — "높은 곳" 또는 "둘러싸인 요새"를 뜻한다.'},
+        {n:'Sevilla · 세비야', t:'페니키아어 <b>Spal</b>(평지) → 로마 <b>Hispalis</b> → 아랍 <b>Ishbiliya</b> → Sevilla 순으로 변해 왔다.'}
+      ],
+      hist:[
+        '론다는 해발 약 740m 절벽 위에 세워진 도시 — 과달레빈 협곡(엘 타호)이 도시를 두 동강 낸다.',
+        '세비야는 안달루시아 최대 도시. 12세기 알모하드 시대의 미나레트(히랄다 탑) 위에 르네상스 종탑을 올린 대성당이 도심의 중심이다.',
+        '1929년 이베로아메리카 박람회를 위해 만든 스페인 광장은 반원형 운하와 지역별 타일 벤치로 유명하다.'
+      ],
+      spots:[
+        {name:'엘 타호 협곡 · 누에보 다리', en:'El Tajo · Puente Nuevo', vis:'외관·조망', vc:'out',
+          d:'깊이 약 120m의 협곡을 가로지르는 돌다리(1751~1793). 헤밍웨이 《누구를 위하여 종은 울리나》에도 등장하는 론다의 상징으로, 다리 위에서 협곡과 절벽 마을이 한눈에 들어온다.',
+          tip:'절벽 가장자리 바람이 강하다 — 방풍 아우터, 사진은 다리 양쪽 전망대에서.'},
+        {name:'론다 투우장', en:'Plaza de Toros de Ronda', vis:'외관', vc:'out',
+          d:'1785년 완공된 스페인에서 가장 오래된 투우장 가운데 한 곳. 18세기 투우사 페드로 로메로의 무대였고, 일정은 외관 관람이다.',
+          tip:'내부 관람 없이 외관 위주 — 광장 앞에서 기념사진.'},
+        {name:'세비야 대성당 · 히랄다 탑', en:'Catedral de Sevilla · La Giralda', vis:'내부', vc:'in',
+          d:'15세기 고딕 대성당으로 기독교 성당 중 세계 최대 규모(면적 기준). 약 104m 히랄다 탑은 12세기 알모하드 미나레트 위에 종탑을 올린 구조로, 경사로를 따라 올라 세비야 전경을 내려다본다.',
+          tip:'히랄다 탑은 보수 시 대체될 수 있음 — 일정표 확인. 대성당 내부는 조명이 어둡다.'},
+        {name:'스페인 광장 · 마리아 루이사 공원', en:'Plaza de España · Parque de María Luisa', vis:'산책', vc:'free',
+          d:'반원형 건물과 운하·다리, 지역별 타일 벤치가 이어지는 광장. 옆 마리아 루이사 공원은 도심 속 큰 녹지다.',
+          tip:'일정 중 가장 따뜻한 하루(6~17°C) — 낮 산책은 겉옷을 벗고 활동하기 좋다.'},
+        {name:'황금의 탑', en:'Torre del Oro', vis:'외관', vc:'out',
+          d:'13세기 알모하드 왕조가 과달키비르 강을 감시하려 세운 12각형 탑. 금빛 타일이 빛을 반사했다는 이름이다.',
+          tip:'강변 산책로에서 외관 관람 — 일몰 때 물에 비친 모습이 예쁘다.'}
+      ],
+      tips:[
+        {k:'날씨', v:'6~17°C · 일정 중 가장 따뜻, 론다 협곡은 바람이 강해 방풍 유의', wx:true},
+        {k:'이동', v:'그라나다→론다 1.5h · 론다→세비야 2h'},
+        {k:'휴관·옵션', v:'플라멩코 공연 €80(조건부 추천, 저녁 1h30) · 마차투어 €60/인은 비추천 — 현장 마차 1대 €45'},
+        {k:'식사', v:'조 호텔식 · 중 한식 · 석 중국식'}
+      ] },
+
+    { day:6, md:'12/31', dow:'목', chip:'Day 6 리스본·호카곶·파티마', region:'리스본 · 카보다로카 · 파티마',
+      summary:'대항해시대의 항구 리스본, 유라시아 최서단 호카곶, 성모 발현의 성지 파티마',
+      ety:[
+        {n:'Lisboa · 리스본', t:'페니키아어 <b>Allis Ubbo</b> — "안전한(잔잔한) 항구"에서 왔다는 설과, 오디세우스가 세웠다는 전설의 <b>Olisipo</b> 유래설이 함께 전한다.'},
+        {n:'Cabo da Roca · 카보다로카', t:'포르투갈어로 <b>Cabo(곶) + Roca(바위)</b> — "바위 곶"이라는 뜻 그대로다.'},
+        {n:'Fátima · 파티마', t:'이슬람 시대 공주·무어인 지배자의 딸 이름 <b>Fátima</b>에서 왔다. 그 공주가 개종했다는 전설이 지명에 남아 있다.'}
+      ],
+      hist:[
+        '리스본은 15~16세기 대항해시대의 출발 항구 — 벨렘 지구의 제로니모스 수도원(1501~1601)과 벨렘 탑(1514~1520)이 그 시대의 기념물이다.',
+        '카보다로카는 유라시아 대륙의 최서단 — 절벽 위 좌표 표지와 등대가 서 있고, 시인 카몽스가 "땅이 끝나고 바다가 시작되는 곳"이라 노래한 곳이다.',
+        '파티마는 1917년 세 목동이 성모 발현을 목격했다는 전설로 순례지가 됐다 — 1953년 로사리오 대성당, 2007년 삼위일체 성당이 세워졌다.'
+      ],
+      spots:[
+        {name:'제로니모스 수도원', en:'Mosteiro dos Jerónimos', vis:'외관·지구', vc:'out',
+          d:'1498년 인도 항로 개척을 기념해 세운 마누엘 양식의 걸작. 바스코 다 가마의 묘가 있고 1983년 유네스코 세계유산에 올랐다.',
+          tip:'12/31 새해 전야 — 개장 시간이 짧을 수 있어 외관·주변 산책 위주로 움직인다.'},
+        {name:'벨렘 탑', en:'Torre de Belém', vis:'외관', vc:'out',
+          d:'1514~1520년 테주 강 어귀에 세운 요새 겸 등대. 대항해 시대 배를 배웅하던 리스본의 상징이다.',
+          tip:'외관 관람 — 강변에서 사진, 새해 전야라 주변 혼잡.'},
+        {name:'파스테이스 드 벨렝', en:'Pastéis de Belém', vis:'자유', vc:'free',
+          d:'1837년 수도원 레시피로 시작한 에그타르트 원조 가게. 피지 않은 겉과 부드러운 커스터드가 기준이 되는 맛이다.',
+          tip:'12/31은 평소 21시보다 이른 19:00 조기 마감 — 포장 줄과 홀 줄이 다르니 확인.'},
+        {name:'로시우 광장', en:'Praça do Rossio', vis:'자유', vc:'free',
+          d:'리스본의 중앙 광장. 19세기 신고전주의 건물과 물결무늬 포르투갈 석재 바닥이 펼쳐지고 카페·상점이 이어진다.',
+          tip:'소매치기 주의 — 가방은 앞으로. 툭툭투어 미참여 시 시내 자유시간 약 50분.'},
+        {name:'카보다로카', en:'Cabo da Roca', vis:'절벽 조망', vc:'free',
+          d:'유라시아 최서단의 절벽. 약 140m 높이 바위 절벽 위 좌표 표지판과 등대에서 대서양이 끝없이 펼쳐진다.',
+          tip:'바닷바람이 매우 강함 — 후드·모자, 사진은 잠깐씩.'},
+        {name:'파티마 대성당 · 삼위일체 성당', en:'Santuário de Fátima', vis:'자유관람·외관', vc:'in',
+          d:'코바 다 이리아 광장을 사이에 두고 마주 선 로사리오 대성당(1953)과 삼위일체 성당(2007). 성모 발현 성지로 매년 수백만 순례객이 찾는다.',
+          tip:'대성당은 자유관람, 삼위일체 성당은 외관. 3~13°C로 리스본보다 4~5도 낮고 겨울비가 잦아 접이식 우산 필수 — 석식은 파티마 호텔식.'}
+      ],
+      tips:[
+        {k:'날씨', v:'리스본·카보다로카 8~15°C(대서양 바닷바람 매우 강함) · 파티마 3~13°C(겨울비 잦음)', wx:true},
+        {k:'이동', v:'세비야→리스본 4.5h · 리스본→호카곶 1h · 호카곶→파티마 1.5h'},
+        {k:'휴관', v:'파스테이스 드 벨렝 19:00 조기 마감 · 12/31 새해 전야로 일부 일찍 닫음'},
+        {k:'자유시간', v:'툭툭투어 €60 미참여 시 리스본 시내 약 50분'}
+      ] },
+
+    { day:7, md:'01/01', dow:'금', chip:'Day 7 톨레도·마드리드', region:'톨레도 · 마드리드',
+      summary:'중세 스페인의 옛 수도 톨레도를 지나, 신정의 조용한 수도 마드리드로',
+      ety:[
+        {n:'Toledo · 톨레도', t:'로마 시대 이름 <b>Toletum</b> — "높이 솟은 곳" 또는 "요새"를 뜻한다. 강으로 둘러싸인 언덕 지형 그대로의 이름이다.'},
+        {n:'Madrid · 마드리드', t:'아랍어 <b>Mayrit</b> — "물이 풍부한 곳·수원의 땅"에서 유래한다. 9세기 무어인이 세운 요새 도시가 기원이다.'}
+      ],
+      hist:[
+        '톨레도는 서고트 왕국과 카스티야의 옛 수도 — 8~15세기 기독교·이슬람·유대 세 문화가 함께 살았고, 1986년 옛 시가지 전체가 유네스코 세계유산에 올랐다.',
+        '엘 그레코가 살았던 도시로, 산토 토메 교회에는 그의 《오르가스 백작의 매장》이 있다(1/1 휴관으로 외관 관람).',
+        '마드리드는 1561년 펠리페 2세가 수도를 옮긴 뒤 스페인의 중심이 됐다 — 마요르 광장·솔 광장이 옛 시내의 중심이다.'
+      ],
+      spots:[
+        {name:'톨레도 대성당', en:'Catedral de Toledo', vis:'외관(1/1 휴관)', vc:'out',
+          d:'13~16세기에 세운 고딕 대성당. 스페인 가톨릭의 총본산격으로, 프랑스 고딕과 스페인 무데하르 장식이 섞인 웅장한 외관이 압도적이다.',
+          tip:'신정 휴관으로 내부 대신 외관 — 광장 건너편에서 전체 모습을 담는 것이 좋다.'},
+        {name:'산토 토메 교회', en:'Iglesia de Santo Tomé', vis:'외관(1/1 휴관)', vc:'out',
+          d:'14세기 무데하르 양식 탑과 벽돌 종탑. 엘 그레코의 대표작 《오르가스 백작의 매장》이 걸린 곳이지만 신정에는 문을 닫는다.',
+          tip:'외관 관람 — 톨레도 미니열차 €40(조건부)를 타면 전망대 조망이 더해진다.'},
+        {name:'마요르 광장', en:'Plaza Mayor', vis:'산책', vc:'free',
+          d:'17세기 필리페 3세 때 완성된 사각형 광장. 수백 개 발코니가 둘러싸고 한가운데 필리페 3세 기마상이 서 있다.',
+          tip:'1/1 신정에는 대부분 상점이 휴무 — 광장과 건물 외관을 중심으로.'},
+        {name:'솔 광장', en:'Puerta del Sol', vis:'산책', vc:'free',
+          d:'스페인 도로 원점(0km) 표지가 있는 광장. 마드리드 시 문장인 「곰과 딸기나무」 동상과 옛 시계탑이 서 있다.',
+          tip:'소매치기 주의 구역 — 가방은 앞으로. 1/1 새해 첫날의 분위기를 느낄 수 있다.'},
+        {name:'프라도 미술관', en:'Museo del Prado', vis:'외관(1/1 휴관)', vc:'out',
+          d:'1819년 개관한 스페인 대표 미술관. 벨라스케스 《시녀들》, 고야의 검은 그림과 《전쟁의 참화》가 있지만 신정에는 휴관이다.',
+          tip:'휴관으로 외관 관람 — 입구 앞 고야 동상과 건물 정면 사진.'}
+      ],
+      tips:[
+        {k:'날씨', v:'1~11°C · 내륙 고원, 일정 중 가장 추운 구간 — 보온 이너·목도리', wx:true},
+        {k:'휴관', v:'1/1 신정 — 프라도 미술관·톨레도 대성당·산토 토메 교회 모두 외관 관람, 상점 대부분 휴무'},
+        {k:'이동', v:'파티마→톨레도 5h · 톨레도→마드리드 1h'},
+        {k:'식사', v:'조 호텔식 · 중 현지식 · 석 한식'}
+      ] }
+  ];
+
   var INIT = {
     title: '스페인·포르투갈 9일',
     start: '2026-12-26',
@@ -1173,7 +1426,7 @@
   var S = load();
   var E = loadEuro();
   var phase = null;
-  var ui = { sel: null, viewAll: false, hideDone: false, editMode: false, tab: 'schedule', openDays: {} };
+  var ui = { sel: null, viewAll: false, hideDone: false, editMode: false, tab: 'schedule', openDays: {}, introFilter: 'all' };
 
   var CLOTH_NOTE = '터틀넥 3벌·일반 니트 2벌을 번갈아 입고, 안에 입는 긴팔과 발열 언더셔츠를 바꿔 입어요.';
   var CLOTH_NEW = [
@@ -1801,8 +2054,64 @@
     else hint.textContent = '여행 완료 · 8박 9일 일정을 다시 볼 수 있어요.';
   }
 
+  /* ── 소개 탭 렌더 ── */
+  function introChipsHtml(){
+    var h = '<button type="button" class="ichip on" data-act="intro-filter" data-day="all" aria-pressed="true">전체</button>';
+    for (var i = 0; i < INTRO_DATA.length; i++) {
+      var d = INTRO_DATA[i];
+      h += '<button type="button" class="ichip" data-act="intro-filter" data-day="' + d.day + '" aria-pressed="false">' + esc(d.chip) + '</button>';
+    }
+    return h;
+  }
+  function introCardHtml(d){
+    var h = '<article class="intro-card" data-day="' + d.day + '">';
+    h += '<div class="ic-top"><span class="ic-day">Day ' + d.day + '</span><span class="ic-date">' + esc(d.md) + '(' + esc(d.dow) + ')</span><span class="ic-region">' + esc(d.region) + '</span></div>';
+    h += '<p class="ic-summary">' + d.summary + '</p>';
+    h += '<div class="ic-sec"><h4 class="ic-h"><span class="ety-badge">📜 지역 유래</span></h4><div class="ety">';
+    for (var e = 0; e < d.ety.length; e++) {
+      h += '<div class="ety-row"><b>' + d.ety[e].n + '</b><span>' + d.ety[e].t + '</span></div>';
+    }
+    h += '</div></div>';
+    h += '<div class="ic-sec"><h4 class="ic-h">🏛️ 역사·문화 배경</h4><ul class="ic-hist">';
+    for (var i = 0; i < d.hist.length; i++) h += '<li>' + d.hist[i] + '</li>';
+    h += '</ul></div>';
+    h += '<div class="ic-sec"><h4 class="ic-h">📍 주요 관광지 <small class="ic-cnt">' + d.spots.length + '곳</small></h4>';
+    for (var s = 0; s < d.spots.length; s++) {
+      var sp = d.spots[s];
+      h += '<div class="ispot"><div class="ispot-top"><b>' + sp.name + (sp.en ? '<span class="ispot-en">' + sp.en + '</span>' : '') + '</b><span class="ivis ' + sp.vc + '">' + sp.vis + '</span></div>';
+      h += '<p class="ispot-d">' + sp.d + '</p>';
+      if (sp.tip) h += '<p class="ispot-t"><b>꿀팁</b>' + sp.tip + '</p>';
+      h += '</div>';
+    }
+    h += '</div>';
+    h += '<div class="itips">';
+    for (var t = 0; t < d.tips.length; t++) {
+      var tp = d.tips[t];
+      h += '<div class="itip' + (tp.wx ? ' wx' : '') + '"><b>' + tp.k + '</b><span>' + tp.v + '</span></div>';
+    }
+    h += '</div></article>';
+    return h;
+  }
+  function renderIntro(){
+    var host = document.getElementById('introList');
+    if (!host) return;
+    var f = ui.introFilter || 'all';
+    var chips = document.querySelectorAll('#introChips [data-act="intro-filter"]');
+    for (var c = 0; c < chips.length; c++) {
+      var on = chips[c].getAttribute('data-day') === String(f);
+      chips[c].classList.toggle('on', on);
+      chips[c].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var html = '';
+    for (var i = 0; i < INTRO_DATA.length; i++) {
+      if (f !== 'all' && String(INTRO_DATA[i].day) !== String(f)) continue;
+      html += introCardHtml(INTRO_DATA[i]);
+    }
+    host.innerHTML = html;
+  }
+
   /* ── 탭 ── */
-  var TAB_NAMES = ['schedule','maps','packing','guide'];
+  var TAB_NAMES = ['schedule','maps','packing','guide','intro'];
   function switchTab(name, opts){
     if (TAB_NAMES.indexOf(name) < 0) name = 'schedule';
     ui.tab = name;
@@ -1818,6 +2127,7 @@
     }
     if (!opts || !opts.keepScroll) { try { window.scrollTo(0, 0); } catch (e) {} }
     if (name === 'packing') render();
+    if (name === 'intro') renderIntro();
   }
 
   /* ── actions ── */
@@ -1826,6 +2136,7 @@
     var f, g, idx, tmp;
 
     if (act === 'tab') { switchTab(el.getAttribute('data-tab')); return; }
+    if (act === 'intro-filter') { ui.introFilter = el.getAttribute('data-day') || 'all'; renderIntro(); return; }
     if (act === 'day-toggle') {
       var dayEl = el.closest ? el.closest('.day') : null;
       if (!dayEl) return;
@@ -1998,6 +2309,10 @@
   if (phase.kind === 'before') ui.openDays[1] = true;
   else if (phase.kind === 'during') ui.openDays[phase.activeDay] = true;
 
+  var introChipsEl = document.getElementById('introChips');
+  if (introChipsEl) introChipsEl.innerHTML = introChipsHtml();
+  renderIntro();
+
   var qtab = getParam('tab');
   switchTab(TAB_NAMES.indexOf(qtab) >= 0 ? qtab : 'schedule', { keepScroll: true });
   render();
@@ -2017,7 +2332,7 @@
 
   window.__packing = { get S(){ return S; }, stats: stats, save: save };
   window.__spain = {
-    version: '2026-12-24-all-in-one-hotel',
+    version: '2026-12-28-intro-tab',
     DATA_ASOF: DATA_ASOF,
     ROUTE_URL: ROUTE_URL,
     get phase(){ return phase; },
@@ -2026,6 +2341,8 @@
     switchTab: switchTab,
     get tab(){ return ui.tab; },
     get openDays(){ return ui.openDays; },
+    get introFilter(){ return ui.introFilter; },
+    intro: INTRO_DATA,
     get euro(){ return E; },
     euroStats: euroStats,
     schedule: SCHEDULE
