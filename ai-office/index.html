@@ -493,7 +493,8 @@ a.brow:focus-visible{outline:2px solid var(--em); outline-offset:-2px}
 .iwrap p{margin:4px 0 0; font-size:11px; line-height:1.55; color:#8FA5B2; word-break:keep-all}
 .numline{list-style:none; margin:6px 0 0; padding:0}
 .numline li{position:relative; padding:5px 0 0 16px; font-size:11px; line-height:1.5; color:#93A9B6; word-break:keep-all}
-.numline li b{position:absolute; left:0; top:5px; font-family:var(--mono); font-size:9.5px; color:var(--em)}
+.numline li b{color:var(--ink); font-weight:600}
+.numline li > b:first-child{position:absolute; left:0; top:5px; font-family:var(--mono); font-size:9.5px; color:var(--em)}
 .morelist{margin-top:2px}
 .morelist summary{list-style:none; font-size:10.2px; color:var(--dim); cursor:pointer; display:inline-flex; gap:4px; align-items:center}
 .morelist summary::-webkit-details-marker{display:none}
@@ -1501,9 +1502,21 @@ function growthIdeasHTML(){
 
 function kidHTML(){
   var h = [];
-  h.push('<div class="khead" id="sec-kid"><h3>🎒 중1 자녀 트렌드 · 부모 리포트</h3><span class="kb">2026.12.28 기준 (12/26 정기 + 12/28 점검)</span><span class="rule"></span></div>');
+  h.push('<div class="khead" id="sec-kid"><h3>🎒 중1 자녀 트렌드 · 부모 리포트</h3><span class="kb">2026.12.29 기준 (12/29 변경 + 12/26·28 정리)</span><span class="rule"></span></div>');
   h.push('<p class="ideahint">중1(2027 예비 중2)이 지금 어느 지점에 있는지를 공개 조사·발표로만 정리했습니다. 아이가 아니라 시기를 보는 용도입니다 — 이름·학교·계정은 담지 않습니다.</p>');
-  // ① 공식 발표 · 제도
+  // ⓪ 12/29 변경사항
+  h.push('<div class="iwrap">');
+  h.push('<div class="wh"><b>12/29 변경사항 · 서울시교육청</b><span>중기발전계획 12/29 · 신년 인터뷰 12/29 07:10</span></div>');
+  h.push('<h4>‘대학별 권장 이수 과목 최소화·폐지’ 제안 · 서·논술형 35% 이상 · ‘채움AI’ 희망 중·고 모두 개방</h4>');
+  h.push('<p>서울시교육청이 12/29 ‘서울교육 중기발전계획’으로 대학에 권장 이수 과목 최소화·폐지를 제안했고, 같은 날 공개된 서울교육감 신년 서면 인터뷰(12/26 인터뷰 · 연합뉴스 12/29 07:10)에서 2027학년도 서·논술형 평가 비중과 ‘채움AI’ 개방 시점이 구체화됐습니다.</p>');
+  h.push('<ul class="numline">');
+  h.push('<li><b>01</b><b>대학별 권장 이수 과목 최소화·폐지 제안</b>(뉴시스·파이낸셜뉴스 12/29) — 서울시교육청이 중기발전계획에서 교육부·대학에 권장 이수 과목 최소화·폐지, 대학별 평가 기준 사전 공개, 지역·학교별 과목 개설 여건을 고려한 대입 평가 원칙을 요구. 권장 이수 과목이 사실상 필수처럼 받아들여져 과목 선택 부담·학교 간 격차가 커진다는 판단입니다. <b>2027년부터</b> 서울진로진학정보센터·학교 학업 설계 상담으로 전형 반영 과목·평가 기준을 안내하고, 학교에서 개설하기 어려운 과목은 공동교육과정·서울온라인학교로 수강을 지원합니다</li>');
+  h.push('<li><b>02</b><b>서·논술형 학기 성적 35% 이상 · 채움AI 전 중·고 개방</b>(연합뉴스 신년 인터뷰 12/29) — <b>2027학년도에는 학기 단위 성적의 서·논술형 평가를 35% 이상</b>, 2030학년도 이후 50% 이상으로 높입니다. 사고 깊이를 5단계로 보는 ‘한국형 사고 깊이 평가 체계(K-DOT)’를 활용하고 2032년까지 전 교원 연수를 지원합니다. AI 서·논술형 평가지원시스템 <b>‘채움AI’는 2027년 3월부터 희망하는 모든 중·고등학교</b>가 쓸 수 있습니다 — 교사가 문항·채점 기준표를 만들면 AI가 초벌 채점과 근거를 제시하고, 교사가 검토·수정해 점수를 확정합니다. 진로·융합선택 과목부터 절대평가 전환·장기적으로 성취평가제 일원화, 2033학년도 수능·내신 절대평가 전환·2040학년도 수능 폐지 구상은 여전히 유효하다고 밝혔습니다</li>');
+  h.push('<li><b>03</b><b>(참고) 엠베스트 2027학년도 중등 학습 전략 설명회</b>(중앙일보 12/28) — 1/16(토) 오후 2시 부산 벡스코 · 1/17(일) 오후 2시 대전 충남대 · <b>서울 1/23(토) 오후 1시 30분 진선여고 회당기념관</b>, 공식 홈페이지 사전 신청 중. 2028학년도 대입 개편 핵심·과목별 내신 전략 강연</li>');
+  h.push('</ul>');
+  h.push('<p class="axck"><b>부모 체크</b>2027년 3월은 중2 첫 학기입니다 — 서울 학교는 그 학기부터 서·논술형 35%와 ‘채움AI’가 함께 들어오므로, 2월 평가계획에서 서·논술형 비중·채점 기준을 확인하고 평소 서술형 답안을 근거와 함께 써 보는 연습이 예비 훈련이 됩니다. 권장 이수 과목 최소화·폐지는 교육부·대학의 응답이 필요한 제안 단계입니다.</p>');
+  h.push('</div>');
+  // ① 공식 발표 · 제도 (12/28)
   h.push('<div class="iwrap">');
   h.push('<div class="wh"><b>공식 발표 · 제도</b><span>국교위 12/28 · 서울시교육청 12/28(보고회 12/29)</span></div>');
   h.push('<h4>국교위 10년 계획 시안 — 초3부터 생기부에 성취 서술 · 서울은 ‘채움AI’ 서·논술형 평가 전면</h4>');
@@ -1561,7 +1574,7 @@ function kidHTML(){
   h.push('<li><b>03</b>진로·기록 — ‘2026년에 두고 갈 것들·비전보드 vs 현실’로 온 가족 연말 회고 한 장을 만들고, 아이가 2027년 소원 한 줄(‘~하겠어’)을 말로 꺼내게 하기</li>');
   h.push('</ul>');
   h.push('</div>');
-  h.push('<p class="ifoot">출처 · 국가교육위원회·서울시교육청(12/28, 뉴스핌·파이낸셜뉴스·머니투데이 12/28)·교육부(12/21·24)·서울시의회(12/23)·대학내일20대연구소(12/23)·동아일보·헤럴드경제·한국경제(12/24)·성북강북교육지원청·창원교육지원청(12/24~25)·유튜버월드(12/24)·Fast Company(12/22)·인스타공백·짤스토리·용데브(12/25). 실명·학교명 없이 공개 자료만 담았습니다.</p>');
+  h.push('<p class="ifoot">출처 · 서울시교육청 중기발전계획(뉴시스·파이낸셜뉴스 12/29)·연합뉴스 신년인터뷰(12/29)·중앙일보(12/28)·국가교육위원회·서울시교육청(12/28, 뉴스핌·파이낸셜뉴스·머니투데이 12/28)·교육부(12/21·24)·서울시의회(12/23)·대학내일20대연구소(12/23)·동아일보·헤럴드경제·한국경제(12/24)·성북강북교육지원청·창원교육지원청(12/24~25)·유튜버월드(12/24)·Fast Company(12/22)·인스타공백·짤스토리·용데브(12/25). 실명·학교명 없이 공개 자료만 담았습니다.</p>');
   return h.join("");
 }
 
