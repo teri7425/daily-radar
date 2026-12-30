@@ -1,4 +1,4 @@
-/* App Council — 보유 앱 인벤토리 (2026-12-26 기준 41종)
+/* App Council — 보유 앱 인벤토리 (2026-12-30 기준 42종)
    repo: teri7425/daily-radar (Family Desk만 별도 family 저장소, Portfolio Desk는 피클 비공개 미니앱)
    모두 단일 HTML, 390px 모바일 PWA (일부는 Firebase 실시간 동기화)
    url   = 실제 라이브 주소( https://teri7425.github.io/daily-radar/... )
@@ -38,6 +38,9 @@ window.AC_APPS = [
   { name: 'Audit & Work Desk', path: '/audit-work-desk/', url: 'https://teri7425.github.io/daily-radar/audit-work-desk/', domain: '투자·시장', auto: '없음 (연동형)',
     role: '5인 감사 위원회에 투두 안건 연동·보고 도표·규정/약관 개정 비교를 붙인 업무 통합 데스크(규제동향·리스크 매트릭스·우선순위 표).',
     tags: ['감사', '규제', '투두연동', '리포트', '규정비교', '통합'] },
+  { name: '감사 법규·제재 레이다', path: '피클 비공개 미니앱', url: '', private: true, domain: '투자·시장', auto: '없음 (공개 자료 38건 내장)',
+    role: '여전업(오토할부·리스·신용대출·주담대·모집인)을 1순위로 검색하고 사례가 적으면 전 금융권으로 자동 확장해, 법령 8·제재 24·판례 6건(총 38건, 기준일 2026-12-28)에서 ① 감사 방향 ② 주요 리스크 ③ 타사 지적사례 ④ 점검 체크리스트 ⑤ 요청 증적자료의 5단 감사 패키지로 조립한다. 피클 비공개 미니앱이라 공개 링크가 없다.',
+    tags: ['내부감사', '법령·제재', '여전업', '감사패키지', '비공개'] },
 
   /* ---- 생활·관리 ---- */
   { name: 'Daily Radar Hub', path: '/apps/', url: 'https://teri7425.github.io/daily-radar/apps/', domain: '생활·관리', auto: '없음 (정적 런처)',
