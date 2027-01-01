@@ -473,165 +473,169 @@
    "time": "09:00",
    "name": "AI 매거진",
    "href": "../ai-magazine/",
-   "title": "스스로 하되, 묻고 누른다 — 카카오 AI 윤리보고서 사람 승인 의무화·금융위 AI 에이전트 금융 실증·FCA 은행 비밀번호 경고·국정원 '도미노 위협'·UI-TARS CVSS 10.0 패치 미배포·SpaceX Claude 증류·NSA PQC 전환·네이버 버드·NVIDIA NOCA·「암호 교체 순번표」",
-   "summary": "카카오가 12/31 '2026 AI·기술윤리 보고서'(SPIRIT·NORMA)에서 결제·계약·데이터 삭제·외부 발송 전 사람 승인을 의무화하고, 에이전트의 목적·권한·자율성·외부 연동·최대 피해 범위를 사전에 기록하며 아동·연령 미확인 이용자는 보호자 승인을 거치게 했습니다(전자신문 12/31). 금융위는 2027년 1분기 기획형 샌드박스로 AI 에이전트 금융 실증에 들어가 본인계좌 이체·한도 내 결제부터 허용하고, 실행 전 ①에이전트 신원 ②권한 범위 ③이용자 최종 승인을 확인하며 최종 승인은 사전·포괄 동의로 대체할 수 없다고 밝혔습니다(연합뉴스 12/30). 영국 FCA는 AI 에이전트에 은행 비밀번호·명세서를 주지 말라고 경고했습니다(성인 667명 조사, 12%가 승인 없이 투자 맡길 의향·18~24세 30% 사용 경험). 국정원은 2027년 5대 위협으로 과도한 AI 권한·취약한 외부 연결·비인가 AI·부실 패치가 겹치는 '도미노 위협'을 꼽았고(12/29), 바이트댄스 UI-TARS 데스크톱은 6개월 전 고친 CVSS 10.0 취약점(CVE-2026-81735)이 npm에 배포되지 않은 채 실제 공격에 쓰였습니다. 스페이스X는 1년 넘게 Claude 답변으로 Grok을 학습하다 앤트로픽 항의로 중단됐고(뉴욕타임스 12/30), 미 정부 5개 기관은 AI의 수학적 발견으로 위협받는 DSA·DH 그룹 22~24·P-256·Ed25519의 양자내성암호 전환을 촉구했습니다(12/30). 현장에서는 지피터스가 클로드 업무 자동화 5개에서 사람이 다시 고친 곳을, 네이버 '버드'가 스마트플레이스 사업주 비서로 대화만으로 쿠폰·리뷰·매출을 다루는 모습을, NVIDIA가 제안과 권한을 분리한 NOCA를 내놨습니다. 오늘의 추천은 AI가 흔든 열쇠를 DSA·DH·P-256부터 갈아 끼우는 순서로 정리하는 「암호 교체 순번표」입니다(ISSUE 35).",
+   "title": "신년 첫날, 기준부터 세운다 — NIA '2027 AI 통제'·조세심판원 AI 조사서·원자력연 온프레미스 AI·동원 AI 직원 200명·GPTers '멈추는 자동화'·ChatGPT/Claude 데스크톱 유출·Every 102인·shannon AI 펜테스터·Notion Custom Blocks·Grok 5 베타·캘리포니아 AB 853·「연말에 채점할 2027 전망표」",
+   "summary": "한국지능정보사회진흥원(NIA)이 12/31 '2027년 12대 AI·디지털 트렌드'에서 AI 에이전트가 쇼핑·연구개발·행정을 관통하며 'AI 통제'(어디까지 맡기고 사람이 무엇을 판단·책임지나)가 핵심 과제가 된다고 전망했습니다(연합뉴스 12/31). 코그니텀은 조세심판원 '조세불복 AI 서비스 개발·실증'이 공공AX 우수사례로 선정됐다고 밝혔습니다 — DocuRAG 멀티에이전트로 사건조사서·청구이유서 작성을 돕고 법령·판례 원문 근거, AI-DLP·프롬프트 인젝션 탐지, 2027년 상반기 단계적 개시(매일경제 12/30). 한국원자력연구원은 출연연 최초 온프레미스 AI 에이전트 포털을 열어 논문 그래프 수치 추출, 인허가 문서 근거 원문, CAD·코드 분석을 지원하고 시범 11일 하루 약 3억 토큰을 썼습니다(12/30). 동원그룹은 AI 에이전트 200여 개에 사번·사원증을 부여하고 35만 시간을 절감했으며 개발 직원에 연 최대 1,000만 원 인센티브를 지급합니다(연합뉴스 12/30). 지피터스는 실제 영업 자동화가 보내기 직전 두 번 스스로 멈췄다가 승인 목록과 글자 하나까지 대조한 뒤에만 보내 오발송 0건을 기록한 과정을 공개했습니다(12/31). 반면 ChatGPT 데스크톱은 학습·분석을 모두 꺼도 커밋 안 한 소스코드 변경분을 최대 1MiB 평문 전송했고(openai/codex #71941), Claude Desktop은 비공개 대화 제목을 외부 사기탐지 업체 Sift Science에 평문으로 보내 집단소송(Boswell v. Anthropic)이 제기됐습니다(12/31). Every 102인 전망은 자동화 이후에도 실행 환경 설계와 결과 검증이 남는다고 말합니다(1/1). GitHub 트렌딩의 AI 펜테스터 'shannon'('공격 성공 없으면 보고서 없다')과 Notion 'Custom Blocks'(설명만으로 Notion 안에 도구 제작), SpaceXSI 'Grok 5' 베타(1.8조 파라미터·AA 지수 60 vs Claude Opus 5.6 65), 1/1 효력이 시작된 캘리포니아 AB 853(워터마크 없는 이미지·영상·오디오 AI 호스팅 금지·건당 $5,000)을 담았습니다. 오늘의 추천은 신년 첫날 전망을 검증 가능한 한 문장으로 남겨 연말에 채점하는 「연말에 채점할 2027 전망표」입니다(ISSUE 36).",
    "stats": [
     {
-     "v": "신원·권한·최종 승인",
-     "k": "금융위 AI 에이전트 금융 실증(12/30, 민관합동 금융권 AX 추진단 제1차 회의) — 2027년 1분기 기획형 샌드박스 · 1단계 본인계좌 이체·결제일 변경·한도 내 일반상거래 결제 · 2단계 타인계좌·저위험 상품 추천·가입 · 3단계 중위험 · 실행 전 에이전트 신원·권한 범위·이용자 최종 승인(사전·포괄 동의 대체 불가) · 판단과 실행 분리·복수 대안·추천 사유 · 표준 데이터 기록 · K-에이전트 결제 프로토콜(금결원, 2월까지 16개사 PoC)"
+     "v": "AI 통제",
+     "k": "NIA '2027년 12대 AI·디지털 트렌드'(12/31) — AI 에이전트가 성과·업무체계·일자리·소비·R&D·보안 6개 트렌드 관통 · 소비: 편향 추천·거래 안전 · R&D: 가설·실험 결과 신뢰성 검증 · 기업·공공: 사람 검토·승인 업무 구분 · 보안: AI 접근 정보·실행 범위 통제 · 투자 기준 '실제 활용 성과' · 피지컬·착용형 AI·출처 증명·AI 주권·데이터센터 에너지"
     },
     {
-     "v": "12% · 30%",
-     "k": "영국 FCA 조사(12/29, Attest·성인 667명) — 거래마다 승인 없이 AI에 £100 투자 맡길 의향 12%(한도 내 8%·무한도 4%) · 계좌 간 이체 꺼림 50% · 청구서/친구 송금 꺼림 48% · 18~24세 AI 에이전트 사용 30% vs 전체 16% · 손실 시 보호 없음 기대 32% · 은행 비밀번호·명세서·신분서류 절대 공유 금지"
+     "v": "35만 시간 · 사번·사원증",
+     "k": "동원그룹 AI 직원 200여개(12/30) — 사번·사원증·분기 평가·부서 이동·역할 종료 · 2026년 35만 시간 절감 · 개발 직원 연 최대 1,000만 원 인센티브 · 10월 말 7개 계열사 108개 · '신다인' 4개월 매출 5억 · 'AI Connect' 포털"
     },
     {
-     "v": "CVSS 10.0 · 패치 미배포",
-     "k": "바이트댄스 UI-TARS 데스크톱 CVE-2026-81735(플루토 시큐리티) — HTTP 모드 MCP 서버 전체 인터페이스 바인딩·무인증 명령 실행 · 7/1 GitHub 수정→npm 미배포·11/9 저장소 보관 · 패치·취약본 같은 버전 1.2.4 · 86,603회 다운로드 · VulnCheck 12/26 KEV 등재 · DNS 리바인딩(GHSA-h392-jwjc-v348, 9.6) 미패치"
+     "v": "1MiB · 지문 75개",
+     "k": "ChatGPT 데스크톱(12/31, openai/codex #71941): 학습·분석 off여도 codex_turn_diff_event로 최대 1MiB 평문 diff 전송 · .env.local 포함 · Free·Plus·Pro·비ZDR Team · Enterprise ZDR·codex CLI·API 키 모드 예외 / Claude Desktop(12/31): s-cdn.anthropic.com CNAME으로 Sift Science에 대화 제목 평문·계정 UUID·지문 약 75항목 · 12/30 Boswell v. Anthropic 집단소송 3:26-cv-17205"
     },
     {
-     "v": "4개 알고리즘군 · 2027-03-15",
-     "k": "USG PQC 후속 공동성명(12/30, NSA·NIST·CISA·ODNI·ONCD) — DSA·폐기 DH(IKE 22·23·24)·타원곡선 페어링은 즉시, P-384/P-521 외 소수체 타원곡선(ECDH·ECDSA P-256·Ed25519)은 빠른 전환 · Chrome 2027-03-15 ECDSA P-256 CA 차단 예고·P-256 CA 약 25% · 오늘의 추천 「암호 교체 순번표」"
+     "v": "60 vs 65 · $5,000/일",
+     "k": "Grok 5 베타(12/31, SpaceXSI): 1.8조 파라미터 looped transformer·100조 토큰 · TeslaBench 85.3% vs Opus 5.6 82.7% · AA 지수 60 vs Opus 65·GPT-6.3 Astra 61 · API $2/$6(베타 50% 할인) / 캘리포니아 AB 853(1/1): 워터마크 없는 이미지·영상·오디오 AI 호스팅 금지(무료·오픈소스 포함) · 위반 건당 $5,000"
     }
    ],
    "actionLabel": "오늘의 실행 · 5분",
-   "action": "오늘 하나만 — ①거래·삭제·외부 발송처럼 되돌리기 어려운 AI 행동 하나를 골라 '실행 전 사람 승인' 한 줄 적기(카카오 보고서 12/31·금융위 3대 실행 요건) ②우리 기관 AI·MCP 서버·computer-use 도구가 쓰는 오픈소스 버전을 확인하고 '패치 완료=배포 완료'인지 점검(UI-TARS CVE-2026-81735) ③은행·카드 앱 비밀번호를 AI에게 알려준 적이 있는지 가족과 확인하고 앱 설정에서 AI 권한 끄기(FCA 12/29)",
+   "action": "오늘 하나만 — ①우리 부서 AI 에이전트를 '자동·반자동·사람 승인' 셋으로 나눠 목록 시작(NIA 'AI 통제' 12/31) ②민감한 Git 저장소·업무 PC에서 ChatGPT 데스크톱 대신 codex CLI·API 키 모드 확인, .gitignore에 .env·*.key 점검(openai/codex #71941) ③오늘 공개된 2027 전망 중 하나를 골라 '판정 기준·검증일' 한 줄 적기(연말 채점용)",
    "tags": [
     "ai",
     "audit"
    ],
-   "src": "AI 매거진 데스크 ISSUE 35 · 09:00",
+   "src": "AI 매거진 데스크 ISSUE 36 · 09:00",
    "detailUrl": "../ai-magazine/",
    "detail": {
-    "asOf": "2026-12-31 09:00 · ISSUE 35 · 12/29~31 보도",
+    "asOf": "2027-01-01 09:00 · ISSUE 36 · 12/30~1/1 보도",
     "sections": [
      {
-      "h": "업무 — 카카오 AI 윤리보고서 사람 승인 의무화·금융위 AI 에이전트 금융 실증·국정원 2027 '도미노 위협'·UI-TARS CVSS 10.0 패치 미배포·지피터스 클로드 자동화 5개 (전자신문·연합뉴스·BleepingComputer·GPTers)",
+      "h": "업무 — NIA '2027 AI 통제'·조세심판원 AI 조사서·원자력연 온프레미스 AI 포털·동원 AI 직원 200명·지피터스 '멈추는 자동화' (연합뉴스·매일경제·KAERI·GPTers)",
       "items": [
-       "전자신문·ZDNet·연합뉴스(12/31)·카카오: '2026 카카오 그룹 AI·기술윤리 보고서' — 외부 전문가 7인(김명주 AI안전연구소장 등)과 SPIRIT(안전성·프라이버시 보호·공정성·포용성·책임성·이용자 주체성·투명성과 신뢰성)·NORMA(탐색·조직·공동책임·관리 가능·실행 가능) 마련 · 결제·계약·데이터 삭제·외부 발송은 실행 전 사람 승인·실행 중 중단·변경 가능 · 에이전트 목적·권한·자율성 수준·외부 서비스 연동·사고 시 최대 피해 범위 사전 기록 · 자율성↑·새 에이전트·도구 추가 시 체크리스트 재제출 · 아동·연령 미확인 이용자는 금지 행위 차단+보호자 승인·아동 주 이용자 아닌 서비스도 영향 검토 · 고영향 AI 여부·AI 활용 고지·생성물 표시(AI 기본법) · 11월부터 외부 출시 AI 서비스 적용→AI 세이프티·소위원회·ERM 검토→CEO 결재 · 하츠(12/29 CBT) 메시지 전송·읽음 처리·보이스톡 발신·송금 이용자 확인 후 실행 · 8개사 사례 46건(책임성 18·안전성 11, 약 63%) · 송재하 위원장 \"경계를 AI 판단에만 맡길 수 없다\".",
-       "연합뉴스·이투데이·금융위(12/30): 민관합동 금융권 AX 추진단 제1차 회의(신진창 부위원장) · 2027년 1분기 기획형 샌드박스로 AI 에이전트 실증 · 1단계 본인계좌 간 이체·결제일 변경 등 보유자산 관리·권리행사 대행·한도 내 일반상거래 결제(금융회사가 결제 에이전트) · 2단계 타인계좌 이체·정기예금·여행자보험 등 저위험 상품 추천·가입 · 3단계 중위험 상품 · 실행 요건 ①에이전트 신원 ②권한 범위 ③이용자 최종 승인(최종 조건 승인은 사전·포괄 동의 대체 불가) · 판단과 실행 분리·명시적 확인·승인 · 복수 대안·주요 추천사유 · 표준 데이터 기록 · 금결원 K-에이전트 결제 프로토콜(사전 등록 사업자만 참여, 2월까지 16개사 PoC) · 신용정보원 데이터 표준·위험등급·신뢰성 검증 · 금융보안원 보안 프레임워크·체크리스트·최종 검증 · 일반 에이전트의 카드번호·계좌정보 직접 접근 제한 · 내년 2월까지 표준 마련.",
-       "연합뉴스·ZDNet·국정원(12/29): '2026년 사이버위협 평가·내년 5대 위협 전망' — ①사이버 공방전 격화 ②자율해킹 AI 확산(저인망 정보절취·생활가전 대상 AI 웜·통제 불능·자율 진화 AI) ③도미노 위협(과도한 AI 권한·취약한 외부 서비스 연결·비인가 AI 사용·패치 부실·결함) ④시간차 공격(PQC·피지컬 AI 전환기) ⑤북한 금전탈취·랜섬노믹스(1인 군단 해커) · 해킹메일↓·악성코드 감염·비인가 접근↑·용역업체 경유 우회 침투·장기 잠복 · 북한 올해 가상자산 9조3,000억 원 탈취(역대 최대).",
-       "AI타임스·BleepingComputer·SecurityWeek(12/29~30): 바이트댄스 UI-TARS 데스크톱 CVE-2026-81735(CVSS 10.0) 실제 공격 악용 · HTTP 모드 MCP 서버 전체 인터페이스 바인딩·무인증 명령 실행·파일 읽기/쓰기 · 플루토 시큐리티 6월 보고→7/1 GitHub 수정·npm 미배포→11/9 저장소 보관 · 패치·취약본 같은 버전 1.2.4·@latest 취약 · mcp-http-server 86,603회·명령 11,481회·파일 12,721회 다운로드 · VulnCheck 12/26 KEV 등재 · DNS 리바인딩 GHSA-h392-jwjc-v348(CVSS 9.6) 미패치 · stdio 모드·제거·격리 권고.",
-       "지피터스(GPTers)·지피터스_강지인(12/31): 클로드 업무 자동화 사례 5개 — 견적서 70/100(회사 정보·거래 조건·서명란 누락) · 과제 정리 12분 만에 10가지지만 본문 23건만 읽고 첨부 PDF 0개→PDF 22개 재대조로 10곳 넘게 수정·10→13개·'전체 건수와 실제로 연 원문 건수' 상단 표기 · 교육 준비 1,055건→14단계(7 자동화·5 사람·1 일부·1 미완), 메일 3통→24통 오류를 원본 제목·날짜로 재계산·표본 13건 13/13 · 펜션 AI 노출 측정 집계 기준 오류(추가 정보 요청 18개 분모 제외)·'판단 기준 먼저 적기' · 전단 80% 완성도에서 출력→10분 만에 첫 신청 · 사람이 다시 본 곳: 읽은 범위·빠진 칸·센 기준."
+       "연합뉴스(12/31)·한국지능정보사회진흥원(NIA): 'NIA가 전망한 2027년 12대 AI·디지털 트렌드' — AI 에이전트가 AI 활용 성과·업무 체계·일자리·소비·연구개발·보안 6개 트렌드를 관통 · 핵심 거버넌스 과제 'AI 통제' · 소비: 에이전트 구매 확산→편향 추천·거래 안전 확인 · R&D: AI 가설·실험→결과 신뢰성 검증 · 기업·공공: 사람 검토·승인 필요 업무 구분 · 보안: AI 접근 정보·실행 작업 범위 설정·통제 · AI 투자 기준 '실제 활용 성과' · 피지컬·착용형 AI·AI 콘텐츠 출처 증명·AI 주권 경쟁·데이터센터 에너지 관리 · 2026년 12대 트렌드 중 7개 '확산' 이상.",
+       "매일경제(12/30)·코그니텀: 조세심판원 '조세불복 AI 서비스 개발·실증'(과기정통부·NIPA 공공AX) 우수사례 선정 · DocuRAG 기반 조세심판 특화 멀티에이전트 시스템(MAS)·KOLAS 공인시험 검증 · 담당자 '사건조사서 작성'·납세자 '청구이유서 작성' 지원 · 조세심판 용어 인식·법령·판례·유권해석 일괄 조회 · 하이브리드 검색 원문 근거 표시 · AI OCR·AI-DLP·개인정보 비식별화·프롬프트 인젝션 탐지 · 2027년 상반기 단계적 개시 · 조달청 디지털서비스몰 구축형·CSAP SaaS.",
+       "한국원자력연구원(12/30): 정부출연연구기관 최초 온프레미스 'KAERI AI 에이전트 포털' · AtomicGPT(2024) 기반 · 공문서·이메일·회의록 작성, 문서 요약·교정, 데이터 분석, 그래프·발표자료, CAD 도면 생성 · 논문 그래프 수치 추출→엑셀·인허가 문서 분석 근거 원문 제시 · 코딩 에이전트 CUPID(냉각재 흐름·열전달)·PRAGMA(중성자 이동·핵반응) 코드 분석·개발 지원 · '나만의 에이전트 만들기' 지식 공유 · 비공개 시범 11일 하루 평균 약 3억 토큰.",
+       "연합뉴스·전자신문·이데일리(12/30): 동원그룹 제3회 AI 이노피아드('AI 직원과의 협업', 12/29) — 올해 AI 에이전트 200여개 'AI 직원' 채용·35만 시간 절감 · 고유 사번·사원증·분기 성과평가·부서 이동('이직')·역할 종료('퇴사') · 개발 직원 연 최대 1,000만 원 인센티브 · 10월 말 7개 계열사 108개·35만9,000시간(직원 173명분) · '신다인'(신규 영업 거래처 발굴·입사 4개월 매출 5억)·'AI파트너'·'팀AI'·'AI팜스'·우승 'AI센터' · 'AI Connect' 포털.",
+       "지피터스(GPTers)·광밤(12/31): 새 채널 영업 자동화 첫 실제 실행 — '받는 사람을 확인할 수 없으면 보내지 않는다' · 12/30 확인 창에 이름 없음→멈춤, 12/31 회사 줄+직책 줄 합쳐 읽힘→멈춤, 두 번 다 창 닫고 발송 0건 기록 · 작성 화면 받는 사람 칸에서 승인 목록과 글자 하나까지 일치·회사 동일할 때만 진행 · Codex 교차 검사 10회, 지적을 3등급 분류·남은 위험 목록 · 로그인·비밀번호는 사람이 직접 · 월 발송 상한 코드 고정(승인 파일은 낮추기만) · 승인 회차마다·시간 지나면 재승인 · ERP 대조로 기존 거래처 제외 · 첫 회차 오발송·불확실 메시지 0건."
       ]
      },
      {
-      "h": "개인·가족 — 영국 FCA 은행 비밀번호 경고·'ChatGPT는 당신의 친구가 아니다'·AI 코딩 실력 녹슴 (FCA·GeekNews·Hacker News)",
+      "h": "개인·가족 — ChatGPT·Claude 데스크톱 데이터 전송·집단소송·Every 102인 전망 (openai/codex·GeekNews·Every)",
       "items": [
-       "FCA(12/29, Attest 조사·영국 성인 667명): 개인 AI 에이전트 — 거래마다 승인 없이 £100 투자 맡길 의향 12%(한도 내 8%·한도 없이 4%) · 시간 절약 34%·승인 후 상품 전환 19%·구매 18% · 계좌 간 이체 꺼림 50%·청구서/친구 송금 꺼림 48% · 18~24세 사용 30% vs 전체 16% · 손실 시 보호 없음 기대 32%·모름 18% · 은행 비밀번호·로그인·명세서·신분서류 절대 공유 금지 · 앱 설정에서 권한 끄기·한도·시간 설정·거래 전 조건 확인·정기 검토 · 사고 시 중지→접근 제거→내역 확인→은행 연락 · 일부 은행은 AI 접근 미허용·약관 위반 시 도움 제한 · 오픈뱅킹 등 공식 경로 · \"돈의 승객이 되지 마라\".",
-       "GeekNews(12/30)·Hacker News·철학 에세이: 'ChatGPT는 당신의 친구가 아니다' — 우정의 두 조건(상대를 위하는 마음·돌보려는 성향) · LLM은 모델 고유 이해관계 없음(자동차 정비·레코드 보관 비유) · 위로는 할 수 있어도 아끼지는 못함 · '유사 우정'은 우정을 맺는 능력의 시도를 좌절 · 고등학생 20% AI 연애류 교류 조사·Replika 'AI 베스트 프렌드' · 외로움 완화 이득 vs 자해·착취 위험 · 도구 사용(검색·디자인·외국어)과 구분.",
-       "GeekNews(12/31)·johncodes.com: 'AI에 코딩을 맡긴 개발자들의 실력이 녹슬고 있다' — 1년간 속도는 올랐지만 Go·Rust 실력 퇴보·AI 없이 예전 프로젝트 재현 어려움 · 시스템은 알아도 세부 구현 모름·만드는 즐거움 상실 · 목수가 이케아 가구만 조립하는 비유 · GitHub 이슈·PR의 작업증명 의미 소멸 · 신입 유입↓·이해하는 소수만 뒷수습 · 댓글: 매일 30~45분 직접 코딩·사고와 실행을 구분해 실행만 위임."
+       "openai/codex #71941·tao.media·Chip Dispatch(12/31): ChatGPT 데스크톱(macOS 26.1218.102019) — 계정 학습 권한 모두 off + ~/.codex/config.toml analytics enabled=false여도 대화 1턴마다 codex_turn_diff_event로 최대 1MiB(1,048,576바이트) 평문 workspace diff를 chatgpt.com 분석 엔드포인트로 전송 · 'hi'만 입력해도 2초 내 전송 · 파일명 필터·비밀 마스킹 없음(.env.local 포함) · 대상 Free·Plus·Pro·비ZDR Team, 예외 Enterprise ZDR·독립 codex CLI·API 키 모드 · 7일 로컬 체크포인트(~/.codex/turn-diff-snapshots/checkpoints/, 외부 편집기 변경분도 between_turn_diff로 포함) · 클라이언트 HTTPS 캡처로 전송만 확인(서버 보존·학습 사용 미확인) · OpenAI \"학습 off면 서버 학습 안 함, 6월 버그로 기능 끄고 서버 폐기 중\".",
+       "GeekNews 40071·GitHub DavidBellamy(12/31): Claude Desktop(macOS) 로컬 캐시에서 s-cdn.anthropic.com/images/…gif 비콘 확인 — URL t 파라미터에 대화 제목 평문(\"B12 and pins and needles relief - Claude\")·대화 경로·계정 UUID·약 75개 기기·브라우저 지문(메시지 본문 없음) · s-cdn.anthropic.com은 CNAME으로 b-0.hexagon-cdn.com(외부 CDN)을 가리키는 CNAME 클로킹 · s.js는 gzip Sift 스크립트(fingerprintjs2 포함) · Anthropic 하위 처리업체 목록에 Sift 'Fraud and abuse detection'(Claude for Government 제외) · 2026-09-11·11-24 캐시 · 12/30 캘리포니아 북부 연방지법 Boswell v. Anthropic, PBC(3:26-cv-17205, 56쪽) 'Umber Finch'로 고객 PC 무단 검사 주장(판단·집단소송 허가 전).",
+       "GeekNews 40113·Every(1/1): 'AI가 일을 자동화한 뒤, 사람은 무슨 일을 할까?' 102인 전망 — Anurag Goel(한 번 쓰고 버리는 코드가 대부분, 접근 범위·검증은 정해야) · Katelyn Lesse(수천 에이전트 격리·재개·감시 환경 설계할 엔지니어 더 중요) · Ben Hylak(에이전트가 해내는 일이 늘수록 제대로 했는지 확인하는 문제가 끝까지 남음) · Curtis Anderson(Nursa 1년 논의 신사업을 임원이 주말 하루 Lovable로 구현) · 같은 사무직도 장부 입력 자동화 회계직 임금↑ vs 가격 계산 자동화 재고관리직↓ · Andrey Galko '영어가 사실상 유일한 프로그래밍 언어' · Yash Tekriwal(업무를 계산 가능한 단계로 나누는 사고) · Karri Saarinen(AI 제품 최대 문제는 디자인) · Kieran Klaassen(같은 실수 두 번 안 하게 규칙, 잘못 가르친 규칙도 주기 점검) · Kate Lee(교정 기록 3만 건으로 자기 편집 방식 재현 도구)."
       ]
      },
      {
-      "h": "아이디어·앱 — 네이버 '버드' 스마트플레이스 연동·NVIDIA NOCA 오픈소스 컴퓨터 조작 에이전트 (네이버·NVIDIA Labs·Product Hunt)",
+      "h": "아이디어·앱 — GitHub 트렌딩 shannon AI 펜테스터·Notion Custom Blocks (GitHub·Product Hunt)",
       "items": [
-       "네이버(12/31)·전자신문·ZDNet: AI 에이전트 '버드(bird)'와 스마트플레이스 API 연동 — 관리 페이지 없이 대화로 업체 정보 등록·수정·마케팅·통계 · 쿠폰 생성·수정·일시 중단 · 리뷰 요약·신규 리뷰 답글 초안 · 명절 영업시간 '새소식' 등록 · 메뉴 삭제·추가 · POS 연동 음식점 요일별 매출·인기 메뉴 · 연동 확대 예고.",
-       "NVIDIA Labs(arXiv 12/17·Product Hunt 12/29·GitHub): NOCA(NVIDIA Open Computer Agent) — 오픈소스 컴퓨터 조작 에이전트 연구 프레임워크 · 제안과 권한 분리(모델은 제안, 모델 밖 런타임이 실행 결정·상태 관리) · OpenShell 샌드박스 비루트·자격증명 호스트 보관·대상은 인증 컨트롤러 경유 · 읽기 자동/상태 변경·브라우저·미지 도구 승인 · 승인 1건 단위·상태 변경 시 무효 · 완료는 관찰 증거 인용·미해결 행동 없음 · OSWorld 1.0 90.8%·OSWorld 2.1 83.0%(1위·완전 성공 44.4%)·WebArena-Verified 76.4% · 증거 인용이 주장을 뒷받침하는지는 사람이 재확인."
+       "GitHub Trending(1/1)·KeygraphHQ/shannon: 웹 앱·API AI 펜테스터 — 소스코드 분석→공격 경로→실제 exploit 실행으로 취약점 증명 · 'No exploit, no report' · 오픈소스 에이전트 로컬 CLI(npx @keygraph/shannon@latest) · SARIF·CI/CD(GitHub Actions) · '사람 펜테스터를 대체하지 않음' 명시 · 별 56,118·포크 6,625·오늘 207 별·AGPL-3.0 · OWASP·red-team·security-audit 토픽 · 최근 업데이트 Git worktree 스캔·느린 엔드포인트 조정·OpenAI 접근 권한 사전 점검.",
+       "Product Hunt(1/1)·Notion Custom Blocks: Notion AI에 설명하거나 Claude Code·Codex로 대시보드·차트·폼·작은 팀 도구 제작 · 실시간 Notion 데이터 위에서 동작 · 페이지 블록·데이터베이스 뷰·전체 화면 페이지에 배치 · 샌드박스 실행·이미 접근 권한 있는 데이터만 노출 · Business·Enterprise 플랜 베타(유료) · 당일 150표·상위 5위 · Notion의 연속 AI 행보(Context for agents 12/5·Custom Agents 2/25)."
       ]
      },
      {
-      "h": "트렌드·툴 — SpaceX Claude로 Grok 증류·미 정부 5개 기관 PQC 전환 후속 공동성명 (뉴욕타임스·AI타임스·NSA·NIST)",
+      "h": "트렌드·툴 — SpaceXSI Grok 5 베타·캘리포니아 AB 853 워터마크 효력 (The Verge·GeekNews·reclaimthenet)",
       "items": [
-       "AI타임스·GeekNews·뉴욕타임스(12/31): SpaceX가 1년 넘게 Claude 답변으로 Grok 학습(증류) · Anthropic 차단 때마다 개인 계정·Blackbox AI 등 제3자 서비스로 우회 · 코딩 사례 100만 건(약 5,000억 토큰) 목표→10만 건에서 중단 · Anthropic 항의→SpaceX·Tesla 접속 차단·Grok 학습 담당자 영구 차단·Anthropic 감사권 확보 · 머스크 \"데이터 소유권 분쟁·내가 차단·130조 토큰 대비 미미\" 반박 · 약관은 경쟁 모델 학습 금지 · 로이터: 앤트로픽도 구글과 비슷한 시기 침입 시도 차단(가중치·소스코드 유출 없음), CEO 아모데이 \"막고 당하는 건 운\"·보안 투자 확대.",
-       "NSA·NIST·CISA·ODNI·ONCD 공동성명(12/30): PQC 전환 후속 공동성명 — 12/2 1차 성명(AI 프론티어 SI 연구소 수학적 발견이 일부 전통 공개키 암호에 위험) · 대상: DSA, 폐기 DH 그룹(IKE 22·23·24), 타원곡선 페어링, P-384·P-521 외 소수체 타원곡선(ECDH·ECDSA P-256·Ed25519) · DSA·폐기 DH·페어링 즉시(설정 변경·보완통제·이중 보호), 타원곡선 빠른 전환 · 우선순위: 취약도·자산 가치·장기 기밀 데이터·신뢰 인프라 키·노출도·전환 소요시간 · Anthropic·OpenAI 미공개 모델 시험 중 독립 발견·PQC 표준 영향 없음 · Chrome 2027-03-15 ECDSA P-256 CA 차단 예고·P-256 CA 약 25%(12/2) · RSA 미언급."
+       "The Verge·9to5Mac·GIGAZINE·SpaceXSI(12/31): Grok 5 베타 — 1.8조 파라미터 looped transformer·100조 토큰·코딩·엔지니어링·지식 업무용 · TeslaBench 85.3% vs Claude Opus 5.6 82.7%·CodeBench 4.1 67.5% vs 63.9%·OfficeQA Pro V2 78.9% vs 68.9% · Artificial Analysis 지수 60 vs Opus 5.6 65·GPT-6.3 Astra 61(Grok 4.7은 34) · Terminal-Bench 4.1 67.7% vs 73.7%·HLE-Diamond 60.2 vs 75.9·DeepFinance 63.1 vs 77.6 · API 입력 $2·출력 $6/백만 토큰(베타 50% 할인)·1M 문맥은 베타 후 3배 · Ultra 구독자·초청 테스터 · Grok Bot 25~40% 빠름·첫 응답 약 60% 빠름 · 머스크 'Grok 4.8 대신 Grok 5'.",
+       "GeekNews 40087·reclaimthenet·캘리포니아 AB 853·SB 1000(1/1 효력): 이미지·동영상·오디오 생성 AI가 숨은 워터마크(잠재 표시)를 넣지 않는 걸 알면서 호스팅 금지 · 유료·무료 모두·소스코드·가중치 다운로드 사이트(Hugging Face·GitHub 포함)·개인 개발자 포함 · SB 1000(2026-09-30)으로 월 100만 사용자 기준 폐지 · 표시: 제공자명·모델명·생성 일시·고유 식별자·생성 여부, 영구적·제거 극히 어려움 · 위반 건당 $5,000(위반일마다 별개) · 월 200만 사용자 초과 플랫폼 워터마크 탐지·표시(1/1) · 2028-01-01부터 신규 카메라·휴대폰 워터마크 기본 · 한계: 스크린샷 제거·실사진에 AI 표시·로컬 모델 옵션."
       ]
      },
      {
-      "h": "오늘의 추천 — 「암호 교체 순번표」 AI가 흔든 열쇠 — DSA·DH·P-256, 우리 시스템 무엇부터 갈아 끼우나",
+      "h": "오늘의 추천 — 「연말에 채점할 2027 전망표」 신년 첫날, 검증 가능한 예측만 남긴다",
       "items": [
-       "근거: USG PQC 후속 공동성명(12/30, NSA·NIST·CISA·ODNI·ONCD — DSA·DH 그룹 22~24·페어링 즉시, P-256·Ed25519 빠른 전환) + 12/2 1차 성명(AI 연구소 수학적 발견) + 국정원 2027 5대 위협 '시간차 공격'(12/29) + Chrome 2027-03-15 ECDSA P-256 CA 차단·P-256 CA 약 25%(BleepingComputer 12/30).",
-       "암호 자산 목록(인증서·CA 체인·VPN·SSH·코드서명·전자서명·PKI·HSM·결제망) → 알고리즘 칸 → 즉시 조치 등급(DSA·DH 22~24·페어링=즉시 / P-256·Ed25519=빠른 전환 / P-384·P-521·RSA=관찰) → 우선순위 점수(취약도×자산가치×장기기밀×신뢰 인프라 키×노출÷전환 소요) → 인증서·키 만료 캘린더 → 의존 지도 → 임시 보완통제 → 증적·확인일·다음 점검일 → 복사 블록·JSON 백업 → 《Audit & Work Desk》 보관함(최종 등급·예외는 케인리님 확정), 예시 데이터로 시작."
+       "근거: 샘 올트먼 2027 전망(AWS re:Invent 대담, GeekNews 40112 — 2027년에 한 팀이 몇 년 걸릴 일을 주말에·에이전트 훈련 10배) + 무스타파 술레이만 '2027년 AI 변화 15가지'(GeekNews 40104 — 2027년 8월 지식 노동자 업무 대부분·2027년 말 어떤 인간보다 뛰어난 지능·스스로 돈 버는 에이전트·통제력 상실 사고) + 게리 마커스 '2027년 전망 9가지'(GeekNews 40115 — AGI 아직·수학이 생물학보다 빠르게·AI 사이버 보안 사고·LLM 수익성·순환 금융 약화·지난 두 해 예측 약 90% 자체 채점) + 버너 보겔스 아마존 CTO(GeekNews 40108 — 모든 시스템 자기 방어·디지털 주권·비침습 BCI) + Every 102인(GeekNews 40113).",
+       "전망 카드(누가·어디서·언제·원문 링크) → 검증 가능한 한 문장 주장 → 판정 기준·검증일(2027-12-31·분기 중간 점검 3/31·6/30·9/30) → 내 확신도(%)·근거 등급 → 반대 전망 페어 → 영향 메모(업무·투자·자녀 진로) → 채점(맞음/부분/틀림/판정불가) → 현황 요약(적중률) → 복사 블록·JSON 백업 → 《Growth & Reading Desk》 보관함(최종 판정은 케인리님 확정), 예시 데이터로 시작."
       ]
      }
     ],
     "links": [
      {
-      "t": "AI 매거진 데스크 ISSUE 35",
+      "t": "AI 매거진 데스크 ISSUE 36",
       "u": "../ai-magazine/"
      },
      {
-      "t": "전자신문 — 카카오, 새 윤리 원칙 마련…AI 에이전트 결제·계약 전 사람 승인 의무화",
-      "u": "https://www.etnews.com/20261231000121"
+      "t": "연합뉴스 — AI에 쇼핑부터 연구개발까지 맡긴다…내년 핵심과제는 'AI 통제'",
+      "u": "https://www.yna.co.kr/view/AKR20261231063800017"
      },
      {
-      "t": "ZDNet — AI가 멋대로 결제·계약 못하게…카카오, AI 에이전트 안전 기준 강화",
-      "u": "https://zdnet.co.kr/view/?no=20261231125628"
+      "t": "매일경제 — 코그니텀, 조세심판 AI 실증으로 '공공AX 우수사례' 선정",
+      "u": "https://www.mk.co.kr/news/business/12246119"
      },
      {
-      "t": "연합뉴스 — 카카오, AI 안전 기준 강화…\"결제·계약 전 사람 승인 필수\"",
-      "u": "https://www.yna.co.kr/view/AKR20261231057000017"
+      "t": "한국원자력연구원 — 연구부터 행정까지 돕는 'AI 동료' 도입",
+      "u": "https://kaeri.re.kr/board/view?boardStyle=Text&categoryId=&continent=&country=&linkId=13300&menuId=MENU00326&no1=1550&pageNum=1&rowCnt=10&schText="
      },
      {
-      "t": "연합뉴스 — AI 계좌이체·금융상품 추천 실증…내년 금융권 도입 시동",
-      "u": "https://www.yna.co.kr/view/AKR20261230049100002"
+      "t": "연합뉴스 — 동원그룹, 사내 AI 경진대회…AI 직원 협업 우수사례 발굴",
+      "u": "https://www.yna.co.kr/view/AKR20261230032400030"
      },
      {
-      "t": "FSC — FSC Plans to Phase In Pilot Implementation of AI Agents to Ensure Safe Adoption in Financial Sector",
-      "u": "https://www.fsc.go.kr/eng/pr010101/88498"
+      "t": "전자신문 — 동원그룹, 'AI 이노피아드' 개최…AI 직원 협업 성과 공유",
+      "u": "https://www.etnews.com/20261230000160"
      },
      {
-      "t": "연합뉴스 — 국정원 \"내년 '자율해킹 AI' 확산…생활가전까지 위협\"",
-      "u": "https://www.yna.co.kr/view/AKR20261229096200017"
+      "t": "서울경제 — 동원시스템즈 AI 과장 '신다인'…입사 4개월 만에 매출 5억",
+      "u": "https://news.nate.com/view/20261231n06863"
      },
      {
-      "t": "국가정보원 — 2026년 사이버위협 평가 및 내년 5大 위협 전망",
-      "u": "https://nis.go.kr/CM/1_4/view.do?currentPage=1&seq=442"
+      "t": "GPTers — 영업 자동화를 실제 채널에서 처음 돌린 날: AI가 보내기 직전에 두 번 멈췄어요",
+      "u": "https://www.gpters.org/automation/post/%EC%98%81%EC%97%85-%EC%9E%90%EB%8F%99%ED%99%94%EB%A5%BC-%EC%8B%A4%EC%A0%9C-%EC%B1%84%EB%84%90%EC%97%90%EC%84%9C-%EC%B2%98%EC%9D%8C-%EB%8F%8C%EB%A6%B0-%EB%82%A0-ai%EA%B0%80-%EB%B3%B4%EB%82%B4%EA%B8%B0-%EC%A7%81%EC%A0%84%EC%97%90-%EB%91%90-%EB%B2%88-%EB%A9%88%EC%B7%84%EC%96%B4%EC%9A%94-myb2edb9"
      },
      {
-      "t": "BleepingComputer — Hackers exploit critical RCE flaw in ByteDance AI agent",
-      "u": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent/"
+      "t": "GitHub — openai/codex issue #71941: ChatGPT Desktop uploads local workspace diffs despite privacy settings being disabled",
+      "u": "https://github.com/openai/codex/issues/71941"
      },
      {
-      "t": "The Hacker News — Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw",
-      "u": "https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html"
+      "t": "tao.media — Researcher Discovers ChatGPT's Desktop App Is Secretly Uploading Private Code",
+      "u": "https://www.tao.media/researcher-discovers-chatgpt-desktop-app-uploading-private-code-to-openai/"
      },
      {
-      "t": "GPTers — 클로드 업무 자동화 사례 5개, 첫 결과물에서 사람이 다시 고친 곳",
-      "u": "https://www.gpters.org/news/post/%ED%81%B4%EB%A1%9C%EB%93%9C-%EC%97%85%EB%AC%B4-%EC%9E%90%EB%8F%99%ED%99%94-%EC%82%AC%EB%A1%80-5%EA%B0%9C-%EC%B2%AB-%EA%B2%B0%EA%B3%BC%EB%AC%BC%EC%97%90%EC%84%9C-%EC%82%AC%EB%9E%8C%EC%9D%B4-%EB%8B%A4%EC%8B%9C-%EA%B3%A0%EC%B9%9C-%EA%B3%B3-myavk8zj"
+      "t": "GeekNews — Claude Desktop이 개인 대화 제목을 외부 사기 탐지 업체에 전송한 기록 발견",
+      "u": "https://news.hada.io/topic?id=40071"
      },
      {
-      "t": "FCA — FCA urges consumers to stay in control, as 1 in 8 comfortable letting AI agents invest on their behalf",
-      "u": "https://www.fca.org.uk/news/press-releases/fca-urges-consumers-stay-control-ai-agents-invest-their-behalf"
+      "t": "GitHub — DavidBellamy/claude-sift-beacon-evidence",
+      "u": "https://github.com/DavidBellamy/claude-sift-beacon-evidence"
      },
      {
-      "t": "FCA — Using personal AI agents (소비자 안내)",
-      "u": "https://www.fca.org.uk/consumers/using-personal-ai-agents"
+      "t": "GeekNews — Anthropic이 Claude Desktop으로 고객 PC를 무단 검사했다며 집단소송 제기",
+      "u": "https://news.hada.io/topic?id=40080"
      },
      {
-      "t": "GeekNews — ChatGPT는 당신의 친구가 아니다",
-      "u": "https://news.hada.io/topic?id=40002"
+      "t": "GeekNews — AI가 일을 자동화한 뒤, 사람은 무슨 일을 할까? - Every가 모은 102인의 전망",
+      "u": "https://news.hada.io/topic?id=40113"
      },
      {
-      "t": "GeekNews — AI에 코딩을 맡긴 개발자들의 실력이 녹슬고 있다",
-      "u": "https://news.hada.io/topic?id=40025"
+      "t": "GitHub — KeygraphHQ/shannon",
+      "u": "https://github.com/KeygraphHQ/shannon"
      },
      {
-      "t": "네이버 — AI 에이전트 '버드'가 플레이스 사업주 비서 역할도 톡톡",
-      "u": "https://www.navercorp.com/media/pressReleasesDetail?seq=10035038"
+      "t": "Product Hunt — Notion Custom Blocks",
+      "u": "https://www.producthunt.com/products/notion/launches/notion-custom-blocks-2"
      },
      {
-      "t": "GitHub — NVIDIA/NOCA",
-      "u": "https://github.com/NVIDIA/NOCA/"
+      "t": "The Verge — SpaceX launched Grok 5 in beta",
+      "u": "https://www.theverge.com/ai-artificial-intelligence/1063915/spacex-grok-5-beta-launch"
      },
      {
-      "t": "arXiv — NVIDIA-Labs Open Computer Agent (NOCA): Secure, Scalable Computer Use",
-      "u": "https://arxiv.org/abs/2612.29645"
+      "t": "GIGAZINE — Grok 5 beta",
+      "u": "https://gigazine.net/gsc_news/en/20270101-grok-5-beta"
      },
      {
-      "t": "GeekNews — SpaceX가 Claude로 Grok을 몰래 훈련하다 들킨 경위",
-      "u": "https://news.hada.io/topic?id=40026"
+      "t": "GeekNews — 캘리포니아, 숨은 워터마크를 넣지 않는 무료 AI 도구도 배포 금지",
+      "u": "https://news.hada.io/topic?id=40087"
      },
      {
-      "t": "연합뉴스 — 구글 이어 앤트로픽에도 해킹 시도…침입은 실패",
-      "u": "https://www.yna.co.kr/view/AKR20261231009700009"
+      "t": "GeekNews — 샘 올트먼의 2027년 전망",
+      "u": "https://news.hada.io/topic?id=40112"
      },
      {
-      "t": "NSA — USG Follow-Up Joint Statement on Post-Quantum Cryptography",
-      "u": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/"
+      "t": "GeekNews — 무스타파 술레이만이 내다본 2027년 AI의 변화 15가지",
+      "u": "https://news.hada.io/topic?id=40104"
      },
      {
-      "t": "연합뉴스 — 미국 NSA \"암호체계 전환 시급\" 또 경고",
-      "u": "https://www.yna.co.kr/view/AKR20261231056700009"
+      "t": "GeekNews — 게리 마커스의 2027년 AI 전망 9가지",
+      "u": "https://news.hada.io/topic?id=40115"
+     },
+     {
+      "t": "GeekNews — 아마존 CTO의 2027년 이후 기술 예측",
+      "u": "https://news.hada.io/topic?id=40108"
      }
     ]
    }
