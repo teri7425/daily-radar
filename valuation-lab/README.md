@@ -31,7 +31,9 @@ w = 1.0 / 0.9 / 0.8 / 0.7  (기본 선택 0.8)
 
 ### 유니버스
 - **미국 시총 TOP 50**: 미국 본토 거래소(NMS/NYQ/NCM/NGM/ASE…) · USD 재무제표 기업을 시총 내림차순으로 50곳. 회사명 기준으로 중복 클래스(GOOGL/GOOG, BRK.A/BRK.B)를 제거한다(같은 회사면 시총이 큰 쪽 1개, BRK는 BRK-B).
-- **AI 밸류체인**: TOP 50 안의 AI 핵심 기업 17곳은 `TOP50 + AI` 이중 태그, TOP 50 밖 AI 밸류체인 14곳(`ARM, MRVL, QCOM, SNPS, CDNS, KLAC, VRT, CEG, VST, GEV, ETN, NOW, DDOG, PWR`)은 `AI` 전용으로 편입. 중복 제거 후 총 64곳.
+- **AI 밸류체인**: TOP 50 안의 AI 핵심 기업 17곳은 `TOP50 + AI` 이중 태그, TOP 50 밖 AI 밸류체인 14곳(`ARM, MRVL, QCOM, SNPS, CDNS, KLAC, VRT, CEG, VST, GEV, ETN, NOW, DDOG, PWR`)은 `AI` 전용으로 편입.
+- **직접 추가(`WATCH`) 1곳 — UNH**: 사용자 요청(2027-01-01). UnitedHealth는 Yahoo 스크리너 원본에서 시총 51위($313.7B · NYQ)지만, 제외 정규식 `US_EXCLUDE_NAME`의 SPAC `Unit` 패턴이 `UnitedHealth` 앞 4글자에 오탐으로 걸려 풀에서 빠져 있었다. `Unit`에 단어 경계를 넣으면 UNH가 TOP 50(33위 상당)으로 들어오면서 기존 50위 `DELL`이 밀려나므로, 기존 64종목은 그대로 두고 UNH만 `WATCH` 그룹(칩 `직접 추가`)으로 편입한다. 중복 제거 후 총 65곳(TOP50 50 + AI전용 14 + 직접 추가 1, AI 이중 태그 포함 30). 같은 오탐 `etf`→Netflix도 그대로 두었다.
+- **UNH 모델 라벨·주의**: 다른 종목과 같은 FCFE 공식(5+5 둔화 · NCI 차감 · SBC 차감 · 50:30:20) 그대로 계산한다. 다만 보험·헬스케어 혼합형(의료보험·Optum)이라 OCF가 보험 준비금·의료비율·PBM 리베이트로 흔들려 단독 해석 주의 → 배지 `보험 혼합형 주의`(`dcf.badges`) · `dcf.modelLabel = "FCFE (공식) · 보험 혼합형 주의"` · 상세 notes 2건. 12/25 Keynes AI HQ 합의 모델은 `UNH 하이브리드`(FCFE DCF 50% + 선행 EPS/PER 15배 50% · 기준가 $292.73 · 보수 $282.30), 뮤즈 Invest Council 라벨도 `UNH 하이브리드 (공식)`이라 이 앱의 FCFE 단독 값과 다르다. `vt-signals`의 `valLabel`에도 `· 보험 혼합형 주의`를 붙인다(`DCF_CAUTION_BADGES`).
 
 ### 계산 (2026-12-25 G3 합의 — FCFE · 5+5 둔화 · NCI 차감)
 ```
@@ -87,9 +89,9 @@ LD_LIBRARY_PATH=/workspace/work/runtime/lib:/workspace/.qa/sys/usr/lib/x86_64-li
   python3 scripts/_qa.py
 ```
 
-390×844 기준(총 122개 체크):
+390×844 기준(총 137개 체크):
 - S-RIM: 콘솔/페이지 에러 0, 가로 넘침 0px, 한국 30·미국 30 로드, 검색·정렬, 상세 모델·ROE 토글·슬라이더·초기값 복원, 산출 로직 5단계·동적 갱신·값 일치, 직접 입력 계산, 스크린샷(`downloads/valuation-lab-home.png`, `-detail.png`, `-logic-detail.png`)
-- FCF DCF: 모델 전환, 유니버스 64곳(TOP50 50 + AI 14, AI 태그 31), 그룹/조건 칩 배지 = 데이터 집계, 그룹·조건 필터, 검색·정렬, 상세(Best/Base/Worst·안전마진 100/90/80%·가정 공개·산출 로직 5단계·재계산 일치), DCF 제외 종목 사유, 넘침 0px, 스크린샷(`downloads/valuation-lab-dcf-home.png`, `-dcf-filter.png`, `-dcf-detail.png`, `-dcf-margins.png`, `-dcf-logic.png`)
+- FCF DCF: 모델 전환, 유니버스 65곳(TOP50 50 + AI전용 14 + 직접 추가 1), 그룹/조건 칩 배지 = 데이터 집계, 그룹·조건 필터, 검색·정렬, 상세(Best/Base/Worst·안전마진 100/90/80%·가정 공개·산출 로직 5단계·재계산 일치), DCF 제외 종목 사유, UNH(검색·`직접 추가` 태그·`보험 혼합형 주의` 배지·모델 라벨·`$292.73` 하이브리드 주의 문구·WATCH 그룹 필터), 넘침 0px, 스크린샷(`downloads/valuation-lab-dcf-home.png`, `-dcf-filter.png`, `-dcf-detail.png`, `-dcf-margins.png`, `-dcf-logic.png`)
 
 기대값(할인율·Ke·ROE·주식수·적정주가·DCF 적정가)은 전일 상수가 아니라 `data/valuation.json`에서 읽는다. `index.html`이 `../lock.js`를 불러오므로 `_qa.py`는 저장소 루트를 정적 서버로 열고 `/valuation-lab/index.html`로 접속한다.
 

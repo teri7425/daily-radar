@@ -1,5 +1,5 @@
 {
- "generatedAt": "2027-01-01T13:59:24+09:00",
+ "generatedAt": "2027-01-01T17:48:18+09:00",
  "asOfDate": "2027-01-01",
  "title": "S-RIM Valuation Lab",
  "rates": {
@@ -2527,20 +2527,21 @@
   "us": 30
  },
  "dcf": {
-  "generatedAt": "2027-01-01T13:59:24+09:00",
+  "generatedAt": "2027-01-01T17:48:18+09:00",
   "asOfDate": "2027-01-01",
   "title": "FCF DCF — 미국 시총 TOP 50 · AI 밸류체인",
   "methodology": "FCFE · 5+5 둔화 · tgr 2.5% · NCI 차감 · SBC 차감 · 3년 가중평균(50:30:20)",
   "summary": {
-   "total": 64,
+   "total": 65,
    "top50": 50,
    "ai": 30,
-   "applicable": 49,
+   "watch": 1,
+   "applicable": 50,
    "excluded": 15,
-   "leBase": 3,
-   "le90": 2,
-   "le80": 0,
-   "leWorst": 0
+   "leBase": 4,
+   "le90": 3,
+   "le80": 1,
+   "leWorst": 1
   },
   "params": {
    "discountRatePct": 10.2,
@@ -2605,7 +2606,8 @@
    ],
    "groups": {
     "TOP50": "미국 시총 상위 50 (미국 본토 거래소·USD 재무제표 기업)",
-    "AI": "AI 밸류체인 핵심 기업 (TOP 50 안과 밖 포함, 중복은 이중 태그)"
+    "AI": "AI 밸류체인 핵심 기업 (TOP 50 안과 밖 포함, 중복은 이중 태그)",
+    "WATCH": "직접 추가 — 사용자 요청으로 시총 TOP 50·AI 밸류체인 밖에서 편입한 종목 (UNH)"
    },
    "sources": [
     "미국 시세·시총·컨센서스 EPS: Yahoo Finance",
@@ -8809,6 +8811,159 @@
      },
      "statusCode": "over",
      "statusTag": "고평가 · Base 초과",
+     "excludeCode": null
+    }
+   },
+   {
+    "ticker": "UNH",
+    "name": "UnitedHealth Group Incorporated",
+    "price": 350.1,
+    "changePct": 0.00171676,
+    "marketCap": 313697501184.0,
+    "sector": "Healthcare",
+    "rank": null,
+    "groups": [
+     "WATCH"
+    ],
+    "theme": "헬스케어 보험(의료보험·Optum)",
+    "ke": 10.2,
+    "quoteTime": "Dec 31, 2026 4:00 PM ET",
+    "dcf": {
+     "applicable": true,
+     "reason": null,
+     "notes": [
+      "보험·헬스케어 혼합형(의료보험·Optum) — 보험 준비금·의료비율·PBM 리베이트로 영업현금흐름(OCF)이 해마다 크게 흔들립니다. 최근 3년 FCF는 줄었는데 컨센서스 EPS 성장률은 이익 반등을 가정하므로, 일반 FCFE 단독 적정주가는 과대·과소로 왜곡될 수 있습니다.",
+      "12/25 Keynes AI HQ 합의 모델은 'UNH 하이브리드'(FCFE DCF 50% + 선행 EPS/PER 15배 50%)로 기준가 $292.73 · 보수 $282.30, 뮤즈 Invest Council 라벨도 'UNH 하이브리드 (공식)'입니다. 이 앱은 G3 합의대로 전 종목이 같은 FCFE 공식을 쓰므로 UNH 수치는 'FCFE 단독' 참고값이며, 하이브리드 기준가와 크게 다르면 이 수치만으로 판정하지 마세요."
+     ],
+     "methodology": "FCFE · 5+5 둔화 · tgr 2.5% · NCI 차감 · SBC 차감 · 3년 가중평균(50:30:20)",
+     "currency": "USD",
+     "discountRatePct": 10.2,
+     "horizonYears": 10,
+     "fadeModel": "5+5",
+     "fadeYears": 5,
+     "terminalGrowthPct": {
+      "worst": 2.0,
+      "base": 2.5,
+      "best": 3.0
+     },
+     "nci": 6033000000.0,
+     "nciEnd": "2026-09-30",
+     "nciTag": "us-gaap:MinorityInterest",
+     "nciFlag": "ok",
+     "badges": [
+      "보험 혼합형 주의"
+     ],
+     "shares": 896022568,
+     "modelLabel": "FCFE (공식) · 보험 혼합형 주의",
+     "cash": 28548999168.0,
+     "debt": 74330996736.0,
+     "fcfYears": [
+      {
+       "fy": 2023,
+       "end": "2023-12-31",
+       "ocf": 29068000000.0,
+       "capex": 3386000000.0,
+       "sbc": 1059000000.0,
+       "fcfRaw": 25682000000.0,
+       "fcf": 24623000000.0
+      },
+      {
+       "fy": 2024,
+       "end": "2024-12-31",
+       "ocf": 24204000000.0,
+       "capex": 3499000000.0,
+       "sbc": 1018000000.0,
+       "fcfRaw": 20705000000.0,
+       "fcf": 19687000000.0
+      },
+      {
+       "fy": 2025,
+       "end": "2025-12-31",
+       "ocf": 19697000000.0,
+       "capex": 3622000000.0,
+       "sbc": 971000000.0,
+       "fcfRaw": 16075000000.0,
+       "fcf": 15104000000.0
+      }
+     ],
+     "latestFy": 2025,
+     "latestFcf": 15104000000.0,
+     "latestFcfRaw": 16075000000.0,
+     "latestSbc": 971000000.0,
+     "avgFcf3y": 19804666666.666668,
+     "avgFcf3yRaw": 20820666666.666668,
+     "weightedFcf3y": 18382700000.0,
+     "normalizedFcf": 18382700000.0,
+     "fcfWeights": [
+      0.2,
+      0.3,
+      0.5
+     ],
+     "ocfTag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+     "capexTag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+     "sbcTag": "us-gaap:ShareBasedCompensation",
+     "sbcMissingYears": [],
+     "fcfSource": "SEC XBRL(companyfacts, 10-K/20-F) · SBC 차감",
+     "netCash": -45781997568.0,
+     "growthBasePct": 14.11,
+     "growthBestPct": 17.11,
+     "growthWorstPct": 11.11,
+     "growthRawPct": 14.11,
+     "growthBasis": "컨센서스 EPS 성장률 +14.1% (Dec 2026 $20.71 → Dec 2027 $23.63)",
+     "scenarios": {
+      "worst": {
+       "growthPct": 11.11,
+       "terminalGrowthPct": 2.0,
+       "ev": 374341293277.80927,
+       "pvExplicit": 181711537706.6391,
+       "pvTerminal": 192629755571.17017,
+       "equityValue": 368308293277.80927,
+       "fair": 411.0480097615234,
+       "gapPct": 17.408743148107224
+      },
+      "base": {
+       "growthPct": 14.11,
+       "terminalGrowthPct": 2.5,
+       "ev": 459725166320.8445,
+       "pvExplicit": 207223865597.6761,
+       "pvTerminal": 252501300723.1684,
+       "equityValue": 453692166320.8445,
+       "fair": 506.3401107558314,
+       "gapPct": 44.627280992811016
+      },
+      "best": {
+       "growthPct": 17.11,
+       "terminalGrowthPct": 3.0,
+       "ev": 567183506845.967,
+       "pvExplicit": 236334394389.82068,
+       "pvTerminal": 330849112456.1463,
+       "equityValue": 561150506845.967,
+       "fair": 626.2682736870162,
+       "gapPct": 78.88268314396348
+      }
+     },
+     "fairWorst": 411.0480097615234,
+     "fairBase": 506.3401107558314,
+     "fairBest": 626.2682736870162,
+     "margin100": 506.3401107558314,
+     "margin90": 455.70609968024826,
+     "margin80": 405.07208860466517,
+     "gapWorstPct": 17.408743148107224,
+     "gapBasePct": 44.627280992811016,
+     "gapBestPct": 78.88268314396348,
+     "gap100Pct": 44.627280992811016,
+     "gap90Pct": 30.164552893529912,
+     "gap80Pct": 15.701824794248825,
+     "netCashPct": -14.59,
+     "netDebtPct": 14.59,
+     "qualify": {
+      "base": true,
+      "m90": true,
+      "m80": true,
+      "worst": true
+     },
+     "statusCode": "worst",
+     "statusTag": "Worst 이하 · 최강 안전마진",
      "excludeCode": null
     }
    },

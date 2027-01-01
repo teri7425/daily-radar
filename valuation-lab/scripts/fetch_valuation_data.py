@@ -126,6 +126,31 @@ AI_CHAIN_THEMES = {
 }
 AI_ONLY_SYMBOLS = ["ARM", "MRVL", "QCOM", "SNPS", "CDNS", "KLAC", "VRT", "CEG",
                    "VST", "GEV", "ETN", "NOW", "DDOG", "PWR"]
+# 직접 추가 종목 (시총 TOP 50 · AI 밸류체인 밖 — 사용자 요청, 그룹 WATCH)
+# 2027-01-01 UNH: Yahoo 스크리너 원본에서 시총 51위($313.7B · NYQ)이지만 US_EXCLUDE_NAME의 SPAC 'Unit'
+#   패턴이 'UnitedHealth' 앞 4글자에 오탐으로 걸려 풀에서 빠져 있었다. 'Unit'에 단어 경계를 넣으면 UNH가
+#   TOP 50(33위 상당)으로 들어오면서 기존 50위 DELL이 밀려나므로, 기존 64종목은 그대로 두고 UNH만
+#   WATCH 그룹으로 편입한다. (같은 오탐: 'etf'→Netflix, 'Right'→… — 기존 64종목 유지를 위해 미수정)
+#   보험·헬스케어 혼합형(의료보험·Optum): 보험 준비금·의료비율·PBM 리베이트로 OCF 변동이 커 일반 FCFE
+#   단독 해석 주의 → 배지 '보험 혼합형 주의' + notes. 12/25 Keynes AI HQ 합의 모델 라벨은 'UNH 하이브리드'
+#   (FCFE DCF 50% + 선행 EPS/PER 15배 50% · 기준가 $292.73 · 보수 $282.30)로 이 앱의 FCFE 단독 값과 다르다.
+WATCH_SYMBOLS = {
+    "UNH": {
+        "group": "WATCH",
+        "theme": "헬스케어 보험(의료보험·Optum)",
+        "modelLabel": "FCFE (공식) · 보험 혼합형 주의",
+        "badges": ["보험 혼합형 주의"],
+        "cautions": [
+            "보험·헬스케어 혼합형(의료보험·Optum) — 보험 준비금·의료비율·PBM 리베이트로 영업현금흐름(OCF)이 "
+            "해마다 크게 흔들립니다. 최근 3년 FCF는 줄었는데 컨센서스 EPS 성장률은 이익 반등을 가정하므로, "
+            "일반 FCFE 단독 적정주가는 과대·과소로 왜곡될 수 있습니다.",
+            "12/25 Keynes AI HQ 합의 모델은 'UNH 하이브리드'(FCFE DCF 50% + 선행 EPS/PER 15배 50%)로 "
+            "기준가 $292.73 · 보수 $282.30, 뮤즈 Invest Council 라벨도 'UNH 하이브리드 (공식)'입니다. "
+            "이 앱은 G3 합의대로 전 종목이 같은 FCFE 공식을 쓰므로 UNH 수치는 'FCFE 단독' 참고값이며, "
+            "하이브리드 기준가와 크게 다르면 이 수치만으로 판정하지 마세요.",
+        ],
+    },
+}
 # SEC XBRL 연간 영업현금흐름(OCF) · 설비투자(CapEx) 후보 태그 (우선순위)
 DCF_OCF_TAGS = [
     ("us-gaap", "NetCashProvidedByUsedInOperatingActivities"),
@@ -1270,6 +1295,13 @@ def us_dcf_entry(it, us_ke):
         "shares": int(round(mc / price)) if price else None,
     }
     entry["dcf"] = dcf
+    watch = it.get("_watch") or {}
+    if watch:
+        if watch.get("modelLabel"):
+            dcf["modelLabel"] = watch["modelLabel"]
+        dcf["badges"] = list(watch.get("badges") or [])
+        for c in watch.get("cautions") or []:
+            dcf["notes"].append(c)
 
     # ---- Yahoo financialData(현금·차입금) · assetProfile(섹터) · earningsTrend(컨센서스 EPS 성장)
     qs = {}
@@ -1436,7 +1468,7 @@ def us_dcf_entry(it, us_ke):
     dcf["gap100Pct"], dcf["gap90Pct"], dcf["gap80Pct"] = gap_of(m100), gap_of(m90), gap_of(m80)
 
     # ---- 참고 배지 (본 공식 미반영 · 판정은 qualify 그대로)
-    badges = []
+    badges = list(watch.get("badges") or [])   # 직접 추가 종목의 주의 배지가 먼저
     if g_raw < 0:
         badges.append("역성장 이상치")
     if dcf.get("nciFlag") == "stale":
@@ -1515,7 +1547,7 @@ def main():
     us_list = us_top(args.us)[:args.us]              # S-RIM 미국 TOP 30 (기존 유니버스 유지)
     us_pool = us_top(max(args.us, args.dcf_top), dedupe="company")   # FCF DCF 풀 — 회사명 기준 중복 제거
     log(f"  S-RIM {len(us_list)}종목: " + ", ".join(x["symbol"] for x in us_list[:5]) + " ...")
-    log(f"  DCF 풀 {min(args.dcf_top, len(us_pool))}종목 + AI 체인 {len(AI_ONLY_SYMBOLS)}곳")
+    log(f"  DCF 풀 {min(args.dcf_top, len(us_pool))}종목 + AI 체인 {len(AI_ONLY_SYMBOLS)}곳 + 직접 추가 {len(WATCH_SYMBOLS)}곳")
 
     stocks = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
@@ -1557,6 +1589,19 @@ def main():
         q["_theme"] = AI_CHAIN_THEMES.get(sym)
         dcf_items.append(q)
         dcf_seen.add(sym)
+    for sym, meta in WATCH_SYMBOLS.items():
+        if sym in dcf_seen:
+            continue  # TOP 50·AI에 이미 들어 있으면 중복 편입 금지(위에서 그룹 부여 완료)
+        q = us_quote(sym)
+        if not q:
+            NOTES.append(f"DCF 직접 추가(WATCH) {sym} 시세 수집 실패")
+            continue
+        q["_rank"] = None
+        q["_groups"] = [meta.get("group") or "WATCH"]
+        q["_theme"] = meta.get("theme")
+        q["_watch"] = meta
+        dcf_items.append(q)
+        dcf_seen.add(sym)
     dcf_entries = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = {ex.submit(us_dcf_entry, it, (ke_us or {}).get("valuePct")): it for it in dcf_items}
@@ -1574,6 +1619,7 @@ def main():
         "total": len(dcf_entries),
         "top50": _cnt(lambda e: "TOP50" in e["groups"]),
         "ai": _cnt(lambda e: "AI" in e["groups"]),
+        "watch": _cnt(lambda e: "WATCH" in e["groups"]),
         "applicable": _cnt(lambda e: e["dcf"].get("applicable")),
         "excluded": _cnt(lambda e: not e["dcf"].get("applicable")),
         "leBase": _cnt(lambda e: e["dcf"].get("applicable") and e["dcf"]["qualify"]["base"]),
@@ -1656,7 +1702,8 @@ def main():
                     "고평가 = 현재가 > Base 적정가",
                 ],
                 "groups": {"TOP50": "미국 시총 상위 50 (미국 본토 거래소·USD 재무제표 기업)",
-                           "AI": "AI 밸류체인 핵심 기업 (TOP 50 안과 밖 포함, 중복은 이중 태그)"},
+                           "AI": "AI 밸류체인 핵심 기업 (TOP 50 안과 밖 포함, 중복은 이중 태그)",
+                           "WATCH": "직접 추가 — 사용자 요청으로 시총 TOP 50·AI 밸류체인 밖에서 편입한 종목 (UNH)"},
                 "sources": [
                     "미국 시세·시총·컨센서스 EPS: Yahoo Finance",
                     "OCF·CapEx·SBC 3개년: SEC XBRL companyfacts (10-K/20-F)",

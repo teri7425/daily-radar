@@ -510,6 +510,12 @@ def srim_of(s):
 
 
 DCF_STATUS = {"worst": "Worst 이하", "m80": "80% 이하", "m90": "90% 이하", "m100": "100% 이하", "over": "고평가"}
+# valuation.json dcf.badges 중 '모델 해석 주의' 배지 — vt-signals 라벨에도 그대로 붙인다 (2027-01-01 UNH).
+DCF_CAUTION_BADGES = ("보험 혼합형 주의",)
+
+
+def dcf_caution(d):
+    return " · ".join(b for b in (d.get("badges") or []) if b in DCF_CAUTION_BADGES)
 
 
 def dcf_of(u):
@@ -520,7 +526,7 @@ def dcf_of(u):
     code = d.get("statusCode")
     if code not in DCF_STATUS:
         code = "worst" if q.get("worst") else ("m80" if q.get("m80") else ("m90" if q.get("m90") else "m100"))
-    return {
+    out = {
         "statusCode": code,
         "statusShort": DCF_STATUS[code],
         "statusTag": d.get("statusTag") or (DCF_STATUS[code] + " · 안전마진 통과"),
@@ -530,6 +536,9 @@ def dcf_of(u):
         "margin90": rnd(d.get("margin90"), 2),
         "margin80": rnd(d.get("margin80"), 2),
     }
+    if dcf_caution(d):
+        out["caution"] = dcf_caution(d)      # 주의 배지가 있는 종목만 키를 붙인다(기존 종목 스키마 유지)
+    return out
 
 
 def fmt_shares(n):
@@ -668,7 +677,7 @@ def dcf_any_of(u):
         return None
     code = d.get("statusCode") or ("m100" if (d.get("qualify") or {}).get("base") else "over")
     short = DCF_STATUS.get(code) or code
-    return {
+    out = {
         "statusCode": code,
         "statusShort": short,
         "statusTag": d.get("statusTag") or short,
@@ -676,6 +685,9 @@ def dcf_any_of(u):
         "fairBase": rnd(d.get("fairBase"), 2),
         "qualifyBase": bool((d.get("qualify") or {}).get("base")),
     }
+    if dcf_caution(d):
+        out["caution"] = dcf_caution(d)
+    return out
 
 
 def eval_stock(s):
@@ -873,7 +885,8 @@ def build():
             vbits.append("S-RIM %+.1f%%" % sr["gapPct"])
             vmax = sr["gapPct"]
         if dc:
-            vbits.append("FCF DCF %s (%+.1f%%)" % (dc["statusShort"], dc["gapBasePct"]))
+            vbits.append("FCF DCF %s (%+.1f%%)" % (dc["statusShort"], dc["gapBasePct"])
+                         + (" · " + dc["caution"] if dc.get("caution") else ""))
             if vmax is None or dc["gapBasePct"] > vmax:
                 vmax = dc["gapBasePct"]
         item["valLabel"] = " · ".join(vbits)
@@ -951,7 +964,8 @@ def build():
             vbits.append("S-RIM %+.1f%%" % sr["gapPct"] + ("(weak)" if sr["weak"] else ""))
             vmax = sr["gapPct"]
         elif dc and dc.get("gapBasePct") is not None:
-            vbits.append("FCF DCF %s (%+.1f%%)" % (dc["statusShort"], dc["gapBasePct"]))
+            vbits.append("FCF DCF %s (%+.1f%%)" % (dc["statusShort"], dc["gapBasePct"])
+                         + (" · " + dc["caution"] if dc.get("caution") else ""))
             vmax = dc["gapBasePct"]
         val_label = " · ".join(vbits) if vbits else "밸류 미산출"
         mk = s.get("mk")

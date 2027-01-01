@@ -1,8 +1,8 @@
 {
- "generatedAt": "2027-01-01T14:12:53+09:00",
+ "generatedAt": "2027-01-01T17:49:41+09:00",
  "valAsOf": "2027-01-01",
- "valGeneratedAt": "2027-01-01T13:59:24+09:00",
- "techGeneratedAt": "2027-01-01T13:59:36+09:00",
+ "valGeneratedAt": "2027-01-01T17:48:18+09:00",
+ "techGeneratedAt": "2027-01-01T17:48:53+09:00",
  "techAsOf": "2027-01-01",
  "krTechDate": "2026-12-30",
  "usTechDate": "2026-12-31",
@@ -22,13 +22,13 @@
   "note": "주봉·월봉 보조지표 신호는 signalScore·bottomReversal 판정에 사용하고, 일봉 동시 충족(matched)은 기존 일봉 조건을 그대로 사용합니다. 월·주봉 마지막 봉은 진행 중(partial)일 수 있습니다."
  },
  "counts": {
-  "valueQualified": 18,
-  "matched": 10,
+  "valueQualified": 19,
+  "matched": 11,
   "waiting": 8,
   "overheated": 1,
   "downtrend": 7,
   "bottomReversal": 4,
-  "matchedBottomReversal": 7,
+  "matchedBottomReversal": 8,
   "techOnly": 47,
   "techOnlyBottomReversal": 15,
   "techOnlyKr": 10,
@@ -2268,6 +2268,323 @@
     }
    },
    "techLabel": "일봉 60선 위 · OSC- 상향 전환 · RSI 47.1 · K 30.0(과열 전)",
+   "state": "matched",
+   "stateLabel": "밸류+기술 동시 충족"
+  },
+  {
+   "key": "UNH",
+   "ticker": "UNH",
+   "code": null,
+   "name": "UnitedHealth Group Incorporated",
+   "market": "US",
+   "currency": "USD",
+   "price": 350.1,
+   "changePct": 0.0,
+   "value": {
+    "srim": null,
+    "dcf": {
+     "statusCode": "worst",
+     "statusShort": "Worst 이하",
+     "statusTag": "Worst 이하 · 최강 안전마진",
+     "gapBasePct": 44.63,
+     "fairBase": 506.34,
+     "fairWorst": 411.05,
+     "margin90": 455.71,
+     "margin80": 405.07,
+     "caution": "보험 혼합형 주의"
+    }
+   },
+   "shortName": "UnitedHealth Group Incorporated",
+   "valLabel": "FCF DCF Worst 이하 (+44.6%) · 보험 혼합형 주의",
+   "valueGapPct": 44.63,
+   "signals": {
+    "m": {
+     "tf": "m",
+     "label": "월봉",
+     "short": "월",
+     "date": "2027-01",
+     "partial": false,
+     "close": 350.1,
+     "stoch": {
+      "k": 29.2,
+      "d": 30.5,
+      "arrow": false,
+      "ago": null,
+      "crossK": null,
+      "prevCrossK": null,
+      "bottom": false,
+      "higherLow": false
+     },
+     "rsi": {
+      "v": 46.6,
+      "sig": 48.6,
+      "chartV": 46.7,
+      "cross": false,
+      "ago": null,
+      "crossVal": null,
+      "oversold": false
+     },
+     "macd": {
+      "osc": 6.02,
+      "prevOsc": 7.71,
+      "goldAgo": null,
+      "goldenCross": false,
+      "turnUp": false
+     },
+     "bb": {
+      "low": 242.33,
+      "up": 431.48,
+      "mid": 336.9,
+      "touchAgo": null,
+      "bounce": false
+     },
+     "ma": {
+      "support": [
+       "20",
+       "120"
+      ],
+      "maSupport": true,
+      "golden": [],
+      "maGolden": false,
+      "label": "20·120선 지지"
+     },
+     "tags": [
+      "월 20·120선 지지"
+     ],
+     "tagPoints": [
+      24
+     ],
+     "tagSuffix": [
+      "20·120선 지지"
+     ],
+     "score": 24,
+     "summary": "20·120선 지지",
+     "bottomReversal": false,
+     "bottomReversalWhy": [],
+     "heat": false
+    },
+    "w": {
+     "tf": "w",
+     "label": "주봉",
+     "short": "주",
+     "date": "2027-01-01",
+     "partial": true,
+     "close": 350.1,
+     "stoch": {
+      "k": 60.2,
+      "d": 50.5,
+      "arrow": false,
+      "ago": null,
+      "crossK": null,
+      "prevCrossK": null,
+      "bottom": false,
+      "higherLow": false
+     },
+     "rsi": {
+      "v": 44.0,
+      "sig": 43.6,
+      "chartV": 43.7,
+      "cross": true,
+      "ago": 2,
+      "crossVal": 43.8,
+      "oversold": false
+     },
+     "macd": {
+      "osc": -5.12,
+      "prevOsc": -5.92,
+      "goldAgo": null,
+      "goldenCross": false,
+      "turnUp": true
+     },
+     "bb": {
+      "low": 325.95,
+      "up": 418.71,
+      "mid": 372.33,
+      "touchAgo": 2,
+      "bounce": true
+     },
+     "ma": {
+      "support": [],
+      "maSupport": false,
+      "golden": [],
+      "maGolden": false,
+      "label": ""
+     },
+     "tags": [
+      "주 BB하단 반등",
+      "주 RSI 골든",
+      "주 MACD 상향"
+     ],
+     "tagPoints": [
+      28,
+      20,
+      10
+     ],
+     "tagSuffix": [
+      "BB하단 반등",
+      "RSI 골든",
+      "MACD 상향"
+     ],
+     "score": 58,
+     "summary": "BB하단 반등 · RSI 골든 · MACD 상향",
+     "bottomReversal": true,
+     "bottomReversalWhy": [
+      "BB하단 반등+MACD 상향"
+     ],
+     "heat": false
+    },
+    "d": {
+     "tf": "d",
+     "label": "일봉",
+     "short": "일",
+     "date": "2026-12-31",
+     "partial": false,
+     "close": 350.1,
+     "stoch": {
+      "k": 56.9,
+      "d": 72.6,
+      "arrow": false,
+      "ago": null,
+      "crossK": null,
+      "prevCrossK": null,
+      "bottom": false,
+      "higherLow": false
+     },
+     "rsi": {
+      "v": 46.4,
+      "sig": 46.8,
+      "chartV": 46.4,
+      "cross": false,
+      "ago": null,
+      "crossVal": null,
+      "oversold": false
+     },
+     "macd": {
+      "osc": 2.0,
+      "prevOsc": 2.15,
+      "goldAgo": null,
+      "goldenCross": false,
+      "turnUp": false
+     },
+     "bb": {
+      "low": 335.31,
+      "up": 364.61,
+      "mid": 349.96,
+      "touchAgo": null,
+      "bounce": false
+     },
+     "ma": {
+      "support": [
+       "20"
+      ],
+      "maSupport": true,
+      "golden": [
+       "5·20"
+      ],
+      "maGolden": true,
+      "label": "20선 지지"
+     },
+     "tags": [
+      "일 5·20선 골든",
+      "일 20선 지지"
+     ],
+     "tagPoints": [
+      8,
+      8
+     ],
+     "tagSuffix": [
+      "5·20선 골든",
+      "20선 지지"
+     ],
+     "score": 16,
+     "summary": "5·20선 골든 · 20선 지지",
+     "bottomReversal": false,
+     "bottomReversalWhy": [],
+     "heat": false
+    }
+   },
+   "signalTags": [
+    "주 BB하단 반등",
+    "월 20·120선 지지",
+    "주 RSI 골든",
+    "주 MACD 상향",
+    "일 5·20선 골든",
+    "일 20선 지지"
+   ],
+   "signalScore": 98,
+   "bottomReversal": true,
+   "bottomReversalWhy": [
+    "주 BB하단 반등+MACD 상향"
+   ],
+   "mtfHeat": false,
+   "heatTfs": [],
+   "mtfSummary": "월: 20·120선 지지 / 주: BB하단 반등 · RSI 골든 · MACD 상향 / 일: 5·20선 골든 · 20선 지지",
+   "flow": {
+    "kind": "us",
+    "src": "Yahoo 가격·거래량 기반 프록시",
+    "mfi": 40.9,
+    "obv20": -3.55,
+    "ud": 0.7,
+    "vx5": 0.6
+   },
+   "flowLabel": "MFI 40.9 · OBV20 -3.55 · 상승/하락 거래량비 0.70",
+   "flowLabel20": "",
+   "techDate": "2026-12-31",
+   "tech": {
+    "date": "2026-12-31",
+    "close": 350.1,
+    "ma20": 349.96,
+    "ma60": 373.39,
+    "above20": true,
+    "above60": false,
+    "osc": 2.0,
+    "oscPrev": 2.15,
+    "oscPos": true,
+    "oscUp": false,
+    "rsi": 46.4,
+    "stochK": 56.8,
+    "stochD": 72.5,
+    "volX": 0.66,
+    "sigMA": true,
+    "sigMACD": true,
+    "overheated": false,
+    "notOverheated": true,
+    "signals": 2,
+    "signalLabel": "일봉 20선 위 · OSC+ (숨고르기) · RSI 46.4 · K 56.8",
+    "heatLabel": "과열 전",
+    "label": "일봉 20선 위 · OSC+ (숨고르기) · RSI 46.4 · K 56.8(과열 전)",
+    "weekly": {
+     "date": "2027-01-01",
+     "close": 350.1,
+     "ma20": 372.32,
+     "ma60": 352.95,
+     "above20": false,
+     "above60": false,
+     "osc": -5.12,
+     "cross": {
+      "dir": "dead",
+      "ago": 22
+     },
+     "rsi": 44.0,
+     "label": "주봉 20·60선 아래 · OSC-"
+    },
+    "monthly": {
+     "date": "2027-01",
+     "close": 350.1,
+     "ma20": 336.91,
+     "ma60": 429.25,
+     "above20": true,
+     "above60": false,
+     "osc": 6.0,
+     "cross": {
+      "dir": "gold",
+      "ago": 9
+     },
+     "rsi": 46.6,
+     "label": "월봉 20선 위 · OSC+ · 골든 9봉 전"
+    }
+   },
+   "techLabel": "일봉 20선 위 · OSC+ (숨고르기) · RSI 46.4 · K 56.8(과열 전)",
    "state": "matched",
    "stateLabel": "밸류+기술 동시 충족"
   },

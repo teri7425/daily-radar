@@ -462,8 +462,9 @@ async def main():
         DCF = raw.get("dcf") or {}
         DU = {e["ticker"]: e for e in DCF.get("universe", [])}
         DS = DCF.get("summary", {})
-        rec("데이터: dcf 객체 · 유니버스 64곳(TOP50 50 + AI전용 14)",
-            len(DU) == 64 and DS.get("top50") == 50 and DS.get("ai", 0) >= 25,
+        rec("데이터: dcf 객체 · 유니버스 65곳(TOP50 50 + AI전용 14 + 직접 추가 1)",
+            len(DU) == DS.get("total") == 65 and DS.get("top50") == 50 and DS.get("ai", 0) >= 25
+            and DS.get("watch") == 1 and sorted(t for t, e in DU.items() if "WATCH" in e["groups"]) == ["UNH"],
             (len(DU), DS))
         rec("미국 TOP 50에 AI 밸류체인 이중 태그 · 50위 밖 AI 기업 포함",
             any("TOP50" in e["groups"] and "AI" in e["groups"] for e in DU.values())
@@ -527,13 +528,14 @@ async def main():
           document.querySelectorAll('#dcfConds button').forEach(b=>o.c[b.dataset.c]=parseInt(b.querySelector('.cnt').innerText,10));
           return o;
         }""")
-        rec("그룹 칩 배지(전체·TOP50·AI)",
-            chips["g"].get("ALL") == 64 and chips["g"].get("TOP50") == DS["top50"] and chips["g"].get("AI") == DS["ai"], chips["g"])
+        rec("그룹 칩 배지(전체·TOP50·AI·직접 추가)",
+            chips["g"].get("ALL") == DS["total"] and chips["g"].get("TOP50") == DS["top50"] and chips["g"].get("AI") == DS["ai"]
+            and chips["g"].get("WATCH") == DS["watch"], chips["g"])
         rec("조건 칩 배지(Base≤ · 90%≤ · 80%≤ · Worst≤) = 데이터 집계",
-            chips["c"].get("ALL") == 64 and chips["c"].get("base") == DS["leBase"] and chips["c"].get("m90") == DS["le90"]
+            chips["c"].get("ALL") == DS["total"] and chips["c"].get("base") == DS["leBase"] and chips["c"].get("m90") == DS["le90"]
             and chips["c"].get("m80") == DS["le80"] and chips["c"].get("worst") == DS["leWorst"], chips["c"])
         n_rows = await page.locator("#dcfList .row").count()
-        rec("DCF 전체 목록 64곳", n_rows == 64, n_rows)
+        rec("DCF 전체 목록 65곳", n_rows == DS["total"] == 65, n_rows)
         badge_txt = await page.evaluate("""() => {
           const o = {};
           document.querySelectorAll('#dcfList .row').forEach(r => { o[r.dataset.dtk] = r.innerText; });
@@ -551,7 +553,7 @@ async def main():
         gs = [r["gap"] for r in rows_gap if r["applicable"]]
         rec("Base Gap% 내림차순 정렬", all(gs[i] >= gs[i+1] - 1e-9 for i in range(len(gs)-1)), gs[:4])
         rec("적용 제외 종목(금융주·FCF 적자)은 뒤로",
-            all(not r["applicable"] for r in rows_gap[len(gs):]) and len(rows_gap) == 64, len(rows_gap) - len(gs))
+            all(not r["applicable"] for r in rows_gap[len(gs):]) and len(rows_gap) == DS["total"], len(rows_gap) - len(gs))
 
         # 그룹 필터
         await page.click('#dcfGroups button[data-g="TOP50"]')
@@ -592,6 +594,40 @@ async def main():
         first_tk = await page.evaluate("document.querySelector('#dcfList .row').dataset.dtk")
         rec("DCF 시총순 정렬(1위 AAPL)", first_tk == "AAPL", first_tk)
         await page.evaluate("window.__val.dcfSetSort('gap')")
+
+        # 직접 추가(WATCH) UNH — 데이터·라벨·검색·그룹 필터·상세(모델 라벨·주의 문구)
+        def usd_txt_u(v):
+            return "$" + format(v, ",.2f")
+        uh = DU.get("UNH") or {}
+        ud = uh.get("dcf") or {}
+        rec("UNH 데이터: WATCH 그룹 · 모델 라벨 · 보험 혼합형 주의 배지 · FCFE 적용",
+            uh.get("groups") == ["WATCH"] and uh.get("rank") is None and ud.get("applicable") is True
+            and "FCFE" in (ud.get("modelLabel") or "") and "보험 혼합형 주의" in (ud.get("badges") or [])
+            and any("하이브리드" in n for n in (ud.get("notes") or [])), (uh.get("groups"), ud.get("modelLabel"), ud.get("badges")))
+        await page.evaluate("window.__val.dcfSetQuery('UNH')")
+        await page.wait_for_timeout(150)
+        u_cnt = await page.locator("#dcfList .row").count()
+        u_txt = await page.locator("#dcfList .row").first.inner_text() if u_cnt else ""
+        u_ok = (u_cnt == 1 and "UnitedHealth" in u_txt and "직접 추가" in u_txt and "보험 혼합형 주의" in u_txt
+                and (ud.get("statusTag") or "") in u_txt and ("%+.1f%%" % (ud.get("gapBasePct") or 0)) in u_txt
+                and usd_txt_u(ud.get("fairBase") or 0) in u_txt)
+        rec("DCF 검색 'UNH' 1건 · UnitedHealth · 직접 추가 태그 · 주의 배지 · 상태 표시", u_ok, (u_cnt, u_txt[:200]))
+        await page.evaluate("window.__val.dcfSetQuery('')")
+        await page.click('#dcfGroups button[data-g="WATCH"]')
+        await page.wait_for_timeout(150)
+        w_rows = await page.evaluate("window.__val.dcfRows()")
+        rec("그룹 필터: 직접 추가 = UNH 1곳", len(w_rows) == DS["watch"] == 1 and [r["ticker"] for r in w_rows] == ["UNH"],
+            [r["ticker"] for r in w_rows])
+        await page.click('#dcfGroups button[data-g="ALL"]')
+        await page.wait_for_timeout(120)
+        await page.evaluate("window.__val.dcfOpen('UNH')")
+        await page.wait_for_timeout(300)
+        ub = await page.locator("#dBody").inner_text()
+        rec("UNH 상세: 모델 라벨 'FCFE (공식) · 보험 혼합형 주의' · 하이브리드 기준가 주의 문구 · FCFE 값",
+            "FCFE (공식) · 보험 혼합형 주의" in ub and "하이브리드" in ub and "$292.73" in ub
+            and usd_txt_u(ud.get("fairBase")) in ub and "직접 추가" in ub, ub[:200])
+        await page.evaluate("window.__val.close()")
+        await page.wait_for_timeout(150)
 
         # 스크린샷 1: FCF DCF 전체 화면
         await page.evaluate("window.scrollTo(0,0)")
